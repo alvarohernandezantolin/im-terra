@@ -1,0 +1,30 @@
+# Plataformas soportadas
+
+Objetivo de IM-Terra: funcionar en **todas las versiones de AutoCAD que admiten complementos .NET**, y en **ZWCAD** y **BricsCAD**, que son los CAD con los que trabaja el equipo. Una sola fuente (principio 3 de la constitución); las diferencias viven en la capa de compatibilidad (spec 012).
+
+## Matriz
+
+| Plataforma | Versiones | Entorno .NET | Objetivo de compilación | Estado |
+|---|---|---|---|---|
+| AutoCAD | 2018 – 2024 | .NET Framework 4.7 / 4.8 | `net46` (carga en 2018-2024) | **Soportado.** En la oficina se usan **2018, 2020 y 2024**. Compilado contra 2018 y probado sin interfaz en 2018; 2020 y 2024 pendientes de probar en equipos de la oficina (spec 000/012). |
+| AutoCAD | 2025 en adelante | .NET 8 (versión no compatible a nivel binario con 2024) | `net8.0-windows` | Pendiente, prioridad baja: no se usa en la oficina (spec 013) |
+| AutoCAD | 2013 – 2017 | .NET Framework 4.0 – 4.6 según versión (por verificar) | `net45`/`net46` | **Fuera de alcance** (decisión 2026-11-02) |
+| ZWCAD | 2024 – 2026 (por confirmar) | .NET Framework 4.7 / 4.8; no consta .NET 8 | `net47`/`net48` con DLL `ZwManaged`/`ZwDatabaseMgd` | **Aplazado: no hay acceso a ZWCAD** (spec 014). La capa se diseña para admitirlo (otro `.map` y otro proyecto), sin probarlo. |
+| BricsCAD | V26 y posteriores | .NET 8 | `net8.0-windows` con `BrxMgd`/`TD_Mgd` | **En preparación** (spec 012 y 015): proyecto `src/IMTerra.BricsCad` y guía [pruebas-bricscad.md](pruebas-bricscad.md); la prueba la hace un compañero con BricsCAD Pro o superior. Edición base sin API .NET: fuera de alcance. |
+| BricsCAD | V24 – V25 | .NET Framework 4.8 (por confirmar) | `net48` | En preparación (mismo proyecto, `-p:BricsTarget=net48`) |
+
+Fuera de alcance: **AutoCAD LT** (no carga complementos .NET), AutoCAD para Mac y AutoCAD Web, y versiones de 32 bits.
+
+## Lo que se sabe (y lo que no) de cada API
+
+- **AutoCAD 2025+** cambió a .NET 8 y es binariamente incompatible con 2024: hay que recompilar contra los ensamblados de 2025. Algunos tipos y miembros cambiaron (la guía de migración está en el SDK ObjectARX 2025).
+- **ZWCAD** ofrece una API .NET casi calcada a la de AutoCAD con otros nombres: ensamblados `ZwManaged.dll` y `ZwDatabaseMgd.dll`; espacios de nombres `ZwSoft.ZwCAD.*` en vez de `Autodesk.AutoCAD.*`; prefijo `Zcad` en vez de `Acad` en la interoperabilidad COM. La guía oficial de migración que se ha podido leer es de ZWCAD 2015; **la API de cinta (ribbon) no está documentada en lo que se ha consultado**.
+- **BricsCAD** declara su API .NET *compatible a nivel de código fuente* con la de AutoCAD (no a nivel binario): se recomienda un único árbol de fuentes con alias de espacios de nombres por plataforma. Referencia `BrxMgd.dll` y `TD_Mgd.dll`. **Requiere licencia Pro o superior** para la API. Desde V26 el entorno .NET es .NET 8 y exige recompilar.
+- **Cosas que usa IM-Terra y que hay que comprobar en cada CAD** (riesgos de la spec 012): cinta de opciones (`Autodesk.Windows`), gráficos provisionales (`TransientManager`), entidad imagen raster (`RasterImage`, `DrawOrderTable`), ventanas de presentación (`Viewport`), diálogo de archivos propio del CAD, evento `Idle`, carga automática de paquetes (`PackageContents.xml`), `accoreconsole` para pruebas sin interfaz.
+
+## Fuentes
+
+- AutoCAD 2025 y .NET 8: [Autodesk, migración a .NET 8](https://blog.autodesk.io/autocad-2025-dotnet8-migration/); [foro, guía de migración](https://forums.autodesk.com/t5/net/migration-guide-net-framework-to-autocad-2025-net-8-0/td-p/12676274/page/3).
+- ZWCAD: [guía de migración .NET](https://zwcad.freshdesk.com/support/solutions/articles/6000096986--net-net-migration-manual); [paquete NuGet ZWCad.Net.2025](https://www-1.nuget.org/packages/ZWCad.Net.2025); [ZWCAD.NetApi 2026](https://nuget.org/packages/zwcad.netapi).
+- BricsCAD: [BRX, código común con AutoCAD](https://developer.bricsys.com/bricscad/help/en_US/V24/DevRef/source/BRX_01.htm); [foro, .NET API y AutoCAD](https://forum.bricsys.com/discussion/comment/20408/); [plugins .NET en V26](https://help.bricsys.com/en-us/document/knowledge-base/how-to/how-to-develop-and-run-net-plugins-in-bricscad-v26); [paquete BricsCAD.26.NET](https://www.nuget.org/packages/BricsCAD.26.NET).
+- AutoCAD LT: [AutoLISP, novedades y límites](https://help.autodesk.com/cloudhelp/2027/ESP/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm).

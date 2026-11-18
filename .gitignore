@@ -1,0 +1,30 @@
+# Compilación
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+
+# Restos de actualizaciones y copias de trabajo
+*.old*
+*.new
+*.bak
+*.sv$
+*.dwl
+*.dwl2
+
+# Material con derechos de terceros o datos reales: no se sube
+manuales/
+pruebas_tcp.dwg
+*.pdf
+!RETICULA/Manual_RETICULA.pdf
+
+# Secretos
+*.pfx
+*.snk
+.env
+*token*
+
+# Capturas de planos reales (CHERCOS): no se suben
+docs/capturas/chercos_*

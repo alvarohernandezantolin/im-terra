@@ -1,0 +1,14 @@
+# Correspondencia de espacios de nombres AutoCAD -> BricsCAD, una por linea: origen=destino.
+# Se aplica como reemplazo de texto en las copias de las fuentes que compila IMTerra.BricsCad (en orden: las mas largas primero).
+# ATENCION: ESTA CORRESPONDENCIA NO ESTA VERIFICADA con una instalacion real de BricsCAD. Para comprobarla y corregirla:
+#   dotnet run --project tools/DescubrirApi -- "C:\Program Files\Bricsys\BricsCAD V26 es_ES"
+# (propone las lineas correctas leyendo las DLL de BricsCAD) y el informe de ITDIAG (seccion "Tipos que usa IM-Terra").
+Autodesk.AutoCAD.ApplicationServices.Core.Application=Bricscad.ApplicationServices.Application
+Autodesk.AutoCAD.ApplicationServices=Bricscad.ApplicationServices
+Autodesk.AutoCAD.EditorInput=Bricscad.EditorInput
+Autodesk.AutoCAD.Runtime=Teigha.Runtime
+Autodesk.AutoCAD.DatabaseServices=Teigha.DatabaseServices
+Autodesk.AutoCAD.Geometry=Teigha.Geometry
+Autodesk.AutoCAD.Colors=Teigha.Colors
+Autodesk.AutoCAD.GraphicsInterface=Teigha.GraphicsInterface
+Autodesk.AutoCAD.Windows=Bricscad.Windows

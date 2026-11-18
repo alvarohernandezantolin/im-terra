@@ -1,0 +1,96 @@
+﻿using System;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Autodesk.AutoCAD.Runtime;
+using IMTerra.Cad;
+
+[assembly: ExtensionApplication(typeof(IMTerra.Plugin))]
+[assembly: CommandClass(typeof(IMTerra.GeneralCommands))]
+
+namespace IMTerra
+{
+    public class Plugin : IExtensionApplication
+    {
+        public static string Version => Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+
+        public static bool IsCoreConsole =>
+            Process.GetCurrentProcess().ProcessName.IndexOf("accoreconsole", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        public void Initialize()
+        {
+            CadUtil.Msg("IM-Terra " + Version + " cargado. Escriba ITAYUDA para ver los comandos.");
+            if (IsCoreConsole) return;
+            try { UpdateService.StartupCheck(); }
+            catch (System.Exception ex) { CadUtil.Msg("Comprobación de actualizaciones no disponible: " + ex.Message); }
+            try { if (UI.AppSettings.Current.Images.AutoGeoref) ImageAutoGeoref.Enable(true); }
+            catch (System.Exception ex) { CadUtil.Msg("Georreferencia automática no disponible: " + ex.Message); }
+            try { InitRibbon(); }
+            catch (System.Exception ex) { CadUtil.Msg("No se pudo crear la cinta IM-Terra: " + ex.Message); }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InitRibbon() => UI.RibbonBuilder.Init();
+
+        public void Terminate() { }
+    }
+
+    public class GeneralCommands
+    {
+        internal static readonly string[][] Commands =
+        {
+            new[] { "PUNTOS", "" },
+            new[] { "ITPUNIMP", "Importar puntos de fichero de texto/CSV (campos, separador y decimales configurables)" },
+            new[] { "ITPUNEXP", "Exportar puntos, vértices, bloques... a fichero de texto/CSV" },
+            new[] { "ITPUNINS", "Insertar puntos designando en pantalla" },
+            new[] { "ITPUNCONV", "Convertir entidades de dibujo (bloques, polilíneas, textos...) en puntos" },
+            new[] { "ITPUNVIS", "Visibilidad y altura de los atributos de los puntos" },
+            new[] { "ITPUNINFO", "Información de la nube de puntos" },
+            new[] { "SUPERFICIES Y MALLAS", "" },
+            new[] { "ITSUPACT", "Superficie actual desde fichero (.SUP de MDT, LandXML, mallas .MDE, GeoTIFF, ASC) y, opcionalmente, dibujarla" },
+            new[] { "ITSUPCREAR", "Crear superficie (triangulación) desde puntos, curvas de nivel y líneas" },
+            new[] { "ITSUPDIB", "Dibujar la superficie actual" },
+            new[] { "ITSUPINFO", "Información de la superficie actual" },
+            new[] { "ITSUPZ", "Consultar la cota de la superficie en puntos" },
+            new[] { "ITSUPEXP", "Exportar la superficie actual (LandXML / ASC)" },
+            new[] { "CURVADO", "" },
+            new[] { "ITCURVAR", "Generar curvas de nivel de la superficie actual" },
+            new[] { "ITETIQ", "Etiquetar curvas de nivel (automático por separación o alineado por la máxima pendiente, manual, líneas de dirección)" },
+            new[] { "ITBORRAETIQ", "Borrar etiquetas de curvas y/o cotas (aunque compartan capa)" },
+            new[] { "ITCOTAS", "Situar cotas sobre el terreno (un clic, rejilla, zonas llanas, pistas)" },
+            new[] { "PERFILES", "" },
+            new[] { "ITPERLON", "Perfil longitudinal de un eje o de varias líneas" },
+            new[] { "ITPERTRANS", "Perfiles transversales de un eje" },
+            new[] { "VIALES", "" },
+            new[] { "ITPISTA", "Seguir pista: marque puntos sobre ella; traza el recorrido y dibuja ambos bordes" },
+            new[] { "ITPISTABORDES", "Bordes de viales a partir de ejes dibujados" },
+            new[] { "ITPISTADETECTAR", "Detección automática de pistas en una zona" },
+            new[] { "INFRAESTRUCTURAS", "" },
+            new[] { "ITDATOSABIERTOS", "Edificios y parcelas del Catastro y ejes de viales del IGN (WFS INSPIRE) en una zona" },
+            new[] { "ITVEGETACION", "Árboles y zonas verdes desde el MDS de dron y la ortofoto" },
+            new[] { "IMÁGENES", "" },
+            new[] { "ITIMGINS", "Insertar imágenes georreferenciadas (fichero de mundo / GeoTIFF); las que no lo tienen, una debajo de otra" },
+            new[] { "ITIMGLREF", "Crear líneas de referencia imagen -> terreno" },
+            new[] { "ITIMGREF", "Georreferenciar imagen (Helmert 2D / afín)" },
+            new[] { "ITIMGGEO", "Situar imágenes ya enlazadas con su fichero de mundo (.tfw, .jgw, .pgw, .wld...), como GEOREFIMG" },
+            new[] { "ITIMGMUNDO", "Guardar el fichero de mundo de imágenes ya situadas (como WORLDOUT)" },
+            new[] { "ITIMGAUTO", "Activar/desactivar la georreferencia automática al enlazar imágenes (como AGRI)" },
+            new[] { "PRESENTACIONES", "" },
+            new[] { "ITRETICULA", "Retícula de coordenadas sobre una ventana gráfica (también RETICULA)" },
+            new[] { "ITBORRARETICULA", "Borrar la retícula de una ventana o toda la capa (también BORRARETICULA)" },
+            new[] { "ITAUTOESCALA", "Escala del cajetín AE_ESCALAS con un clic en la ventana o tecleándola (también AE, AUTOESCALA)" },
+            new[] { "IM-TERRA", "" },
+            new[] { "ITACTUALIZAR", "Buscar e instalar una nueva versión de IM-Terra (también se comprueba al iniciar AutoCAD)" },
+            new[] { "ITDIAG", "Informe de diagnóstico de la plataforma (CAD, versión, .NET y pruebas de la API); no modifica el dibujo" },
+        };
+
+        [CommandMethod("ITCP", "ITAYUDA", CommandFlags.Modal)]
+        public void Help()
+        {
+            CadUtil.Msg("IM-Terra " + Plugin.Version + " - comandos:");
+            foreach (var c in Commands)
+                CadUtil.Msg(c[1].Length == 0 ? "-- " + c[0] + " --" : "  " + c[0].PadRight(12) + c[1]);
+            CadUtil.Msg("Configuración guardada en " + UI.AppSettings.FilePath);
+        }
+    }
+}

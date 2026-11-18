@@ -1,0 +1,145 @@
+# IM-Terra
+
+Complemento de CAD para AutoCAD (2018 a 2024 hoy; el objetivo son todas las versiones con API .NET, ZWCAD y BricsCAD: [docs/plataformas.md](docs/plataformas.md)) que reproduce, poco a poco, las tareas habituales de tcpMDT
+sin depender de la llave USB. Lee directamente los ficheros de tcpMDT (`.SUP`, `.MDE`, `.PUN`) para
+poder seguir trabajando con los proyectos existentes.
+
+## Instalación
+
+**IM-Terra** (Ingeniería Minera-Terra) es el nombre conjunto para INGEMISUR SL e IMGA SLP. Los comandos siguen empezando por `IT`.
+
+**Puestos de trabajo (gabinete):**
+
+1. Obtener el paquete `IMTerra-x.y.z.zip` (carpeta de red de IM-Terra o la release de GitHub) y extraer todo su contenido.
+2. Doble clic en `Instalar IM-Terra.cmd` (no necesita administrador; con AutoCAD abierto también funciona, se carga al reiniciarlo).
+3. Abrir AutoCAD: aparece la pestaña **IM-Terra** en la cinta. `ITAYUDA` lista los comandos.
+
+A partir de ahí, **cada vez que se abre AutoCAD** IM-Terra comprueba en segundo plano si hay una versión nueva y ofrece instalarla
+(`ITACTUALIZAR` lo hace cuando se quiera). Cómo publicar versiones: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+No hay licencia ni llave: se puede instalar en todos los puestos.
+
+**Desarrollo:**
+
+```bash
+powershell -ExecutionPolicy Bypass -File deploy/instalar.ps1
+```
+
+Compila e instala en `%APPDATA%\Autodesk\ApplicationPlugins\IMTerra.bundle` (retira los paquetes anteriores `IngemisurTerra.bundle` e `IngemisurTcp.bundle`;
+la configuración de aquellos se sigue leyendo). Trabajo en equipo con Git y GitHub: [docs/GITHUB.md](docs/GITHUB.md).
+
+Requisitos para compilar: .NET SDK 6 o superior y AutoCAD 2018 instalado (se usan sus DLL de referencia).
+Para compilar contra otra versión: `dotnet build src/IMTerra -c Release -p:AcadDir="C:\Program Files\Autodesk\AutoCAD 2024"`.
+AutoCAD 2025 y posteriores usan .NET 8 y necesitarían un proyecto aparte.
+
+## Comandos
+
+| Panel | Comando | Función | Equivalente tcpMDT |
+|---|---|---|---|
+| Puntos | `ITPUNIMP` | Importar puntos de texto/CSV: asignación de cada columna (Nombre, X, Y, Z, Código, Ignorar), separador, coma decimal, líneas de cabecera, vista previa, capa, atributos visibles, 2D/3D, añadir o reemplazar | Puntos > Importar |
+| | `ITPUNEXP` | Exportar puntos, vértices de polilíneas, bloques, textos... eligiendo campos, orden, separador, decimales y cabecera | Puntos > Exportar |
+| | `ITPUNINS` | Insertar puntos en pantalla (cota de la superficie actual o tecleada) | Puntos > Insertar |
+| | `ITPUNCONV` | Convertir entidades en puntos (bloques, puntos, polilíneas, líneas, caras 3D, círculos, textos con cota) | Convertir > Entidades / Vértices de polilínea |
+| | `ITPUNVIS` | Visibilidad de nombre / cota / código y altura de texto | Puntos > Visibilidad |
+| | `ITPUNINFO` | Rango de coordenadas, cotas extremas, códigos, nombres repetidos | Puntos > Información |
+| Superficies | `ITSUPACT` | Superficie actual desde `.SUP` (tcpMDT), LandXML, `.MDE` (malla tcpMDT), GeoTIFF o ASC; se recuerda en el dibujo. Opcionalmente la dibuja (triángulos, líneas, contorno o malla poligonal con paso de celdas). `ITMALLA` queda como alias | Superficies > Superficie actual, Mallas > Importar / Dibujar |
+| | `ITSUPCREAR` | Triangular (Delaunay) puntos, curvas de nivel elevadas, polilíneas 3D, caras y textos de cota. Guarda LandXML | Superficies > Crear |
+| | `ITSUPDIB` | Dibujar superficie: triángulos (caras 3D), líneas o contorno; mallas como malla poligonal | Dibujar superficie |
+| | `ITSUPZ` / `ITSUPINFO` / `ITSUPEXP` | Consultar cota, información, exportar LandXML / ASC | |
+| Curvado | `ITCURVAR` | Curvas normales y directoras con capas, colores y rango | Curvado > Curvar |
+| | `ITETIQ` | Etiquetado automático por separación (extremos o cada N m), automático alineado (en columnas por las líneas de máxima pendiente, del pie a la coronación, y a lo largo del eje de caminos y pistas, calculado entre sus dos bordes; cruces calculados en el núcleo: segundos en planos de varios km²), manual o por líneas de dirección; máscara con aire configurable; máscara de fondo o partiendo la curva; legible u orientado a cota superior; filtro por múltiplos; en automático las etiquetas se desplazan a lo largo de la curva para no tapar cotas ni otros textos | Curvado > Etiquetado |
+| | `ITBORRAETIQ` | Borrar etiquetas de curvas, cotas situadas o ambas aunque compartan capa (p. ej. CV-COTAS), designando una zona (ventana, lazo...) o en todo el dibujo; las cotas se borran con su marcador. Los textos numéricos de otros programas se clasifican por su posición (sobre una curva de su cota = etiqueta) | Borrar etiquetas |
+| | `ITCOTAS` | Situar cotas de la superficie: en puntos designados (un clic: la cota se lee del terreno), en **Rejilla**, o automáticas en las zonas llanas y en pistas/caminos/bermas detectados en el terreno (**Zona** delimitada por polilínea cerrada, polígono marcado con clics, lazo a mano alzada o ventana, o **Auto** en toda la superficie) con pendiente máxima, radio llano y separación mínima, respetando las cotas existentes; **Pistas**: cotas cada N m a lo largo de ejes dibujados. Las cotas se desplazan un poco (radio configurable) para no quedar en valores exactos (928.00, que ya dan las curvas) ni pisar etiquetas u otros textos; la rejilla admite variación aleatoria | Curvado > Situar cotas |
+| Perfiles | `ITPERLON` | Perfil longitudinal de un eje o de varias líneas (apilados), desde la superficie actual **o desde las curvas de nivel del dibujo** cuando no hay MDT (por todos los cruces con las curvas, interpolando entre ellas): exageración vertical, plano de comparación, guitarra (cotas, distancia al origen, parciales), ordenadas, rejilla, 2.ª superficie, exportación CSV. **Sentido** elegible: como la polilínea (de su primer a su último vértice, el criterio por defecto), invertido, desde el extremo más cercano al punto donde se pincha la línea al designarla, o pinchando después el extremo que será el PK 0. **Intersecciones**: los cruces con las demás líneas designadas (otros perfiles, con su nombre) y con las líneas de las capas elegidas (límite de cantera, caminos...) se dibujan como verticales del color de la línea cortada (el de su capa si es PorCapa), rotuladas con la capa y, si se quiere, PK y cota | Longitudinales |
+| | `ITPERTRANS` | Transversales (desde superficie o desde curvas de nivel) a intervalo fijo con anchos izquierda/derecha, cuadro en columnas, guitarra, líneas en planta, 2.ª superficie, CSV. Mismo **sentido** elegible (al invertir el eje se cambian izquierda y derecha) y **cruces** con las líneas de las capas elegidas en cada transversal | Transversales |
+| Viales | `ITPISTA` | **Seguir pista**: se marcan puntos sobre la pista; camino de mínimo coste por el MDT, eje recentrado y **ambos bordes** por perfiles transversales (talud, escalón y, si hay ortofoto, cambio de color). Bordes dibujados sólo con arcos tangentes entre sí (como polilínea en modo arco: sin tramos rectos ni esquinas), con sobreancho en curvas; opción de polilínea 3D. Avisa de tramos fuera de pista y no duplica lo ya delineado | — |
+| | `ITPISTABORDES` | Bordes a partir de ejes dibujados (propios o del IGN) | — |
+| | (opciones de viales) | Con ortofoto, cada vial se clasifica por el color de su plataforma: gris y no muy claro = **asfaltado** (capa de asfaltados), claro u ocre = **tierra**. Los extremos de los bordes se **unen** al borde ya dibujado más cercano (cruces y empalmes) | — |
+| | `ITPISTADETECTAR` | Detección automática de pistas en una zona (franjas casi planas en terreno inclinado) con sus bordes | — |
+| Infraestructuras | `ITDATOSABIERTOS` | Descarga por WFS INSPIRE, en una zona (polígono, lazo, ventana o polilínea), las **huellas de edificios** y las **parcelas** del Catastro y los **ejes de viales** del IGN; capas configurables, sin duplicar lo ya importado (se reconocen por su identificador). Fuentes: Dirección General del Catastro; © IGN (CC BY 4.0) | — |
+| | `ITVEGETACION` | **Árboles** (bloque en cada copa, escalado al radio medido) y **zonas verdes** (contorno, sombreado opcional) a partir del MDS de dron (superficie actual) y la ortofoto: altura sobre el terreno por apertura morfológica, índice de exceso de verde con umbral de Otsu, máximos locales. Usa el bloque de árbol de sus planos y no repite los existentes | — |
+| Imágenes | `ITIMGINS` | Insertar varias imágenes con fichero de mundo o GeoTIFF; capa con el nombre del fichero. Las que no tienen georreferencia se colocan una debajo de otra (como IMAGESATTACH de GeoRefImg), una a una o se omiten. Usa el diálogo de archivos de AutoCAD, encuadra directamente las imágenes insertadas y apaga la rejilla de AutoCAD (que se dibuja encima de las imágenes) | Imágenes > Insertar |
+| | `ITIMGGEO` | Como **GEOREFIMG**: sitúa (posición, escala y giro) las imágenes ya enlazadas según su fichero de mundo, buscado junto a la imagen (`.tfw`, `.tfwx`, `.jgw`, `.jpw`, `.jpgw`, `.pgw`, `.j2w`, `.gfw`, `.bpw`, `.sdw`, `.eww`, `.wld`, `.w`) o su GeoTIFF. Comprobaciones previas: los ficheros sospechosos (píxel no cuadrado más allá de la tolerancia, imagen volteada, tamaño absurdo) se preguntan; los erróneos se rechazan | — |
+| | `ITIMGAUTO` | Como **AGRI**: activa o desactiva la georreferencia automática de las imágenes enlazadas con los comandos de AutoCAD (ENLAZARIMAGEN, ENLAZAR...) al terminar el comando; se recuerda entre sesiones | — |
+| | `ITIMGLREF` | Líneas de referencia imagen → terreno (capa `IMG-REFERENCIA`) | Crear líneas de referencia |
+| | `ITIMGREF` | Georreferenciar por Helmert 2D (≥2 pares) o afín (≥3) con residuos y ECM; guarda fichero de mundo | Georreferenciar imagen |
+| | `ITIMGMUNDO` | Como **WORLDOUT**: guardar el fichero de mundo de una o varias imágenes ya situadas (también giradas); copia `.bak` del anterior | Actualizar georreferencia |
+| Presentación | `ITRETICULA` / `RETICULA` | Retícula de coordenadas sobre una ventana gráfica, igual que RETICULA.lsp v6: un clic dentro de la ventana (no hace falta apuntar al borde), paso obligatorio y bordes (Ambos / Horizontal / Vertical). Marcas inclinadas con la cuadrícula, coordenadas con punto de miles arriba y a la izquierda, cruces interiores y etiquetas X/Y ETRS89 en esquinas opuestas, con cualquier giro de la vista. Capa `MARCO COORDENADAS` bloqueada; repetir en la misma ventana sustituye la retícula anterior. Comprobado contra la retícula del LISP en PRUEBA_LISP.dwg (69/69 coordenadas idénticas) | — |
+| | `ITBORRARETICULA` / `BORRARETICULA` | Borra la retícula de una ventana (clic dentro) o, con Intro, todo lo de la capa en el dibujo, como el LISP | — |
+| | `ITAUTOESCALA` / `AE` / `AUTOESCALA` | Escala del cajetín, igual que AUTOESC.lsp v11: clic dentro de la ventana (lee su escala) o teclear la escala en el mismo prompt (`50000`, `50.000`, `1:50.000`). Escribe `ESC_NUM` y `M1`...`M6` en todas las inserciones de `AE_ESCALAS` de la presentación actual (y sólo de ella), las pasa a la capa `CAJETIN` y no toca el bloque `ESCALAS` de tcpMDT. Sin diálogo: las opciones, con la palabra clave Opciones | — |
+| IM-Terra | `ITACTUALIZAR` | Busca e instala una nueva versión de IM-Terra (el origen es una carpeta de red o `github:propietario/repositorio`); al iniciar AutoCAD se comprueba solo en segundo plano y se sugiere instalar. Opciones: comprobación al iniciar, origen, omitir una versión | — |
+| | `ITDIAG` | Informe de diagnóstico de la plataforma (versión del CAD, .NET, tipos de la API y pruebas de escritura que se descartan); sirve para validar IM-Terra en otro CAD | — |
+
+Las opciones de cada comando se editan en su diálogo y se guardan en `%APPDATA%\IMTerra\config.xml`.
+Valores por defecto adaptados a los planos de INGEMISUR: curvas en `Cv_1m` / `Cv_5m`, etiquetas MText
+Arial h=1,2 con máscara en `CV-COTAS`, capas de perfil `PERLONG-*` / `PERTRANS-*`.
+
+## Representación en el dibujo
+
+* **Puntos**: bloque `ITCP_PUNTO` con atributos `NUMERO`, `COTA`, `CODIGO`. El nombre, la cota exacta y
+  el código se guardan además en datos extendidos (`INGEMISUR_TCP`), así que exportar no pierde precisión
+  aunque la cota se muestre redondeada o el punto esté dibujado en Z=0.
+* **Etiquetas y cotas** creadas por el programa llevan datos extendidos para poder borrarlas sin tocar otros textos.
+* **Superficie actual**: se guarda la ruta del fichero en el diccionario del dibujo y se recarga al usarla.
+
+## Formatos de tcpMDT
+
+* `.SUP` (superficie): formato binario no documentado; se ha deducido de los ejemplos de MDT 7.5.
+  Cabecera de longitud variable, tabla de capas, vértices X/Y/Z en doble precisión y aristas con
+  topología *winged-edge*; los triángulos se reconstruyen a partir de las aristas. Verificado con los 11
+  ficheros de ejemplo (fórmula de Euler y cota exacta en todos los vértices). Sólo lectura.
+* `.MDE` (malla binaria "MLB" / "MLC"): origen, paso, columnas, filas y cotas float32 de sur a norte.
+  MLB verificado contra la `.SUP` equivalente (diferencia media 1 mm); MLC (versiones recientes, origen
+  desplazado media celda) verificado celda a celda contra el GeoTIFF del vuelo de COBDAR.
+* `.PUN`: texto `N X Y Z Código`, se detecta automáticamente.
+
+## Pruebas
+
+* `tests/CoreTests`: pruebas del núcleo sin AutoCAD con los ejemplos de `C:\MDT75 Ejemplos`
+  (SUP, MDE, Delaunay con 200.000 puntos, curvado, LandXML, perfiles, ASC, GeoTIFF, transformaciones).
+
+  ```bash
+  dotnet build tests/CoreTests -c Release
+  ```
+
+  ```bash
+  tests/CoreTests/bin/Release/CoreTests.exe "C:\MDT75 Ejemplos"
+  ```
+
+* Comando `ITPRUEBA`: prueba completa dentro de AutoCAD en el dibujo actual (pensado para un dibujo vacío
+  o para `accoreconsole`): importa, curva, etiqueta, sitúa cotas, dibuja perfiles, triangula, inserta mallas
+  e imágenes.
+
+## Estructura
+
+```
+src/IMTerra.Core/     Núcleo sin CAD (TIN, Delaunay, SUP, MDE, GeoTIFF, LandXML, puntos, perfiles, retícula, actualizador)
+src/IMTerra/          Proyecto de AutoCAD y fuentes compartidas por todas las plataformas
+  Cad/                Servicios sobre la base de datos del CAD (puntos, terreno, etiquetas, perfiles, imágenes, ITDIAG)
+  Commands/           Comandos ITxxx
+  UI/                 Diálogos, opciones y cinta
+src/IMTerra.BricsCad/ Proyecto de BricsCAD (copias de las fuentes compartidas con otro mapa de espacios de nombres)
+tests/CoreTests/      Pruebas del núcleo
+tests/datos/          Dibujos de prueba (ida y vuelta entre CAD)
+tools/DescubrirApi/   Lee las DLL de un CAD y propone la correspondencia de espacios de nombres
+deploy/               Paquete de carga automática, instalador y generador de fuentes por plataforma
+specs/                SPECs y hoja de ruta (desarrollo guiado por especificaciones)
+```
+
+BricsCAD (Pro o superior): [docs/pruebas-bricscad.md](docs/pruebas-bricscad.md). El comando `ITDIAG` escribe un informe de diagnóstico de la plataforma (no modifica el dibujo).
+
+## Metodología y hoja de ruta
+
+El desarrollo sigue **Spec-Driven Development** ([guía hello-sdd](https://github.com/mouredev/hello-sdd)): [`docs/constitution.md`](docs/constitution.md) (principios), [`docs/sdd.md`](docs/sdd.md) (flujo y convenciones), [`AGENTS.md`](AGENTS.md) (contexto para agentes) y una SPEC por funcionalidad en [`specs/`](specs/README.md), con tareas y subtareas y las fases A, B, C… del proyecto.
+
+## Créditos
+
+Iconos de la cinta: [Font-GIS](https://github.com/Viglino/font-gis) de Jean-Marc Viglino
+(iconos CC BY 4.0, fuente SIL OFL 1.1). Las licencias se distribuyen en `Resources/` junto a la fuente.
+Lectura de TIFF: [LibTiff.NET](https://bitmiracle.com/libtiff/) (BSD).
+
+## Pendiente (siguientes fases)
+
+* Triangulación con líneas de rotura (Delaunay restringida) y contorno/islas.
+* Escritura de `.SUP` para devolver superficies a tcpMDT.
+* Ejes con clotoides, rasantes, plataformas y cubicación.
+* Listados de puntos/perfiles (tabla en dibujo, Excel) y dibujo por códigos.

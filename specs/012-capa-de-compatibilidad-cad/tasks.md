@@ -1,0 +1,29 @@
+# Tareas — Spec 012 (plan aprobado el 2026-11-02)
+
+- [x] T1. Dudas y equipos de prueba. (RF-9) Hecho cuando: decididos versiones y alcance.
+  - [x] T1.1 AutoCAD de la oficina: 2018, 2020 y 2024; sin soporte anterior a 2018.
+  - [x] T1.2 ZWCAD: sin acceso; aplazada (spec 014).
+  - [x] T1.3 BricsCAD: edición base y Pro o superior; IM-Terra requiere Pro o superior.
+  - [ ] T1.4 Edición y versión exactas de BricsCAD de cada compañero (decide el objetivo .NET 8 o .NET Framework 4.8).
+  - [ ] T1.5 Un equipo con AutoCAD 2020 y otro con 2024 para la regresión (RF-8).
+- [x] T2. Separar el núcleo y fijar la compilación. (RF-1, RF-2, D1, D6) Hecho cuando: `IMTerra.Core` (net46 y net8.0) compila sin CAD, AutoCAD sigue en verde y hay una prueba de arquitectura.
+  - [x] T2.1 Lector JSON propio y actualizador sin `JavaScriptSerializer`.
+  - [x] T2.2 Proyecto `IMTerra.Core` y mover el núcleo.
+  - [x] T2.3 `IMTerra` y `CoreTests` referencian `IMTerra.Core`; el paquete incluye `IMTerra.Core.dll`; la versión vive en `src/Directory.Build.props`.
+  - [x] T2.4 Prueba de arquitectura y regresión completa (CoreTests, ITPRUEBA, ITPRUEBAPRESENTACION).
+- [ ] T3. Base para BricsCAD y diagnóstico (T3.1-T3.5 hechas; falta la prueba del compañero). (RF-4, RF-8, RF-12, D2-D5) Hecho cuando: el compañero puede compilar por etapas, cargar y generar el informe de `ITDIAG`; el mecanismo está verificado con AutoCAD.
+  - [x] T3.1 `ITDIAG` en las fuentes compartidas, probado en AutoCAD 2018.
+  - [x] T3.2 Generador de fuentes con mapa de espacios de nombres (`deploy/hosts/generar-fuentes.ps1`, `BricsCad.map`) y herramienta `tools/DescubrirApi` que propone el mapa leyendo las DLL del CAD.
+  - [x] T3.3 Proyecto `IMTerra.BricsCad` (etapas Mínima y Completa) y `Platform/`.
+  - [x] T3.4 Verificación del mecanismo con `-p:Mapa=identidad -p:Referencias=AutoCAD`: ambas etapas compilan y la completa carga y ejecuta `ITAYUDA` e `ITDIAG` en AutoCAD 2018.
+  - [x] T3.5 Guía `docs/pruebas-bricscad.md`, guion `docs/guion-pruebas.md` y dibujo de ida y vuelta `tests/datos/ida-y-vuelta-autocad.dwg`.
+  - [ ] T3.6 **(compañero con BricsCAD)** Compilar, cargar, ejecutar el guion y enviar el informe.
+  - [ ] T3.7 Informe de diferencias de API y corrección de `BricsCad.map` y de `Platform/BricsCad`.
+- [ ] T4. Capa de compatibilidad en el código de AutoCAD. (RF-3, RF-5, RF-6) Hecho cuando: detección de plataforma, mensaje de plataforma no soportada y degradación de gráficos provisionales, sin cambios de comportamiento.
+  - [ ] T4.1 Detección de plataforma y versión (`IHost` mínimo).
+  - [ ] T4.2 Mensaje de plataforma o versión no soportada.
+  - [ ] T4.3 Gráficos provisionales y guardián del prompt con degradación.
+- [ ] T5. Definición única de comandos y cinta. (RF-7) Hecho cuando: ayuda, cinta de AutoCAD y menú de BricsCAD salen de una misma tabla.
+- [ ] T6. Empaquetado y actualizador por plataforma. (RF-10) Hecho cuando: un zip con un paquete por plataforma y el actualizador usa la carpeta del CAD que lo ejecuta.
+- [-] T7. AutoCAD 2013-2017: **descartada** (decisión 2026-11-02).
+- [ ] T8. Pruebas por plataforma y ida y vuelta entre CAD. (RF-8, RF-9, RF-11) Hecho cuando: `docs/plataformas.md` con el estado real, guion ejecutado en AutoCAD y BricsCAD y prueba de ida y vuelta de bloques y datos extendidos.

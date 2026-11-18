@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Lee las DLL de la API de un CAD (BricsCAD, ZWCAD, AutoCAD) SIN cargarlas (sólo sus metadatos) y propone la
+    correspondencia de espacios de nombres AutoCAD -> esa plataforma (deploy\hosts\*.map).
+    Uso: ver docs/pruebas-bricscad.md (dotnet run, la carpeta del proyecto y la carpeta de instalacion del CAD).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
