@@ -1,7 +1,7 @@
 # Hoja de ruta de IM-Terra
 
 Una SPEC por funcionalidad (`specs/NNN-nombre/`), con su `spec.md`, `tasks.md` y, cuando se planifica, `plan.md`. Metodología: [`docs/sdd.md`](../docs/sdd.md). Principios: [`docs/constitution.md`](../docs/constitution.md). Plataformas: [`docs/plataformas.md`](../docs/plataformas.md).
-Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D-G son las que estaban pendientes y H-L son las nuevas.
+Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D-G son las que estaban pendientes y H-M son las nuevas.
 
 **Estados:** `Hecha (retroactiva)` = construida antes de adoptar SDD (la spec describe lo que existe). `Borrador` = spec escrita, pendiente de clarificar y aprobar. Ninguna spec en `Borrador` se implementa hasta que se apruebe (constitución, principio 1).
 
@@ -29,6 +29,7 @@ Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D
 | J | [017-presentaciones](017-presentaciones/spec.md) | Retícula de coordenadas y escala del cajetín | Hecha (retroactiva) | — |
 | K | [018-imagenes-y-georreferencia](018-imagenes-y-georreferencia/spec.md) | Imágenes, fichero de mundo, georreferencia por puntos | Hecha (retroactiva) | — |
 | L | [019-plataforma-qgis](019-plataforma-qgis/spec.md) | Estudio de viabilidad y coste de una versión para QGIS | Borrador (estudio hecho) | 5 (prueba) / 20-30 (mínimo) / 120-170 (paridad) |
+| M | [020-ficheros-de-vial](020-ficheros-de-vial/spec.md) | Lectura de `.EJE`, `.LON`, `.TRA`, `.RAS`, `.PER`, `.SOB`, `.PRJ` y escritura de `.EJE`, `.LON`, `.TRA`, `.RAS` (núcleo, sin comandos) | Borrador | 8-12 |
 
 Estimaciones: días de trabajo efectivo de una persona desarrolladora con asistente de IA, incluyendo pruebas y revisión; por analogía con funciones ya construidas, con una incertidumbre de ±40 %. No incluyen licencias de los CAD ni tiempo de validación del equipo.
 
