@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paquete de carga automática de AutoCAD (Autoloader). Se instala en %APPDATA%\Autodesk\ApplicationPlugins\IMTerra.bundle -->
+<ApplicationPackage SchemaVersion="1.0"
+                    AutodeskProduct="AutoCAD"
+                    ProductType="Application"
+                    Name="IM-Terra"
+                    Description="IM-Terra (Ingeniería Minera-Terra): topografía y REF para AutoCAD"
+                    AppVersion="0.2.0"
+                    Author="INGEMISUR SL / IMGA SLP"
+                    ProductCode="{C38E9D4D-37DF-4044-8619-988679B133E5}"
+                    UpgradeCode="{DB305A62-58F2-4BFF-96D1-61667DCD4E8D}">
+  <CompanyDetails Name="INGEMISUR SL / IMGA SLP" />
+  <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R22.0" SeriesMax="R24.3" />
+  <Components Description="Complemento .NET">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R22.0" SeriesMax="R24.3" />
+    <ComponentEntry AppName="IMTerra"
+                    ModuleName="./Contents/IMTerra.dll"
+                    AppDescription="IM-Terra"
+                    LoadOnAutoCADStartup="True"
+                    LoadOnCommandInvocation="False" />
+  </Components>
+</ApplicationPackage>

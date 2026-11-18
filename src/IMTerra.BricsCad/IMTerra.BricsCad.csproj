@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    IM-Terra para BricsCAD (Pro o superior). NO tiene fuentes propias de lógica: copia las fuentes compartidas de src\IMTerra
+    (escritas con los nombres de AutoCAD) a obj\gen aplicando deploy\hosts\BricsCad.map y compila las copias; más los
+    ficheros de Platform\ (arranque, cinta...). Ver docs\pruebas-bricscad.md y specs\012-capa-de-compatibilidad-cad.
+
+    Parámetros (-p:Nombre=valor):
+      BricsDir     carpeta de instalación de BricsCAD (con BrxMgd.dll y TD_Mgd.dll)
+      BricsNuGet   alternativa a BricsDir: versión del paquete NuGet BricsCAD.NN.NET (p. ej. 26.2.3, sólo V26+)
+      BricsTarget  net8.0-windows (BricsCAD V26 y posteriores, por defecto) o net48 (V25 y anteriores)
+      Etapa        Minima (arranque + ITDIAG, por defecto) o Completa (todos los comandos)
+      Mapa         BricsCad (por defecto), otro fichero deploy\hosts\X.map, o identidad (sin cambios; sólo para verificar la tubería)
+      Referencias  BricsCAD (por defecto) o AutoCAD (sólo para verificar la tubería con las DLL de AutoCAD)
+  -->
+  <PropertyGroup>
+    <BricsTarget Condition="'$(BricsTarget)' == ''">net8.0-windows</BricsTarget>
+    <TargetFramework>$(BricsTarget)</TargetFramework>
+    <Etapa Condition="'$(Etapa)' == ''">Minima</Etapa>
+    <Mapa Condition="'$(Mapa)' == ''">BricsCad</Mapa>
+    <Referencias Condition="'$(Referencias)' == ''">BricsCAD</Referencias>
+    <BricsDir Condition="'$(BricsDir)' == ''">C:\Program Files\Bricsys\BricsCAD V26 es_ES</BricsDir>
+    <AcadDir Condition="'$(AcadDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2018</AcadDir>
+    <AssemblyName>IMTerra</AssemblyName>
+    <RootNamespace>IMTerra</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS0618;CS8632;NU1701;CA1416</NoWarn>
+    <GenDir>$(MSBuildProjectDirectory)\obj\gen\$(Etapa)</GenDir>
+    <MapaFile Condition="'$(Mapa)' == 'identidad'">identidad</MapaFile>
+    <MapaFile Condition="'$(Mapa)' != 'identidad' And Exists('$(Mapa)')">$(Mapa)</MapaFile>
+    <MapaFile Condition="'$(MapaFile)' == ''">$(MSBuildProjectDirectory)\..\..\deploy\hosts\$(Mapa).map</MapaFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(BricsTarget.StartsWith('net8'))">
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup Condition="!$(BricsTarget.StartsWith('net8'))">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- API de BricsCAD: DLL de la instalación o paquete NuGet -->
+  <ItemGroup Condition="'$(Referencias)' == 'BricsCAD' And '$(BricsNuGet)' == ''">
+    <Reference Include="BrxMgd"><HintPath>$(BricsDir)\BrxMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TD_Mgd"><HintPath>$(BricsDir)\TD_Mgd.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Referencias)' == 'BricsCAD' And '$(BricsNuGet)' != ''">
+    <PackageReference Include="BricsCAD.26.NET" Version="$(BricsNuGet)" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!-- Sólo para verificar la tubería sin BricsCAD: las DLL de AutoCAD con el mapa «identidad» -->
+  <ItemGroup Condition="'$(Referencias)' == 'AutoCAD'">
+    <Reference Include="accoremgd"><HintPath>$(AcadDir)\accoremgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acdbmgd"><HintPath>$(AcadDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acmgd"><HintPath>$(AcadDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IMTerra.Core\IMTerra.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Genera las copias transformadas antes de compilar -->
+  <Target Name="GenerarFuentes" BeforeTargets="CoreCompile">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\deploy\hosts\generar-fuentes.ps1&quot; -Fuente &quot;$(MSBuildProjectDirectory)\..\IMTerra&quot; -Plataforma &quot;$(MSBuildProjectDirectory)\Platform&quot; -Destino &quot;$(GenDir)&quot; -Mapa &quot;$(MapaFile)&quot; -Etapa $(Etapa)" />
+    <ItemGroup>
+      <Compile Include="$(GenDir)\**\*.cs" />
+    </ItemGroup>
+  </Target>
+
+</Project>

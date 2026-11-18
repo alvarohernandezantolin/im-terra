@@ -1,0 +1,961 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using IMTerra.Core;
+
+namespace CoreTests
+{
+    /// <summary>
+    /// Pruebas del núcleo con los ejemplos de el programa de referencia (C:\Ejemplos).
+    /// Uso: CoreTests.exe [carpeta_ejemplos] [carpeta_salida]
+    /// </summary>
+    static partial class Program
+    {
+        static int _fail;
+        static string _ex, _out;
+
+        static int Main(string[] args)
+        {
+            _ex = args.Length > 0 ? args[0] : @"C:\Ejemplos";
+            _out = args.Length > 1 ? args[1] : Path.Combine(Path.GetTempPath(), "itcp_tests");
+            Directory.CreateDirectory(_out);
+
+            Run("SUP: lectura de todos los ejemplos", TestSupAll);
+            Run("SUP: cota en vértices y Euler", TestSupZ);
+            Run("MDE: orientación frente a SUP", TestMde);
+            Run("Puntos: Demo1.pun detección y lectura", TestPoints);
+            Run("Delaunay + TIN desde puntos", TestDelaunay);
+            Run("Curvado desde TIN", TestContours);
+            Run("LandXML ida y vuelta", TestLandXml);
+            Run("Perfil longitudinal y transversales", TestProfile);
+            Run("ASC ida y vuelta", TestAsc);
+            Run("GeoTIFF (si existe test.tif)", TestGeoTiff);
+            Run("Transformación Helmert / afín", TestTransform);
+            Run("Fichero de mundo", TestWorld);
+            Run("Cotas automáticas en zonas llanas (bancos sintéticos)", TestFlatSynthetic);
+            Run("Cotas automáticas en ejemplos SUP y MDE", TestFlatExamples);
+            Run("Cotas en pistas (detección y a lo largo de ejes)", TestRoads);
+            Run("Pistas: seguir, bordes y recentrado (ladera)", TestTrackFollowStraight);
+            Run("Pistas: seguir una curva (cono)", TestTrackFollowCurve);
+            Run("Pistas: bordes por color en terreno llano", TestTrackColor);
+            Run("Pistas: detección automática", TestTrackDetect);
+            Run("Pistas: herradura sin bucles y con sobreancho", TestHairpin);
+            Run("Pistas: ida y vuelta = una sola pista", TestRetrace);
+            Run("Ajuste de rectas y arcos", TestArcFit);
+            Run("Cotas: sin valores exactos ni solapes", TestSpotLayout);
+            Run("Bordes sólo con arcos tangentes", TestTangentArcs);
+            Run("Líneas de máxima pendiente (etiquetado en columnas)", TestFlowLines);
+            Run("Árboles y zonas verdes (MDS + ortofoto)", TestVegetation);
+            Run("Viales: asfalto o tierra y unión en cruces", TestPavedAndSnap);
+            Run("Cruces recorrido-curvas y ejes de caminos desde sus bordes", TestCrossingsAndRoadAxes);
+            Run("Perfiles a partir de curvas de nivel (sin REF)", () => TestContourProfiles(args.Length > 0 ? args[0] : @"C:\Ejemplos"));
+            if (Environment.GetEnvironmentVariable("ITCP_SIN_RED") == null)
+                Run("Datos abiertos: Catastro e IGN (necesita Internet)", TestOpenData);
+            Run("Retícula de coordenadas (casos de RETICULA.lsp)", TestCoordinateGrid);
+            Run("Escala del cajetín (AUTOESC)", TestScaleBar);
+            Run("Perfiles: sentido e intersecciones", TestProfileDirectionAndMarks);
+            Run("Fichero de mundo: extensiones y comprobaciones", TestWorldChecks);
+            Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
+            Run("Lector JSON propio", TestMiniJson);
+            Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
+            Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
+
+            Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
+            return _fail == 0 ? 0 : 1;
+        }
+
+        static void Run(string name, Action a)
+        {
+            var sw = Stopwatch.StartNew();
+            try
+            {
+                a();
+                Console.WriteLine("[OK]   {0} ({1} ms)", name, sw.ElapsedMilliseconds);
+            }
+            catch (Exception e)
+            {
+                _fail++;
+                Console.WriteLine("[FAIL] {0}: {1}", name, e);
+            }
+        }
+
+        static void Check(bool cond, string msg)
+        {
+            if (!cond) throw new Exception("Comprobación fallida: " + msg);
+        }
+
+        static string Ex(string rel) => Path.Combine(_ex, rel);
+
+        static void TestSupAll()
+        {
+            foreach (var f in Directory.GetFiles(_ex, "*.SUP", SearchOption.AllDirectories))
+            {
+                var t = SupFile.Read(f);
+                Console.WriteLine("       {0}: v={1} t={2} Z[{3:F2}..{4:F2}]", f.Substring(_ex.Length), t.VertexCount, t.TriangleCount, t.MinZ, t.MaxZ);
+                Check(t.TriangleCount > t.VertexCount, "triángulos > vértices en " + f);
+            }
+        }
+
+        static void TestSupZ()
+        {
+            var t = SupFile.Read(Ex(@"Ejemplo04\topografico.SUP"));
+            Check(t.VertexCount == 742, "742 vértices");
+            Check(t.TriangleCount == 1328, "1328 triángulos (Euler), hay " + t.TriangleCount);
+            int bad = 0;
+            for (int i = 0; i < t.VertexCount; i++)
+                if (!t.TryGetZ(t.X[i], t.Y[i], out double z) || Math.Abs(z - t.Z[i]) > 1e-6) bad++;
+            Check(bad == 0, "cota en vértices, errores=" + bad);
+            // Área de triángulos = área del casco aproximadamente y sin solapes: suma de áreas
+            double area = 0;
+            for (int k = 0; k < t.T.Length; k += 3)
+            {
+                int a = t.T[k], b = t.T[k + 1], c = t.T[k + 2];
+                double cr = (t.X[b] - t.X[a]) * (t.Y[c] - t.Y[a]) - (t.Y[b] - t.Y[a]) * (t.X[c] - t.X[a]);
+                Check(cr >= 0, "orientación antihoraria");
+                area += cr / 2;
+            }
+            Console.WriteLine("       área triangulada = {0:F1} m²", area);
+        }
+
+        static void TestMde()
+        {
+            string mde = Ex(@"Ejemplo03\Resultados\topograficoInicial.MDE");
+            if (!File.Exists(mde)) { Console.WriteLine("       (no hay MDE)"); return; }
+            var g = GridDem.ReadMde(mde);
+            var t = SupFile.Read(Ex(@"Ejemplo03\topograficoInicial.SUP"));
+            Console.WriteLine("       " + g.Describe().Replace("\n", "\n       "));
+            var rnd = new Random(1);
+            double sum = 0; int n = 0;
+            for (int i = 0; i < 2000; i++)
+            {
+                double x = t.Bounds.MinX + rnd.NextDouble() * t.Bounds.Width;
+                double y = t.Bounds.MinY + rnd.NextDouble() * t.Bounds.Height;
+                if (t.TryGetZ(x, y, out double zt) && g.TryGetZ(x, y, out double zg)) { sum += Math.Abs(zt - zg); n++; }
+            }
+            double mean = sum / Math.Max(1, n);
+            Console.WriteLine("       diferencia media |SUP-MDE| = {0:F3} m en {1} puntos", mean, n);
+            Check(n > 500 && mean < 0.25, "MDE coincide con la SUP");
+        }
+
+        static List<PointRecord> _demo;
+
+        static void TestPoints()
+        {
+            var lines = PointFile.ReadLines(Ex(@"Ejemplo01\Demo1.pun"));
+            var f = PointFile.Guess(lines);
+            Console.WriteLine("       formato detectado: {0} sep={1} saltar={2}", f.FieldsString, f.Separator, f.SkipLines);
+            Check(f.FieldsString.StartsWith("NXYZ"), "NXYZ");
+            var errors = new List<string>();
+            _demo = PointFile.Parse(lines, f, errors);
+            Console.WriteLine("       {0} puntos, {1} errores; ejemplo: {2} {3} {4} {5} '{6}'", _demo.Count, errors.Count,
+                _demo[15].Name, _demo[15].X, _demo[15].Y, _demo[15].Z, _demo[15].Code);
+            Check(errors.Count == 0, "sin errores");
+            Check(_demo.Any(p => p.Code == "ALB I"), "código con espacio");
+
+            // Exportar CSV con ; y coma decimal, y releer
+            var ef = new PointFormat
+            {
+                Fields = PointFormat.ParseFields("NXYZC"),
+                Separator = FieldSeparator.PuntoYComa, DecimalComma = true, WriteHeader = true, DecimalsXY = 3, DecimalsZ = 3
+            };
+            string csv = Path.Combine(_out, "demo1.csv");
+            PointFile.Write(csv, _demo, ef);
+            var back = PointFile.Read(csv, new PointFormat { Fields = ef.Fields, Separator = ef.Separator, DecimalComma = true, SkipLines = 1 }, errors);
+            Check(back.Count == _demo.Count && Math.Abs(back[10].X - _demo[10].X) < 1e-6 && back[15].Code == _demo[15].Code, "ida y vuelta CSV");
+            var g2 = PointFile.Guess(PointFile.ReadLines(csv));
+            Console.WriteLine("       CSV detectado: {0} sep={1} coma={2} saltar={3}", g2.FieldsString, g2.Separator, g2.DecimalComma, g2.SkipLines);
+            Check(g2.Separator == FieldSeparator.PuntoYComa && g2.DecimalComma && g2.SkipLines == 1, "detección CSV");
+        }
+
+        static Tin _tin;
+
+        static void TestDelaunay()
+        {
+            var pts = _demo.Select(p => new XYZ(p.X, p.Y, p.Z)).ToList();
+            _tin = TinBuilder.Build(pts, new TinBuildOptions(), out int dup);
+            int n = _tin.VertexCount, h = _tin.BoundaryEdges().Count;
+            Console.WriteLine("       {0} vértices, {1} triángulos, casco {2}, duplicados {3}", n, _tin.TriangleCount, h, dup);
+            Check(_tin.TriangleCount == 2 * n - 2 - h, "Euler: T = 2n-2-h");
+            // Propiedad de Delaunay: ningún vértice dentro del círculo circunscrito (muestreo)
+            int viol = 0;
+            for (int k = 0; k < _tin.T.Length; k += 3)
+            {
+                int a = _tin.T[k], b = _tin.T[k + 1], c = _tin.T[k + 2];
+                for (int v = 0; v < n; v++)
+                {
+                    if (v == a || v == b || v == c) continue;
+                    if (InCircle(_tin, a, b, c, v) > 1e-6) viol++;
+                }
+            }
+            Check(viol == 0, "Delaunay, violaciones=" + viol);
+
+            // Rendimiento con 200.000 puntos
+            var rnd = new Random(2);
+            var big = new List<XYZ>();
+            for (int i = 0; i < 200000; i++) big.Add(new XYZ(569000 + rnd.NextDouble() * 1000, 4123000 + rnd.NextDouble() * 1000, rnd.NextDouble() * 100));
+            var sw = Stopwatch.StartNew();
+            var bt = TinBuilder.Build(big, new TinBuildOptions(), out _);
+            Console.WriteLine("       200.000 puntos triangulados en {0} ms ({1} triángulos)", sw.ElapsedMilliseconds, bt.TriangleCount);
+            sw.Restart();
+            int ok = 0;
+            for (int i = 0; i < 100000; i++) if (bt.TryGetZ(569000 + rnd.NextDouble() * 1000, 4123000 + rnd.NextDouble() * 1000, out _)) ok++;
+            Console.WriteLine("       100.000 consultas de cota en {0} ms ({1} dentro)", sw.ElapsedMilliseconds, ok);
+        }
+
+        static double InCircle(Tin t, int a, int b, int c, int p)
+        {
+            double ax = t.X[a] - t.X[p], ay = t.Y[a] - t.Y[p];
+            double bx = t.X[b] - t.X[p], by = t.Y[b] - t.Y[p];
+            double cx = t.X[c] - t.X[p], cy = t.Y[c] - t.Y[p];
+            return (ax * ax + ay * ay) * (bx * cy - cx * by) - (bx * bx + by * by) * (ax * cy - cx * ay) + (cx * cx + cy * cy) * (ax * by - bx * ay);
+        }
+
+        static void TestContours()
+        {
+            var t = SupFile.Read(Ex(@"Ejemplo04\topografico.SUP"));
+            int total = 0, closed = 0;
+            for (double z = Math.Ceiling(t.MinZ); z <= t.MaxZ; z += 1)
+            {
+                var cs = t.Contour(z);
+                foreach (var c in cs)
+                {
+                    total++;
+                    if (Math.Abs(c[0].X - c[c.Count - 1].X) < 1e-9 && Math.Abs(c[0].Y - c[c.Count - 1].Y) < 1e-9) closed++;
+                    // Comprobar que los puntos de la curva están a su cota en la superficie
+                    var m = c[c.Count / 2];
+                    if (t.TryGetZ(m.X, m.Y, out double zz)) Check(Math.Abs(zz - z) < 1e-6, "punto de curva a su cota");
+                }
+            }
+            Console.WriteLine("       {0} curvas (cerradas {1}) cada 1 m entre {2:F1} y {3:F1}", total, closed, t.MinZ, t.MaxZ);
+            Check(total > 20, "hay curvas");
+            var gc = GridDem.ReadMde(Ex(@"Ejemplo03\Resultados\topograficoInicial.MDE")).Contour(370);
+            Console.WriteLine("       malla MDE: {0} curvas a cota 370", gc.Count);
+        }
+
+        static void TestLandXml()
+        {
+            var t = SupFile.Read(Ex(@"Ejemplo04\topografico.SUP"));
+            string f = Path.Combine(_out, "topografico.xml");
+            LandXml.Write(f, t, "topografico");
+            var r = LandXml.Read(f);
+            Check(r.VertexCount == t.VertexCount && r.TriangleCount == t.TriangleCount, "mismo tamaño");
+            var rnd = new Random(3);
+            for (int i = 0; i < 500; i++)
+            {
+                double x = t.Bounds.MinX + rnd.NextDouble() * t.Bounds.Width, y = t.Bounds.MinY + rnd.NextDouble() * t.Bounds.Height;
+                bool a = t.TryGetZ(x, y, out double z1), b = r.TryGetZ(x, y, out double z2);
+                Check(a == b && (!a || Math.Abs(z1 - z2) < 1e-4), "misma cota");
+            }
+        }
+
+        static void TestProfile()
+        {
+            var t = SupFile.Read(Ex(@"Ejemplo04\topografico.SUP"));
+            var b = t.Bounds;
+            var al = new Alignment(new[]
+            {
+                new XYZ(b.MinX + b.Width * 0.1, b.MinY + b.Height * 0.2, 0),
+                new XYZ(b.MinX + b.Width * 0.5, b.MinY + b.Height * 0.6, 0),
+                new XYZ(b.MinX + b.Width * 0.9, b.MinY + b.Height * 0.5, 0),
+            });
+            var prof = al.Sample(t, 10, true);
+            Console.WriteLine("       eje {0:F1} m, {1} muestras (con quiebros)", al.Length, prof.Count);
+            Check(prof.Count > al.Length / 10, "muestras suficientes");
+            for (int i = 1; i < prof.Count; i++) Check(prof[i].Dist > prof[i - 1].Dist, "distancias crecientes");
+            // Entre dos quiebros consecutivos la superficie es lineal: el punto medio debe coincidir
+            for (int i = 1; i < prof.Count; i++)
+            {
+                var p = prof[i - 1]; var q = prof[i];
+                if (double.IsNaN(p.Z) || double.IsNaN(q.Z)) continue;
+                t.TryGetZ((p.X + q.X) / 2, (p.Y + q.Y) / 2, out double zm);
+                Check(Math.Abs(zm - (p.Z + q.Z) / 2) < 1e-6, "linealidad entre quiebros");
+            }
+            var st = al.Stations(20, true, true);
+            var secs = st.Select(s => al.Section(s, 15, 15, new ISurface[] { t }, 5, true)).ToList();
+            Console.WriteLine("       {0} transversales; primera con {1} muestras", secs.Count, secs[0].Terrains[0].Count);
+            Check(secs.All(s => s.Terrains[0].Any(p => Math.Abs(p.Dist) < 1e-6)), "muestra en el eje");
+            ProfileExport.WriteLongitudinalCsv(Path.Combine(_out, "perfil.csv"), 0, new[] { "T" }, new[] { prof });
+            ProfileExport.WriteSectionsCsv(Path.Combine(_out, "transversales.csv"), 0, new[] { "T" }, secs);
+        }
+
+        static void TestAsc()
+        {
+            var g = GridDem.ReadMde(Ex(@"Ejemplo03\Resultados\topograficoInicial.MDE"));
+            string f = Path.Combine(_out, "malla.asc");
+            using (var w = new StreamWriter(f))
+            {
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+                w.WriteLine("ncols {0}\nnrows {1}", g.Cols, g.Rows);
+                w.WriteLine("xllcorner " + g.X0.ToString("R", ci));
+                w.WriteLine("yllcorner " + (g.Y0 - g.Rows * g.Dy).ToString("R", ci));
+                w.WriteLine("cellsize " + g.Dx.ToString("R", ci));
+                w.WriteLine("NODATA_value -9999");
+                for (int r = 0; r < g.Rows; r++)
+                    w.WriteLine(string.Join(" ", Enumerable.Range(0, g.Cols).Select(c => float.IsNaN(g.Get(c, r)) ? "-9999" : g.Get(c, r).ToString("R", ci))));
+            }
+            var a = GridDem.ReadAsc(f);
+            Check(a.Cols == g.Cols && a.Rows == g.Rows && Math.Abs(a.X0 - g.X0) < 1e-6 && Math.Abs(a.Y0 - g.Y0) < 1e-6, "cabecera");
+            Check(a.ValidCount == g.ValidCount, "celdas con dato");
+            g.TryGetZ(335200, 4084600, out double z1); a.TryGetZ(335200, 4084600, out double z2);
+            Check(Math.Abs(z1 - z2) < 1e-4 || (double.IsNaN(z1) && double.IsNaN(z2)), "misma cota");
+        }
+
+        static void TestGeoTiff()
+        {
+            // Par GeoTIFF / ASC con los mismos datos (variables de entorno ITCP_TIF e ITCP_ASC)
+            string tif = Environment.GetEnvironmentVariable("ITCP_TIF") ?? Path.Combine(_out, "test.tif");
+            string asc = Environment.GetEnvironmentVariable("ITCP_ASC") ?? Path.Combine(_out, "malla.asc");
+            if (!File.Exists(tif)) { Console.WriteLine("       (sin GeoTIFF de prueba; se omite)"); return; }
+            var sw = Stopwatch.StartNew();
+            var g = GeoTiff.ReadDem(tif);
+            Console.WriteLine("       GeoTIFF leído en {0} ms", sw.ElapsedMilliseconds);
+            Console.WriteLine("       " + g.Describe().Replace("\n", "\n       "));
+            if (!File.Exists(asc)) return;
+            var a = GridDem.ReadAsc(asc);
+            Console.WriteLine("       " + a.Describe().Replace("\n", "\n       "));
+            Check(g.Cols == a.Cols && g.Rows == a.Rows, "dimensiones");
+            Check(Math.Abs(g.X0 - a.X0) < 1e-6 && Math.Abs(g.Y0 - a.Y0) < 1e-6, "origen");
+            Check(g.ValidCount == a.ValidCount, "sin dato");
+            var rnd = new Random(4);
+            for (int i = 0; i < 300; i++)
+            {
+                double x = a.Bounds.MinX + rnd.NextDouble() * a.Bounds.Width, y = a.Bounds.MinY + rnd.NextDouble() * a.Bounds.Height;
+                bool p = a.TryGetZ(x, y, out double z1), q = g.TryGetZ(x, y, out double z2);
+                Check(p == q && (!p || Math.Abs(z1 - z2) < 1e-3), "misma cota");
+            }
+        }
+
+        static void TestTransform()
+        {
+            var src = new List<XYZ> { new XYZ(0, 0, 0), new XYZ(100, 0, 0), new XYZ(0, 50, 0), new XYZ(80, 70, 0) };
+            double ang = 0.3, s = 2.5, tx = 569000, ty = 4123000;
+            var dst = src.Select(p => new XYZ(s * (Math.Cos(ang) * p.X - Math.Sin(ang) * p.Y) + tx, s * (Math.Sin(ang) * p.X + Math.Cos(ang) * p.Y) + ty, 0)).ToList();
+            var h = Transform2D.Fit(src, dst, TransformType.Helmert);
+            Check(h.Rms < 1e-6 && Math.Abs(h.ScaleX - s) < 1e-9 && Math.Abs(h.RotationDeg - ang * 180 / Math.PI) < 1e-9, "Helmert exacto");
+            var aff = Transform2D.Fit(src, dst, TransformType.Afin);
+            Check(aff.Rms < 1e-6, "afín exacto");
+        }
+
+        /// <summary>Bancos de cantera: plataformas de 20 m llanas y taludes de 10 m al 100 %.</summary>
+        static GridDem Terraces()
+        {
+            int n = 300; double cell = 0.5; // 150 x 150 m
+            var data = new float[n * n];
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    double x = (c + 0.5) * cell;
+                    double k = Math.Floor(x / 30), t = x - k * 30; // 20 m llano + 10 m talud
+                    double z = 500 + k * 10 + (t > 20 ? (t - 20) : 0);
+                    data[r * n + c] = (float)z;
+                }
+            return new GridDem(n, n, 0, n * cell, cell, cell, data) { Name = "bancos" };
+        }
+
+        static void TestFlatSynthetic()
+        {
+            var g = Terraces();
+            var o = new FlatSpotOptions { MaxSlopePercent = 3, Spacing = 25 };
+            var spots = SpotPlanner.Find(g, null, o);
+            Console.WriteLine("       {0} cotas", spots.Count);
+            Check(spots.Count >= 10, "hay cotas");
+            foreach (var s in spots)
+            {
+                double t = s.X - Math.Floor(s.X / 30) * 30;
+                Check(t < 20 - 1 && t > 1, "cota en plataforma (x=" + s.X + ")");
+                Check(s.Slope <= 3, "pendiente del entorno");
+            }
+            for (int i = 0; i < spots.Count; i++)
+                for (int j = i + 1; j < spots.Count; j++)
+                    Check(Math.Sqrt(Math.Pow(spots[i].X - spots[j].X, 2) + Math.Pow(spots[i].Y - spots[j].Y, 2)) >= 25 - 1e-9, "separación");
+            // Cada plataforma (5 completas) tiene cotas
+            var banks = new HashSet<int>(spots.ConvertAll(s => (int)Math.Floor(s.X / 30)));
+            Check(banks.Count == 5, "todas las plataformas: " + banks.Count);
+
+            // Zona: sólo dentro del polígono y respetando una cota existente
+            var zone = new List<XYZ> { new XYZ(0, 0, 0), new XYZ(60, 0, 0), new XYZ(60, 150, 0), new XYZ(0, 150, 0) };
+            var existing = new List<XYZ> { new XYZ(10, 75, 0) };
+            var zs = SpotPlanner.Find(g, zone, o, existing);
+            Check(zs.Count > 0 && zs.TrueForAll(s => s.X < 60), "dentro de la zona");
+            Check(zs.TrueForAll(s => Math.Sqrt(Math.Pow(s.X - 10, 2) + Math.Pow(s.Y - 75, 2)) >= 25), "respeta cotas existentes");
+            Console.WriteLine("       zona: {0} cotas", zs.Count);
+        }
+
+        /// <summary>
+        /// Ladera al 40 % (sube hacia el norte, Y) con una pista de 6 m cortada a media ladera
+        /// entre y=100 y y=106, con rampa longitudinal del 6 % en X.
+        /// </summary>
+        static GridDem Hillside(out double roadY0, out double roadY1)
+        {
+            roadY0 = 100; roadY1 = 106;
+            int n = 400; double cell = 0.5; // 200 x 200 m
+            var data = new float[n * n];
+            var rnd = new Random(11);
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    double x = (c + 0.5) * cell, y = 200 - (r + 0.5) * cell;
+                    double zRoad = 600 + 0.40 * 100 + 0.06 * x;          // rasante de la pista
+                    double zHill = 600 + 0.40 * y + 0.06 * x;            // ladera (misma rampa para que encaje)
+                    double z = (y >= 100 && y <= 106) ? zRoad : (y > 106 ? zHill - 0.40 * 6 : zHill);
+                    data[r * n + c] = (float)(z + (rnd.NextDouble() - 0.5) * 0.06); // rugosidad ±3 cm
+                }
+            return new GridDem(n, n, 0, n * cell, cell, cell, data) { Name = "ladera" };
+        }
+
+        static void TestRoads()
+        {
+            var g = Hillside(out double y0, out double y1);
+            var o = new FlatSpotOptions { MaxSlopePercent = 5, Spacing = 30, IncludeRoads = true, RoadWidth = 4, RoadMaxSlopePercent = 12 };
+            var spots = SpotPlanner.Find(g, null, o);
+            int onRoad = spots.FindAll(s => s.OnRoad).Count;
+            Console.WriteLine("       ladera con pista: {0} cotas ({1} en pista)", spots.Count, onRoad);
+            Check(onRoad >= 4, "cotas en la pista");
+            foreach (var s in spots) Check(s.Y > y0 - 0.5 && s.Y < y1 + 0.5, "cota fuera de la pista en y=" + s.Y.ToString("F1"));
+            // Sin detección de pistas no debe haber ninguna (la ladera no es llana)
+            o.IncludeRoads = false;
+            Check(SpotPlanner.Find(g, null, o).Count == 0, "sin pistas no hay cotas en ladera");
+
+            // A lo largo de un eje de 150 m cada 25 m: 7 cotas (0, 25, ... 150)
+            var axis = new List<XYZ> { new XYZ(10, 103, 0), new XYZ(160, 103, 0) };
+            var along = SpotPlanner.AlongLines(g, new[] { axis }, 25, 10);
+            Check(along.Count == 7, "cotas a lo largo del eje: " + along.Count);
+            g.TryGetZ(35, 103, out double zr);
+            Check(Math.Abs(along[1].Z - zr) < 1e-6, "cota de la superficie en el eje");
+            var along2 = SpotPlanner.AlongLines(g, new[] { axis }, 25, 10, new List<XYZ> { new XYZ(60, 103, 0) });
+            Check(along2.Count == 6, "respeta existentes: " + along2.Count);
+        }
+
+        static void TestTrackFollowStraight()
+        {
+            var g = Hillside(out double y0, out double y1); // pista entre y=100 e y=106
+            var ta = new TrackAnalyzer(g, new TrackOptions());
+            // Puntos marcados descentrados (a 1 m del borde inferior)
+            var path = ta.FollowPath(new XYZ(20, 101, 0), new XYZ(180, 101.5, 0));
+            int off = path.Count(p => p.Y < y0 - 0.5 || p.Y > y1 + 0.5);
+            Console.WriteLine("       camino: {0} puntos, {1} fuera de la pista", path.Count, off);
+            Check(off == 0, "camino sobre la pista");
+            var e = ta.Edges(path, true);
+            double axisY = e.Axis.Skip(10).Take(e.Axis.Count - 20).Average(p => p.Y);
+            double leftY = e.Left.Skip(10).Take(e.Left.Count - 20).Average(p => p.Y);
+            double rightY = e.Right.Skip(10).Take(e.Right.Count - 20).Average(p => p.Y);
+            Console.WriteLine("       eje y={0:F2} borde izq y={1:F2} der y={2:F2} ancho medio {3:F2} m, detectado {4:P0}", axisY, leftY, rightY, e.MeanWidth, e.Detected);
+            Check(Math.Abs(axisY - 103) < 0.6, "eje recentrado");
+            Check(Math.Abs(leftY - 106) < 0.6 && Math.Abs(rightY - 100) < 0.6, "bordes a ambos lados");
+            Check(e.Detected > 0.9, "bordes encontrados en el terreno");
+            Check(e.Left.All(p => !double.IsNaN(p.Z)), "bordes con cota");
+        }
+
+        /// <summary>Cono al 40 % con una pista anular de 6 m (r entre 50 y 56) a cota constante.</summary>
+        static GridDem Cone()
+        {
+            int n = 300; double cell = 0.5; // 150 x 150 m, centro en (75,75)... pista r 50..56 cabe parcialmente
+            var data = new float[n * n];
+            for (int rr = 0; rr < n; rr++)
+                for (int c = 0; c < n; c++)
+                {
+                    double x = (c + 0.5) * cell, y = n * cell - (rr + 0.5) * cell;
+                    double r = Math.Sqrt(x * x + y * y); // centro en la esquina (0,0): cuarto de cono
+                    double z = r < 50 ? 600 + 0.4 * r : (r <= 56 ? 620 : 620 + 0.4 * (r - 56));
+                    data[rr * n + c] = (float)z;
+                }
+            return new GridDem(n, n, 0, n * cell, cell, cell, data) { Name = "cono" };
+        }
+
+        static void TestTrackFollowCurve()
+        {
+            var g = Cone();
+            var ta = new TrackAnalyzer(g, new TrackOptions());
+            // De ángulo 10º a 80º sobre r=53: la cuerda atajaría por la ladera (r≈40)
+            Func<double, XYZ> P = a => new XYZ(53 * Math.Cos(a * Math.PI / 180), 53 * Math.Sin(a * Math.PI / 180), 0);
+            var path = ta.FollowPath(P(10), P(80));
+            double rmin = path.Min(p => Math.Sqrt(p.X * p.X + p.Y * p.Y)), rmax = path.Max(p => Math.Sqrt(p.X * p.X + p.Y * p.Y));
+            Console.WriteLine("       camino curvo: {0} puntos, radio {1:F1}..{2:F1} m", path.Count, rmin, rmax);
+            Check(rmin > 49 && rmax < 57, "el camino sigue la curva");
+            var e = ta.Edges(path, true);
+            var mid = e.Axis.Skip(5).Take(e.Axis.Count - 10).ToList();
+            double rAxis = mid.Average(p => Math.Sqrt(p.X * p.X + p.Y * p.Y));
+            Console.WriteLine("       eje r={0:F2}, ancho medio {1:F2} m, detectado {2:P0}", rAxis, e.MeanWidth, e.Detected);
+            Check(Math.Abs(rAxis - 53) < 0.8 && Math.Abs(e.MeanWidth - 6) < 1.2, "eje y ancho en la curva");
+        }
+
+        static void TestTrackColor()
+        {
+            // Terreno llano; vial gris de 8 m (y 46..54) sobre suelo pardo
+            int n = 200; double cell = 0.5;
+            var flat = new float[n * n];
+            for (int k = 0; k < flat.Length; k++) flat[k] = 500f;
+            var g = new GridDem(n, n, 0, n * cell, cell, cell, flat);
+            int W = 1000, H = 1000; double px = 0.1; // imagen de 100 x 100 m a 10 cm
+            var bgra = new byte[W * H * 4];
+            for (int r = 0; r < H; r++)
+                for (int c = 0; c < W; c++)
+                {
+                    double y = 100 - (r + 0.5) * px;
+                    bool road = y >= 46 && y <= 54;
+                    int o = (r * W + c) * 4;
+                    bgra[o] = (byte)(road ? 100 : 90); bgra[o + 1] = (byte)(road ? 100 : 140); bgra[o + 2] = (byte)(road ? 100 : 180); bgra[o + 3] = 255;
+                }
+            var img = new RgbRaster(W, H, bgra, new WorldFile { A = px, E = -px, C = px / 2, F = 100 - px / 2 });
+            var axis = new List<XYZ> { new XYZ(10, 49, 0), new XYZ(90, 49, 0) }; // descentrado
+            var e = new TrackAnalyzer(g, new TrackOptions(), img).Edges(axis, true);
+            double leftY = e.Left.Average(p => p.Y), rightY = e.Right.Average(p => p.Y);
+            Console.WriteLine("       con ortofoto: izq y={0:F2} der y={1:F2} ancho {2:F2} m", leftY, rightY, e.MeanWidth);
+            Check(Math.Abs(leftY - 54) < 0.6 && Math.Abs(rightY - 46) < 0.6, "bordes por color");
+            var e2 = new TrackAnalyzer(g, new TrackOptions()).Edges(axis, true);
+            Console.WriteLine("       sin ortofoto: ancho {0:F2} m (supuesto), detectado {1:P0}", e2.MeanWidth, e2.Detected);
+            Check(e2.Detected < 0.1 && Math.Abs(e2.MeanWidth - 6) < 0.01, "sin imagen: ancho por defecto");
+        }
+
+        static void TestTrackDetect()
+        {
+            var g = Hillside(out double y0, out double y1);
+            var tracks = new TrackAnalyzer(g, new TrackOptions()).Detect(null);
+            Console.WriteLine("       {0} pistas: {1}", tracks.Count, string.Join("; ", tracks.Select(t => string.Format("{0:F0} m, ancho {1:F1}", RasterOps.Length(t.Axis), t.MeanWidth))));
+            Check(tracks.Count >= 1, "pista detectada");
+            var best = tracks.OrderByDescending(t => RasterOps.Length(t.Axis)).First();
+            Check(RasterOps.Length(best.Axis) > 100, "longitud");
+            Check(best.Axis.All(p => p.Y > y0 - 1 && p.Y < y1 + 1), "eje sobre la pista");
+            Check(Math.Abs(best.MeanWidth - 6) < 1, "ancho");
+        }
+
+        static bool SelfIntersects(IList<XYZ> p)
+        {
+            for (int i = 0; i < p.Count - 1; i++)
+                for (int j = i + 2; j < p.Count - 1; j++)
+                {
+                    double rx = p[i + 1].X - p[i].X, ry = p[i + 1].Y - p[i].Y, sx = p[j + 1].X - p[j].X, sy = p[j + 1].Y - p[j].Y;
+                    double den = rx * sy - ry * sx;
+                    if (Math.Abs(den) < 1e-12) continue;
+                    double qx = p[j].X - p[i].X, qy = p[j].Y - p[i].Y;
+                    double t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den;
+                    if (t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6) return true;
+                }
+            return false;
+        }
+
+        static GridDem FlatDem(double size)
+        {
+            int n = (int)(size / 0.5);
+            var d = new float[n * n];
+            for (int k = 0; k < d.Length; k++) d[k] = 500f;
+            return new GridDem(n, n, -size / 2, size / 2, 0.5, 0.5, d);
+        }
+
+        static void TestHairpin()
+        {
+            // Recta, semicircunferencia de radio 5 (giro a la izquierda) y vuelta
+            var axis = new List<XYZ>();
+            for (double x = 0; x <= 60; x += 1) axis.Add(new XYZ(x, 0, 0));
+            for (double a = -90; a <= 90; a += 5) axis.Add(new XYZ(60 + 5 * Math.Cos(a * Math.PI / 180), 5 + 5 * Math.Sin(a * Math.PI / 180), 0));
+            for (double x = 60; x >= 0; x -= 1) axis.Add(new XYZ(x, 10, 0));
+            var g = FlatDem(200);
+            var e = new TrackAnalyzer(g, new TrackOptions { DefaultWidth = 6 }).Edges(axis, false);
+            Console.WriteLine("       izq {0} vértices, der {1}; ancho medio {2:F1} m", e.Left.Count, e.Right.Count, e.MeanWidth);
+            Check(!SelfIntersects(e.Left) && !SelfIntersects(e.Right), "bordes sin bucles");
+            // Sobreancho: en la curva el borde exterior (derecho) se aleja más de 3 m del eje
+            double outer = e.Right.Max(p => p.X);
+            Check(outer > 65 + 3 - 0.01, "borde exterior en la curva con sobreancho: x=" + outer.ToString("F2"));
+            var e2 = new TrackAnalyzer(g, new TrackOptions { DefaultWidth = 6, CurveWidening = false }).Edges(axis, false);
+            Check(e.MeanWidth > e2.MeanWidth, "el sobreancho aumenta el ancho medio");
+        }
+
+        static void TestRetrace()
+        {
+            var axis = new List<XYZ>();
+            for (double x = 0; x <= 100; x += 1) axis.Add(new XYZ(x, 0, 0));
+            for (double x = 99; x >= 40; x -= 1) axis.Add(new XYZ(x, 0.6, 0)); // vuelve por la misma pista
+            var parts = PolylineTools.SplitCovered(axis, 3, null, 5, out double removed);
+            Console.WriteLine("       {0} trozo(s), {1:F0} m eliminados", parts.Count, removed);
+            Check(parts.Count == 1 && Math.Abs(RasterOps.Length(parts[0]) - 100) < 6 && removed > 50, "una sola pista");
+            // Dentro de un vial existente
+            var poly = new List<XYZ> { new XYZ(20, -4, 0), new XYZ(80, -4, 0), new XYZ(80, 4, 0), new XYZ(20, 4, 0) };
+            var straight = axis.Take(101).ToList();
+            var p2 = PolylineTools.SplitCovered(straight, 3, new List<IList<XYZ>> { poly }, 5, out double rem2);
+            Check(p2.Count == 2, "se omite el tramo ya dibujado: " + p2.Count);
+            // Una herradura NO es una vuelta atrás
+            var hp = new List<XYZ>();
+            for (double x = 0; x <= 60; x += 1) hp.Add(new XYZ(x, 0, 0));
+            for (double a = -90; a <= 90; a += 5) hp.Add(new XYZ(60 + 6 * Math.Cos(a * Math.PI / 180), 6 + 6 * Math.Sin(a * Math.PI / 180), 0));
+            for (double x = 60; x >= 0; x -= 1) hp.Add(new XYZ(x, 12, 0));
+            var p3 = PolylineTools.SplitCovered(hp, 3, null, 5, out double rem3);
+            Check(p3.Count == 1 && rem3 < 1, "herradura completa");
+        }
+
+        static void TestContourProfiles(string examples)
+        {
+            // 1) Plano inclinado: curvas cada metro -> perfil prácticamente exacto
+            int n = 300;
+            var d = new float[n * n];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++) d[j * n + i] = (float)(500 + 0.1 * (i + 0.5) + 0.05 * (n - j - 0.5));
+            var plane = new GridDem(n, n, 0.5, n - 0.5, 1, 1, d);
+            var curves = new List<IList<XYZ>>();
+            for (double lv = Math.Ceiling(plane.MinZ); lv <= plane.MaxZ; lv += 1) curves.AddRange(plane.Contour(lv).Cast<IList<XYZ>>());
+            var cs = new ContourSurface(curves);
+            var al = new Alignment(new List<XYZ> { new XYZ(30, 40, 0), new XYZ(260, 230, 0) });
+            var pc = al.Sample(cs, 5, true);
+            var pt = al.Sample(plane, 5, false);
+            double worstPlane = pc.Where(p => !double.IsNaN(p.Z)).Max(p => { plane.TryGetZ(p.X, p.Y, out double z); return Math.Abs(z - p.Z); });
+            Console.WriteLine("       plano: {0} curvas, {1} puntos de perfil (con cruces), error máx. {2:F3} m", cs.CurveCount, pc.Count, worstPlane);
+            Check(worstPlane < 0.06, "plano reproducido desde las curvas");
+            Check(pc.Count > pt.Count + 20, "el perfil incluye los cruces con las curvas");
+
+            // 2) Terreno real de ejemplo: curvas cada metro del TIN y perfil comparado con el del TIN
+            var sup = Directory.GetFiles(examples, "*.sup", SearchOption.AllDirectories).Select(f => SurfaceIO.Load(f)).OrderByDescending(s => s.MaxZ - s.MinZ).First();
+            var real = new List<IList<XYZ>>();
+            for (double lv = Math.Ceiling(sup.MinZ); lv <= sup.MaxZ; lv += 1) real.AddRange(sup.Contour(lv).Cast<IList<XYZ>>());
+            var rcs = new ContourSurface(real);
+            var b = sup.Bounds;
+            var axis = new Alignment(new List<XYZ> { new XYZ(b.MinX + b.Width * 0.2, b.MinY + b.Height * 0.3, 0), new XYZ(b.MinX + b.Width * 0.8, b.MinY + b.Height * 0.7, 0) });
+            var prof = axis.Sample(rcs, 2, true);
+            var errs = new List<double>();
+            int atCurves = 0, exact = 0;
+            foreach (var p in prof)
+            {
+                if (double.IsNaN(p.Z) || !sup.TryGetZ(p.X, p.Y, out double zt)) continue;
+                errs.Add(Math.Abs(zt - p.Z));
+                // En los cruces la cota es la de la curva (entera)
+                if (Math.Abs(p.Z - Math.Round(p.Z)) < 1e-6) { atCurves++; if (Math.Abs(zt - p.Z) < 0.05) exact++; }
+            }
+            errs.Sort();
+            Console.WriteLine("       {0}: {1} curvas; perfil de {2:F0} m con {3} puntos ({4} en cruces); error medio {5:F2} m, p95 {6:F2} m",
+                sup.Name, rcs.CurveCount, axis.Length, prof.Count, atCurves, errs.Average(), errs[(int)(errs.Count * 0.95)]);
+            Check(errs.Average() < 0.25 && errs[(int)(errs.Count * 0.95)] < 0.6, "perfil desde curvas parecido al del REF (curvas cada 1 m)");
+            Check(atCurves > 10 && exact >= atCurves * 0.9, "en los cruces la cota es la de la curva");
+            // Fuera de las curvas no hay dato
+            Check(!rcs.TryGetZ(b.MaxX + 1000, b.MaxY + 1000, out _), "sin dato lejos de las curvas");
+        }
+
+        static void TestCrossingsAndRoadAxes()
+        {
+            // 40 curvas horizontales onduladas (y = 10 k + 2 sen x/15) y un recorrido vertical: un cruce por curva
+            var curves = new List<IList<XYZ>>();
+            for (int k = 0; k < 40; k++)
+            {
+                var c = new List<XYZ>();
+                for (double x = 0; x <= 500; x += 1.3) c.Add(new XYZ(x, 10 * k + 2 * Math.Sin(x / 15), 100 + k));
+                curves.Add(c);
+            }
+            var idx = new CrossingIndex(curves);
+            var path = new List<XYZ> { new XYZ(123.4, -5, 0), new XYZ(126, 200, 0), new XYZ(120, 420, 0) };
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            List<Crossing> xs = null;
+            for (int rep = 0; rep < 200; rep++) xs = idx.Cross(path);
+            Console.WriteLine("       {0} cruces; 200 consultas en {1} ms", xs.Count, sw.ElapsedMilliseconds);
+            Check(xs.Count == 40 && xs.Select(x => x.Curve).Distinct().Count() == 40, "un cruce por curva");
+            Check(xs.Zip(xs.Skip(1), (a, b) => b.AlongPath >= a.AlongPath).All(v => v), "ordenados a lo largo del recorrido");
+            var x5 = xs.First(x => x.Curve == 5);
+            Check(Math.Abs(x5.AlongCurve - curves[5].Take(96).Zip(curves[5].Skip(1), (a, b) => Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y))).Sum()) < 2, "distancia a lo largo de la curva");
+
+            // Camino en S de 6 m de ancho dibujado como dos bordes sueltos (uno en dos trozos): el eje va por el medio
+            var axis = new List<XYZ>();
+            for (double t = 0; t <= 300; t += 2) axis.Add(new XYZ(t, 40 * Math.Sin(t / 60), 0));
+            List<XYZ> Offset(double d)
+            {
+                var res = new List<XYZ>();
+                for (int i = 0; i < axis.Count; i++)
+                {
+                    var a = axis[Math.Max(0, i - 1)]; var b = axis[Math.Min(axis.Count - 1, i + 1)];
+                    double dx = b.X - a.X, dy = b.Y - a.Y, l = Math.Sqrt(dx * dx + dy * dy);
+                    res.Add(new XYZ(axis[i].X - dy / l * d, axis[i].Y + dx / l * d, 0));
+                }
+                return res;
+            }
+            var left = Offset(3); var right = Offset(-3);
+            var edges = new List<IList<XYZ>> { left.Take(80).ToList(), left.Skip(79).ToList(), right };
+            var axes = RoadAxes.FromEdges(edges);
+            double len = axes.Sum(a => RasterOps.Length(a));
+            double worst = axes.SelectMany(a => a).Max(p => axis.Zip(axis.Skip(1), (a, b) => RasterOps.SegDist(p, a, b)).Min());
+            Console.WriteLine("       ejes: {0} tramos, {1:F0} m de {2:F0} m; desvío máx. {3:F2} m", axes.Count, len, RasterOps.Length(axis), worst);
+            Check(len > 0.85 * RasterOps.Length(axis) && len < 1.15 * RasterOps.Length(axis), "un solo eje, sin duplicar desde el otro borde");
+            Check(worst < 0.5, "eje en medio de los bordes");
+        }
+
+        static void TestPavedAndSnap()
+        {
+            // Color: asfalto gris oscuro, hormigón gris medio, tierra/polvo de mármol claro, camino ocre
+            Check(TrackAnalyzer.IsPaved(70, 0.05) && TrackAnalyzer.IsPaved(120, 0.08), "asfalto y hormigón");
+            Check(!TrackAnalyzer.IsPaved(200, 0.05) && !TrackAnalyzer.IsPaved(110, 0.35), "tierra clara y ocre");
+            // Plataforma de 6 m sobre una ortofoto: gris oscuro en la franja y = 47..53, ocre fuera
+            RgbRaster Img(byte r, byte g, byte b)
+            {
+                int w = 400;
+                var px = new byte[w * w * 4];
+                for (int j = 0; j < w; j++)
+                    for (int i = 0; i < w; i++)
+                    {
+                        double y = 100 - (j + 0.5) * 0.25;
+                        int o = (j * w + i) * 4;
+                        bool road = y > 47 && y < 53;
+                        px[o] = road ? b : (byte)60; px[o + 1] = road ? g : (byte)110; px[o + 2] = road ? r : (byte)150; px[o + 3] = 255;
+                    }
+                return new RgbRaster(w, w, px, new WorldFile { A = 0.25, E = -0.25, C = 0.125, F = 99.875 });
+            }
+            var flat = new float[200 * 200];
+            for (int k = 0; k < flat.Length; k++) flat[k] = 100f;
+            var dem = new GridDem(200, 200, 0.25, 99.75, 0.5, 0.5, flat);
+            var axis = new List<XYZ>();
+            for (double x = 10; x <= 90; x += 1) axis.Add(new XYZ(x, 50, 0));
+            var asphalt = new TrackAnalyzer(dem, new TrackOptions { DefaultWidth = 6 }, Img(75, 75, 78));
+            var ea = asphalt.Edges(axis, false);
+            asphalt.ClassifySurface(ea);
+            var dirt = new TrackAnalyzer(dem, new TrackOptions { DefaultWidth = 6 }, Img(215, 205, 190));
+            var ed = dirt.Edges(axis, false);
+            dirt.ClassifySurface(ed);
+            Console.WriteLine("       asfalto: brillo {0:F0} sat {1:F2} -> {2}; tierra: brillo {3:F0} sat {4:F2} -> {5}", ea.Brightness, ea.Saturation, ea.Paved, ed.Brightness, ed.Saturation, ed.Paved);
+            Check(ea.Paved == true && ed.Paved == false, "clasificación del firme");
+            // Unión: un borde que acaba a 2 m de otro se lleva hasta él; a 5 m no
+            var other = new List<IList<XYZ>> { new List<XYZ> { new XYZ(0, 0, 0), new XYZ(0, 100, 0) } };
+            var l1 = new List<XYZ> { new XYZ(2, 50, 0), new XYZ(40, 50, 0) };
+            var l2 = new List<XYZ> { new XYZ(5, 60, 0), new XYZ(40, 60, 0) };
+            int n1 = PolylineTools.SnapEnds(l1, other, 3), n2 = PolylineTools.SnapEnds(l2, other, 3);
+            Check(n1 == 1 && Math.Abs(l1[0].X) < 1e-9 && Math.Abs(l1[0].Y - 50) < 1e-9 && n2 == 0, "unión de extremos");
+        }
+
+        static void TestVegetation()
+        {
+            // Terreno inclinado 100 x 100 m con 5 árboles (copas de 3 m de radio y 6 m de alto),
+            // un prado verde de 20 x 20 m sin altura y un muro gris de 3 m (no es vegetación)
+            var trees = new[] { new XYZ(20, 20, 0), new XYZ(30, 70, 0), new XYZ(70, 30, 0), new XYZ(75, 75, 0), new XYZ(50, 50, 0) };
+            int n = 200; double res = 0.5;
+            var d = new float[n * n];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                {
+                    double x = (i + 0.5) * res, y = 100 - (j + 0.5) * res, z = 300 + 0.05 * x;
+                    foreach (var t in trees)
+                    {
+                        double r = Math.Sqrt((x - t.X) * (x - t.X) + (y - t.Y) * (y - t.Y));
+                        if (r < 3) z += 6 * Math.Cos(r / 3 * Math.PI / 2);
+                    }
+                    if (x > 40 && x < 44 && y > 5 && y < 15) z += 3; // muro
+                    d[j * n + i] = (float)z;
+                }
+            var dsm = new GridDem(n, n, 0.25, 99.75, res, res, d);
+            // Ortofoto 0,25 m: marrón; verde en copas y prado
+            int w = 400;
+            var px = new byte[w * w * 4];
+            for (int j = 0; j < w; j++)
+                for (int i = 0; i < w; i++)
+                {
+                    double x = (i + 0.5) * 0.25, y = 100 - (j + 0.5) * 0.25;
+                    bool green = trees.Any(t => (x - t.X) * (x - t.X) + (y - t.Y) * (y - t.Y) < 9) || (x > 10 && x < 30 && y > 40 && y < 60);
+                    bool grey = x > 40 && x < 44 && y > 5 && y < 15;
+                    int o = (j * w + i) * 4;
+                    if (green) { px[o] = 40; px[o + 1] = 120; px[o + 2] = 50; }
+                    else if (grey) { px[o] = 128; px[o + 1] = 128; px[o + 2] = 128; }
+                    else { px[o] = 70; px[o + 1] = 120; px[o + 2] = 160; }
+                    px[o + 3] = 255;
+                }
+            var ortho = new RgbRaster(w, w, px, new WorldFile { A = 0.25, E = -0.25, C = 0.125, F = 99.875 });
+            var area = new Bounds2 { MinX = 0, MinY = 0, MaxX = 100, MaxY = 100 };
+            var r2 = Vegetation.Detect(dsm, ortho, area, null, new VegetationParams());
+            Console.WriteLine("       umbral verde {0:F3}; {1} árboles: {2}; {3} zonas verdes ({4})", r2.GreenThreshold, r2.Trees.Count,
+                string.Join(" ", r2.Trees.Select(t => string.Format("({0:F0},{1:F0}) h{2:F1} r{3:F1}", t.X, t.Y, t.Height, t.Radius))),
+                r2.Zones.Count, string.Join(", ", r2.Zones.Select(z => string.Format("{0} vért.", z.Count))));
+            Check(r2.Trees.Count == trees.Length, "un árbol por copa");
+            Check(trees.All(t => r2.Trees.Any(q => Math.Abs(q.X - t.X) < 1 && Math.Abs(q.Y - t.Y) < 1)), "en su sitio");
+            Check(r2.Trees.All(t => t.Height > 4.5 && t.Radius > 1 && t.Radius < 3), "altura y copa razonables");
+            // Zona verde del prado (400 m²); las copas sueltas (28 m²) no llegan a 100 m²
+            Check(r2.Zones.Count == 1, "una zona verde (el prado)");
+            var zb = Bounds2.Of(r2.Zones[0]);
+            Check(Math.Abs(zb.MinX - 10) < 1.5 && Math.Abs(zb.MaxX - 30) < 1.5 && Math.Abs(zb.MinY - 40) < 1.5 && Math.Abs(zb.MaxY - 60) < 1.5, "contorno del prado");
+        }
+
+        static void TestOpenData()
+        {
+            // localidad (Almería): núcleo urbano; COBDAR: cantera con caminos
+            var town = new Bounds2 { MinX = 561600, MinY = 4132100, MaxX = 561900, MaxY = 4132400 };
+            var b = OpenData.Buildings(town, 25830);
+            var p = OpenData.Parcels(new Bounds2 { MinX = 561600, MinY = 4132100, MaxX = 561800, MaxY = 4132300 }, 25830);
+            var cobdar = new Bounds2 { MinX = 569000, MinY = 4123200, MaxX = 569900, MaxY = 4124100 };
+            var r = OpenData.Roads(cobdar, 25830);
+            var first = b.FirstOrDefault();
+            Console.WriteLine("       edificios {0}, parcelas {1}, ejes IGN {2}", b.Count, p.Count, r.Count);
+            if (first != null)
+                Console.WriteLine("       ejemplo {0}: {1} anillos, ({2:F1}, {3:F1}); {4}", first.Id, first.Parts.Count, first.Parts[0][0].X, first.Parts[0][0].Y,
+                    string.Join(", ", first.Attributes.Take(6).Select(kv => kv.Key + "=" + kv.Value)));
+            Check(b.Count > 20 && p.Count > 5 && r.Count > 5, "datos descargados");
+            Check(b.All(f => f.Parts[0].All(q => q.X > 500000 && q.X < 700000 && q.Y > 4e6 && q.Y < 4.3e6)), "coordenadas UTM este-norte");
+            Check(r.All(f => !f.Closed && f.Parts.All(l => l.Count >= 2)), "ejes como líneas");
+        }
+
+        static void TestFlowLines()
+        {
+            int n = 400;
+            GridDem Dem(Func<double, double, double> f)
+            {
+                var d = new float[n * n];
+                for (int j = 0; j < n; j++)
+                    for (int i = 0; i < n; i++) d[j * n + i] = (float)f(-200 + i, 200 - j);
+                return new GridDem(n, n, -200, 200, 1, 1, d);
+            }
+            void CheckLines(string name, GridDem g, List<List<XYZ>> lines, double sep)
+            {
+                double worstDot = 1, minGap = double.MaxValue; int down = 0;
+                for (int a = 0; a < lines.Count; a++)
+                {
+                    var l = lines[a];
+                    for (int k = 1; k < l.Count; k++)
+                    {
+                        if (l[k].Z < l[k - 1].Z - 1e-6) down++;
+                        FlowLines.Gradient(g, l[k - 1].X, l[k - 1].Y, 3, out double gx, out double gy, out _);
+                        double dx = l[k].X - l[k - 1].X, dy = l[k].Y - l[k - 1].Y;
+                        double dot = (dx * gx + dy * gy) / Math.Sqrt((dx * dx + dy * dy) * (gx * gx + gy * gy));
+                        worstDot = Math.Min(worstDot, dot);
+                    }
+                    for (int b = a + 1; b < lines.Count; b++)
+                        foreach (var p in l.Where((_, i) => i % 3 == 0))
+                            foreach (var q in lines[b].Where((_, i) => i % 3 == 0))
+                                minGap = Math.Min(minGap, Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y)));
+                }
+                Console.WriteLine("       {0}: {1} líneas, dirección mín. {2:F3}, separación mín. {3:F1} m, tramos bajando {4}", name, lines.Count, worstDot, minGap, down);
+                Check(lines.Count >= 3 && worstDot > 0.98 && down == 0, name + ": siguen la máxima pendiente, del pie a la coronación");
+                Check(minGap >= 0.33 * sep, name + ": separadas (las de relleno pueden acercarse hasta 0,35 de la separación)");
+            }
+            double sep = 40;
+            var plane = Dem((x, y) => 500 + 0.1 * x + 0.03 * y);
+            var area = new Bounds2 { MinX = -180, MinY = -180, MaxX = 180, MaxY = 180 };
+            CheckLines("plano", plane, FlowLines.Trace(plane, area, new FlowLines.Options { Spacing = sep }), sep);
+            var hill = Dem((x, y) => 600 - 0.3 * Math.Sqrt(x * x + y * y));
+            var hl = FlowLines.Trace(hill, area, new FlowLines.Options { Spacing = sep });
+            CheckLines("cerro", hill, hl, sep);
+            // Radiales: la prolongación de cada línea pasa cerca de la cima
+            double worst = hl.Max(l => { var a = l[0]; var b = l[l.Count - 1]; double dx = b.X - a.X, dy = b.Y - a.Y; return Math.Abs(dx * (-a.Y) - dy * (-a.X)) / Math.Sqrt(dx * dx + dy * dy); });
+            Check(worst < 5, "cerro: líneas radiales (desvío " + worst.ToString("F1") + " m)");
+        }
+
+        static void TestTangentArcs()
+        {
+            // Recta, curva de radio 30 m, contracurva de 15 m y otra recta, con ruido de 3 cm
+            var pts = new List<XYZ>();
+            for (double x = 0; x < 40; x += 1) pts.Add(new XYZ(x, 0, 0));
+            for (double a = -90; a < 0; a += 2) pts.Add(new XYZ(40 + 30 * Math.Cos(a * Math.PI / 180), 30 + 30 * Math.Sin(a * Math.PI / 180), 0));
+            for (double a = 180; a > 90; a -= 3) pts.Add(new XYZ(85 + 15 * Math.Cos(a * Math.PI / 180), 30 + 15 * Math.Sin(a * Math.PI / 180), 0));
+            for (double x = 85; x < 120; x += 1) pts.Add(new XYZ(x, 45, 0));
+            var rnd = new Random(5);
+            pts = pts.Select(p => new XYZ(p.X + (rnd.NextDouble() - 0.5) * 0.06, p.Y + (rnd.NextDouble() - 0.5) * 0.06, 0)).ToList();
+            double tol = 0.15;
+            var segs = PolylineTools.FitTangentArcs(pts, tol);
+            Check(segs.All(s => s.Bulge != 0), "ningún tramo recto");
+            // Tangencia: dirección de salida de un arco = dirección de entrada del siguiente
+            double worstJoin = 0;
+            for (int k = 1; k < segs.Count; k++)
+            {
+                var a = PolylineTools.Sample(segs[k - 1], 0.05); var b = PolylineTools.Sample(segs[k], 0.05);
+                double a1 = Math.Atan2(a[a.Count - 1].Y - a[a.Count - 2].Y, a[a.Count - 1].X - a[a.Count - 2].X);
+                double a2 = Math.Atan2(b[1].Y - b[0].Y, b[1].X - b[0].X);
+                double d = Math.Abs(Math.IEEERemainder(a2 - a1, 2 * Math.PI)) * 180 / Math.PI;
+                worstJoin = Math.Max(worstJoin, d);
+                if (d > 1) Console.WriteLine("       union {0}: {1:F2}° ({2:F2},{3:F2}) bulges {4:G3} {5:G3} cuerdas {6:F2} {7:F2}", k, d, segs[k].Start.X, segs[k].Start.Y, segs[k - 1].Bulge, segs[k].Bulge,
+                    Math.Sqrt(Math.Pow(segs[k - 1].End.X - segs[k - 1].Start.X, 2) + Math.Pow(segs[k - 1].End.Y - segs[k - 1].Start.Y, 2)), Math.Sqrt(Math.Pow(segs[k].End.X - segs[k].Start.X, 2) + Math.Pow(segs[k].End.Y - segs[k].Start.Y, 2)));
+            }
+            // Desvío de los datos respecto a los arcos
+            var poly = segs.SelectMany(s => PolylineTools.Sample(s, 0.1)).ToList();
+            double worst = pts.Max(p => Enumerable.Range(1, poly.Count - 1).Min(m => RasterOps.SegDist(p, poly[m - 1], poly[m])));
+            Console.WriteLine("       {0} puntos -> {1} arcos; peor unión {2:F2}°, desvío máximo {3:F3} m", pts.Count, segs.Count, worstJoin, worst);
+            Check(worstJoin < 1.5, "uniones tangentes");
+            Check(worst <= tol + 0.02, "dentro de la tolerancia");
+            Check(segs.Count < pts.Count / 4, "pocos arcos");
+        }
+
+        static void TestSpotLayout()
+        {
+            // Rectángulos girados: en cruz se tocan, separados no
+            var a = new OBox(0, 0, 2, 0.5, 0);
+            Check(a.Intersects(new OBox(0, 0, 2, 0.5, Math.PI / 2)), "cruz");
+            Check(!a.Intersects(new OBox(3, 3, 2, 0.5, Math.PI / 4)), "girado separado");
+            Check(a.Intersects(new OBox(2.5, 0, 1, 0.5, 0.3)), "solape lateral");
+
+            // Plano inclinado: en x=0 la cota es 928.00 exacta
+            int n = 200;
+            var d = new float[n * n];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++) d[j * n + i] = (float)(928 + 0.013 * (i * 0.5 - 50) + 0.007 * (50 - j * 0.5));
+            var g = new GridDem(n, n, -50, 50, 0.5, 0.5, d);
+            g.TryGetZ(0, 0, out double z0);
+            var lay = new SpotLayout { Decimals = 2 };
+            Check(lay.IsExact(z0), "la cota de partida es exacta: " + z0.ToString("F3"));
+            double x = 0, y = 0;
+            Check(lay.TryPlace(g, ref x, ref y, out double z), "colocada");
+            Console.WriteLine("       movida {0:F2} m: {1:F2}", Math.Sqrt(x * x + y * y), z);
+            Check(!lay.IsExact(z) && Math.Sqrt(x * x + y * y) <= lay.SearchRadius + 1e-9, "no exacta y dentro del radio");
+
+            // Una etiqueta encima del texto de la cota: se mueve o se omite, pero nunca la pisa
+            var lay2 = new SpotLayout { Decimals = 2, AvoidExact = false };
+            var label = new OBox(10 + 2.5, 0.9, 2.5, 0.8, 0);
+            lay2.Obstacles.Add(label);
+            double x2 = 10, y2 = 0;
+            bool ok = lay2.TryPlace(g, ref x2, ref y2, out double z2);
+            Check(!ok || lay2.Footprint(x2, y2, z2).All(b => !b.Intersects(label)), "sin solape con la etiqueta");
+            Console.WriteLine("       con etiqueta encima: {0} ({1:F2}, {2:F2})", ok ? "movida" : "omitida", x2, y2);
+            // Las cotas colocadas se respetan entre sí
+            double x3 = x2, y3 = y2;
+            bool ok3 = lay2.TryPlace(g, ref x3, ref y3, out double z3);
+            Check(!ok3 || Math.Abs(x3 - x2) + Math.Abs(y3 - y2) > 0.1, "la segunda cota no cae encima de la primera");
+
+            // Terreno plano a cota exacta: no hay alternativa y se deja
+            var flat = new float[n * n];
+            for (int k = 0; k < flat.Length; k++) flat[k] = 500f;
+            var gf = new GridDem(n, n, -50, 50, 0.5, 0.5, flat);
+            var lay3 = new SpotLayout { Decimals = 2 };
+            double x4 = 0, y4 = 0;
+            Check(lay3.TryPlace(gf, ref x4, ref y4, out _) && lay3.ExactKept == 1, "plataforma exacta se mantiene");
+        }
+
+        static void TestArcFit()
+        {
+            var pts = new List<XYZ>();
+            for (double x = 0; x < 30; x += 1) pts.Add(new XYZ(x, 0, 0));
+            for (double a = -90; a <= 0; a += 3) pts.Add(new XYZ(30 + 20 * Math.Cos(a * Math.PI / 180), 20 + 20 * Math.Sin(a * Math.PI / 180), 0));
+            var rnd = new Random(3);
+            pts = pts.Select(p => new XYZ(p.X + (rnd.NextDouble() - 0.5) * 0.04, p.Y + (rnd.NextDouble() - 0.5) * 0.04, 0)).ToList();
+            var segs = PolylineTools.FitArcs(pts, 0.15);
+            int arcs = segs.Count(s => s.Bulge != 0);
+            Console.WriteLine("       {0} puntos -> {1} tramos ({2} arcos)", pts.Count, segs.Count, arcs);
+            Check(segs.Count <= 4 && arcs >= 1, "pocos tramos con arco");
+            var arc = segs.First(s => s.Bulge != 0);
+            Check(Math.Sign(arc.Bulge) > 0, "arco antihorario");
+        }
+
+        static void TestFlatExamples()
+        {
+            var t = SupFile.Read(Ex(@"Ejemplo04\topografico.SUP"));
+            var sw = Stopwatch.StartNew();
+            var st = SpotPlanner.Find(t, null, new FlatSpotOptions { MaxSlopePercent = 8, Spacing = 30 });
+            Console.WriteLine("       SUP: {0} cotas en {1} ms; pendientes {2:F1}..{3:F1} %", st.Count, sw.ElapsedMilliseconds,
+                st.Count > 0 ? st.Min(s => s.Slope) : 0, st.Count > 0 ? st.Max(s => s.Slope) : 0);
+            var g = GridDem.ReadMde(Ex(@"Ejemplo03\Resultados\topograficoFinal.MDE"));
+            sw.Restart();
+            var sg = SpotPlanner.Find(g, null, new FlatSpotOptions { MaxSlopePercent = 8, Spacing = 30 });
+            Console.WriteLine("       MDE: {0} cotas en {1} ms", sg.Count, sw.ElapsedMilliseconds);
+            // Comprobación independiente de la pendiente en cada cota (diferencias a 1 m)
+            foreach (var s in st)
+            {
+                t.TryGetZ(s.X + 1, s.Y, out double zx1); t.TryGetZ(s.X - 1, s.Y, out double zx0);
+                t.TryGetZ(s.X, s.Y + 1, out double zy1); t.TryGetZ(s.X, s.Y - 1, out double zy0);
+                double sl = 100 * Math.Sqrt(Math.Pow((zx1 - zx0) / 2, 2) + Math.Pow((zy1 - zy0) / 2, 2));
+                Check(sl <= 8 + 2, "pendiente real en la cota " + sl.ToString("F1"));
+            }
+        }
+
+        static void TestWorld()
+        {
+            var w = new WorldFile { A = 0.5, B = 0, C = 1000.25, D = 0, E = -0.5, F = 2000.75 };
+            w.ToImageFrame(200, 100, out var o, out var u, out var v);
+            Check(Math.Abs(o.X - 1000) < 1e-9 && Math.Abs(o.Y - 1951) < 1e-9, "origen inferior izquierdo " + o);
+            Check(Math.Abs(u.X - 100) < 1e-9 && Math.Abs(v.Y - 50) < 1e-9, "u/v");
+            var w2 = WorldFile.FromImageFrame(200, 100, o, u, v);
+            Check(Math.Abs(w2.C - w.C) < 1e-9 && Math.Abs(w2.F - w.F) < 1e-9 && Math.Abs(w2.E - w.E) < 1e-12, "ida y vuelta");
+            var jgw = Ex(@"Ejemplo14");
+            foreach (var f in Directory.GetFiles(_ex, "*.jgw", SearchOption.AllDirectories))
+            {
+                var r = WorldFile.Read(f);
+                Console.WriteLine("       {0}: pix={1} C={2} F={3}", Path.GetFileName(f), r.A, r.C, r.F);
+            }
+        }
+    }
+}

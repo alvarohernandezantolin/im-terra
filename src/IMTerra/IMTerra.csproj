@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    IM-Terra (Ingeniería Minera-Terra): complemento para AutoCAD de INGEMISUR SL e IMGA SLP.
+    Se compila contra las DLL de AutoCAD 2018 (.NET Framework 4.6) y carga en AutoCAD 2018 a 2024.
+    Para otra versión: dotnet build -p:AcadDir="C:\Program Files\Autodesk\AutoCAD 20xx"
+  -->
+  <PropertyGroup>
+    <TargetFramework>net46</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>IMTerra</AssemblyName>
+    <RootNamespace>IMTerra</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AcadDir Condition="'$(AcadDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2018</AcadDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="accoremgd">
+      <HintPath>$(AcadDir)\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AcadDir)\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>$(AcadDir)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AdWindows">
+      <HintPath>$(AcadDir)\AdWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+  </ItemGroup>
+
+  <!-- Fuente de iconos Font-GIS (CC BY 4.0 / SIL OFL) y sus licencias -->
+  <ItemGroup>
+    <None Include="Resources\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Copia de la fuente dentro de la DLL por si no se encuentra la carpeta Resources al cargar -->
+    <EmbeddedResource Include="Resources\font-gis.ttf" LogicalName="IMTerra.font-gis.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IMTerra.Core\IMTerra.Core.csproj" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.649" />
+  </ItemGroup>
+
+</Project>

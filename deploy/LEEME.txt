@@ -1,0 +1,19 @@
+﻿IM-Terra - Ingeniería Minera-Terra (INGEMISUR SL / IMGA SLP)
+Complemento de AutoCAD 2018-2024 para topografía y REF.
+
+INSTALAR
+  1. Cierre AutoCAD (si lo deja abierto también funciona, pero se carga al reiniciarlo).
+  2. Si esto es un .zip, extraiga TODO su contenido a una carpeta (botón derecho > Extraer todo).
+  3. Haga doble clic en "Instalar IM-Terra.cmd". No necesita ser administrador.
+  4. Abra AutoCAD: aparece la pestaña IM-Terra en la cinta. ITAYUDA lista los comandos.
+
+ACTUALIZAR
+  Al abrir AutoCAD, IM-Terra comprueba en segundo plano si hay una versión nueva y le ofrece instalarla.
+  También puede hacerlo cuando quiera con el comando ITACTUALIZAR (botón Actualizar de la pestaña IM-Terra).
+  Si no hay conexión con el origen de las versiones, simplemente no avisa.
+
+DESINSTALAR
+  Borre la carpeta %APPDATA%\Autodesk\ApplicationPlugins\IMTerra.bundle (con AutoCAD cerrado).
+  La configuración está en %APPDATA%\IMTerra\config.xml.
+
+Si tenía instalada "INGEMISUR Terra" (IngemisurTerra.bundle), el instalador la retira: sus ajustes se conservan.

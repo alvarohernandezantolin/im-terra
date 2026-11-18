@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Propiedades comunes de todos los proyectos de src/ (IM-Terra). La versión se sube aquí, sólo al publicar. -->
+  <PropertyGroup>
+    <Version>0.2.0</Version>
+    <Company>INGEMISUR SL / IMGA SLP</Company>
+    <Product>IM-Terra</Product>
+    <Description>Herramientas de topografía y REF para CAD</Description>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CS1591;MSB3270</NoWarn>
+  </PropertyGroup>
+
+</Project>
