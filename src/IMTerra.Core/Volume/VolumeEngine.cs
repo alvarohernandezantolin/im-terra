@@ -125,18 +125,26 @@ namespace IMTerra.Core
         /// <paramref name="visitor"/> (detalle celda a celda y mapa) sin guardarlas en memoria.
         /// </summary>
         public static VolumeResult Compute(ISurface a, ISurface b, VolumeOptions options, Action<VolumeCell> visitor)
+            => Compute(a, b, options, visitor, null);
+
+        /// <summary>
+        /// Como la anterior, informando del progreso (0 a 1, una vez por fila de celdas y al final con 1).
+        /// <paramref name="progress"/> devuelve falso para cancelar: se lanza <see cref="VolumeException"/> con
+        /// <see cref="VolumeException.Cancelled"/> y no se devuelve ningún resultado parcial.
+        /// </summary>
+        public static VolumeResult Compute(ISurface a, ISurface b, VolumeOptions options, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             if (options == null) options = new VolumeOptions();
             CountCells(a, b, options); // valida
             var ga = a as GridDem; var gb = b as GridDem;
             int dc, dr;
             if (ga != null && gb != null && TryAlign(ga, gb, out dc, out dr))
-                return ComputeDirect(ga, gb, dc, dr, options, visitor);
-            return ComputeSampled(a, b, options, visitor);
+                return ComputeDirect(ga, gb, dc, dr, options, visitor, progress);
+            return ComputeSampled(a, b, options, visitor, progress);
         }
 
         /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>
-        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, Action<VolumeCell> visitor)
+        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
@@ -145,8 +153,10 @@ namespace IMTerra.Core
             OverlapRange(a, b, dc, dr, out c0, out c1, out r0, out r1);
             double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
             long n = 0;
+            int rows = Math.Max(1, r1 - 1 - r0);
             for (int r = r0; r < r1 - 1; r++)
             {
+                Report(progress, (double)(r - r0) / rows);
                 double rowCut = 0, rowFill = 0;
                 int ia = r * a.Cols, ia1 = ia + a.Cols, ib = (r - dr) * b.Cols - dc, ib1 = ib + b.Cols;
                 for (int c = c0; c < c1 - 1; c++)
@@ -162,9 +172,16 @@ namespace IMTerra.Core
                 }
                 cut += rowCut; fill += rowFill;
             }
+            Report(progress, 1.0);
             res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
             res.CellsEvaluated = n;
             return res;
+        }
+
+        static void Report(Func<double, bool> progress, double p)
+        {
+            if (progress != null && !progress(p < 0 ? 0 : p > 1 ? 1 : p))
+                throw new VolumeException("Cálculo cancelado.", true);
         }
 
         /// <summary>Clasifica una celda y acumula sus volúmenes y áreas.</summary>
@@ -199,7 +216,7 @@ namespace IMTerra.Core
         /// anclada a múltiplos de la celda (origen = <c>floor(mín / celda) · celda</c> de la zona común) y se aplica
         /// el mismo método de mallas, recorriendo dos filas de nodos cada vez.
         /// </summary>
-        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, Action<VolumeCell> visitor)
+        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             double s = o.CellSize, min = o.MinDifference, cellArea = s * s;
             var z = CommonZone(a, b);
@@ -213,6 +230,7 @@ namespace IMTerra.Core
             FillRow(a, b, na, nb, ox, oy, s, nx, za0, zb0);
             for (int j = 0; j < ny - 1; j++)
             {
+                Report(progress, (double)j / Math.Max(1, ny - 1));
                 FillRow(a, b, na, nb, ox, oy + (j + 1) * s, s, nx, za1, zb1);
                 double rowCut = 0, rowFill = 0, yc = oy + (j + 0.5) * s;
                 for (int i = 0; i < nx - 1; i++)
@@ -229,6 +247,7 @@ namespace IMTerra.Core
                 cut += rowCut; fill += rowFill;
                 var ta = za0; za0 = za1; za1 = ta; var tb = zb0; zb0 = zb1; zb1 = tb;
             }
+            Report(progress, 1.0);
             res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
             res.CellsEvaluated = n;
             return res;

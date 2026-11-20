@@ -14,7 +14,12 @@ namespace IMTerra.Core
     /// <summary>Error de la cubicación (entradas no válidas, sin zona común, cancelación...). El mensaje va en castellano.</summary>
     public sealed class VolumeException : Exception
     {
+        /// <summary>Verdadero si el cálculo se interrumpió a petición del usuario (no hay resultado parcial).</summary>
+        public bool Cancelled { get; }
+
         public VolumeException(string message) : base(message) { }
+
+        public VolumeException(string message, bool cancelled) : base(message) { Cancelled = cancelled; }
     }
 
     /// <summary>Parámetros de la cubicación entre dos superficies.</summary>
