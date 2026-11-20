@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
@@ -88,8 +89,8 @@ namespace IMTerra.Core
                 if (ta == null || tb == null)
                     throw new VolumeException("La triangulación exacta solo vale para dos triangulaciones (TIN). Con mallas u otras superficies use el método de mallas.");
                 if ((options.Contour != null && options.Contour.Count > 0) || options.UseZFilter
-                    || (options.CutLayers != null && options.CutLayers.Count > 0) || (options.FillLayers != null && options.FillLayers.Count > 0))
-                    throw new VolumeException("La triangulación exacta no admite contorno, filtro de cotas ni capas de volúmenes: use el método de mallas.");
+                    || (options.CutLayers != null && options.CutLayers.Count > 0) || (options.FillLayers != null && options.FillLayers.Count > 0) || options.IdentifyZones)
+                    throw new VolumeException("La triangulación exacta no admite contorno, filtro de cotas, capas de volúmenes ni zonas: use el método de mallas.");
                 CommonZone(a, b);
                 return ta.TriangleCount;
             }
@@ -165,12 +166,28 @@ namespace IMTerra.Core
             var contour = VolumeContour.Create(options.Contour);
             double topsoil = contour != null ? options.TopsoilThickness : 0.0;
             var cutAcc = VolumeLayerAcc.Create(options.CutLayers); var fillAcc = VolumeLayerAcc.Create(options.FillLayers);
+            // Zonas: se recogen las celdas con volumen (con su posición en la retícula) mientras se calcula
+            List<ZoneCell> zoneCells = options.IdentifyZones ? new List<ZoneCell>() : null;
+            bool aligned = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr);
+            double zdx = aligned ? ga.Dx : options.CellSize, zdy = aligned ? ga.Dy : options.CellSize;
+            if (zoneCells != null)
+            {
+                double rx = double.NaN, ry = double.NaN; var user = visitor;
+                visitor = c =>
+                {
+                    if (user != null) user(c);
+                    if (c.Class == VolumeClass.None) return;
+                    if (double.IsNaN(rx)) { rx = c.X; ry = c.Y; }
+                    zoneCells.Add(new ZoneCell { I = (long)Math.Round((c.X - rx) / zdx), J = (long)Math.Round((c.Y - ry) / zdy), X = c.X, Y = c.Y, Volume = c.Volume, Area = c.Area, Cls = c.Class });
+                };
+            }
             VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
                 ? ComputeDirect(ga, gb, dc, dr, options, contour, topsoil, cutAcc, fillAcc, visitor, progress)
                 : ComputeSampled(a, b, options, contour, topsoil, cutAcc, fillAcc, visitor, progress);
             if (res.CellsEvaluated == 0)
                 throw new VolumeException("La zona común queda vacía: no hay ninguna celda que evaluar con el contorno, el filtro de cotas y los datos de las superficies.");
             res.TopsoilVolume = topsoil * (res.CutArea + res.FillArea + res.NoVolumeArea); // espesor x área evaluada
+            if (zoneCells != null) ZoneBuilder.Build(zoneCells, zdx, zdy, options, res);
             return Finish(res, options);
         }
 
@@ -189,7 +206,7 @@ namespace IMTerra.Core
         /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>
         static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, VolumeContour contour, double topsoil, VolumeLayerAcc cutAcc, VolumeLayerAcc fillAcc, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
-            var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
+            var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx, CellHeight = a.Dy };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
             bool zf = o.UseZFilter; double zmin = o.ZMin, zmax = o.ZMax;
             float[] da = a.Data, db = b.Data;
@@ -294,7 +311,7 @@ namespace IMTerra.Core
             double ox = Math.Floor(z.MinX / s) * s, oy = Math.Floor(z.MinY / s) * s;
             int extra = region != null ? 1 : 0; // con celdas parciales, una fila y una columna más para las del borde máximo
             int nx = (int)Math.Floor((z.MaxX - ox) / s + 1e-9) + 1 + extra, ny = (int)Math.Floor((z.MaxY - oy) / s + 1e-9) + 1 + extra;
-            var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = s };
+            var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = s, CellHeight = s };
             var za0 = new double[nx]; var zb0 = new double[nx]; var za1 = new double[nx]; var zb1 = new double[nx];
             double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
             long n = 0;

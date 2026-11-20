@@ -125,6 +125,8 @@ namespace CoreTests
             RunRoad("Cubicación: filtro de cotas, 1.ª malla y límites, con Ejemplo03 frente a el programa de referencia (RF-11)", TestVolumeZFilterExample2);
             Run("Cubicación: capas de volúmenes por profundidad acumulada (RF-13)", TestVolumeLayers);
             RunRoad("Cubicación: capas de volúmenes con Ejemplo03 (RF-13)", TestVolumeLayersExample);
+            Run("Cubicación: identificación de zonas (RF-14)", TestVolumeZones);
+            RunRoad("Cubicación: zonas con Ejemplo03 frente a el programa de referencia (RF-14)", TestVolumeZonesExample);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
