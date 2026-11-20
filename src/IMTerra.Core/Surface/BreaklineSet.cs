@@ -45,6 +45,8 @@ namespace IMTerra.Core
         public int SkippedDegenerate;
         /// <summary>Vértices compartidos por varias roturas con cotas distintas (se toma la media).</summary>
         public int ConflictingZ;
+        /// <summary>Posiciones de los cruces entre roturas en los que se insertó un vértice (con su cota).</summary>
+        public List<XYZ> Crossings = new List<XYZ>();
         public List<string> Warnings = new List<string>();
     }
 

@@ -9,6 +9,13 @@ namespace IMTerra.Core
         public SurfaceException(string message) : base(message) { }
     }
 
+    /// <summary>Capa de líneas de rotura (nombre y color AutoCAD) de la tabla de capas del .SUP.</summary>
+    public class BreakLayer
+    {
+        public string Name;
+        public int Color = 7;
+    }
+
     /// <summary>
     /// Malla triangular con topología: vértices, triángulos <b>antihorarios</b> y el triángulo vecino a través de cada arista, más
     /// indicadores por arista (rotura, contorno, isla). Es la estructura común de la creación con roturas, la edición y la escritura del
@@ -35,6 +42,10 @@ namespace IMTerra.Core
 
         int[] _vt; // un triángulo incidente en cada vértice (−1 si no tiene)
         Dictionary<long, int> _flags = new Dictionary<long, int>();
+        Dictionary<long, int> _layerOf = new Dictionary<long, int>();
+
+        /// <summary>Capas de rotura (nombre y color) a las que se refieren las aristas de rotura.</summary>
+        public List<BreakLayer> Layers = new List<BreakLayer>();
 
         TriMesh() { }
 
@@ -87,6 +98,8 @@ namespace IMTerra.Core
             m.X = (double[])X.Clone(); m.Y = (double[])Y.Clone(); m.Z = (double[])Z.Clone();
             m.V = (int[])V.Clone(); m.N = (int[])N.Clone(); m._vt = (int[])_vt.Clone();
             m._flags = new Dictionary<long, int>(_flags);
+            m._layerOf = new Dictionary<long, int>(_layerOf);
+            foreach (var l in Layers) m.Layers.Add(new BreakLayer { Name = l.Name, Color = l.Color });
             return m;
         }
 
@@ -159,6 +172,13 @@ namespace IMTerra.Core
                 if (a >= 0 && b >= 0) flags[EdgeKey(a, b)] = kv.Value;
             }
             _flags = flags;
+            var layers = new Dictionary<long, int>();
+            foreach (var kv in _layerOf)
+            {
+                int a = map[(int)(kv.Key >> 32)], b = map[(int)(kv.Key & 0xFFFFFFFFL)];
+                if (a >= 0 && b >= 0) layers[EdgeKey(a, b)] = kv.Value;
+            }
+            _layerOf = layers;
             X = x; Y = y; Z = z; VertexCount = n;
             Link();
             return removed;
@@ -190,6 +210,41 @@ namespace IMTerra.Core
             if (!_flags.TryGetValue(k, out f)) return;
             f &= ~flags;
             if (f == 0) _flags.Remove(k); else _flags[k] = f;
+        }
+
+        /// <summary>Índice (en <see cref="Layers"/>) de la capa de rotura de la arista a–b, o −1 si no tiene.</summary>
+        public int GetEdgeLayer(int a, int b)
+        {
+            int l;
+            return _layerOf.TryGetValue(EdgeKey(a, b), out l) ? l : -1;
+        }
+
+        /// <summary>Asigna la capa de rotura de la arista a–b (−1 la quita).</summary>
+        public void SetEdgeLayer(int a, int b, int layer)
+        {
+            if (layer < 0) _layerOf.Remove(EdgeKey(a, b)); else _layerOf[EdgeKey(a, b)] = layer;
+        }
+
+        /// <summary>Devuelve el índice de la capa con ese nombre, añadiéndola si no existe.</summary>
+        public int LayerIndex(string name, int color)
+        {
+            for (int i = 0; i < Layers.Count; i++) if (string.Equals(Layers[i].Name, name, StringComparison.OrdinalIgnoreCase)) return i;
+            Layers.Add(new BreakLayer { Name = name, Color = color });
+            return Layers.Count - 1;
+        }
+
+        /// <summary>Quita los indicadores y capas de aristas que ya no existen en la malla (tras eliminar triángulos).</summary>
+        public void PruneEdgeData()
+        {
+            var exist = new HashSet<long>();
+            for (int t = 0; t < TriangleCount; t++)
+                for (int i = 0; i < 3; i++) exist.Add(EdgeKey(V[3 * t + i], V[3 * t + (i + 1) % 3]));
+            var dead = new List<long>();
+            foreach (var k in _flags.Keys) if (!exist.Contains(k)) dead.Add(k);
+            foreach (var k in dead) _flags.Remove(k);
+            dead.Clear();
+            foreach (var k in _layerOf.Keys) if (!exist.Contains(k)) dead.Add(k);
+            foreach (var k in dead) _layerOf.Remove(k);
         }
 
         /// <summary>Número de aristas con algún indicador.</summary>

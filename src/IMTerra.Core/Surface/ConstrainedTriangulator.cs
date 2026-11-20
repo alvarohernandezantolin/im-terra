@@ -15,12 +15,12 @@ namespace IMTerra.Core
         /// <see cref="TriMesh.EdgeBreak"/>). Si pasa por otros vértices, cada tramo queda como arista. Si cruza una arista que ya tiene
         /// indicadores lanza <see cref="SurfaceException"/> y la malla queda sin cambios.
         /// </summary>
-        public static void InsertSegment(TriMesh m, int a, int b, int flags)
+        public static void InsertSegment(TriMesh m, int a, int b, int flags, int layer = -1)
         {
             if (a == b) return;
             if (a < 0 || b < 0 || a >= m.VertexCount || b >= m.VertexCount) throw new SurfaceException("Segmento con un vértice que no existe.");
             int t, i;
-            if (m.FindEdge(a, b, out t, out i) || m.FindEdge(b, a, out t, out i)) { m.AddEdgeFlags(a, b, flags); return; }
+            if (m.FindEdge(a, b, out t, out i) || m.FindEdge(b, a, out t, out i)) { m.AddEdgeFlags(a, b, flags); if (layer >= 0) m.SetEdgeLayer(a, b, layer); return; }
 
             // Recorrido desde a hasta b: lista de aristas cortadas o un vértice intermedio sobre el segmento
             var crossed = new List<int[]>();
@@ -28,8 +28,8 @@ namespace IMTerra.Core
             Walk(m, a, b, crossed, out through);
             if (through >= 0)
             {
-                InsertSegment(m, a, through, flags);
-                InsertSegment(m, through, b, flags);
+                InsertSegment(m, a, through, flags, layer);
+                InsertSegment(m, through, b, flags, layer);
                 return;
             }
 
@@ -62,6 +62,7 @@ namespace IMTerra.Core
             if (!(m.FindEdge(a, b, out t, out i) || m.FindEdge(b, a, out t, out i)))
                 throw new SurfaceException("No se pudo forzar un segmento en la triangulación.");
             m.AddEdgeFlags(a, b, flags);
+            if (layer >= 0) m.SetEdgeLayer(a, b, layer);
 
             // Restablecer el criterio de Delaunay en las aristas nuevas (las que tienen indicadores no se tocan)
             bool changed = true;

@@ -12,6 +12,12 @@ namespace IMTerra.Core
         public double MaxEdgeLength = 0;
         /// <summary>Se eliminan los triángulos con los tres vértices a la misma cota.</summary>
         public bool RemoveFlatTriangles = false;
+        /// <summary>Líneas de rotura: cada segmento será una arista de la superficie (triangulación de Delaunay restringida).</summary>
+        public IList<SurfaceBreakline> Breaklines;
+        /// <summary>Distancia máxima a la que un vértice de rotura toma la cota de un punto topográfico coincidente (0,001 m).</summary>
+        public double SnapDistance = 0.001;
+        /// <summary>Usar los vértices de las roturas como vértices de la triangulación (si no, solo valen los que coinciden con puntos).</summary>
+        public bool IncludeBreaklineVertices = true;
     }
 
     /// <summary>Resultado de la creación de una superficie: la malla y los contadores y avisos del proceso.</summary>
@@ -24,6 +30,12 @@ namespace IMTerra.Core
         public int RemovedMaxEdge;
         /// <summary>Triángulos eliminados por tener los tres vértices a la misma cota.</summary>
         public int RemovedFlat;
+        /// <summary>Posiciones (con cota) de los cruces entre roturas en los que se insertó un vértice.</summary>
+        public List<XYZ> Crossings = new List<XYZ>();
+        /// <summary>Segmentos de rotura forzados como aristas (tras dividir por cruces).</summary>
+        public int BreakSegments;
+        /// <summary>Segmentos de rotura descartados por no apoyarse en puntos (cuando no se incluyen los vértices de las roturas).</summary>
+        public int UnsupportedSegments;
         /// <summary>Avisos para el usuario (en castellano).</summary>
         public List<string> Warnings = new List<string>();
     }
@@ -53,21 +65,74 @@ namespace IMTerra.Core
             }
             if (uniq.Count < 3) throw new SurfaceException("Se necesitan al menos 3 puntos distintos para crear la superficie.");
 
+            // Líneas de rotura: vértices con cota, cruces resueltos y vértices de rotura que se añaden a la nube
+            var all = new List<XYZ>(uniq);
+            var segs = new List<int[]>();   // (vértice A, vértice B, capa) con índices de la nube "all"
+            var layers = new List<BreakLayer>();
+            if (opt.Breaklines != null && opt.Breaklines.Count > 0)
+            {
+                var bd = BreaklineSet.Normalize(uniq, opt.Breaklines, tol, opt.SnapDistance);
+                res.Warnings.AddRange(bd.Warnings);
+                if (!opt.IncludeBreaklineVertices)
+                {
+                    var keep = new List<BreakSegment>();
+                    foreach (var sg in bd.Segments)
+                    {
+                        if (bd.Vertices[sg.A].PointIndex >= 0 && bd.Vertices[sg.B].PointIndex >= 0) keep.Add(sg); else res.UnsupportedSegments++;
+                    }
+                    bd.Segments = keep;
+                    if (res.UnsupportedSegments > 0)
+                        res.Warnings.Add(res.UnsupportedSegments + " segmento(s) de rotura no se apoyan en puntos y no se han usado.");
+                }
+                int nWarn = bd.Warnings.Count;
+                BreaklineCrossings.Resolve(bd, tol);
+                for (int w = nWarn; w < bd.Warnings.Count; w++) res.Warnings.Add(bd.Warnings[w]);
+                res.Crossings.AddRange(bd.Crossings);
+                var meshIndex = new int[bd.Vertices.Count];
+                for (int i = 0; i < meshIndex.Length; i++) meshIndex[i] = -1;
+                var layerIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                foreach (var sg in bd.Segments)
+                {
+                    int[] ends = new int[2];
+                    for (int e = 0; e < 2; e++)
+                    {
+                        int bv = e == 0 ? sg.A : sg.B;
+                        if (meshIndex[bv] < 0)
+                        {
+                            var v = bd.Vertices[bv];
+                            if (v.PointIndex >= 0) meshIndex[bv] = v.PointIndex;
+                            else { meshIndex[bv] = all.Count; all.Add(new XYZ(v.X, v.Y, v.HasZ ? v.Z : 0)); }
+                        }
+                        ends[e] = meshIndex[bv];
+                    }
+                    int li;
+                    if (!layerIndex.TryGetValue(sg.Layer, out li)) { li = layers.Count; layerIndex[sg.Layer] = li; layers.Add(new BreakLayer { Name = sg.Layer, Color = sg.Color }); }
+                    segs.Add(new[] { ends[0], ends[1], li });
+                }
+            }
+
             // Traslado al centro para conservar precisión con coordenadas UTM grandes
             double ox = 0, oy = 0;
-            foreach (var p in uniq) { ox += p.X; oy += p.Y; }
-            ox /= uniq.Count; oy /= uniq.Count;
-            var coords = new double[uniq.Count * 2];
-            for (int i = 0; i < uniq.Count; i++) { coords[2 * i] = uniq[i].X - ox; coords[2 * i + 1] = uniq[i].Y - oy; }
+            foreach (var p in all) { ox += p.X; oy += p.Y; }
+            ox /= all.Count; oy /= all.Count;
+            var coords = new double[all.Count * 2];
+            for (int i = 0; i < all.Count; i++) { coords[2 * i] = all[i].X - ox; coords[2 * i + 1] = all[i].Y - oy; }
             Delaunator d;
             try { d = new Delaunator(coords); }
             catch (InvalidOperationException) { throw new SurfaceException("Los puntos están alineados: no se puede crear una superficie."); }
             if (d.Triangles == null || d.Triangles.Length < 3)
                 throw new SurfaceException("Los puntos están alineados: no se puede crear una superficie.");
 
-            var x = new double[uniq.Count]; var y = new double[uniq.Count]; var z = new double[uniq.Count];
-            for (int i = 0; i < uniq.Count; i++) { x[i] = uniq[i].X; y[i] = uniq[i].Y; z[i] = uniq[i].Z; }
+            var x = new double[all.Count]; var y = new double[all.Count]; var z = new double[all.Count];
+            for (int i = 0; i < all.Count; i++) { x[i] = all[i].X; y[i] = all[i].Y; z[i] = all[i].Z; }
             var mesh = TriMesh.FromTriangles(x, y, z, d.Triangles);
+            foreach (var l in layers) mesh.Layers.Add(l);
+            foreach (var sg in segs)
+            {
+                if (sg[0] == sg[1]) continue;
+                ConstrainedTriangulator.InsertSegment(mesh, sg[0], sg[1], TriMesh.EdgeBreak, sg[2]);
+                res.BreakSegments++;
+            }
 
             // Filtros de triángulos
             if (opt.MaxEdgeLength > 0)
@@ -82,6 +147,7 @@ namespace IMTerra.Core
                     mesh.Z[mesh.V[3 * t]] == mesh.Z[mesh.V[3 * t + 1]] && mesh.Z[mesh.V[3 * t + 1]] == mesh.Z[mesh.V[3 * t + 2]]);
             if (mesh.TriangleCount == 0) throw new SurfaceException("Los filtros han eliminado todos los triángulos.");
             mesh.RemoveUnusedVertices();
+            mesh.PruneEdgeData();
             res.Mesh = mesh;
             return res;
         }
