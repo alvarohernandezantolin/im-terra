@@ -930,6 +930,144 @@ namespace IMTerra.UI
         public string SkippedVersion { get; set; } = "";
     }
 
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum MetodoCubicacion { [Description("Mallas (como el programa de referencia)")] Mallas, [Description("Triangulación exacta")] Exacta }
+
+    /// <summary>
+    /// Opciones de la cubicación entre dos superficies (ITVOLUMEN). El cálculo está en <c>IMTerra.Core</c> (VolumeEngine);
+    /// esta clase solo guarda lo elegido y se traduce a <c>VolumeOptions</c> en <c>VolumeService</c>.
+    /// </summary>
+    public class VolumeCadOptions
+    {
+        [Category("1. Método"), DisplayName("Método"), Description("Mallas: cuadrículas de nodos con la cota media de cada celda, como Diferencia de Superficies y de Mallas de el programa de referencia (admite contorno, filtro de cotas, tierra vegetal, capas y zonas). Triangulación exacta: integral exacta entre dos triangulaciones (.SUP, LandXML), sin esas opciones.")]
+        public MetodoCubicacion Method { get; set; } = MetodoCubicacion.Mallas;
+
+        [Category("1. Método"), DisplayName("Dimensión de celda (m)"), Description("Tamaño de las celdas cuando las superficies no son mallas con los mismos nodos (por ejemplo dos .SUP). 0 = la de las mallas si las dos coinciden; en otro caso hay que indicarla. Los nodos se sitúan en múltiplos de la celda.")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas), Limits(0, 10000)]
+        public double CellSize { get; set; } = 1;
+
+        [Category("1. Método"), DisplayName("Diferencia mínima de cotas (m)"), Description("Las celdas cuya diferencia de cotas (en valor absoluto) es menor cuentan como «sin volumen».")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas), Limits(0, 1000)]
+        public double MinDifference { get; set; } = 0.01;
+
+        [Category("1. Método"), DisplayName("Celdas parciales del borde"), Description("Entre dos triangulaciones, las celdas del borde con solo algunos nodos dentro de la zona común cuentan con su área recortada a ella (como «Usar celdas parciales en contorno» de el programa de referencia).")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool PartialBorderCells { get; set; } = true;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Factor de desmonte"), Description("Esponjamiento: el volumen de desmonte calculado se multiplica por este factor.")]
+        [Limits(0, 100)]
+        public double CutFactor { get; set; } = 1;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Factor de terraplén"), Description("Compactación: el volumen de terraplén calculado se multiplica por este factor.")]
+        [Limits(0, 100)]
+        public double FillFactor { get; set; } = 1;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Volumen inicial de desmonte (m³)"), Description("Se suma al volumen de desmonte después de aplicar el factor.")]
+        [Limits(-1000000000, 1000000000)]
+        public double InitialCut { get; set; } = 0;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Volumen inicial de terraplén (m³)"), Description("Se suma al volumen de terraplén después de aplicar el factor.")]
+        [Limits(-1000000000, 1000000000)]
+        public double InitialFill { get; set; } = 0;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Contorno"), Description("Calcular solo dentro de las polilíneas cerradas que se designen (las interiores son islas). Una celda cuenta si sus cuatro nodos quedan dentro.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool UseContour { get; set; } = false;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Espesor de tierra vegetal (m)"), Description("Con contorno: la diferencia de cada celda se calcula con la primera superficie bajada este espesor y se informa el volumen de tierra vegetal (espesor por el área evaluada).")]
+        [EnabledIf(nameof(UseContour)), Limits(0, 1000)]
+        public double TopsoilThickness { get; set; } = 0;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Filtro de cotas"), Description("Solo se evalúan las celdas cuyos cuatro nodos de la primera superficie están entre la cota mínima y la máxima (ambas incluidas).")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool UseZFilter { get; set; } = false;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Cota mínima (m)")]
+        [EnabledIf(nameof(UseZFilter)), Limits(-100000, 100000)]
+        public double ZMin { get; set; } = 0;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Cota máxima (m)")]
+        [EnabledIf(nameof(UseZFilter)), Limits(-100000, 100000)]
+        public double ZMax { get; set; } = 1000;
+
+        [Category("4. Capas de volúmenes"), DisplayName("Capas del desmonte"), Description("Reparto del desmonte por profundidad bajo la primera superficie: nombre=profundidad acumulada, separadas por «;» (por ejemplo Vegetal=0.3;Roca=2). Lo que pasa de la última va a «Resto». Sin comprobar con el programa de referencia: su reparto solo sale por su listado externo.")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public string CutLayers { get; set; } = "";
+
+        [Category("4. Capas de volúmenes"), DisplayName("Capas del terraplén"), Description("Igual que las capas del desmonte, para el terraplén (profundidad bajo la segunda superficie).")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public string FillLayers { get; set; } = "";
+
+        [Category("5. Zonas"), DisplayName("Identificar zonas"), Description("Agrupa las celdas con volumen en regiones conexas, las numera (de mayor a menor área) y dibuja su contorno con una tabla de volúmenes.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool IdentifyZones { get; set; } = false;
+
+        [Category("5. Zonas"), DisplayName("Capa de las zonas"), Description("Capa del dibujo donde se crean los contornos y las tablas de las zonas.")]
+        [Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(IdentifyZones))]
+        public string ZoneLayer { get; set; } = "VOLUMEN_ZONAS";
+
+        [Category("5. Zonas"), DisplayName("Limpiar capa de zonas"), Description("Borra antes lo que haya en esa capa.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(IdentifyZones))]
+        public bool CleanZones { get; set; } = true;
+
+        [Category("5. Zonas"), DisplayName("Prefijo del identificador"), Description("Las zonas se llaman prefijo + número: Vol1, Vol2...")]
+        [EnabledIf(nameof(IdentifyZones))]
+        public string ZonePrefix { get; set; } = "Vol";
+
+        [Category("5. Zonas"), DisplayName("Ignorar zonas pequeñas"), Description("No dibuja las zonas de área menor que la indicada.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(IdentifyZones))]
+        public bool UseZoneMinArea { get; set; } = false;
+
+        [Category("5. Zonas"), DisplayName("Área mínima de zona (m²)")]
+        [EnabledIf(nameof(IdentifyZones)), EnabledIf(nameof(UseZoneMinArea)), Limits(0, 100000000)]
+        public double ZoneMinArea { get; set; } = 5;
+
+        [Category("5. Zonas"), DisplayName("Separar desmonte y terraplén"), Description("Una zona solo agrupa celdas del mismo tipo.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(IdentifyZones))]
+        public bool ZoneSeparate { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Dibujar el mapa de volúmenes"), Description("Una cara 3D por cada celda con volumen, en la capa del desmonte o del terraplén y con un color según la diferencia de cotas, más una leyenda.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool DrawMap { get; set; } = true;
+
+        [Category("6. Salidas"), DisplayName("Dibujar también las celdas sin volumen"), Description("Las celdas con diferencia menor que la mínima se dibujan en la capa del desmonte.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
+        public bool DrawNoVolume { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Capa del desmonte"), Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(DrawMap))]
+        public string CutLayer { get; set; } = "VOLUMEN_DES";
+
+        [Category("6. Salidas"), DisplayName("Capa del terraplén"), Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(DrawMap))]
+        public string FillLayer { get; set; } = "VOLUMEN_TER";
+
+        [Category("6. Salidas"), DisplayName("Capa de la leyenda"), Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(DrawMap))]
+        public string LegendLayer { get; set; } = "VOLUMEN-GRAFICOS";
+
+        [Category("6. Salidas"), DisplayName("Dibujar la leyenda"), Description("Marco con los rangos de diferencia de cotas de cada color; se pide la posición.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
+        public bool DrawLegend { get; set; } = true;
+
+        [Category("6. Salidas"), DisplayName("Limpiar las capas del mapa"), Description("Borra antes lo que haya en las capas del desmonte y del terraplén.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
+        public bool CleanMap { get; set; } = true;
+
+        [Category("6. Salidas"), DisplayName("Máximo de caras sin avisar"), Description("Si el mapa tiene más caras, se pide confirmación.")]
+        [EnabledIf(nameof(DrawMap)), Limits(1000, 100000000)]
+        public int MaxFaces { get; set; } = 300000;
+
+        [Category("6. Salidas"), DisplayName("Guardar el informe"), Description("Al terminar pide dónde guardar el informe de texto y los resultados en CSV.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool SaveReport { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Guardar el detalle celda a celda (CSV)"), Description("Al terminar pide dónde guardar un CSV con una fila por cada celda con volumen.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool SaveDetail { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Incluir las celdas sin volumen en el detalle")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(SaveDetail))]
+        public bool DetailAllCells { get; set; } = false;
+    }
+
     public class AppSettings
     {
         public UpdateOptions Update { get; set; } = new UpdateOptions();
@@ -949,6 +1087,7 @@ namespace IMTerra.UI
         public LongProfileOptions LongProfile { get; set; } = new LongProfileOptions();
         public CrossOptions Cross { get; set; } = new CrossOptions();
         public ImageOptions Images { get; set; } = new ImageOptions();
+        public VolumeCadOptions Volume { get; set; } = new VolumeCadOptions();
 
         static AppSettings _current;
 
