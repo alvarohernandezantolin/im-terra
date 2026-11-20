@@ -11,6 +11,68 @@ namespace IMTerra.Core
     public static class RoadText
     {
         /// <summary>
+        /// Codificación con la que se leen y escriben estos ficheros: ISO-8859-1, que asigna un carácter a cada byte, de modo que
+        /// el texto (incluidas rutas con ANSI y UTF-8 mezclados dentro de un mismo fichero, como hace el programa de referencia) vuelve a escribirse
+        /// con exactamente los mismos bytes. No requiere registrar páginas de código en .NET 8.
+        /// </summary>
+        public static readonly Encoding Latin1 = Encoding.GetEncoding(28591);
+
+        /// <summary>Lee un fichero entero como texto Latin-1 (un carácter por byte, sin interpretar BOM ni fines de línea).</summary>
+        public static string ReadAllText(string path)
+        {
+            return Latin1.GetString(System.IO.File.ReadAllBytes(path));
+        }
+
+        /// <summary>Escribe texto Latin-1 tal cual (sin BOM). Los caracteres por encima de 0xFF no son posibles en este formato.</summary>
+        public static void WriteAllText(string path, string text)
+        {
+            System.IO.File.WriteAllBytes(path, Latin1.GetBytes(text));
+        }
+
+        /// <summary>
+        /// Divide el texto en líneas sin sus terminadores. Acepta CRLF y LF (incluso mezclados). El salto final no genera una línea
+        /// vacía; una línea en blanco real al final sí se conserva. Un texto vacío no tiene líneas.
+        /// </summary>
+        public static System.Collections.Generic.List<string> SplitLines(string text)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            if (string.IsNullOrEmpty(text)) return lines;
+            int start = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] != '\n') continue;
+                int end = i > start && text[i - 1] == '\r' ? i - 1 : i;
+                lines.Add(text.Substring(start, end - start));
+                start = i + 1;
+            }
+            if (start < text.Length) lines.Add(text.Substring(start));
+            return lines;
+        }
+
+        /// <summary>Separa una línea en campos por espacios y tabuladores, descartando los vacíos.</summary>
+        public static string[] Tokenize(string line)
+        {
+            return line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        /// <summary>
+        /// Convierte un campo numérico con punto decimal (cultura invariante). Acepta signo y exponente, conserva el signo del cero
+        /// y rechaza coma decimal, separadores de millares, NaN e infinitos.
+        /// </summary>
+        public static bool TryParseNumber(string token, out double value)
+        {
+            value = 0;
+            if (string.IsNullOrEmpty(token)) return false;
+            if (!double.TryParse(token, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent,
+                                 CultureInfo.InvariantCulture, out value)) return false;
+            if (double.IsNaN(value) || double.IsInfinity(value)) { value = 0; return false; }
+            // En .NET Framework, "-0.000" se convierte en +0: se restituye el signo.
+            if (value == 0 && token.TrimStart().StartsWith("-", StringComparison.Ordinal) && BitConverter.DoubleToInt64Bits(value) >= 0)
+                value = -0.0;
+            return true;
+        }
+
+        /// <summary>
         /// Da formato a un número como <c>printf("%{width}.{decimals}f")</c>: ancho mínimo con relleno de espacios a la izquierda
         /// (el ancho no trunca), redondeo de la mitad hacia fuera y <b>signo del cero</b> (<c>-0.000</c> se conserva, como en los
         /// ficheros de el programa de referencia). El resultado es idéntico en .NET Framework y en .NET 8, que formatean <c>F3</c> de forma distinta
