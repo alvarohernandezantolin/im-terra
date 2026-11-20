@@ -58,5 +58,28 @@ namespace CoreTests
             VolNear(r.CutArea, 742.750, 1e-6, "área en desmonte"); VolNear(r.FillArea, 1654.000, 1e-6, "área en terraplén");
             VolNear(r.NoVolumeArea, 15888.500, 1e-6, "área sin volumen");
         }
+
+        static void TestVolumeZFilterExample2()
+        {
+            // tcpMDT 25, mallas de Ejemplo03, tres filtros más (T0.3): el filtro mira solo la primera malla y los límites se comparan
+            // en doble precisión (cota del nodo en float pasada a double) con ambos incluidos
+            var a = VolExampleMde("topograficoInicial.MDE");
+            var b = VolExampleMde("topograficoFinal.MDE");
+            var cases = new[]
+            {
+                // mín, máx, desmonte, terraplén, áreaD, áreaT, áreaN
+                new { Min = 355.0, Max = 365.0, T = new[] { 1161.968, 4061.541, 734.250, 1480.750, 16285.000 } },       // 1.ª malla: no la 2.ª ni las dos
+                new { Min = 350.442, Max = 360.0, T = new[] { 1162.234, 3099.988, 742.750, 1399.000, 13975.250 } },    // nodos de 350,442 (float) quedan fuera
+                new { Min = 345.0, Max = 350.442, T = new[] { 0.0, 8422.651, 0.0, 1973.750, 14584.000 } },              // pero no son «exclusivos»
+            };
+            foreach (var cs in cases)
+            {
+                var r = VolumeEngine.Compute(a, b, new VolumeOptions { UseZFilter = true, ZMin = cs.Min, ZMax = cs.Max });
+                string w = "filtro " + cs.Min + "-" + cs.Max + ": ";
+                VolNear(r.Cut, cs.T[0], 0.01, w + "desmonte"); VolNear(r.Fill, cs.T[1], 0.01, w + "terraplén");
+                VolNear(r.CutArea, cs.T[2], 1e-6, w + "área en desmonte"); VolNear(r.FillArea, cs.T[3], 1e-6, w + "área en terraplén");
+                VolNear(r.NoVolumeArea, cs.T[4], 1e-6, w + "área sin volumen");
+            }
+        }
     }
 }
