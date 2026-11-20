@@ -49,6 +49,31 @@ namespace IMTerra.Core
             return lines;
         }
 
+        /// <summary>Texto «fichero, línea N» (o solo el fichero si la línea es 0, o «(texto)» si no hay fichero) para avisos y errores.</summary>
+        internal static string Where(string file, int line)
+        {
+            string name = string.IsNullOrEmpty(file) ? "(texto)" : System.IO.Path.GetFileName(file);
+            if (name.Length == 0) name = file;
+            return line > 0 ? name + ", línea " + line.ToString(CultureInfo.InvariantCulture) : name;
+        }
+
+        /// <summary>Convierte un campo numérico obligatorio; si no lo es, lanza un error de estructura con fichero, línea y nombre del campo.</summary>
+        /// <exception cref="RoadFormatException"/>
+        public static double ParseNumber(string token, string file, int line, string field)
+        {
+            double v;
+            if (!TryParseNumber(token, out v))
+                throw new RoadFormatException(file, line, "valor no numérico en " + field + ": '" + token + "'");
+            return v;
+        }
+
+        /// <summary>Lanza un error si el fichero no tiene ninguna línea.</summary>
+        /// <exception cref="RoadFormatException"/>
+        public static void RequireLines(System.Collections.Generic.IList<string> lines, string file)
+        {
+            if (lines == null || lines.Count == 0) throw new RoadFormatException(file, 0, "el fichero está vacío");
+        }
+
         /// <summary>Separa una línea en campos por espacios y tabuladores, descartando los vacíos.</summary>
         public static string[] Tokenize(string line)
         {

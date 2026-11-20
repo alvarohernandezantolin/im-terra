@@ -65,5 +65,35 @@ namespace CoreTests
             Check(got == expectedJoinedWithBar, string.Format("SplitLines('{0}'): esperado '{1}' y salió '{2}'",
                 text.Replace("\r", "\\r").Replace("\n", "\\n"), expectedJoinedWithBar, got));
         }
+
+        /// <summary>T2.3 (spec 020, RF-12, RF-13; D-10): avisos y errores con nombre de fichero y número de línea.</summary>
+        static void TestRoadIssues()
+        {
+            // Aviso: fichero y línea en el texto, y también como datos
+            var w = new RoadIssue(@"C:\datos\Eje1.EJE", 17, "línea no reconocida");
+            Check(w.File == @"C:\datos\Eje1.EJE" && w.Line == 17 && w.Message == "línea no reconocida", "campos del aviso");
+            Check(w.ToString() == "Eje1.EJE, línea 17: línea no reconocida", "texto del aviso: " + w);
+            Check(new RoadIssue("Eje1.EJE", 0, "fichero sin cabecera").ToString() == "Eje1.EJE: fichero sin cabecera", "aviso sin línea");
+            Check(new RoadIssue(null, 3, "x").ToString() == "(texto), línea 3: x", "aviso de un texto sin fichero");
+
+            // Error: excepción derivada de InvalidDataException con fichero y línea
+            var ex = new RoadFormatException(@"C:\datos\Solera.RAS", 4, "valor no numérico: 'abc'");
+            Check(ex is FormatException, "RoadFormatException debe derivar de FormatException");
+            Check(ex.FileName == @"C:\datos\Solera.RAS" && ex.Line == 4, "campos del error");
+            Check(ex.Message == "Solera.RAS, línea 4: valor no numérico: 'abc'", "texto del error: " + ex.Message);
+            Check(new RoadFormatException("a.LON", 0, "fichero vacío").Message == "a.LON: fichero vacío", "error sin línea");
+
+            // Ayudantes: número obligatorio con error de estructura
+            Check(RoadText.ParseNumber("12.5", "a.LON", 2, "PK") == 12.5, "ParseNumber válido");
+            try { RoadText.ParseNumber("abc", "a.LON", 2, "PK"); Check(false, "debería lanzar"); }
+            catch (RoadFormatException e) { Check(e.Line == 2 && e.Message.Contains("PK") && e.Message.Contains("abc") && e.Message.StartsWith("a.LON, línea 2"), e.Message); }
+            try { RoadText.ParseNumber("NaN", "a.LON", 5, "cota"); Check(false, "NaN no es válido"); }
+            catch (RoadFormatException e) { Check(e.Line == 5, e.Message); }
+
+            // Fichero vacío y truncado
+            var empty = new System.Collections.Generic.List<string>();
+            try { RoadText.RequireLines(empty, "vacio.EJE"); Check(false, "debería lanzar"); }
+            catch (RoadFormatException e) { Check(e.Message == "vacio.EJE: el fichero está vacío", e.Message); }
+        }
     }
 }
