@@ -114,7 +114,10 @@ namespace IMTerra.Core
                 }
             }
 
-            foreach (var v in res.Vertices) if (!v.HasZ) res.NullZ++;
+            // Solo cuentan los vértices de líneas de rotura: los de contorno e islas toman la cota de la superficie
+            var inBreak = new bool[res.Vertices.Count];
+            foreach (var sg in res.Segments) if ((sg.Flags & TriMesh.EdgeBreak) != 0) { inBreak[sg.A] = true; inBreak[sg.B] = true; }
+            for (int i = 0; i < inBreak.Length; i++) if (inBreak[i] && !res.Vertices[i].HasZ) res.NullZ++;
             if (res.NullZ > 0)
                 res.Warnings.Add(res.NullZ.ToString(CultureInfo.InvariantCulture) + " vértice(s) de rotura sin cota (ni punto coincidente ni cota de la polilínea).");
             if (res.ConflictingZ > 0)

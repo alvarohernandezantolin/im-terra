@@ -244,6 +244,16 @@ namespace IMTerra.Cad
         {
             TriMesh m;
             if (Meshes.TryGetValue(tin, out m)) return m;
+            // Una superficie cargada de un .SUP conserva en el fichero sus aristas de rotura y capas: se leen de nuevo con la topología
+            if (!string.IsNullOrEmpty(tin.SourcePath) && string.Equals(System.IO.Path.GetExtension(tin.SourcePath), ".sup", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(tin.SourcePath))
+            {
+                try
+                {
+                    var sm = SupFile.ReadMesh(tin.SourcePath);
+                    if (sm.Mesh.VertexCount == tin.VertexCount && sm.Mesh.TriangleCount == tin.TriangleCount) return sm.Mesh;
+                }
+                catch (SurfaceException) { }
+            }
             m = TriMesh.FromTin(tin);
             var errs = m.Validate(true);
             if (errs.Count > 0) throw new SurfaceException("La superficie no es una malla plana válida: " + errs[0]);
