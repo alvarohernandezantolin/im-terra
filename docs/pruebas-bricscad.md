@@ -57,7 +57,7 @@ dotnet build src/IMTerra.BricsCad -c Release -p:BricsDir="C:\Program Files\Brics
 ```
 Aquí es normal que aparezcan errores de compilación: cada uno es una diferencia de API que hay que resolver. **No los corrija a mano en el código compartido**; envíelos (véase abajo). Si compila:
 1. Cierre BricsCAD (un ensamblado .NET cargado no se puede sustituir) y vuélvalo a abrir.
-2. `NETLOAD` de la nueva `IMTerra.dll`. Escriba `ITAYUDA`: debe listar los comandos. En BricsCAD todavía **no hay cinta ni menú**: se escriben los comandos `IT…`.
+2. `NETLOAD` de la nueva `IMTerra.dll`. Escriba `ITAYUDA`: debe listar los comandos. En BricsCAD V25 aparece además la **pestaña «IM-Terra» de la cinta** (véase más abajo); si la cinta no existe, IM-Terra lo avisa a los 20 s y los comandos `IT…` se escriben igual.
 3. Ejecute el [guion de pruebas](guion-pruebas.md) y rellene la columna de resultado.
 
 ## Qué enviar
@@ -75,4 +75,41 @@ En vez de apuntar a la carpeta de instalación se puede usar el paquete NuGet of
 ## Notas
 - `ITDIAG` y la etapa mínima no dejan rastro en el dibujo: las pruebas de escritura se hacen en transacciones que se descartan.
 - ZWCAD queda aplazado hasta tener acceso a él; cuando exista, se hará con el mismo mecanismo (otro `.map` y otro proyecto).
-- Si el mecanismo de carga automática (sin `NETLOAD`) le interesa, anótelo: es una duda abierta de la spec 012.
+
+## La cinta de IM-Terra en BricsCAD (spec 015)
+Medido en **BricsCAD V25 Pro** (.NET Framework 4.8): al cargar IM-Terra se crea la pestaña **«IM-Terra»** con los mismos paneles y botones que en AutoCAD (la tabla de botones es la misma, `UI/RibbonBuilder.cs`). Lo que difiere de AutoCAD va en `src/IMTerra.BricsCad/Platform/Completa/RibbonHost.cs`:
+- La cinta ya existe cuando el complemento se carga; si no existiera, se espera en inactividad y a los 20 s se avisa («esta versión de BricsCAD no ofrece la cinta: escriba los comandos IT…»). Para forzar ese aviso en una prueba, defina la variable de entorno `ITCP_SIN_CINTA=1` antes de abrir BricsCAD.
+- BricsCAD **borra las pestañas creadas por API al cambiar de espacio de trabajo** (también las de el programa de referencia); IM-Terra comprueba cada medio segundo, en inactividad, que su pestaña sigue ahí y la reconstruye.
+- Si tiene muchas pestañas (por ejemplo las de el programa de referencia, cargadas antes), la pestaña «IM-Terra» queda **al final y puede caer en el menú de desbordamiento** (botón ⌄ a la derecha de la cinta): ábralo y elija «IM-Terra». Con la carga automática (abajo) IM-Terra se carga antes que el programa de referencia y su pestaña sale entre las primeras.
+- El menú de la barra de BricsCAD **no se puede crear por la API .NET** (solo con un `.cui` parcial); IM-Terra no lo ofrece.
+
+## Carga automática (sin NETLOAD) en BricsCAD V25
+Medido en V25: **no cargan solos** un .NET registrado en la clave `Applications` del registro (ninguno de los valores `LoadCtrls`), ni un paquete `ApplicationPlugins` con `PackageContents.xml`, ni la lista de inicio de `APPLOAD`. **Sí funciona** `on_start.lsp` (una vez por arranque, en la carpeta `Support` del usuario): ejecuta un `NETLOAD`.
+
+Para instalarlo y quitarlo, de forma reversible (desde la carpeta del proyecto, tras compilar la etapa completa):
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\bricscad\instalar-bricscad.ps1 -SoloMostrar   # solo lista lo que haría
+powershell -ExecutionPolicy Bypass -File deploy\bricscad\instalar-bricscad.ps1
+powershell -ExecutionPolicy Bypass -File deploy\bricscad\desinstalar-bricscad.ps1
+```
+El instalador **solo toca**: una carpeta propia y nueva por instalación en `%LOCALAPPDATA%\IMTerra\BricsCAD\<versión>-<fecha>` (nunca sobrescribe una DLL que BricsCAD tenga cargada), un bloque delimitado en `%APPDATA%\Bricsys\BricsCAD\V25x64\en_US\Support\on_start.lsp` (si el fichero no existe lo crea y el desinstalador lo borra; si existe, respeta el resto) y el registro `%APPDATA%\IMTerra\instalacion-bricscad.json` de lo que hizo. No modifica el registro de Windows, Program Files ni los `.cui`. Con BricsCAD abierto también funciona, pero **la versión nueva se carga al reiniciarlo** (un ensamblado .NET cargado no se sustituye); si al desinstalar BricsCAD tiene en uso una carpeta, el desinstalador la deja anotada y se vuelve a ejecutar con BricsCAD cerrado. Otro idioma o versión: `-Version` e `-Idioma`.
+
+## Resultado del guion en BricsCAD V25 (20/11/2026)
+Probado en BricsCAD V25 Pro 25.2.10 (.NET Framework 4.8) con la etapa completa, sobre dibujos y datos de prueba (el dibujo `ida-y-vuelta-autocad.dwg`, una superficie de 6 puntos, una imagen PNG con `.pgw` generada para la prueba). **22 de 22 filas `OK`**; tres necesitaron un arreglo en IM-Terra:
+
+| Fila | Resultado | Observación |
+|---|---|---|
+| A1-A3 | OK | `ITDIAG`: 20 correctas, 0 con fallo; `ITAYUDA` lista los comandos |
+| B1 | OK | Puntos 5; X, Y, Z (928,130 en P5) y códigos como en AutoCAD |
+| B2 | OK tras arreglo | Fallaba (`eNullObjectId`): `DynamicBlockTableRecord` es nulo en BricsCAD si el bloque no es dinámico |
+| B3 | OK | Oculta y muestra la cota (5 puntos actualizados) |
+| C1 | OK | Bloques `ITCP_PUNTO` con número y cota |
+| C2 | OK tras arreglo | Mismo fallo que B2; 4 triángulos en `ITCP-SUPERFICIE`; ofrece guardar el `.SUP` |
+| C3-C6 | OK | Cota interpolada exacta (103,500 sobre la diagonal); 10 curvas normales + 1 directora; etiqueta «105» con máscara; cota «103.60» con cruz |
+| D1-D3 | OK | Perfil con guitarra y capas `PERLONG-*`; perfil desde curvas, invertido (11 puntos); transversales (`PERTRANS-*`; con intervalo por defecto 20 m salen 2 perfiles) |
+| E1-E3 | OK | Con ventana girada 25° y a 1:1.500: marcas inclinadas, etiquetas `X/Y ETRS89`, capa `MARCO COORDENADAS` bloqueada; `BORRARETICULA` borra 10 objetos; `AE`: `1:10.000`, `0/50/100/150/200/250m`, capa `CAJETIN` |
+| F1 | OK tras arreglo | Se cerraba el comando sin mensaje (violación de acceso nativa en `RasterImageDef.Load()` y `NotImplementedException` en `EnableReactors`/`AssociateRasterDef`); ahora inserta, da zoom y apaga la rejilla; el cuadro de archivos abre al instante |
+| F2-F3 | OK | Sitúa con el `.pgw`; guarda el fichero de mundo y la copia `.bak` |
+| G1 | OK | Sin origen configurado indica cómo hacerlo; no falla |
+
+Además se probó el botón «Hallar contorno» de la cinta (lanza `ITSUPCONTORNO`) y, con anterioridad, los comandos de las specs 005 (`ITSUPCREAR`, `ITSUPCONTORNO`, `ITSUPGUARDAR`, `ITSUPEDITAR`) y 008 (`ITVOLUMEN`). **No probado:** BricsCAD V26 (.NET 8), AutoCAD (lo prueba quien lo tenga) y datos reales de proyecto.
