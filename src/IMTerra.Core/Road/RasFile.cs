@@ -119,5 +119,46 @@ namespace IMTerra.Core
             if (doc.Vertices.Count == 0) throw new RoadFormatException(fileName, 0, "el fichero no contiene vértices");
             return doc;
         }
+
+        /// <summary>
+        /// Texto del fichero con el formato que escribe el programa de referencia: campos de ancho fijo pegados (<c>%13.6f%12.6f%10.3f%9.3f%9.3f</c>,
+        /// un espacio y la letra de tipo; <c>%9.3f%9.3f</c> más si el acuerdo es asimétrico; o <c>%10.3f%9.3f</c> y un espacio en la
+        /// variante de dos columnas), con CRLF y salto de línea final. Un vértice sin letra de tipo se escribe como «P».
+        /// </summary>
+        public static string ToText(RasDocument doc)
+        {
+            var sb = new System.Text.StringBuilder();
+            var raws = new List<RasRawLine>(doc.RawLines);
+            int next = 0;
+            int n = doc.Vertices.Count;
+            for (int i = 0; i <= n; i++)
+            {
+                while (next < raws.Count && (raws[next].Position <= i || i == n))
+                {
+                    sb.Append(raws[next].Text).Append("\r\n");
+                    next++;
+                }
+                if (i == n) break;
+                sb.Append(VertexLine(doc.Layout, doc.Vertices[i])).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Escribe el fichero (atómico; no sobrescribe un fichero existente salvo que se pida: ver <see cref="RoadText.WriteNew"/>).</summary>
+        public static void Write(RasDocument doc, string path, bool overwrite)
+        {
+            RoadText.WriteNew(path, ToText(doc), overwrite);
+        }
+
+        static string VertexLine(RasLayout layout, RasVertex v)
+        {
+            if (layout == RasLayout.TwoColumns)
+                return RoadText.FormatFixed(v.Pk, 10, 3) + RoadText.FormatFixed(v.Elevation, 9, 3) + " ";
+            string line = RoadText.FormatFixed(v.Pk, 13, 6) + RoadText.FormatFixed(v.Elevation, 12, 6)
+                + RoadText.FormatFixed(v.Parameter, 10, 3) + RoadText.FormatFixed(v.Tangent, 9, 3) + RoadText.FormatFixed(v.Sag, 9, 3)
+                + " " + (string.IsNullOrEmpty(v.Kind) ? "P" : v.Kind);
+            if (v.HasExit) line += RoadText.FormatFixed(v.ExitParameter, 9, 3) + RoadText.FormatFixed(v.ExitTangent, 9, 3);
+            return line;
+        }
     }
 }
