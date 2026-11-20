@@ -109,6 +109,82 @@ namespace IMTerra.Core
             return doc;
         }
 
+        /// <summary>
+        /// Texto con el formato que escribe el programa de referencia: cabecera opcional <c>* norma %8.3f entero</c> y una línea en blanco, los elementos
+        /// con <c>%15.8f%21.8f%21.8f%16.8f%16.8f%16.8f</c>, y, si hay alineaciones, dos líneas en blanco y una línea por alineación;
+        /// CRLF y salto de línea final.
+        /// </summary>
+        /// <exception cref="ArgumentException">Modelo incoherente: sin elementos, PK que decrecen (los repetidos valen), valores no
+        /// finitos, cabecera no válida o líneas con saltos de línea. La geometría no se valida.</exception>
+        public static string ToText(EjeDocument doc)
+        {
+            Validate(doc);
+            var sb = new StringBuilder();
+            if (doc.HasHeader)
+            {
+                if (doc.Norm != null)
+                    sb.Append("* ").Append(doc.Norm).Append(' ').Append(RoadText.FormatFixed(doc.Speed, 8, 3)).Append(' ').Append(doc.Extra);
+                else
+                    sb.Append(doc.HeaderRaw);
+                sb.Append("\r\n\r\n");
+            }
+            RoadText.AppendRecords(sb, doc.Elements.Count, doc.RawLines, i =>
+            {
+                var e = doc.Elements[i];
+                return RoadText.FormatFixed(e.Pk, 15, 8) + RoadText.FormatFixed(e.X, 21, 8) + RoadText.FormatFixed(e.Y, 21, 8)
+                    + RoadText.FormatFixed(e.Azimuth, 16, 8) + RoadText.FormatFixed(e.ClothoidParameter, 16, 8) + RoadText.FormatFixed(e.Radius, 16, 8);
+            });
+            if (doc.Alignments.Count > 0)
+            {
+                sb.Append("\r\n\r\n");
+                foreach (var a in doc.Alignments) sb.Append(a.RawLine).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Escribe el fichero (atómico; no sobrescribe un fichero existente salvo que se pida).</summary>
+        public static void Write(EjeDocument doc, string path, bool overwrite)
+        {
+            RoadText.WriteNew(path, ToText(doc), overwrite);
+        }
+
+        static void Validate(EjeDocument doc)
+        {
+            if (doc.Elements.Count == 0) throw new ArgumentException("el eje no tiene elementos");
+            if (doc.HasHeader)
+            {
+                if (doc.Norm != null)
+                {
+                    if (doc.Norm.Length == 0 || doc.Norm.IndexOfAny(new[] { ' ', '\t', '\r', '\n' }) >= 0)
+                        throw new ArgumentException("la norma de la cabecera no es válida (sin espacios ni vacía): '" + doc.Norm + "'");
+                    if (double.IsNaN(doc.Speed) || double.IsInfinity(doc.Speed)) throw new ArgumentException("valor no finito en la velocidad de la cabecera");
+                    int ignored;
+                    if (!int.TryParse(doc.Extra, NumberStyles.Integer, CultureInfo.InvariantCulture, out ignored))
+                        throw new ArgumentException("el tercer campo de la cabecera debe ser un entero: '" + doc.Extra + "'");
+                }
+                else if (doc.HeaderRaw == null || doc.HeaderRaw.Length == 0 || doc.HeaderRaw[0] != '*' || doc.HeaderRaw.IndexOfAny(new[] { '\r', '\n' }) >= 0)
+                    throw new ArgumentException("cabecera no válida (debe empezar por * y no tener saltos de línea): '" + doc.HeaderRaw + "'");
+            }
+            for (int i = 0; i < doc.Elements.Count; i++)
+            {
+                var e = doc.Elements[i];
+                string at = " en el elemento " + (i + 1);
+                CheckEjeFinite(e.Pk, "PK", at); CheckEjeFinite(e.X, "X", at); CheckEjeFinite(e.Y, "Y", at);
+                CheckEjeFinite(e.Azimuth, "azimut", at); CheckEjeFinite(e.ClothoidParameter, "parámetro de clotoide", at); CheckEjeFinite(e.Radius, "radio", at);
+                if (i > 0 && e.Pk < doc.Elements[i - 1].Pk)
+                    throw new ArgumentException("el PK decrece" + at + " (" + e.Pk.ToString("R", CultureInfo.InvariantCulture) + " tras "
+                        + doc.Elements[i - 1].Pk.ToString("R", CultureInfo.InvariantCulture) + ")");
+            }
+            foreach (var a in doc.Alignments)
+                if (a.RawLine == null || a.RawLine.IndexOfAny(new[] { '\r', '\n' }) >= 0)
+                    throw new ArgumentException("línea de alineación no válida (vacía o con saltos de línea)");
+        }
+
+        static void CheckEjeFinite(double x, string field, string at)
+        {
+            if (double.IsNaN(x) || double.IsInfinity(x)) throw new ArgumentException("valor no finito en " + field + at);
+        }
+
         static void ParseHeader(EjeDocument doc, string line, string fileName, int ln)
         {
             doc.HasHeader = true;
