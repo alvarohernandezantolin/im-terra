@@ -124,7 +124,16 @@ namespace IMTerra.Core
         {
             if (string.IsNullOrEmpty(headerLine)) return "";
             string s = headerLine[0] == '*' ? headerLine.Substring(1) : headerLine;
-            s = s.Replace('|', ' ');
+            return DecodeText(s.Replace('|', ' '));
+        }
+
+        /// <summary>
+        /// Decodifica un texto leído como Latin-1 (un carácter por byte) que puede estar en UTF-8 o en ANSI (Windows-1252): UTF-8 si
+        /// los bytes lo son y, si no, Windows-1252. Lo usan las rutas de las cabeceras y de los ficheros .lgn/.tgn.
+        /// </summary>
+        public static string DecodeText(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
             bool ascii = true;
             foreach (char c in s) if (c >= 0x80) { ascii = false; break; }
             if (ascii) return s;
