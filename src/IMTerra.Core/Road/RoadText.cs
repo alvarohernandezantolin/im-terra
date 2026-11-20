@@ -109,6 +109,83 @@ namespace IMTerra.Core
             if (lines == null || lines.Count == 0) throw new RoadFormatException(file, 0, "el fichero está vacío");
         }
 
+        // Windows-1252 en 0x80-0x9F (el resto coincide con Latin-1); 0 = sin asignar
+        const string Cp1252High = "€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ";
+
+        static readonly Encoding Utf8Strict = new UTF8Encoding(false, true);
+
+        /// <summary>
+        /// Ruta de una línea de cabecera <c>*ruta</c> de .LON/.TRA (con o sin el asterisco): los espacios se guardan como «|» y los
+        /// caracteres no ASCII pueden venir en ANSI (Windows-1252) o en UTF-8 (el programa de referencia escribe la ruta del eje en ANSI y la de la
+        /// superficie en UTF-8 dentro del mismo fichero). Se decodifica como UTF-8 si los bytes lo son y, si no, como Windows-1252.
+        /// </summary>
+        public static string DecodePath(string headerLine)
+        {
+            if (string.IsNullOrEmpty(headerLine)) return "";
+            string s = headerLine[0] == '*' ? headerLine.Substring(1) : headerLine;
+            s = s.Replace('|', ' ');
+            bool ascii = true;
+            foreach (char c in s) if (c >= 0x80) { ascii = false; break; }
+            if (ascii) return s;
+            byte[] bytes = Latin1.GetBytes(s);
+            try { return Utf8Strict.GetString(bytes); }
+            catch (DecoderFallbackException) { }
+            var sb = new StringBuilder(s.Length);
+            foreach (char c in s)
+            {
+                if (c >= 0x80 && c <= 0x9F && Cp1252High[c - 0x80] != '\0') sb.Append(Cp1252High[c - 0x80]);
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Texto (un carácter por byte) con el que se escribe una ruta en una cabecera de .LON/.TRA: espacios como «|» y los caracteres
+        /// no ASCII en ANSI o, si se pide (o la ruta no cabe en ANSI), en UTF-8.
+        /// </summary>
+        public static string EncodePath(string path, bool utf8)
+        {
+            string s = (path ?? "").Replace(' ', '|');
+            bool ascii = true;
+            foreach (char c in s) if (c >= 0x80) { ascii = false; break; }
+            if (ascii) return s;
+            if (!utf8)
+            {
+                var sb = new StringBuilder(s.Length);
+                bool ok = true;
+                foreach (char c in s)
+                {
+                    if (c < 0x80 || (c >= 0xA0 && c <= 0xFF)) { sb.Append(c); continue; }
+                    int k = Cp1252High.IndexOf(c);
+                    if (k >= 0 && c != '\0') { sb.Append((char)(0x80 + k)); continue; }
+                    ok = false; break;
+                }
+                if (ok) return sb.ToString();
+            }
+            return Latin1.GetString(new UTF8Encoding(false).GetBytes(s));
+        }
+
+        /// <summary>
+        /// Lee los primeros <paramref name="count"/> campos de una línea (separados por espacios o tabuladores) y devuelve la posición
+        /// donde termina el último; el resto de la línea (comentario, letra...) empieza ahí. False si hay menos campos.
+        /// </summary>
+        internal static bool ScanTokens(string line, int count, out string[] tokens, out int end)
+        {
+            tokens = new string[count];
+            end = 0;
+            int pos = 0;
+            for (int k = 0; k < count; k++)
+            {
+                while (pos < line.Length && (line[pos] == ' ' || line[pos] == '\t')) pos++;
+                int start = pos;
+                while (pos < line.Length && line[pos] != ' ' && line[pos] != '\t') pos++;
+                if (pos == start) return false;
+                tokens[k] = line.Substring(start, pos - start);
+            }
+            end = pos;
+            return true;
+        }
+
         /// <summary>Separa una línea en campos por espacios y tabuladores, descartando los vacíos.</summary>
         public static string[] Tokenize(string line)
         {
