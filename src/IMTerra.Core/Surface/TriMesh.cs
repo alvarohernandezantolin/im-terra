@@ -30,7 +30,7 @@ namespace IMTerra.Core
     /// Los triángulos son tripletas <c>V[3t], V[3t+1], V[3t+2]</c>; <c>N[3t+i]</c> es el triángulo al otro lado de la arista
     /// <c>V[3t+i] → V[3t+(i+1)%3]</c> (−1 si es borde de la malla).
     /// </remarks>
-    public sealed class TriMesh
+    public sealed partial class TriMesh
     {
         /// <summary>Arista de línea de rotura.</summary>
         public const int EdgeBreak = 1;
@@ -48,6 +48,9 @@ namespace IMTerra.Core
         int[] _vt; // un triángulo incidente en cada vértice (−1 si no tiene)
         Dictionary<long, int> _flags = new Dictionary<long, int>();
         Dictionary<long, int> _layerOf = new Dictionary<long, int>();
+
+        /// <summary>Vértices con la cota bloqueada: «cambiar cotas» no los modifica.</summary>
+        public HashSet<int> LockedZ = new HashSet<int>();
 
         /// <summary>Capas de rotura (nombre y color) a las que se refieren las aristas de rotura.</summary>
         public List<BreakLayer> Layers = new List<BreakLayer>();
@@ -104,6 +107,7 @@ namespace IMTerra.Core
             m.V = (int[])V.Clone(); m.N = (int[])N.Clone(); m._vt = (int[])_vt.Clone();
             m._flags = new Dictionary<long, int>(_flags);
             m._layerOf = new Dictionary<long, int>(_layerOf);
+            m.LockedZ = new HashSet<int>(LockedZ);
             foreach (var l in Layers) m.Layers.Add(new BreakLayer { Name = l.Name, Color = l.Color });
             return m;
         }
@@ -184,6 +188,9 @@ namespace IMTerra.Core
                 if (a >= 0 && b >= 0) layers[EdgeKey(a, b)] = kv.Value;
             }
             _layerOf = layers;
+            var locked = new HashSet<int>();
+            foreach (int lv in LockedZ) if (lv < map.Length && map[lv] >= 0) locked.Add(map[lv]);
+            LockedZ = locked;
             X = x; Y = y; Z = z; VertexCount = n;
             Link();
             return removed;
