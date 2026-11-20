@@ -112,6 +112,10 @@ namespace CoreTests
             RunRoad("Cubicación: tierra vegetal con Ejemplo03 frente a tcpMDT 25 (RF-12)", TestVolumeTopsoilExample);
             Run("Cubicación: todas las opciones frente a un cálculo independiente (RF-9 a RF-12)", TestVolumeCombinedOptions);
             Run("Cubicación: triangulación exacta, recorte de triángulos e integral (RF-7, RF-8)", TestVolumeTinClip);
+            Run("Cubicación: triangulación exacta con superficies planas y distinta triangulación (RF-7)", TestVolumeTinPlanes);
+            Run("Cubicación: triangulación exacta frente a mallas cada vez más finas (RF-7)", TestVolumeTinVsGrid);
+            RunRoad("Cubicación: triangulación exacta con los .SUP de Ejemplo03 (RF-7)", TestVolumeTinSupExample);
+            Run("Cubicación: triangulación exacta, robustez (UTM, degenerados, huecos) (RF-7)", TestVolumeTinRobust);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
