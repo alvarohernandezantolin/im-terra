@@ -119,6 +119,7 @@ namespace IMTerra.UI
                 B("Crear superficie", "ITSUPCREAR", 0xEAB8, "Triangular puntos y curvas de nivel"),
                 B("Guardar .SUP", "ITSUPGUARDAR", 0xEAE1, "Guardar la superficie actual como .SUP de tcpMDT 25"),
                 B("Hallar contorno", "ITSUPCONTORNO", 0xEB41, "Dibujar el contorno (polilínea 3D) y las islas de la superficie actual"),
+                B("Editar superficie", "ITSUPEDITAR", 0xEA6A, "Editar la superficie: invertir diagonal, insertar línea, borrar triángulos, líneas y vértices, incorporar puntos y roturas, cambiar cotas"),
                 B("Dibujar superficie", "ITSUPDIB", 0xEB20, "Dibujar superficie actual"),
                 B("Consultar cota", "ITSUPZ", 0xEB12, "Consultar cota"),
                 B("Información", "ITSUPINFO", 0xEB13, "Información de la superficie"),

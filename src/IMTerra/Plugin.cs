@@ -51,6 +51,7 @@ namespace IMTerra
             new[] { "ITSUPCREAR", "Crear superficie (triangulación) desde puntos, curvas de nivel y líneas; con líneas de rotura, contorno, islas y filtros; guarda .SUP o LandXML" },
             new[] { "ITSUPGUARDAR", "Guardar la superficie actual como .SUP de tcpMDT 25" },
             new[] { "ITSUPCONTORNO", "Hallar el contorno de la superficie actual (polilínea 3D cerrada) y sus islas" },
+            new[] { "ITSUPEDITAR", "Editar la superficie actual: invertir diagonal, insertar línea, borrar triángulo/líneas/vértice, editar vértice, incorporar puntos y roturas, cambiar cotas (con deshacer)" },
             new[] { "ITSUPDIB", "Dibujar la superficie actual" },
             new[] { "ITSUPINFO", "Información de la superficie actual" },
             new[] { "ITSUPZ", "Consultar la cota de la superficie en puntos" },
