@@ -209,9 +209,11 @@ namespace IMTerra.Cad
                     double cx = (minX + maxX) / 2 - 6 * h, y = (minY + maxY) / 2 + 2 * h, step = 1.6 * h;
                     CadUtil.AddText(tr, db, ms, layer, style, z.Id, new Point3d(cx, y, 0), h, 0); y -= step;
                     CadUtil.AddText(tr, db, ms, layer, style, "Volumen", new Point3d(cx, y, 0), h, 0); y -= step;
-                    if (z.Kind != VolumeClass.Fill) { CadUtil.AddText(tr, db, ms, layer, style, "Desmonte  " + F3(z.Cut), new Point3d(cx, y, 0), h, 0); y -= step; }
-                    if (z.Kind != VolumeClass.Cut) { CadUtil.AddText(tr, db, ms, layer, style, "Terraplén  " + F3(z.Fill), new Point3d(cx, y, 0), h, 0); y -= step; }
-                    if (z.Kind == VolumeClass.None) CadUtil.AddText(tr, db, ms, layer, style, "Neto  " + F3(z.Net), new Point3d(cx, y, 0), h, 0);
+                    // Sin separar, tres filas (como el programa de referencia, aunque una sea 0); al separar, solo la del tipo de la zona
+                    bool all = !o.ZoneSeparate;
+                    if (all || z.Kind == VolumeClass.Cut) { CadUtil.AddText(tr, db, ms, layer, style, "Desmonte  " + F3(z.Cut), new Point3d(cx, y, 0), h, 0); y -= step; }
+                    if (all || z.Kind == VolumeClass.Fill) { CadUtil.AddText(tr, db, ms, layer, style, "Terraplén  " + F3(z.Fill), new Point3d(cx, y, 0), h, 0); y -= step; }
+                    if (all) CadUtil.AddText(tr, db, ms, layer, style, "Neto  " + F3(z.Net), new Point3d(cx, y, 0), h, 0);
                     n++;
                 }
                 tr.Commit();
