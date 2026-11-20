@@ -31,6 +31,106 @@ namespace IMTerra.Cad
             }, out duplicates);
         }
 
+        /// <summary>Capas indicadas en una lista separada por «;» (sin vacíos).</summary>
+        public static List<string> SplitLayers(string text)
+        {
+            var l = new List<string>();
+            if (string.IsNullOrWhiteSpace(text)) return l;
+            foreach (var p in text.Split(';'))
+            {
+                string n = p.Trim();
+                if (n.Length > 0 && !l.Contains(n, StringComparer.OrdinalIgnoreCase)) l.Add(n);
+            }
+            return l;
+        }
+
+        /// <summary>
+        /// Crea la superficie con roturas, contorno e islas (spec 005): los puntos salen de las entidades designadas (menos las de las capas
+        /// de roturas, contorno e islas) y las líneas de esas capas se leen de todo el dibujo. Devuelve el resultado del núcleo con la malla,
+        /// los contadores y los avisos. <paramref name="window"/> = (xmin, ymin, xmax, ymax) o null.
+        /// </summary>
+        public static SurfaceBuildResult CreateMesh(Transaction tr, Database db, IEnumerable<ObjectId> ids, SurfaceCreateOptions o,
+            double[] window, Func<double, bool> progress, out int nPoints)
+        {
+            var breakLayers = SplitLayers(o.BreakLayers);
+            var contourLayers = SplitLayers(o.ContourLayer);
+            var islandLayers = SplitLayers(o.IslandLayers);
+            Func<Entity, bool> special = e =>
+                breakLayers.Contains(e.Layer, StringComparer.OrdinalIgnoreCase) || contourLayers.Contains(e.Layer, StringComparer.OrdinalIgnoreCase) ||
+                islandLayers.Contains(e.Layer, StringComparer.OrdinalIgnoreCase);
+            var pointIds = new List<ObjectId>();
+            foreach (var id in ids)
+            {
+                var e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                if (e != null && !special(e)) pointIds.Add(id);
+            }
+            var pts = PointService.Collect(tr, pointIds, new PointService.CollectOptions
+            {
+                IncludeAllEntities = true,
+                ArcStep = o.ArcStep,
+                Densify = o.Densify,
+                MinVertexDistance = o.MinVertexDistance,
+                TextAsZ = true
+            });
+            var xyz = pts.Where(p => p.HasZ).Select(p => new XYZ(p.X, p.Y, p.Z)).ToList();
+            nPoints = xyz.Count;
+
+            var bo = new SurfaceBuildOptions
+            {
+                MaxEdgeLength = o.MaxEdgeLength,
+                MaxEdgeExteriorOnly = o.MaxEdgeExteriorOnly,
+                MinEdgeLength = o.MinEdgeLength,
+                RemoveFlatTriangles = o.RemoveFlat,
+                DuplicateTolerance = o.DuplicateTolerance,
+                IgnoreZeroZPoints = o.IgnoreZeroPoints,
+                IncludeBreaklineVertices = o.IncludeBreakVertices,
+                Breaklines = new List<SurfaceBreakline>(),
+                Contours = new List<SurfaceBreakline>(),
+                Islands = new List<SurfaceBreakline>()
+            };
+            if (window != null)
+            {
+                bo.UseWindow = true;
+                bo.WindowMinX = window[0]; bo.WindowMinY = window[1]; bo.WindowMaxX = window[2]; bo.WindowMaxY = window[3];
+            }
+            if (breakLayers.Count + contourLayers.Count + islandLayers.Count > 0)
+            {
+                var ms = CadUtil.ModelSpace(tr, db, OpenMode.ForRead);
+                foreach (ObjectId id in ms)
+                {
+                    var c = tr.GetObject(id, OpenMode.ForRead) as Curve;
+                    if (c == null) continue;
+                    bool isBreak = breakLayers.Contains(c.Layer, StringComparer.OrdinalIgnoreCase);
+                    bool isContour = contourLayers.Contains(c.Layer, StringComparer.OrdinalIgnoreCase);
+                    bool isIsland = islandLayers.Contains(c.Layer, StringComparer.OrdinalIgnoreCase);
+                    if (!isBreak && !isContour && !isIsland) continue;
+                    var vs = CadUtil.CurveVertices(c, o.ArcStep);
+                    if (vs.Count < 2) continue;
+                    var line = new SurfaceBreakline { Layer = c.Layer, Color = LayerColor(tr, db, c.Layer), Closed = c.Closed };
+                    // Una polilínea 2D con elevación 0 no tiene cota propia: los vértices toman la de los puntos
+                    bool flat2d = (c is Polyline pl2 && Math.Abs(pl2.Elevation) < 1e-12) || (c is Polyline2d p2 && Math.Abs(p2.Elevation) < 1e-12);
+                    foreach (var v in vs) line.Points.Add(new XYZ(v.X, v.Y, isContour || isIsland || flat2d ? double.NaN : v.Z));
+                    if (isContour) bo.Contours.Add(line);
+                    else if (isIsland) bo.Islands.Add(line);
+                    else bo.Breaklines.Add(line);
+                }
+            }
+            return SurfaceBuilder.Build(xyz, bo, progress);
+        }
+
+        static short LayerColor(Transaction tr, Database db, string name)
+        {
+            try
+            {
+                var lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
+                if (!lt.Has(name)) return 7;
+                var l = (LayerTableRecord)tr.GetObject(lt[name], OpenMode.ForRead);
+                short ci = l.Color.ColorIndex;
+                return ci > 0 && ci < 256 ? ci : (short)7;
+            }
+            catch (System.Exception) { return 7; }
+        }
+
         public static int Draw(Transaction tr, Database db, ISurface s, SurfaceDrawOptions o)
         {
             string layer = CadUtil.CleanSymbolName(o.Layer);
@@ -126,6 +226,29 @@ namespace IMTerra.Cad
         }
 
         static Point3d V(Tin t, int i) => new Point3d(t.X[i], t.Y[i], t.Z[i]);
+    }
+
+    /// <summary>Malla con topología (roturas, capas) de la última superficie creada o cargada para guardarla como .SUP sin perder las roturas.</summary>
+    public static class SurfaceMeshCache
+    {
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Tin, TriMesh> Meshes = new System.Runtime.CompilerServices.ConditionalWeakTable<Tin, TriMesh>();
+
+        public static void Set(Tin tin, TriMesh mesh)
+        {
+            Meshes.Remove(tin);
+            Meshes.Add(tin, mesh);
+        }
+
+        /// <summary>La malla de esa superficie: la guardada si la hay y, si no, una nueva a partir de los triángulos (lanza SurfaceException si no es una malla plana válida).</summary>
+        public static TriMesh Get(Tin tin)
+        {
+            TriMesh m;
+            if (Meshes.TryGetValue(tin, out m)) return m;
+            m = TriMesh.FromTin(tin);
+            var errs = m.Validate(true);
+            if (errs.Count > 0) throw new SurfaceException("La superficie no es una malla plana válida: " + errs[0]);
+            return m;
+        }
     }
 
     public static class ContourService

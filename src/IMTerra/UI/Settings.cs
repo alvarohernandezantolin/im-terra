@@ -131,8 +131,36 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool RemoveFlat { get; set; } = false;
 
+        [Category("1. Triangulación"), DisplayName("Longitud máxima solo en el borde"), Description("Sí: la longitud máxima solo descarta triángulos exteriores (los del borde y los que van quedando al descubierto), como tcpMDT. No: descarta también los interiores.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool MaxEdgeExteriorOnly { get; set; } = true;
+
+        [Category("1. Triangulación"), DisplayName("Longitud mínima entre puntos"), Description("0 = sin filtro. De dos puntos a menos de esta distancia (m) se descarta el posterior.")]
+        public double MinEdgeLength { get; set; } = 0;
+
         [Category("1. Triangulación"), DisplayName("Tolerancia de duplicados"), Description("Puntos más próximos que esta distancia (m) se consideran el mismo; se conserva uno.")]
         public double DuplicateTolerance { get; set; } = 0.001;
+
+        [Category("1. Triangulación"), DisplayName("Ignorar puntos de cota 0"), Description("Sí: se descartan los puntos con cota exactamente 0 (siempre se avisa de ellos).")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool IgnoreZeroPoints { get; set; } = false;
+
+        [Category("1. Triangulación"), DisplayName("Limitar a una ventana"), Description("Sí: tras la selección se piden dos esquinas y solo se usan los puntos que quedan dentro.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool UseWindow { get; set; } = false;
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Capas de líneas de rotura"), Description("Nombres de capa separados por «;». Las polilíneas (2D con su elevación, 3D), líneas y arcos de esas capas son líneas de rotura: cada tramo será una arista de la superficie. Los cruces entre roturas reciben un vértice y se avisan. Vacío = ninguna.")]
+        public string BreakLayers { get; set; } = "";
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Usar los vértices de las roturas"), Description("Sí: los vértices de las roturas pasan a ser vértices de la superficie. No: solo valen los tramos que se apoyan en puntos.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool IncludeBreakVertices { get; set; } = true;
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Capa del contorno"), Description("Una sola polilínea cerrada: se descartan los triángulos que quedan fuera. Vacío = sin contorno.")]
+        public string ContourLayer { get; set; } = "";
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Capas de islas"), Description("Nombres de capa separados por «;» con polilíneas cerradas: se descartan los triángulos que quedan dentro (las que se tocan se tratan como una). Vacío = sin islas.")]
+        public string IslandLayers { get; set; } = "";
 
         [Category("2. Polilíneas"), DisplayName("Densificar polilíneas cada (m)"), Description("Añade vértices intermedios a polilíneas y curvas de nivel. 0 = sólo vértices.")]
         public double Densify { get; set; } = 0;

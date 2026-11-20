@@ -42,7 +42,9 @@ AutoCAD 2025 y posteriores usan .NET 8 y necesitarían un proyecto aparte.
 | | `ITPUNVIS` | Visibilidad de nombre / cota / código y altura de texto | Puntos > Visibilidad |
 | | `ITPUNINFO` | Rango de coordenadas, cotas extremas, códigos, nombres repetidos | Puntos > Información |
 | Superficies | `ITSUPACT` | Superficie actual desde `.SUP` (tcpMDT), LandXML, `.MDE` (malla tcpMDT), GeoTIFF o ASC; se recuerda en el dibujo. Opcionalmente la dibuja (triángulos, líneas, contorno o malla poligonal con paso de celdas). `ITMALLA` queda como alias | Superficies > Superficie actual, Mallas > Importar / Dibujar |
-| | `ITSUPCREAR` | Triangular (Delaunay) puntos, curvas de nivel elevadas, polilíneas 3D, caras y textos de cota. Guarda LandXML | Superficies > Crear |
+| | `ITSUPCREAR` | Triangular (Delaunay) puntos, curvas de nivel elevadas, polilíneas 3D, caras y textos de cota, con **líneas de rotura** (cada tramo es una arista; los cruces reciben un vértice y se avisan), **contorno**, **islas**, ventana y filtros de longitud. Guarda `.SUP` de tcpMDT 25 o LandXML | Superficies > Crear |
+| | `ITSUPGUARDAR` | Guardar la superficie actual como `.SUP` de tcpMDT 25 (se abre con tcpMDT) | Superficies > Guardar .SUP |
+| | `ITSUPCONTORNO` | Hallar el contorno de la superficie actual (polilínea 3D cerrada) y sus islas | Superficies > Hallar contorno |
 | | `ITSUPDIB` | Dibujar superficie: triángulos (caras 3D), líneas o contorno; mallas como malla poligonal | Dibujar superficie |
 | | `ITSUPZ` / `ITSUPINFO` / `ITSUPEXP` | Consultar cota, información, exportar LandXML / ASC | |
 | Curvado | `ITCURVAR` | Curvas normales y directoras con capas, colores y rango | Curvado > Curvar |
