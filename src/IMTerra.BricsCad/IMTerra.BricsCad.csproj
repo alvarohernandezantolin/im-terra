@@ -71,6 +71,11 @@
     <ProjectReference Include="..\IMTerra.Core\IMTerra.Core.csproj" />
   </ItemGroup>
 
+  <!-- Fuente de iconos de la cinta (la misma que en AutoCAD; licencias en src\IMTerra\Resources) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\IMTerra\Resources\font-gis.ttf" LogicalName="IMTerra.font-gis.ttf" />
+  </ItemGroup>
+
   <!-- Genera las copias transformadas antes de compilar -->
   <Target Name="GenerarFuentes" BeforeTargets="CoreCompile">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\deploy\hosts\generar-fuentes.ps1&quot; -Fuente &quot;$(MSBuildProjectDirectory)\..\IMTerra&quot; -Plataforma &quot;$(MSBuildProjectDirectory)\Platform&quot; -Destino &quot;$(GenDir)&quot; -Mapa &quot;$(MapaFile)&quot; -Etapa $(Etapa)" />
