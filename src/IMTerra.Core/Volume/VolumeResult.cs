@@ -44,6 +44,9 @@ namespace IMTerra.Core
         public System.Collections.Generic.List<VolumeZone> Zones = new System.Collections.Generic.List<VolumeZone>();
         public int ZonesIgnored;
 
+        /// <summary>Mayor diferencia de cotas (en valor absoluto) de las celdas de desmonte y de las de terraplén; sirve para repartir los colores del mapa.</summary>
+        public double MaxCutDelta, MaxFillDelta;
+
         public VolumeMethod Method;
         public double CellSize;
         /// <summary>Alto de celda (m); igual que <see cref="CellSize"/> salvo en mallas con celdas rectangulares.</summary>

@@ -166,27 +166,28 @@ namespace IMTerra.Core
             var contour = VolumeContour.Create(options.Contour);
             double topsoil = contour != null ? options.TopsoilThickness : 0.0;
             var cutAcc = VolumeLayerAcc.Create(options.CutLayers); var fillAcc = VolumeLayerAcc.Create(options.FillLayers);
-            // Zonas: se recogen las celdas con volumen (con su posición en la retícula) mientras se calcula
+            // Un envoltorio del visitante: máximos de diferencia (colores del mapa), celdas para las zonas y el visitante del usuario
             List<ZoneCell> zoneCells = options.IdentifyZones ? new List<ZoneCell>() : null;
             bool aligned = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr);
             double zdx = aligned ? ga.Dx : options.CellSize, zdy = aligned ? ga.Dy : options.CellSize;
-            if (zoneCells != null)
+            double maxCut = 0, maxFill = 0, rx = double.NaN, ry = double.NaN;
+            var user = visitor;
+            visitor = c =>
             {
-                double rx = double.NaN, ry = double.NaN; var user = visitor;
-                visitor = c =>
-                {
-                    if (user != null) user(c);
-                    if (c.Class == VolumeClass.None) return;
-                    if (double.IsNaN(rx)) { rx = c.X; ry = c.Y; }
-                    zoneCells.Add(new ZoneCell { I = (long)Math.Round((c.X - rx) / zdx), J = (long)Math.Round((c.Y - ry) / zdy), X = c.X, Y = c.Y, Volume = c.Volume, Area = c.Area, Cls = c.Class });
-                };
-            }
+                if (user != null) user(c);
+                if (c.Class == VolumeClass.None) return;
+                if (c.Class == VolumeClass.Cut) { if (c.Delta > maxCut) maxCut = c.Delta; } else if (-c.Delta > maxFill) maxFill = -c.Delta;
+                if (zoneCells == null) return;
+                if (double.IsNaN(rx)) { rx = c.X; ry = c.Y; }
+                zoneCells.Add(new ZoneCell { I = (long)Math.Round((c.X - rx) / zdx), J = (long)Math.Round((c.Y - ry) / zdy), X = c.X, Y = c.Y, Volume = c.Volume, Area = c.Area, Cls = c.Class });
+            };
             VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
                 ? ComputeDirect(ga, gb, dc, dr, options, contour, topsoil, cutAcc, fillAcc, visitor, progress)
                 : ComputeSampled(a, b, options, contour, topsoil, cutAcc, fillAcc, visitor, progress);
             if (res.CellsEvaluated == 0)
                 throw new VolumeException("La zona común queda vacía: no hay ninguna celda que evaluar con el contorno, el filtro de cotas y los datos de las superficies.");
             res.TopsoilVolume = topsoil * (res.CutArea + res.FillArea + res.NoVolumeArea); // espesor x área evaluada
+            res.MaxCutDelta = maxCut; res.MaxFillDelta = maxFill;
             if (zoneCells != null) ZoneBuilder.Build(zoneCells, zdx, zdy, options, res);
             return Finish(res, options);
         }
