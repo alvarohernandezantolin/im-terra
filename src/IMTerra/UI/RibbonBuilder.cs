@@ -132,6 +132,9 @@ namespace IMTerra.UI
                 B("Longitudinal", "ITPERLON", 0xEB51, "Perfil longitudinal"),
                 B("Transversales", "ITPERTRANS", 0xEB52, "Perfiles transversales"));
 
+            Panel(tab, "Volúmenes", Surfaces, 1,
+                B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como tcpMDT) o triangulación exacta, con mapa, zonas e informe"));
+
             Panel(tab, "Viales", Roads, 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),

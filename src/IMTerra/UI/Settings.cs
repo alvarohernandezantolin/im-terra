@@ -1047,6 +1047,10 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
         public bool DrawLegend { get; set; } = true;
 
+        [Category("6. Salidas"), DisplayName("Altura de la leyenda"), Description("Alto total de la leyenda en unidades del dibujo (el texto mide 1/25 de ella).")]
+        [EnabledIf(nameof(DrawMap)), EnabledIf(nameof(DrawLegend)), Limits(1, 100000)]
+        public double LegendHeight { get; set; } = 25;
+
         [Category("6. Salidas"), DisplayName("Limpiar las capas del mapa"), Description("Borra antes lo que haya en las capas del desmonte y del terraplén.")]
         [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
         public bool CleanMap { get; set; } = true;
