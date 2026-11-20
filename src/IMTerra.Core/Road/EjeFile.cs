@@ -137,7 +137,7 @@ namespace IMTerra.Core
             if (doc.Alignments.Count > 0)
             {
                 sb.Append("\r\n\r\n");
-                foreach (var a in doc.Alignments) sb.Append(a.RawLine).Append("\r\n");
+                foreach (var a in doc.Alignments) sb.Append(AlignmentLine(a)).Append("\r\n");
             }
             return sb.ToString();
         }
@@ -175,9 +175,41 @@ namespace IMTerra.Core
                     throw new ArgumentException("el PK decrece" + at + " (" + e.Pk.ToString("R", CultureInfo.InvariantCulture) + " tras "
                         + doc.Elements[i - 1].Pk.ToString("R", CultureInfo.InvariantCulture) + ")");
             }
-            foreach (var a in doc.Alignments)
-                if (a.RawLine == null || a.RawLine.IndexOfAny(new[] { '\r', '\n' }) >= 0)
-                    throw new ArgumentException("línea de alineación no válida (vacía o con saltos de línea)");
+            for (int i = 0; i < doc.Alignments.Count; i++)
+            {
+                var a = doc.Alignments[i];
+                string at = " en la alineación " + (i + 1);
+                double[] v = AlignmentValues(a);
+                if (v == null)
+                {
+                    if (a.RawLine == null || a.RawLine.IndexOfAny(new[] { '\r', '\n' }) >= 0)
+                        throw new ArgumentException("alineación sin interpretar sin texto, o con saltos de línea" + at);
+                }
+                else foreach (double x in v) CheckEjeFinite(x, "un campo", at);
+            }
+        }
+
+        /// <summary>Valores numéricos de una alineación tipada en el orden del fichero; null si no está tipada.</summary>
+        static double[] AlignmentValues(EjeAlignment a)
+        {
+            var f = a as EjeFixedAlignment;
+            if (f != null) return new[] { f.X1, f.Y1, f.X2, f.Y2, f.Radius, f.A1, f.A2, f.Offset };
+            var m = a as EjeMovableAlignment;
+            if (m != null) return new[] { m.Radius, m.A1, m.A2 };
+            var g = a as EjeRotatingAlignment;
+            if (g != null) return new[] { g.X, g.Y, g.Radius, g.A1, g.A2, g.Distance };
+            return null;
+        }
+
+        /// <summary>Línea de una alineación: las tipadas se regeneran desde sus campos (código y seis decimales, separados por tabuladores); las demás, tal cual.</summary>
+        static string AlignmentLine(EjeAlignment a)
+        {
+            double[] v = AlignmentValues(a);
+            if (v == null) return a.RawLine;
+            var sb = new StringBuilder();
+            sb.Append(a is EjeFixedAlignment ? 10 : a is EjeMovableAlignment ? 20 : 30);
+            foreach (double x in v) sb.Append('\t').Append(RoadText.FormatFixed(x, 0, 6));
+            return sb.ToString();
         }
 
         static void CheckEjeFinite(double x, string field, string at)
