@@ -39,8 +39,11 @@ namespace IMTerra.Core
         /// carpeta y solo entonces se mueve (o se reemplaza el existente), de modo que un fallo no deja ficheros a medias ni temporales.
         /// </summary>
         public static void WriteNew(string path, string text, bool overwrite)
+            => WriteNewBytes(path, Latin1Strict.GetBytes(text), overwrite); // la codificación se resuelve antes de tocar el disco
+
+        /// <summary>Como <see cref="WriteNew"/> pero con el contenido ya codificado (otras codificaciones, p. ej. UTF-8 con BOM).</summary>
+        public static void WriteNewBytes(string path, byte[] bytes, bool overwrite)
         {
-            byte[] bytes = Latin1Strict.GetBytes(text); // antes de tocar el disco
             if (!overwrite && (System.IO.File.Exists(path) || System.IO.Directory.Exists(path)))
                 throw new System.IO.IOException("El fichero ya existe y no se ha pedido sobrescribirlo: " + path);
             string dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path));
