@@ -61,6 +61,8 @@ namespace IMTerra
             new[] { "PERFILES", "" },
             new[] { "ITPERLON", "Perfil longitudinal de un eje o de varias líneas" },
             new[] { "ITPERTRANS", "Perfiles transversales de un eje" },
+            new[] { "VOLÚMENES", "" },
+            new[] { "ITVOLUMEN", "Cubicación entre dos superficies (desmonte y terraplén): por mallas, como Diferencia de Superficies y de Mallas de el programa de referencia, o por triangulación exacta; con contorno, factores, filtro de cotas, tierra vegetal, capas de volúmenes, zonas, mapa de celdas coloreadas e informe (texto y CSV)" },
             new[] { "VIALES", "" },
             new[] { "ITPISTA", "Seguir pista: marque puntos sobre ella; traza el recorrido y dibuja ambos bordes" },
             new[] { "ITPISTABORDES", "Bordes de viales a partir de ejes dibujados" },
