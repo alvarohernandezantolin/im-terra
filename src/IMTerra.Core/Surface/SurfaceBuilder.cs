@@ -10,6 +10,18 @@ namespace IMTerra.Core
         public double DuplicateTolerance = 0.001;
         /// <summary>Se eliminan los triángulos con alguna arista más larga que este valor (0 = sin filtro).</summary>
         public double MaxEdgeLength = 0;
+        /// <summary>
+        /// La longitud máxima solo descarta triángulos <b>exteriores</b> (los del borde de la malla, y de forma repetida los que quedan al
+        /// descubierto), como indica tcpMDT; si es falso se descartan todos los triángulos con una arista larga, también los interiores.
+        /// </summary>
+        public bool MaxEdgeExteriorOnly = true;
+        /// <summary>Longitud mínima: de dos puntos a menos de esta distancia se descarta el posterior (0 = sin filtro).</summary>
+        public double MinEdgeLength = 0;
+        /// <summary>Limitar los puntos a una ventana rectangular (los límites se incluyen).</summary>
+        public bool UseWindow;
+        public double WindowMinX, WindowMinY, WindowMaxX, WindowMaxY;
+        /// <summary>Descartar los puntos de cota cero (siempre se avisa de ellos).</summary>
+        public bool IgnoreZeroZPoints;
         /// <summary>Se eliminan los triángulos con los tres vértices a la misma cota.</summary>
         public bool RemoveFlatTriangles = false;
         /// <summary>Líneas de rotura: cada segmento será una arista de la superficie (triangulación de Delaunay restringida).</summary>
@@ -34,6 +46,12 @@ namespace IMTerra.Core
         public int RemovedMaxEdge;
         /// <summary>Triángulos eliminados por tener los tres vértices a la misma cota.</summary>
         public int RemovedFlat;
+        /// <summary>Puntos descartados por la longitud mínima (demasiado cerca de otro).</summary>
+        public int RemovedMinLength;
+        /// <summary>Puntos descartados por quedar fuera de la ventana.</summary>
+        public int OutsideWindow;
+        /// <summary>Puntos de cota cero (descartados si se pidió ignorarlos).</summary>
+        public int ZeroZPoints;
         /// <summary>Triángulos eliminados por quedar fuera del contorno.</summary>
         public int RemovedOutsideContour;
         /// <summary>Triángulos eliminados por quedar dentro de una isla.</summary>
@@ -91,9 +109,12 @@ namespace IMTerra.Core
             foreach (var p in points)
             {
                 if (double.IsNaN(p.X) || double.IsNaN(p.Y) || double.IsNaN(p.Z) || double.IsInfinity(p.X) || double.IsInfinity(p.Y)) continue;
+                if (opt.UseWindow && (p.X < opt.WindowMinX || p.X > opt.WindowMaxX || p.Y < opt.WindowMinY || p.Y > opt.WindowMaxY)) { res.OutsideWindow++; continue; }
+                if (p.Z == 0) { res.ZeroZPoints++; if (opt.IgnoreZeroZPoints) continue; }
                 if (!seen.Add(new CellKey((long)Math.Round(p.X / tol), (long)Math.Round(p.Y / tol)))) { res.Duplicates++; continue; }
                 uniq.Add(p);
             }
+            if (opt.MinEdgeLength > 0) uniq = MinDistance(uniq, opt.MinEdgeLength, out res.RemovedMinLength);
             if (uniq.Count < 3) throw new SurfaceException("Se necesitan al menos 3 puntos distintos para crear la superficie.");
             Report(progress, 0.05);
 
@@ -106,6 +127,8 @@ namespace IMTerra.Core
             {
                 var bd = BreaklineSet.Normalize(uniq, lines, tol, opt.SnapDistance);
                 res.Warnings.AddRange(bd.Warnings);
+                foreach (int ln in bd.LinesWithoutPoints)
+                    res.Warnings.Add("La línea de rotura n.º " + ln + " no se apoya en ningún punto topográfico.");
                 if (!opt.IncludeBreaklineVertices)
                 {
                     var keep = new List<BreakSegment>();
@@ -165,6 +188,20 @@ namespace IMTerra.Core
                 if (outsideCloud > 0)
                     res.Warnings.Add(outsideCloud + " vértice(s) del contorno o de las islas quedan fuera de la nube de puntos: se descartan los triángulos que los usan.");
             }
+            if (hasContour && opt.Breaklines != null)
+            {
+                int k = 0;
+                foreach (var bl in opt.Breaklines)
+                {
+                    k++;
+                    if (bl == null || bl.Points == null || bl.Points.Count == 0) continue;
+                    bool anyInside = false;
+                    foreach (var bp in bl.Points) if (PointInPolygon(contourPoly[0], bp.X, bp.Y)) { anyInside = true; break; }
+                    if (!anyInside) res.Warnings.Add("La línea de rotura n.º " + k + " queda fuera del contorno y no se usa.");
+                }
+            }
+            if (res.ZeroZPoints > 0)
+                res.Warnings.Add(res.ZeroZPoints + " punto(s) de cota 0" + (opt.IgnoreZeroZPoints ? " descartado(s)." : ": revise que no sean puntos sin cota."));
             if (hasContour && islandPoly.Count > 0)
                 foreach (var isl in islandPoly)
                     if (!PointInPolygon(contourPoly[0], isl[0].X, isl[0].Y))
@@ -211,12 +248,7 @@ namespace IMTerra.Core
 
             // Filtros de triángulos
             if (opt.MaxEdgeLength > 0)
-            {
-                double max2 = opt.MaxEdgeLength * opt.MaxEdgeLength;
-                res.RemovedMaxEdge = mesh.RemoveTriangles(t =>
-                    D2(mesh, mesh.V[3 * t], mesh.V[3 * t + 1]) > max2 || D2(mesh, mesh.V[3 * t + 1], mesh.V[3 * t + 2]) > max2 ||
-                    D2(mesh, mesh.V[3 * t + 2], mesh.V[3 * t]) > max2);
-            }
+                res.RemovedMaxEdge = RemoveLongTriangles(mesh, opt.MaxEdgeLength, opt.MaxEdgeExteriorOnly);
             if (opt.RemoveFlatTriangles)
                 res.RemovedFlat = mesh.RemoveTriangles(t =>
                     mesh.Z[mesh.V[3 * t]] == mesh.Z[mesh.V[3 * t + 1]] && mesh.Z[mesh.V[3 * t + 1]] == mesh.Z[mesh.V[3 * t + 2]]);
@@ -336,6 +368,67 @@ namespace IMTerra.Core
             public bool Equals(CellKey o) { return _x == o._x && _y == o._y; }
             public override bool Equals(object o) { return o is CellKey && Equals((CellKey)o); }
             public override int GetHashCode() { return unchecked((int)(_x * 73856093L ^ _y * 19349663L)); }
+        }
+
+        /// <summary>Quita los puntos que quedan a menos de <paramref name="minDist"/> de otro punto ya aceptado (se conserva el primero).</summary>
+        static List<XYZ> MinDistance(List<XYZ> pts, double minDist, out int removed)
+        {
+            removed = 0;
+            var kept = new List<XYZ>(pts.Count);
+            var grid = new Dictionary<CellKey, List<int>>();
+            double d2 = minDist * minDist;
+            foreach (var p in pts)
+            {
+                long cx = (long)Math.Floor(p.X / minDist), cy = (long)Math.Floor(p.Y / minDist);
+                bool close = false;
+                for (long dx = -1; dx <= 1 && !close; dx++)
+                    for (long dy = -1; dy <= 1 && !close; dy++)
+                    {
+                        List<int> l;
+                        if (!grid.TryGetValue(new CellKey(cx + dx, cy + dy), out l)) continue;
+                        foreach (int i in l)
+                            if (Dist2(kept[i], p) < d2) { close = true; break; }
+                    }
+                if (close) { removed++; continue; }
+                List<int> cell;
+                var key = new CellKey(cx, cy);
+                if (!grid.TryGetValue(key, out cell)) grid[key] = cell = new List<int>();
+                cell.Add(kept.Count);
+                kept.Add(p);
+            }
+            return kept;
+        }
+
+        /// <summary>
+        /// Quita los triángulos con alguna arista más larga que <paramref name="max"/>. Con <paramref name="exteriorOnly"/> solo los
+        /// exteriores: se parte de los del borde de la malla y, al quitar uno, sus vecinos pasan a ser exteriores.
+        /// </summary>
+        static int RemoveLongTriangles(TriMesh mesh, double max, bool exteriorOnly)
+        {
+            double max2 = max * max;
+            int nt = mesh.TriangleCount;
+            var isLong = new bool[nt];
+            for (int t = 0; t < nt; t++)
+                isLong[t] = D2(mesh, mesh.V[3 * t], mesh.V[3 * t + 1]) > max2 || D2(mesh, mesh.V[3 * t + 1], mesh.V[3 * t + 2]) > max2 ||
+                            D2(mesh, mesh.V[3 * t + 2], mesh.V[3 * t]) > max2;
+            if (!exteriorOnly) return mesh.RemoveTriangles(t => isLong[t]);
+
+            var remove = new bool[nt];
+            var queue = new Queue<int>();
+            for (int t = 0; t < nt; t++)
+                if (mesh.N[3 * t] < 0 || mesh.N[3 * t + 1] < 0 || mesh.N[3 * t + 2] < 0) queue.Enqueue(t);
+            while (queue.Count > 0)
+            {
+                int t = queue.Dequeue();
+                if (remove[t] || !isLong[t]) continue;
+                remove[t] = true;
+                for (int i = 0; i < 3; i++)
+                {
+                    int s = mesh.N[3 * t + i];
+                    if (s >= 0 && !remove[s]) queue.Enqueue(s);
+                }
+            }
+            return mesh.RemoveTriangles(t => remove[t]);
         }
 
         static void Report(Func<double, bool> progress, double f)
