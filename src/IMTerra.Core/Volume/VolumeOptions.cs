@@ -74,9 +74,25 @@ namespace IMTerra.Core
         /// <summary>Capas de volúmenes del desmonte y del terraplén (profundidad acumulada); vacías = sin reparto por capas.</summary>
         public System.Collections.Generic.List<VolumeLayer> CutLayers, FillLayers;
 
+        /// <summary>Identificar zonas: regiones conexas de celdas con volumen (por lados), ordenadas por área decreciente.</summary>
+        public bool IdentifyZones;
+        /// <summary>Prefijo de los identificadores de zona («Vol» da Vol1, Vol2...).</summary>
+        public string ZonePrefix = "Vol";
+        /// <summary>Ignorar las zonas de área menor que <see cref="ZoneMinArea"/> (m²).</summary>
+        public bool UseZoneMinArea;
+        public double ZoneMinArea = 5.0;
+        /// <summary>Separar desmonte y terraplén: una zona solo agrupa celdas del mismo tipo.</summary>
+        public bool ZoneSeparate;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {
+            if (IdentifyZones)
+            {
+                if (string.IsNullOrWhiteSpace(ZonePrefix)) throw new VolumeException("Las zonas necesitan un prefijo de identificador.");
+                if (UseZoneMinArea && (double.IsNaN(ZoneMinArea) || double.IsInfinity(ZoneMinArea) || ZoneMinArea < 0))
+                    throw new VolumeException("El área mínima de las zonas debe ser un número mayor o igual que 0.");
+            }
             ValidateLayers(CutLayers, "desmonte"); ValidateLayers(FillLayers, "terraplén");
             if (!IsFiniteNonNegative(TopsoilThickness))
                 throw new VolumeException("El espesor de tierra vegetal debe ser un número mayor o igual que 0.");

@@ -40,8 +40,14 @@ namespace IMTerra.Core
         public System.Collections.Generic.List<VolumeLayerResult> FillLayers = new System.Collections.Generic.List<VolumeLayerResult>();
         public double CutRest, FillRest;
 
+        /// <summary>Zonas identificadas (por área decreciente) y número de zonas ignoradas por pequeñas.</summary>
+        public System.Collections.Generic.List<VolumeZone> Zones = new System.Collections.Generic.List<VolumeZone>();
+        public int ZonesIgnored;
+
         public VolumeMethod Method;
         public double CellSize;
+        /// <summary>Alto de celda (m); igual que <see cref="CellSize"/> salvo en mallas con celdas rectangulares.</summary>
+        public double CellHeight;
         /// <summary>Celdas evaluadas (con las cuatro cotas en las dos superficies).</summary>
         public long CellsEvaluated;
     }
