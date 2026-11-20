@@ -84,7 +84,7 @@ namespace IMTerra.Core
                 }
                 if (line.IndexOf('\t') >= 0)
                 {
-                    doc.Alignments.Add(ParseAlignmentLine(line, ln));
+                    doc.Alignments.Add(ParseAlignmentLine(doc, line, ln));
                     continue;
                 }
                 string[] t = RoadText.Tokenize(line);
@@ -199,13 +199,48 @@ namespace IMTerra.Core
                 doc.Issues.Add(new RoadIssue(fileName, ln, "cabecera no reconocida (se esperaba «* norma velocidad entero»); se conserva sin interpretar"));
         }
 
-        /// <summary>En esta etapa las alineaciones se conservan sin interpretar (texto original y código).</summary>
-        static EjeAlignment ParseAlignmentLine(string line, int ln)
+        /// <summary>
+        /// Interpreta una línea del bloque de alineaciones: los códigos 10 (fija), 20 (móvil) y 30 (giratoria) con su número de campos
+        /// se entregan tipados; cualquier otra cosa se conserva sin interpretar y con un aviso. En todos los casos se guarda la línea original.
+        /// </summary>
+        static EjeAlignment ParseAlignmentLine(EjeDocument doc, string line, int ln)
         {
-            var a = new EjeAlignment { RawLine = line, Line = ln };
-            string code = line.Split('\t')[0].Trim();
-            int c;
-            if (int.TryParse(code, NumberStyles.Integer, CultureInfo.InvariantCulture, out c)) a.Code = c;
+            string fileName = doc.FileName;
+            string[] f = line.Split('\t');
+            for (int i = 0; i < f.Length; i++) f[i] = f[i].Trim();
+            int code;
+            bool numeric = int.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out code);
+            EjeAlignment a = null;
+            if (numeric && code == 10 && f.Length == 9)
+                a = new EjeFixedAlignment
+                {
+                    X1 = RoadText.ParseNumber(f[1], fileName, ln, "X1"), Y1 = RoadText.ParseNumber(f[2], fileName, ln, "Y1"),
+                    X2 = RoadText.ParseNumber(f[3], fileName, ln, "X2"), Y2 = RoadText.ParseNumber(f[4], fileName, ln, "Y2"),
+                    Radius = RoadText.ParseNumber(f[5], fileName, ln, "radio"), A1 = RoadText.ParseNumber(f[6], fileName, ln, "A1"),
+                    A2 = RoadText.ParseNumber(f[7], fileName, ln, "A2"), Offset = RoadText.ParseNumber(f[8], fileName, ln, "retranqueo")
+                };
+            else if (numeric && code == 20 && f.Length == 4)
+                a = new EjeMovableAlignment
+                {
+                    Radius = RoadText.ParseNumber(f[1], fileName, ln, "radio"), A1 = RoadText.ParseNumber(f[2], fileName, ln, "A1"),
+                    A2 = RoadText.ParseNumber(f[3], fileName, ln, "A2")
+                };
+            else if (numeric && code == 30 && f.Length == 7)
+                a = new EjeRotatingAlignment
+                {
+                    X = RoadText.ParseNumber(f[1], fileName, ln, "X"), Y = RoadText.ParseNumber(f[2], fileName, ln, "Y"),
+                    Radius = RoadText.ParseNumber(f[3], fileName, ln, "radio"), A1 = RoadText.ParseNumber(f[4], fileName, ln, "A1"),
+                    A2 = RoadText.ParseNumber(f[5], fileName, ln, "A2"), Distance = RoadText.ParseNumber(f[6], fileName, ln, "distancia")
+                };
+            if (a == null)
+            {
+                a = new EjeAlignment { Code = numeric ? code : -1 };
+                doc.Issues.Add(new RoadIssue(fileName, ln, numeric
+                    ? "alineación de tipo o número de campos no reconocido (código " + code + ", " + f.Length + " campos); se conserva sin interpretar"
+                    : "línea del bloque de alineaciones no reconocida (el primer campo no es un código); se conserva sin interpretar"));
+            }
+            a.RawLine = line;
+            a.Line = ln;
             return a;
         }
     }
