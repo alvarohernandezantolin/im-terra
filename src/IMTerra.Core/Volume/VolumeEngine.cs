@@ -95,5 +95,63 @@ namespace IMTerra.Core
             while (CellEstimate(z, c) > VolumeOptions.MaxCells) c += 0.001;
             return c;
         }
+
+        /// <summary>Calcula la cubicación entre la primera y la segunda superficie (desmonte donde la primera queda por encima).</summary>
+        public static VolumeResult Compute(ISurface a, ISurface b, VolumeOptions options)
+            => Compute(a, b, options, null);
+
+        /// <summary>
+        /// Como <see cref="Compute(ISurface, ISurface, VolumeOptions)"/>, pasando cada celda evaluada a
+        /// <paramref name="visitor"/> (detalle celda a celda y mapa) sin guardarlas en memoria.
+        /// </summary>
+        public static VolumeResult Compute(ISurface a, ISurface b, VolumeOptions options, Action<VolumeCell> visitor)
+        {
+            if (options == null) options = new VolumeOptions();
+            CountCells(a, b, options); // valida
+            var ga = a as GridDem; var gb = b as GridDem;
+            if (ga != null && gb != null && IsSameGrid(ga, gb))
+                return ComputeDirect(ga, gb, options, visitor);
+            throw new NotImplementedException("Cubicación de superficies que no son mallas con la misma cuadrícula (T1.5).");
+        }
+
+        /// <summary>Dos mallas con la misma cuadrícula: se usan sus nodos tal cual.</summary>
+        static VolumeResult ComputeDirect(GridDem a, GridDem b, VolumeOptions o, Action<VolumeCell> visitor)
+        {
+            var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
+            double cellArea = a.Dx * a.Dy, min = o.MinDifference;
+            float[] da = a.Data, db = b.Data;
+            int cols = a.Cols;
+            double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
+            long n = 0;
+            for (int r = 0; r < a.Rows - 1; r++)
+            {
+                double rowCut = 0, rowFill = 0;
+                int i0 = r * cols, i1 = i0 + cols;
+                for (int c = 0; c < cols - 1; c++)
+                {
+                    float a00 = da[i0 + c], a10 = da[i0 + c + 1], a01 = da[i1 + c], a11 = da[i1 + c + 1];
+                    float b00 = db[i0 + c], b10 = db[i0 + c + 1], b01 = db[i1 + c], b11 = db[i1 + c + 1];
+                    if (float.IsNaN(a00) || float.IsNaN(a10) || float.IsNaN(a01) || float.IsNaN(a11)
+                        || float.IsNaN(b00) || float.IsNaN(b10) || float.IsNaN(b01) || float.IsNaN(b11)) continue;
+                    n++;
+                    double z1 = ((double)a00 + a10 + a01 + a11) / 4.0, z2 = ((double)b00 + b10 + b01 + b11) / 4.0;
+                    double dz = z1 - z2;
+                    VolumeClass cls; double vol;
+                    if (dz == 0 || Math.Abs(dz) < min) { cls = VolumeClass.None; vol = 0; noneArea += cellArea; }
+                    else if (dz > 0) { cls = VolumeClass.Cut; vol = dz * cellArea; rowCut += vol; cutArea += cellArea; }
+                    else { cls = VolumeClass.Fill; vol = -dz * cellArea; rowFill += vol; fillArea += cellArea; }
+                    if (visitor != null)
+                        visitor(new VolumeCell
+                        {
+                            X = (a.CellX(c) + a.CellX(c + 1)) / 2, Y = (a.CellY(r) + a.CellY(r + 1)) / 2,
+                            Z1 = z1, Z2 = z2, Delta = dz, Class = cls, Volume = vol, Area = cellArea
+                        });
+                }
+                cut += rowCut; fill += rowFill;
+            }
+            res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
+            res.CellsEvaluated = n;
+            return res;
+        }
     }
 }
