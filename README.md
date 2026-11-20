@@ -45,6 +45,7 @@ AutoCAD 2025 y posteriores usan .NET 8 y necesitarían un proyecto aparte.
 | | `ITSUPCREAR` | Triangular (Delaunay) puntos, curvas de nivel elevadas, polilíneas 3D, caras y textos de cota, con **líneas de rotura** (cada tramo es una arista; los cruces reciben un vértice y se avisan), **contorno**, **islas**, ventana y filtros de longitud. Guarda `.SUP` de el programa de referencia o LandXML | Superficies > Crear |
 | | `ITSUPGUARDAR` | Guardar la superficie actual como `.SUP` de el programa de referencia (se abre con el programa de referencia) | Superficies > Guardar .SUP |
 | | `ITSUPCONTORNO` | Hallar el contorno de la superficie actual (polilínea 3D cerrada) y sus islas | Superficies > Hallar contorno |
+| | `ITSUPEDITAR` | Editar la superficie actual: invertir diagonal, insertar línea, borrar triángulo, líneas y vértices, editar vértice (cota y posición, bloquear cota), incorporar puntos y roturas, cambiar cotas; hasta 10 pasos de deshacer | Superficies > Editar superficie |
 | | `ITSUPDIB` | Dibujar superficie: triángulos (caras 3D), líneas o contorno; mallas como malla poligonal | Dibujar superficie |
 | | `ITSUPZ` / `ITSUPINFO` / `ITSUPEXP` | Consultar cota, información, exportar LandXML / ASC | |
 | Curvado | `ITCURVAR` | Curvas normales y directoras con capas, colores y rango | Curvado > Curvar |
