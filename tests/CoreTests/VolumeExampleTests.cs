@@ -16,6 +16,7 @@ namespace CoreTests
             Console.WriteLine("       desmonte {0:F3} terraplén {1:F3} diferencia {2:F3} áreas {3:F3} / {4:F3} / {5:F3} ({6} celdas, {7} ms)",
                 r.Cut, r.Fill, r.Difference, r.CutArea, r.FillArea, r.NoVolumeArea, r.CellsEvaluated, ms);
 
+            Check(ms < 10000, "las mallas de 804 x 640 nodos deben cubicarse en menos de 10 s: " + ms + " ms");
             // Resultado de Diferencia de Mallas de tcpMDT 25 con los parámetros por defecto
             VolNear(r.Cut, 1162.234, 0.01, "volumen en desmonte (tcpMDT 1 162.234)");
             VolNear(r.Fill, 15874.731, 0.01, "volumen en terraplén (tcpMDT 15 874.731)");
