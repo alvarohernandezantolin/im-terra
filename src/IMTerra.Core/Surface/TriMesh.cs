@@ -119,6 +119,51 @@ namespace IMTerra.Core
         static long DirKey(int a, int b) { return ((long)a << 32) | (uint)b; }
         static long EdgeKey(int a, int b) { return a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a; }
 
+        // ---------- eliminación ----------
+
+        /// <summary>Elimina los triángulos para los que <paramref name="remove"/> devuelve verdadero y recalcula los vecinos. Devuelve cuántos quitó.</summary>
+        public int RemoveTriangles(Func<int, bool> remove)
+        {
+            var keep = new List<int>(V.Length);
+            int removed = 0;
+            for (int t = 0; t < TriangleCount; t++)
+            {
+                if (remove(t)) { removed++; continue; }
+                keep.Add(V[3 * t]); keep.Add(V[3 * t + 1]); keep.Add(V[3 * t + 2]);
+            }
+            if (removed == 0) return 0;
+            V = keep.ToArray();
+            TriangleCount = V.Length / 3;
+            Link();
+            return removed;
+        }
+
+        /// <summary>Quita los vértices que ningún triángulo usa (renumera los demás y los indicadores de arista). Devuelve cuántos quitó.</summary>
+        public int RemoveUnusedVertices()
+        {
+            var map = new int[VertexCount];
+            for (int i = 0; i < map.Length; i++) map[i] = -1;
+            for (int i = 0; i < 3 * TriangleCount; i++) map[V[i]] = 0;
+            int n = 0;
+            for (int i = 0; i < VertexCount; i++) if (map[i] == 0) map[i] = n++;
+            int removed = VertexCount - n;
+            if (removed == 0) return 0;
+            var x = new double[n]; var y = new double[n]; var z = new double[n];
+            for (int i = 0; i < VertexCount; i++)
+                if (map[i] >= 0) { x[map[i]] = X[i]; y[map[i]] = Y[i]; z[map[i]] = Z[i]; }
+            for (int i = 0; i < 3 * TriangleCount; i++) V[i] = map[V[i]];
+            var flags = new Dictionary<long, int>();
+            foreach (var kv in _flags)
+            {
+                int a = map[(int)(kv.Key >> 32)], b = map[(int)(kv.Key & 0xFFFFFFFFL)];
+                if (a >= 0 && b >= 0) flags[EdgeKey(a, b)] = kv.Value;
+            }
+            _flags = flags;
+            X = x; Y = y; Z = z; VertexCount = n;
+            Link();
+            return removed;
+        }
+
         // ---------- indicadores de arista ----------
 
         /// <summary>Indicadores de la arista a–b (0 si no tiene).</summary>
