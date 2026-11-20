@@ -129,7 +129,7 @@ namespace IMTerra.Cad
 
         public static bool IsPoint(Transaction tr, BlockReference br)
         {
-            var btr = (BlockTableRecord)tr.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead);
+            var btr = (BlockTableRecord)tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead); // BricsCAD devuelve un id nulo en DynamicBlockTableRecord si el bloque no es dinámico
             return btr.Name.Equals(BlockName, StringComparison.OrdinalIgnoreCase);
         }
 
