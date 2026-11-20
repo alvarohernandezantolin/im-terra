@@ -87,6 +87,8 @@ namespace CoreTests
             Run("Vial: rendimiento de lectura (< 1 s con el mayor ejemplo)", TestRoadPerformance);
             Run("Cubicación: mallas sintéticas de apoyo", TestVolumeBase);
             RunRoad("Cubicación: datos de Ejemplo03 presentes (mallas 804 x 640)", TestVolumeExampleData);
+            Run("Cubicación: opciones y valores por defecto (RF-22)", TestVolumeOptions);
+            Run("Cubicación: validación de las entradas (RF-20, RF-21, RF-22)", TestVolumeInputChecks);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
