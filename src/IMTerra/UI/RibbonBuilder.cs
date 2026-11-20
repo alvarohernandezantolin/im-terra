@@ -117,6 +117,8 @@ namespace IMTerra.UI
             Panel(tab, "Superficies", Surfaces, 3,
                 B("Superficie actual", "ITSUPACT", 0xEB41, "Cargar .SUP, LandXML o malla (MDE, GeoTIFF, ASC) como superficie actual y, si se quiere, dibujarla"),
                 B("Crear superficie", "ITSUPCREAR", 0xEAB8, "Triangular puntos y curvas de nivel"),
+                B("Guardar .SUP", "ITSUPGUARDAR", 0xEAE1, "Guardar la superficie actual como .SUP de el programa de referencia"),
+                B("Hallar contorno", "ITSUPCONTORNO", 0xEB41, "Dibujar el contorno (polilínea 3D) y las islas de la superficie actual"),
                 B("Dibujar superficie", "ITSUPDIB", 0xEB20, "Dibujar superficie actual"),
                 B("Consultar cota", "ITSUPZ", 0xEB12, "Consultar cota"),
                 B("Información", "ITSUPINFO", 0xEB13, "Información de la superficie"),
