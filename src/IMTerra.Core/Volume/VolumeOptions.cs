@@ -64,6 +64,13 @@ namespace IMTerra.Core
         /// </summary>
         public double TopsoilThickness = 0.0;
 
+        /// <summary>
+        /// Celdas parciales del borde (como la opción «Usar celdas parciales en contorno» de tcpMDT, activa por defecto): entre
+        /// dos triangulaciones, las celdas con solo algunos nodos dentro de la zona común también cuentan, con su área recortada
+        /// a esa zona y la media de las cotas de sus nodos válidos. No se aplica con mallas, contorno ni filtro de cotas.
+        /// </summary>
+        public bool UsePartialBorderCells = true;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {

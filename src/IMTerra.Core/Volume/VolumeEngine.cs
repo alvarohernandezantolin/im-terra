@@ -277,12 +277,15 @@ namespace IMTerra.Core
         /// </summary>
         static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, VolumeContour contour, double topsoil, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
+            // Celdas parciales del borde: solo entre dos TIN y sin contorno ni filtro de cotas
+            TinRegion region = o.UsePartialBorderCells && a is Tin && b is Tin && contour == null && !o.UseZFilter ? new TinRegion((Tin)a, (Tin)b) : null;
             double s = o.CellSize, min = o.MinDifference, cellArea = s * s;
             bool zf = o.UseZFilter; double zmin = o.ZMin, zmax = o.ZMax;
             var z = CommonZone(a, b);
             Bounds2 na = NodeBounds(a), nb = NodeBounds(b);
             double ox = Math.Floor(z.MinX / s) * s, oy = Math.Floor(z.MinY / s) * s;
-            int nx = (int)Math.Floor((z.MaxX - ox) / s + 1e-9) + 1, ny = (int)Math.Floor((z.MaxY - oy) / s + 1e-9) + 1;
+            int extra = region != null ? 1 : 0; // con celdas parciales, una fila y una columna más para las del borde máximo
+            int nx = (int)Math.Floor((z.MaxX - ox) / s + 1e-9) + 1 + extra, ny = (int)Math.Floor((z.MaxY - oy) / s + 1e-9) + 1 + extra;
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = s };
             var za0 = new double[nx]; var zb0 = new double[nx]; var za1 = new double[nx]; var zb1 = new double[nx];
             double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
@@ -308,7 +311,24 @@ namespace IMTerra.Core
                     double a00 = za0[i], a10 = za0[i + 1], a01 = za1[i], a11 = za1[i + 1];
                     double b00 = zb0[i], b10 = zb0[i + 1], b01 = zb1[i], b11 = zb1[i + 1];
                     if (double.IsNaN(a00) || double.IsNaN(a10) || double.IsNaN(a01) || double.IsNaN(a11)
-                        || double.IsNaN(b00) || double.IsNaN(b10) || double.IsNaN(b01) || double.IsNaN(b11)) continue;
+                        || double.IsNaN(b00) || double.IsNaN(b10) || double.IsNaN(b01) || double.IsNaN(b11))
+                    {
+                        if (region == null) continue;
+                        // Celda parcial: nodos válidos (en las dos superficies a la vez), área recortada a la zona común
+                        int nv = 0; double s1 = 0, s2 = 0;
+                        if (!double.IsNaN(a00) && !double.IsNaN(b00)) { nv++; s1 += a00; s2 += b00; }
+                        if (!double.IsNaN(a10) && !double.IsNaN(b10)) { nv++; s1 += a10; s2 += b10; }
+                        if (!double.IsNaN(a01) && !double.IsNaN(b01)) { nv++; s1 += a01; s2 += b01; }
+                        if (!double.IsNaN(a11) && !double.IsNaN(b11)) { nv++; s1 += a11; s2 += b11; }
+                        if (nv == 0) continue;
+                        double cx = ox + i * s, cy = oy + j * s;
+                        double pa = region.Area(cx, cy, cx + s, cy + s);
+                        if (!(pa > 1e-12)) continue;
+                        n++;
+                        Cell(s1 / nv - s2 / nv - topsoil, min, pa, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
+                            visitor, cx + 0.5 * s, yc, s1 / nv, s2 / nv);
+                        continue;
+                    }
                     if (zf && !(InRange(a00, zmin, zmax) && InRange(a10, zmin, zmax) && InRange(a01, zmin, zmax) && InRange(a11, zmin, zmax))) continue;
                     n++;
                     double z1 = (a00 + a10 + a01 + a11) / 4.0, z2 = (b00 + b10 + b01 + b11) / 4.0;
