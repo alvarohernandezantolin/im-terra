@@ -25,7 +25,10 @@ namespace IMTerra.Core
     /// <summary>Resultado de la cubicación: los siete valores y los datos del cálculo.</summary>
     public sealed class VolumeResult
     {
+        /// <summary>Volúmenes finales de desmonte y de terraplén (calculado × factor + inicial).</summary>
         public double Cut, Fill;
+        /// <summary>Volúmenes calculados, antes de aplicar factores y volúmenes iniciales.</summary>
+        public double CutRaw, FillRaw;
         public double TopsoilVolume;
         public double CutArea, FillArea, NoVolumeArea;
 

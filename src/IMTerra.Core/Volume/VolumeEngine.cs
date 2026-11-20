@@ -138,9 +138,19 @@ namespace IMTerra.Core
             CountCells(a, b, options); // valida
             var ga = a as GridDem; var gb = b as GridDem;
             int dc, dr;
-            if (ga != null && gb != null && TryAlign(ga, gb, out dc, out dr))
-                return ComputeDirect(ga, gb, dc, dr, options, visitor, progress);
-            return ComputeSampled(a, b, options, visitor, progress);
+            VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
+                ? ComputeDirect(ga, gb, dc, dr, options, visitor, progress)
+                : ComputeSampled(a, b, options, visitor, progress);
+            return Finish(res, options);
+        }
+
+        /// <summary>Aplica los factores y los volúmenes iniciales: final = calculado × factor + inicial (las áreas no cambian).</summary>
+        static VolumeResult Finish(VolumeResult res, VolumeOptions o)
+        {
+            res.CutRaw = res.Cut; res.FillRaw = res.Fill;
+            res.Cut = res.CutRaw * o.CutFactor + o.InitialCut;
+            res.Fill = res.FillRaw * o.FillFactor + o.InitialFill;
+            return res;
         }
 
         /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>

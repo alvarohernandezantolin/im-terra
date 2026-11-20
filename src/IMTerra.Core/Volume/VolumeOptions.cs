@@ -39,13 +39,25 @@ namespace IMTerra.Core
         /// <summary>Diferencia mínima de cotas (m): por debajo, la celda cuenta como «sin volumen».</summary>
         public double MinDifference = 0.010;
 
+        /// <summary>Factor multiplicador del volumen de desmonte y del de terraplén (esponjamiento y compactación); 1 = sin efecto.</summary>
+        public double CutFactor = 1.0, FillFactor = 1.0;
+
+        /// <summary>Volumen inicial que se suma al de desmonte y al de terraplén, después de aplicar el factor.</summary>
+        public double InitialCut = 0.0, InitialFill = 0.0;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {
+            if (!IsFiniteNonNegative(CutFactor) || !IsFiniteNonNegative(FillFactor))
+                throw new VolumeException("Los factores multiplicadores deben ser números mayores o iguales que 0.");
+            if (double.IsNaN(InitialCut) || double.IsInfinity(InitialCut) || double.IsNaN(InitialFill) || double.IsInfinity(InitialFill))
+                throw new VolumeException("Los volúmenes iniciales deben ser números finitos.");
             if (!double.IsNaN(CellSize) && (double.IsInfinity(CellSize) || CellSize <= 0))
                 throw new VolumeException("La dimensión de celda debe ser un número mayor que 0.");
             if (double.IsNaN(MinDifference) || double.IsInfinity(MinDifference) || MinDifference < 0)
                 throw new VolumeException("La diferencia mínima de cotas debe ser un número mayor o igual que 0.");
         }
+
+        static bool IsFiniteNonNegative(double v) => !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0;
     }
 }
