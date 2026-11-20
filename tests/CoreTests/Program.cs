@@ -83,6 +83,7 @@ namespace CoreTests
             Run("Vial: .PER y .SOB lectura (RF-6)", TestRoadPerSobRead);
             Run("Vial: .PRJ lectura segura (RF-7)", TestRoadPrjRead);
             Run("Vial: .lgn y .tgn lectura (RF-8)", TestRoadProfileParamRead);
+            Run("Vial: ida y vuelta global de los ficheros de ejemplo (RF-10)", TestRoadAllFilesRoundTrip);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
