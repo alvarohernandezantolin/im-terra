@@ -134,6 +134,9 @@ namespace CoreTests
             RunRoad("Cubicación: máximos y recuentos por color con Ejemplo03 frente a el programa de referencia (RF-17)", TestVolumePaletteExample);
             Run("Superficie: ayudantes de pruebas (nubes sintéticas)", TestSurfaceBase);
             Run("Superficie: predicados robustos (RF-1)", TestSurfacePredicates);
+            Run("Superficie: malla con vecinos y validación (RF-12)", TestSurfaceMesh);
+            Run("Superficie: indicadores de arista e intercambio de diagonal (RF-12)", TestSurfaceMeshEdges);
+            RunRoad("Superficie: los .SUP de ejemplo forman mallas válidas (RF-12)", TestSurfaceMeshExamples);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
