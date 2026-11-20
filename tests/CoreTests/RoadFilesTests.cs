@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using IMTerra.Core;
 
 namespace CoreTests
 {
@@ -53,6 +56,56 @@ namespace CoreTests
             if (pr != null && !Directory.Exists(pr)) missing.Add(pr);
             Check(missing.Count == 0, "faltan datos de tcpMDT 25: " + string.Join("; ", missing)
                 + ". Defina ITCP_EJEMPLOS25 / ITCP_PRUEBAS25 o ITCP_SIN_EJEMPLOS25=1 para omitir estas pruebas.");
+        }
+
+        /// <summary>T2.1 (spec 020, RF-9/RF-10, D-2/D-3): formato de ancho fijo estilo printf, con el signo del cero y sin depender de la cultura.</summary>
+        static void TestRoadFormatFixed()
+        {
+            var old = Thread.CurrentThread.CurrentCulture;
+            try
+            {
+                foreach (string culture in new[] { "es-ES", "en-US", "" })
+                {
+                    Thread.CurrentThread.CurrentCulture = new CultureInfo(culture);
+                    var cases = new object[][]
+                    {
+                        new object[] { 0.0, 8, 3, "   0.000" },
+                        new object[] { -0.0, 8, 3, "  -0.000" },          // cero negativo (aparece en .TRA, .EJE y .PER reales)
+                        new object[] { -0.0004, 8, 3, "  -0.000" },       // se redondea a cero pero conserva el signo, como printf
+                        new object[] { 0.0004, 8, 3, "   0.000" },
+                        new object[] { 1234.5, 9, 3, " 1234.500" },
+                        new object[] { -10.885, 6, 3, "-10.885" },        // el ancho no trunca
+                        new object[] { -10.885, 8, 3, " -10.885" },
+                        new object[] { 2.0005, 8, 3, "   2.001" },        // en binario es 2.0005000000000001669...
+                        new object[] { 2.675, 8, 2, "    2.67" },         // en binario es 2.67499999...: .NET Framework daría 2.68, printf y .NET 8 dan 2.67
+                        new object[] { 0.0005, 8, 3, "   0.001" },        // en binario es 0.00050000...01
+                        new object[] { 0.125, 6, 2, "  0.13" },           // empate exacto: se redondea hacia fuera (decisión documentada)
+                        new object[] { 999.9996, 9, 3, " 1000.000" },     // acarreo que añade una cifra
+                        new object[] { -999.9996, 10, 3, " -1000.000" },
+                        new object[] { 1e-5, 8, 3, "   0.000" },
+                        new object[] { 7.0, 8, 3, "   7.000" },
+                        new object[] { 123456789.123456, 16, 6, "123456789.123456" },
+                        new object[] { 418405.35411229, 15, 8, "418405.35411229" },
+                        new object[] { 4167131.36703795, 21, 8, "     4167131.36703795" },
+                        new object[] { -94.99999968, 16, 8, "    -94.99999968" },
+                        new object[] { 1234.047, 12, 6, " 1234.047000" },
+                        new object[] { 1e21, 3, 1, "1000000000000000000000.0" },
+                    };
+                    foreach (var c in cases)
+                    {
+                        string got = RoadText.FormatFixed((double)c[0], (int)c[1], (int)c[2]);
+                        Check(got == (string)c[3], string.Format("FormatFixed({0}, {1}, {2}) con cultura '{3}': esperado '{4}' y salió '{5}'",
+                            ((double)c[0]).ToString("R", CultureInfo.InvariantCulture), c[1], c[2], culture, c[3], got));
+                    }
+                }
+                foreach (double bad in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity })
+                {
+                    bool failed = false;
+                    try { RoadText.FormatFixed(bad, 8, 3); } catch (ArgumentOutOfRangeException) { failed = true; }
+                    Check(failed, "FormatFixed debe rechazar " + bad);
+                }
+            }
+            finally { Thread.CurrentThread.CurrentCulture = old; }
         }
     }
 }
