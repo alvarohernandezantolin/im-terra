@@ -49,6 +49,8 @@ namespace IMTerra.Core
         public int SkippedDegenerate;
         /// <summary>Vértices compartidos por varias roturas con cotas distintas (se toma la media).</summary>
         public int ConflictingZ;
+        /// <summary>Números (desde 1, en el orden de entrada) de las líneas de rotura que no tienen ningún vértice sobre un punto topográfico.</summary>
+        public List<int> LinesWithoutPoints = new List<int>();
         /// <summary>Posiciones de los cruces entre roturas en los que se insertó un vértice (con su cota).</summary>
         public List<XYZ> Crossings = new List<XYZ>();
         public List<string> Warnings = new List<string>();
@@ -95,6 +97,12 @@ namespace IMTerra.Core
                     if (ids.Count == 0 || ids[ids.Count - 1] != id) ids.Add(id);
                 }
                 if (line.Closed && ids.Count > 2 && ids[0] == ids[ids.Count - 1]) ids.RemoveAt(ids.Count - 1);
+                if (line.Kind == TriMesh.EdgeBreak && ids.Count >= 2)
+                {
+                    bool supported = false;
+                    foreach (int id in ids) if (res.Vertices[id].PointIndex >= 0) { supported = true; break; }
+                    if (!supported) res.LinesWithoutPoints.Add(lineNo);
+                }
                 if (ids.Count < 2) { res.SkippedDegenerate++; continue; }
                 int n = ids.Count;
                 int segs = line.Closed && n > 2 ? n : n - 1;

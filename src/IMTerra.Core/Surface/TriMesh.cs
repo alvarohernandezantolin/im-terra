@@ -514,6 +514,37 @@ namespace IMTerra.Core
             return loops;
         }
 
+        /// <summary>
+        /// Curvas cerradas que forman las aristas de borde de la malla, como listas de índices de vértice recorridos con el interior de la
+        /// malla a la izquierda: el contorno exterior sale en sentido antihorario y los huecos en sentido horario. Cada curva empieza
+        /// en su vértice de menor índice.
+        /// </summary>
+        public List<int[]> BoundaryLoops()
+        {
+            int total = 3 * TriangleCount;
+            var visited = new bool[total];
+            var res = new List<int[]>();
+            for (int h = 0; h < total; h++)
+            {
+                if (N[h] >= 0 || visited[h]) continue;
+                var vs = new List<int>();
+                int cur = h, guard = 0;
+                while (cur >= 0 && !visited[cur] && guard++ <= total)
+                {
+                    visited[cur] = true;
+                    vs.Add(V[3 * (cur / 3) + cur % 3]);
+                    cur = NextBoundary(cur);
+                }
+                // empezar por el vértice de menor índice
+                int best = 0;
+                for (int i = 1; i < vs.Count; i++) if (vs[i] < vs[best]) best = i;
+                var arr = new int[vs.Count];
+                for (int i = 0; i < vs.Count; i++) arr[i] = vs[(best + i) % vs.Count];
+                res.Add(arr);
+            }
+            return res;
+        }
+
         /// <summary>Siguiente semiarista de borde tras la dada (la que sale de su vértice final, girando por el abanico).</summary>
         int NextBoundary(int h)
         {
