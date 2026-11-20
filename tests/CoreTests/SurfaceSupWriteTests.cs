@@ -188,5 +188,32 @@ namespace CoreTests
             Check(done >= 16 && detailed >= 10, "ficheros recorridos: " + done + " (" + detailed + " comprobados byte a byte)");
             Console.WriteLine("       ida y vuelta: " + done + " .SUP leídos, escritos y releídos sin pérdida (" + detailed + " comprobados byte a byte)");
         }
+
+        /// <summary>T3.4 (RF-11, RF-14): una superficie construida con roturas (con cruce) se escribe y se lee con las mismas aristas de rotura.</summary>
+        static void TestSurfaceWriteBreaklines()
+        {
+            var pts = SurfRandom(300, 17, 100, 1000, 2000);
+            var l1 = SurfLine(false, 1010, 2010, 10, 1090, 2090, 20); l1.Layer = "ROT-UNO"; l1.Color = 3;
+            var l2 = SurfLine(false, 1010, 2090, 30, 1090, 2010, 40); l2.Layer = "ROT-DOS"; l2.Color = 5;
+            var r = SurfaceBuilder.Build(pts, SurfBreaks(l1, l2));
+            Check(r.Crossings.Count == 1, "hay un cruce");
+            string dir = Path.Combine(Path.GetTempPath(), "imterra_supb_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string f = Path.Combine(dir, "roturas.SUP");
+                SupWriter.Write(f, r.Mesh, new SupWriteOptions { Name = "ROTURAS" });
+                var back = SupFile.ReadMesh(f);
+                Func<TriMesh, HashSet<string>> breaks = m => new HashSet<string>(m.FlaggedEdges().Where(e => (e[2] & TriMesh.EdgeBreak) != 0)
+                    .Select(e => m.X[e[0]].ToString("R") + "," + m.Y[e[0]].ToString("R") + "-" + m.X[e[1]].ToString("R") + "," + m.Y[e[1]].ToString("R")));
+                Check(r.Mesh.FlaggedEdgeCount == 4, "cuatro aristas de rotura tras dividir el cruce");
+                Check(breaks(r.Mesh).SetEquals(breaks(back.Mesh)), "las mismas aristas de rotura tras escribir y leer");
+                Check(back.Mesh.Layers.Count == 2 && back.Mesh.Layers[0].Name == "ROT-UNO" && back.Mesh.Layers[1].Color == 5, "las dos capas de rotura");
+                Check(SurfSameTriangles(back.Mesh.ToTin(), r.Mesh.ToTin()) && back.Mesh.Validate().Count == 0, "mismos triángulos y malla válida");
+                int c = SurfVertexAt(back.Mesh, 1050, 2050);
+                Check(c >= 0 && Math.Abs(back.Mesh.Z[c] - 25) < 1e-9, "el vértice del cruce conserva su cota 25");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
     }
 }
