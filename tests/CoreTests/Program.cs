@@ -76,6 +76,7 @@ namespace CoreTests
             Run("Vial: .TRA escritura e ida y vuelta (RF-9, RF-10, RF-11, RF-14)", TestRoadTraWrite);
             Run("Vial: .LON y .TRA de todos los ejemplos y rendimiento", TestRoadLonTraExamples);
             Run("Vial: .EJE lectura de elementos (RF-1)", TestRoadEjeRead);
+            Run("Vial: .EJE escritura e ida y vuelta (RF-9, RF-10, RF-14)", TestRoadEjeWrite);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
