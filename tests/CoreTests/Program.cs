@@ -155,6 +155,9 @@ namespace CoreTests
             RunRoad("Superficie: Delaunay libre de los vértices de los .SUP de ejemplo frente a el programa de referencia (RF-1)", TestSurfaceDelaunayExamples);
             RunRoad("Superficie: lectura de .SUP con topología e indicadores de rotura (RF-14)", TestSurfaceReadMesh, true);
             RunRoad("Superficie: .SUP no válidos, truncados o no soportados (RF-15)", TestSurfaceReadErrors, true);
+            Run("Superficie: escritura del .SUP, bytes frente al formato verificado (RF-11, RF-12)", TestSurfaceWriteBytes);
+            Run("Superficie: escritura atómica, sin sobrescribir e ida y vuelta (RF-13, RF-14)", TestSurfaceWriteFiles);
+            RunRoad("Superficie: ida y vuelta de los .SUP de ejemplo (RF-14, criterio 3)", TestSurfaceWriteRoundTripExamples, true);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
