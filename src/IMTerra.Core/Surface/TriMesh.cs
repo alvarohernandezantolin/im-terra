@@ -238,6 +238,17 @@ namespace IMTerra.Core
             return Layers.Count - 1;
         }
 
+        /// <summary>Quita de todas las aristas los bits de indicador de <paramref name="mask"/> (las que se quedan sin indicadores se borran).</summary>
+        public void ClearEdgeFlagBits(int mask)
+        {
+            var keys = new List<long>(_flags.Keys);
+            foreach (var k in keys)
+            {
+                int f = _flags[k] & ~mask;
+                if (f == 0) _flags.Remove(k); else _flags[k] = f;
+            }
+        }
+
         /// <summary>Quita los indicadores y capas de aristas que ya no existen en la malla (tras eliminar triángulos).</summary>
         public void PruneEdgeData()
         {

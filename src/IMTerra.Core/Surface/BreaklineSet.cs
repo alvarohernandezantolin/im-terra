@@ -14,6 +14,8 @@ namespace IMTerra.Core
         public string Layer = "ROT-LINEAS";
         /// <summary>Color AutoCAD (índice) de la capa de rotura en la tabla del .SUP.</summary>
         public int Color = 7;
+        /// <summary>Tipo de línea: <see cref="TriMesh.EdgeBreak"/> (rotura), <see cref="TriMesh.EdgeContour"/> o <see cref="TriMesh.EdgeIsland"/>.</summary>
+        public int Kind = TriMesh.EdgeBreak;
     }
 
     /// <summary>Vértice de rotura ya resuelto: coordenadas, cota (NaN si no tiene) y el punto topográfico con el que coincide (−1 si ninguno).</summary>
@@ -30,6 +32,8 @@ namespace IMTerra.Core
         public int A, B;
         public string Layer;
         public int Color;
+        /// <summary>Indicadores de la arista (rotura, contorno, isla); un tramo repetido acumula los de todas sus apariciones.</summary>
+        public int Flags = TriMesh.EdgeBreak;
     }
 
     /// <summary>Roturas normalizadas: vértices únicos con cota y segmentos, más los contadores y avisos de la normalización.</summary>
@@ -98,7 +102,7 @@ namespace IMTerra.Core
                 {
                     int a = ids[s], b = ids[(s + 1) % n];
                     if (a == b) { res.SkippedDegenerate++; continue; }
-                    res.Segments.Add(new BreakSegment { A = a, B = b, Layer = string.IsNullOrEmpty(line.Layer) ? "ROT-LINEAS" : line.Layer, Color = line.Color });
+                    res.Segments.Add(new BreakSegment { A = a, B = b, Layer = line.Kind == TriMesh.EdgeBreak ? (string.IsNullOrEmpty(line.Layer) ? "ROT-LINEAS" : line.Layer) : null, Color = line.Color, Flags = line.Kind });
                 }
             }
 
