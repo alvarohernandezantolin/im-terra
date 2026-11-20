@@ -37,21 +37,13 @@ namespace IMTerra.Core
         public int Line;
     }
 
-    /// <summary>Línea de un .RAS que no encaja en ninguna estructura conocida; se conserva tal cual.</summary>
-    public sealed class RasRawLine
-    {
-        /// <summary>Número de vértices que la preceden (0 = antes del primero).</summary>
-        public int Position;
-        public string Text;
-    }
-
     /// <summary>Contenido de un fichero de rasante de tcpMDT (.RAS).</summary>
     public sealed class RasDocument
     {
         public string FileName;
         public RasLayout Layout = RasLayout.SixColumns;
         public readonly List<RasVertex> Vertices = new List<RasVertex>();
-        public readonly List<RasRawLine> RawLines = new List<RasRawLine>();
+        public readonly List<RoadRawLine> RawLines = new List<RoadRawLine>();
         /// <summary>Avisos de lectura (líneas desconocidas, letras de tipo no conocidas...).</summary>
         public readonly List<RoadIssue> Issues = new List<RoadIssue>();
     }
@@ -113,7 +105,7 @@ namespace IMTerra.Core
                 else
                 {
                     doc.Issues.Add(new RoadIssue(fileName, ln, "línea no reconocida (" + t.Length + " campos); se conserva sin interpretar"));
-                    doc.RawLines.Add(new RasRawLine { Position = doc.Vertices.Count, Text = line });
+                    doc.RawLines.Add(new RoadRawLine { Position = doc.Vertices.Count, Text = line });
                 }
             }
             if (doc.Vertices.Count == 0) throw new RoadFormatException(fileName, 0, "el fichero no contiene vértices");
@@ -132,19 +124,7 @@ namespace IMTerra.Core
         {
             Validate(doc);
             var sb = new System.Text.StringBuilder();
-            var raws = new List<RasRawLine>(doc.RawLines);
-            int next = 0;
-            int n = doc.Vertices.Count;
-            for (int i = 0; i <= n; i++)
-            {
-                while (next < raws.Count && (raws[next].Position <= i || i == n))
-                {
-                    sb.Append(raws[next].Text).Append("\r\n");
-                    next++;
-                }
-                if (i == n) break;
-                sb.Append(VertexLine(doc.Layout, doc.Vertices[i])).Append("\r\n");
-            }
+            RoadText.AppendRecords(sb, doc.Vertices.Count, doc.RawLines, i => VertexLine(doc.Layout, doc.Vertices[i]));
             return sb.ToString();
         }
 

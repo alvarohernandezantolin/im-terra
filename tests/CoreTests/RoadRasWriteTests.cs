@@ -18,17 +18,7 @@ namespace CoreTests
         /// <summary>Lee el fichero, lo vuelve a escribir y exige los mismos bytes.</summary>
         static void CheckRasRoundTrip(string path)
         {
-            string original = RoadText.ReadAllText(path);
-            var doc = RasFile.Read(path);
-            string text = RasFile.ToText(doc);
-            if (text != original)
-            {
-                int i = 0;
-                while (i < text.Length && i < original.Length && text[i] == original[i]) i++;
-                throw new Exception("Comprobación fallida: la ida y vuelta de " + Path.GetFileName(path) + " difiere en el byte " + i
-                    + ": esperado '" + (i < original.Length ? original.Substring(i, Math.Min(30, original.Length - i)) : "") + "' y salió '"
-                    + (i < text.Length ? text.Substring(i, Math.Min(30, text.Length - i)) : "") + "'");
-            }
+            CheckRoundTripBytes(path, p => RasFile.ToText(RasFile.Read(p)));
         }
 
         /// <summary>T3.2 (RF-9, RF-10): escritura canónica del .RAS e ida y vuelta byte a byte.</summary>
