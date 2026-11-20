@@ -67,6 +67,7 @@ namespace CoreTests
             Run("Vial: escritura atómica y sobrescritura", TestRoadAtomicWrite);
             Run("Vial: .RAS lectura (RF-5)", TestRoadRasRead);
             Run("Vial: .RAS escritura e ida y vuelta (RF-9, RF-10)", TestRoadRasWrite);
+            Run("Vial: .RAS casos límite (RF-14, RF-16)", TestRoadRasEdge);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
