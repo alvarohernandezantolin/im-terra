@@ -78,7 +78,7 @@ namespace IMTerra.Core
             try { mesh = TriMesh.FromTriangles(raw.X, raw.Y, raw.Z, tris.ToArray()); }
             catch (SurfaceException) { throw new SurfaceException(notPlanar); }
             if (mesh.Validate(true).Count > 0) throw new SurfaceException(notPlanar);
-            bool v25 = raw.HeaderNT == raw.NE - raw.NV + 1;
+            bool v25 = raw.HeaderNT == mesh.TriangleCount;   // en los de el programa de referencia el nº de triángulos de la cabecera es el real (también con islas)
             foreach (var l in raw.Layers) mesh.Layers.Add(l);
             if (v25)
             {

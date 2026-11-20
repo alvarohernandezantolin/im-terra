@@ -312,7 +312,7 @@ namespace IMTerra.Commands
                             case "Cotas": changed = EditChangeZ(ed); break;
                             case "Deshacer":
                                 changed = false;
-                                if (ed.Undo()) { edits++; CadUtil.Msg("Edición deshecha."); DrawEditView(db, ed.Mesh); } else CadUtil.Msg("No hay nada que deshacer.");
+                                if (ed.Undo()) { edits++; CadUtil.Msg("Edición deshecha."); DrawEditView(db, ed.Mesh, true); } else CadUtil.Msg("No hay nada que deshacer.");
                                 break;
                             case "Dibujar": changed = false; DrawEditView(db, ed.Mesh); break;
                         }
