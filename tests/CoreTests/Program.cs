@@ -108,6 +108,8 @@ namespace CoreTests
             Run("Cubicación: contorno, casos límite y zona vacía (RF-10, RF-20)", TestVolumeContourEdgeCases);
             Run("Cubicación: contorno en el muestreo (RF-10)", TestVolumeContourSampled);
             RunRoad("Cubicación: contorno con Ejemplo03 frente a tcpMDT 25 (RF-10)", TestVolumeContourExample);
+            Run("Cubicación: tierra vegetal (RF-12)", TestVolumeTopsoil);
+            RunRoad("Cubicación: tierra vegetal con Ejemplo03 frente a tcpMDT 25 (RF-12)", TestVolumeTopsoilExample);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);

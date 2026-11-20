@@ -58,9 +58,17 @@ namespace IMTerra.Core
         /// </summary>
         public System.Collections.Generic.List<System.Collections.Generic.List<XYZ>> Contour;
 
+        /// <summary>
+        /// Espesor de tierra vegetal (m), solo con contorno: la diferencia de cada celda se calcula con la primera superficie
+        /// bajada ese espesor, y el volumen de tierra vegetal es el espesor por el área de las celdas evaluadas.
+        /// </summary>
+        public double TopsoilThickness = 0.0;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {
+            if (!IsFiniteNonNegative(TopsoilThickness))
+                throw new VolumeException("El espesor de tierra vegetal debe ser un número mayor o igual que 0.");
             if (UseZFilter && (double.IsNaN(ZMin) || double.IsNaN(ZMax) || ZMin > ZMax))
                 throw new VolumeException("El filtro de cotas no es válido: la cota mínima debe ser menor o igual que la máxima.");
             if (!IsFiniteNonNegative(CutFactor) || !IsFiniteNonNegative(FillFactor))

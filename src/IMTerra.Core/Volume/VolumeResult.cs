@@ -15,7 +15,7 @@ namespace IMTerra.Core
         public double X, Y;
         /// <summary>Cota media de la celda en la primera y en la segunda superficie.</summary>
         public double Z1, Z2;
-        /// <summary>Diferencia de cotas (primera menos segunda, ya con la tierra vegetal si la hay).</summary>
+        /// <summary>Diferencia de cotas (primera menos segunda, restando el espesor de tierra vegetal si lo hay); Z1 y Z2 son las cotas medias originales.</summary>
         public double Delta;
         public VolumeClass Class;
         /// <summary>Volumen de la celda (positivo) y área.</summary>
