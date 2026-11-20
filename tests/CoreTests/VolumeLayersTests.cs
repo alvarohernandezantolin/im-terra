@@ -94,5 +94,19 @@ namespace CoreTests
             Console.WriteLine("       desmonte por capas: {0}; resto {1:F3}", string.Join(" ", r.CutLayers.Select(x => x.Name + "=" + x.Volume.ToString("F3", System.Globalization.CultureInfo.InvariantCulture))), r.CutRest);
             Console.WriteLine("       terraplén por capas: {0}; resto {1:F3}", string.Join(" ", r.FillLayers.Select(x => x.Name + "=" + x.Volume.ToString("F3", System.Globalization.CultureInfo.InvariantCulture))), r.FillRest);
         }
+
+        static void TestVolumeLayerText()
+        {
+            var l = VolumeLayerText.Parse("A=0.5; B = 1 ;Roca madre=2,5");
+            Check(l.Count == 3 && l[0].Name == "A" && l[1].Name == "B" && l[2].Name == "Roca madre", "nombres");
+            VolNear(l[0].Depth, 0.5, 1e-12, "A"); VolNear(l[1].Depth, 1, 1e-12, "B"); VolNear(l[2].Depth, 2.5, 1e-12, "coma decimal");
+            Check(VolumeLayerText.Parse("").Count == 0 && VolumeLayerText.Parse("  ").Count == 0 && VolumeLayerText.Parse(null).Count == 0, "vacío = sin capas");
+            Check(VolumeLayerText.Parse("A=1;;B=2;").Count == 2, "elementos vacíos");
+            Check(VolumeLayerText.Format(new[] { VL("Honda", 2), VL("Somera", 0.25) }) == "Somera=0.25;Honda=2", "formato ordenado: " + VolumeLayerText.Format(new[] { VL("Honda", 2), VL("Somera", 0.25) }));
+            Check(VolumeLayerText.Parse(VolumeLayerText.Format(l)).Count == 3, "ida y vuelta");
+            VolExpectError("sin igual", () => VolumeLayerText.Parse("A"), "formato");
+            VolExpectError("profundidad no numérica", () => VolumeLayerText.Parse("A=x"), "formato");
+            VolExpectError("sin nombre", () => VolumeLayerText.Parse("=2"), "formato");
+        }
     }
 }

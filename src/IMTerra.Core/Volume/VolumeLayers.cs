@@ -15,6 +15,39 @@ namespace IMTerra.Core
         public double Depth;
     }
 
+    /// <summary>Lectura y escritura de capas como texto: «nombre=profundidad» separadas por «;» (p. ej. «Vegetal=0.3;Roca=2»).</summary>
+    public static class VolumeLayerText
+    {
+        /// <summary>Lista de capas desde el texto; vacío = sin capas. Lanza <see cref="VolumeException"/> si algún elemento no es válido.</summary>
+        public static System.Collections.Generic.List<VolumeLayer> Parse(string text)
+        {
+            var list = new System.Collections.Generic.List<VolumeLayer>();
+            if (string.IsNullOrWhiteSpace(text)) return list;
+            foreach (string raw in text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string item = raw.Trim();
+                if (item.Length == 0) continue;
+                int eq = item.LastIndexOf('=');
+                double depth;
+                if (eq <= 0 || !double.TryParse(item.Substring(eq + 1).Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out depth))
+                    throw new VolumeException("La capa «" + item + "» no tiene el formato nombre=profundidad (por ejemplo A=0.5).");
+                list.Add(new VolumeLayer { Name = item.Substring(0, eq).Trim(), Depth = depth });
+            }
+            return list;
+        }
+
+        /// <summary>Texto de una lista de capas, ordenadas por profundidad.</summary>
+        public static string Format(System.Collections.Generic.IEnumerable<VolumeLayer> layers)
+        {
+            if (layers == null) return "";
+            var sorted = new System.Collections.Generic.List<VolumeLayer>(layers);
+            sorted.Sort((a, b) => a.Depth.CompareTo(b.Depth));
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (var l in sorted) parts.Add(l.Name + "=" + l.Depth.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+            return string.Join(";", parts);
+        }
+    }
+
     /// <summary>Volumen de una capa (con el factor aplicado).</summary>
     public sealed class VolumeLayerResult
     {
