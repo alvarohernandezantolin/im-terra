@@ -71,9 +71,13 @@ namespace IMTerra.Core
         /// </summary>
         public bool UsePartialBorderCells = true;
 
+        /// <summary>Capas de volúmenes del desmonte y del terraplén (profundidad acumulada); vacías = sin reparto por capas.</summary>
+        public System.Collections.Generic.List<VolumeLayer> CutLayers, FillLayers;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {
+            ValidateLayers(CutLayers, "desmonte"); ValidateLayers(FillLayers, "terraplén");
             if (!IsFiniteNonNegative(TopsoilThickness))
                 throw new VolumeException("El espesor de tierra vegetal debe ser un número mayor o igual que 0.");
             if (UseZFilter && (double.IsNaN(ZMin) || double.IsNaN(ZMax) || ZMin > ZMax))
@@ -89,5 +93,20 @@ namespace IMTerra.Core
         }
 
         static bool IsFiniteNonNegative(double v) => !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0;
+
+        static void ValidateLayers(System.Collections.Generic.List<VolumeLayer> layers, string kind)
+        {
+            if (layers == null) return;
+            var seen = new System.Collections.Generic.HashSet<double>();
+            foreach (var l in layers)
+            {
+                if (l == null || string.IsNullOrWhiteSpace(l.Name))
+                    throw new VolumeException("Una capa de volúmenes del " + kind + " no tiene nombre.");
+                if (double.IsNaN(l.Depth) || double.IsInfinity(l.Depth) || l.Depth <= 0)
+                    throw new VolumeException("La capa de volúmenes «" + l.Name + "» del " + kind + " necesita una profundidad mayor que 0.");
+                if (!seen.Add(l.Depth))
+                    throw new VolumeException("Dos capas de volúmenes del " + kind + " tienen la misma profundidad (" + l.Depth.ToString(System.Globalization.CultureInfo.InvariantCulture) + " m).");
+            }
+        }
     }
 }

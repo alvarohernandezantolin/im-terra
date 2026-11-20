@@ -52,7 +52,18 @@ namespace IMTerra.Core
                   .Append(" m³, terraplén ").Append(F(r.FillRaw)).Append(" m³").Append(Nl);
             sb.Append("  ").Append(r.Method == VolumeMethod.ExactTin ? "Piezas" : "Celdas").Append(" evaluadas: ")
               .Append(r.CellsEvaluated.ToString(CultureInfo.InvariantCulture)).Append(Nl);
+            AppendLayers(sb, "Desmonte", r.CutLayers, r.CutRest);
+            AppendLayers(sb, "Terraplén", r.FillLayers, r.FillRest);
             return sb.ToString();
+        }
+
+        static void AppendLayers(StringBuilder sb, string kind, System.Collections.Generic.List<VolumeLayerResult> layers, double rest)
+        {
+            if (layers == null || layers.Count == 0) return;
+            sb.Append(Nl).Append(kind).Append(" por capas de volúmenes (profundidad acumulada; sin volumen inicial)").Append(Nl);
+            foreach (var l in layers)
+                sb.Append("  ").Append(l.Name).Append(" (hasta ").Append(F(l.Depth)).Append(" m): ").Append(F(l.Volume)).Append(" m³").Append(Nl);
+            sb.Append("  Resto (por debajo de la última capa): ").Append(F(rest)).Append(" m³").Append(Nl);
         }
 
         static string Q(string s)
@@ -91,6 +102,10 @@ namespace IMTerra.Core
             Row(sb, "Volumen de tierra vegetal", F(r.TopsoilVolume), "m³");
             Row(sb, "Área en desmonte", F(r.CutArea), "m²"); Row(sb, "Área en terraplén", F(r.FillArea), "m²"); Row(sb, "Área sin volumen", F(r.NoVolumeArea), "m²");
             Row(sb, r.Method == VolumeMethod.ExactTin ? "Piezas evaluadas" : "Celdas evaluadas", r.CellsEvaluated.ToString(CultureInfo.InvariantCulture), "");
+            foreach (var l in r.CutLayers) Row(sb, "Desmonte capa " + l.Name + " (hasta " + F(l.Depth) + " m)", F(l.Volume), "m³");
+            if (r.CutLayers.Count > 0) Row(sb, "Desmonte resto", F(r.CutRest), "m³");
+            foreach (var l in r.FillLayers) Row(sb, "Terraplén capa " + l.Name + " (hasta " + F(l.Depth) + " m)", F(l.Volume), "m³");
+            if (r.FillLayers.Count > 0) Row(sb, "Terraplén resto", F(r.FillRest), "m³");
             return sb.ToString();
         }
 
