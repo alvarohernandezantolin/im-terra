@@ -95,5 +95,67 @@ namespace CoreTests
             try { RoadText.RequireLines(empty, "vacio.EJE"); Check(false, "debería lanzar"); }
             catch (RoadFormatException e) { Check(e.Message == "vacio.EJE: el fichero está vacío", e.Message); }
         }
+
+        /// <summary>T2.4 (spec 020, RF-15; D-9): escritura atómica y política de sobrescritura.</summary>
+        static void TestRoadAtomicWrite()
+        {
+            string dir = Path.Combine(_out, "road_t24 ruta ñ");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            string f = Path.Combine(dir, "datos á.RAS");
+
+            // Fichero nuevo: se crea con los bytes exactos y sin dejar temporales
+            RoadText.WriteNew(f, "uno\r\ndos\r\n", false);
+            Check(File.ReadAllBytes(f).SequenceEqual(new byte[] { 0x75, 0x6E, 0x6F, 13, 10, 0x64, 0x6F, 0x73, 13, 10 }), "contenido del fichero nuevo");
+            CheckNoTemp(dir, 1);
+
+            // Existe y no se pidió sobrescribir: no se toca ni el contenido ni la fecha
+            var t0 = File.GetLastWriteTimeUtc(f);
+            System.Threading.Thread.Sleep(30);
+            try { RoadText.WriteNew(f, "otro", false); Check(false, "debería negarse a sobrescribir"); }
+            catch (IOException e) { Check(e.Message.Contains("ya existe"), e.Message); }
+            Check(File.ReadAllText(f) == "uno\r\ndos\r\n" && File.GetLastWriteTimeUtc(f) == t0, "el fichero existente no debe cambiar");
+            CheckNoTemp(dir, 1);
+
+            // Existe y se pide sobrescribir: se reemplaza
+            RoadText.WriteNew(f, "tres\r\n", true);
+            Check(File.ReadAllText(f) == "tres\r\n", "sobrescritura");
+            CheckNoTemp(dir, 1);
+
+            // Fallo a mitad (destino bloqueado): el original queda intacto y no queda temporal
+            using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                try { RoadText.WriteNew(f, "cuatro", true); Check(false, "debería fallar con el destino bloqueado"); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            Check(File.ReadAllText(f) == "tres\r\n", "el original debe seguir intacto tras un fallo");
+            CheckNoTemp(dir, 1);
+
+            // Destino que es una carpeta: error y sin temporales
+            string asDir = Path.Combine(dir, "carpeta.RAS");
+            Directory.CreateDirectory(asDir);
+            try { RoadText.WriteNew(asDir, "x", true); Check(false, "debería fallar si el destino es una carpeta"); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            CheckNoTemp(dir, 1);
+
+            // Carpeta inexistente
+            try { RoadText.WriteNew(Path.Combine(dir, "no_existe", "a.RAS"), "x", false); Check(false, "debería fallar"); }
+            catch (DirectoryNotFoundException) { }
+
+            // Caracteres fuera de Latin-1: error en lugar de escribir '?' en silencio
+            try { RoadText.WriteNew(Path.Combine(dir, "b.RAS"), "raš", false); Check(false, "debería rechazar el carácter"); }
+            catch (ArgumentException) { }
+            Check(!File.Exists(Path.Combine(dir, "b.RAS")), "no debe quedar fichero a medias");
+            CheckNoTemp(dir, 1);
+        }
+
+        /// <summary>No quedan ficheros temporales: en la carpeta solo hay <paramref name="expectedFiles"/> fichero(s) (más subcarpetas).</summary>
+        static void CheckNoTemp(string dir, int expectedFiles)
+        {
+            var files = Directory.GetFiles(dir);
+            Check(files.Length == expectedFiles, "ficheros en " + dir + ": " + string.Join(", ", files.Select(Path.GetFileName)));
+        }
     }
 }

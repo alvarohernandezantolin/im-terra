@@ -23,10 +23,45 @@ namespace IMTerra.Core
             return Latin1.GetString(System.IO.File.ReadAllBytes(path));
         }
 
-        /// <summary>Escribe texto Latin-1 tal cual (sin BOM). Los caracteres por encima de 0xFF no son posibles en este formato.</summary>
+        private static readonly Encoding Latin1Strict =
+            Encoding.GetEncoding(28591, new EncoderExceptionFallback(), new DecoderExceptionFallback());
+
+        /// <summary>Escribe texto Latin-1 tal cual (sin BOM). Un carácter por encima de 0xFF lanza <see cref="ArgumentException"/>, no se sustituye en silencio.</summary>
         public static void WriteAllText(string path, string text)
         {
-            System.IO.File.WriteAllBytes(path, Latin1.GetBytes(text));
+            System.IO.File.WriteAllBytes(path, Latin1Strict.GetBytes(text));
+        }
+
+        /// <summary>
+        /// Escribe un fichero de texto Latin-1 de forma atómica (spec 020, RF-15): si el destino existe y no se pide sobrescribir
+        /// lanza <see cref="System.IO.IOException"/> sin tocarlo; el contenido se escribe antes en un fichero temporal de la misma
+        /// carpeta y solo entonces se mueve (o se reemplaza el existente), de modo que un fallo no deja ficheros a medias ni temporales.
+        /// </summary>
+        public static void WriteNew(string path, string text, bool overwrite)
+        {
+            byte[] bytes = Latin1Strict.GetBytes(text); // antes de tocar el disco
+            if (!overwrite && (System.IO.File.Exists(path) || System.IO.Directory.Exists(path)))
+                throw new System.IO.IOException("El fichero ya existe y no se ha pedido sobrescribirlo: " + path);
+            string dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path));
+            string tmp = System.IO.Path.Combine(dir, "~" + Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                System.IO.File.WriteAllBytes(tmp, bytes);
+                if (System.IO.File.Exists(path))
+                {
+                    if (!overwrite) throw new System.IO.IOException("El fichero ya existe y no se ha pedido sobrescribirlo: " + path);
+                    System.IO.File.Replace(tmp, path, null);
+                }
+                else System.IO.File.Move(tmp, path);
+                tmp = null;
+            }
+            finally
+            {
+                if (tmp != null)
+                {
+                    try { System.IO.File.Delete(tmp); } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { }
+                }
+            }
         }
 
         /// <summary>
