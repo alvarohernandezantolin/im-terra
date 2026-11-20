@@ -158,6 +158,7 @@ namespace IMTerra.Core
         {
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
+            bool zf = o.UseZFilter; double zmin = o.ZMin, zmax = o.ZMax;
             float[] da = a.Data, db = b.Data;
             int c0, c1, r0, r1;
             OverlapRange(a, b, dc, dr, out c0, out c1, out r0, out r1);
@@ -175,6 +176,7 @@ namespace IMTerra.Core
                     float b00 = db[ib + c], b10 = db[ib + c + 1], b01 = db[ib1 + c], b11 = db[ib1 + c + 1];
                     if (float.IsNaN(a00) || float.IsNaN(a10) || float.IsNaN(a01) || float.IsNaN(a11)
                         || float.IsNaN(b00) || float.IsNaN(b10) || float.IsNaN(b01) || float.IsNaN(b11)) continue;
+                    if (zf && !(InRange(a00, zmin, zmax) && InRange(a10, zmin, zmax) && InRange(a01, zmin, zmax) && InRange(a11, zmin, zmax))) continue;
                     n++;
                     double z1 = ((double)a00 + a10 + a01 + a11) / 4.0, z2 = ((double)b00 + b10 + b01 + b11) / 4.0;
                     Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
@@ -187,6 +189,8 @@ namespace IMTerra.Core
             res.CellsEvaluated = n;
             return res;
         }
+
+        static bool InRange(double v, double min, double max) => v >= min && v <= max;
 
         static void Report(Func<double, bool> progress, double p)
         {
@@ -229,6 +233,7 @@ namespace IMTerra.Core
         static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             double s = o.CellSize, min = o.MinDifference, cellArea = s * s;
+            bool zf = o.UseZFilter; double zmin = o.ZMin, zmax = o.ZMax;
             var z = CommonZone(a, b);
             Bounds2 na = NodeBounds(a), nb = NodeBounds(b);
             double ox = Math.Floor(z.MinX / s) * s, oy = Math.Floor(z.MinY / s) * s;
@@ -249,6 +254,7 @@ namespace IMTerra.Core
                     double b00 = zb0[i], b10 = zb0[i + 1], b01 = zb1[i], b11 = zb1[i + 1];
                     if (double.IsNaN(a00) || double.IsNaN(a10) || double.IsNaN(a01) || double.IsNaN(a11)
                         || double.IsNaN(b00) || double.IsNaN(b10) || double.IsNaN(b01) || double.IsNaN(b11)) continue;
+                    if (zf && !(InRange(a00, zmin, zmax) && InRange(a10, zmin, zmax) && InRange(a01, zmin, zmax) && InRange(a11, zmin, zmax))) continue;
                     n++;
                     double z1 = (a00 + a10 + a01 + a11) / 4.0, z2 = (b00 + b10 + b01 + b11) / 4.0;
                     Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,

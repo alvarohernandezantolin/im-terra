@@ -45,9 +45,18 @@ namespace IMTerra.Core
         /// <summary>Volumen inicial que se suma al de desmonte y al de terraplén, después de aplicar el factor.</summary>
         public double InitialCut = 0.0, InitialFill = 0.0;
 
+        /// <summary>
+        /// Filtro de cotas: una celda solo se evalúa si las cotas de sus cuatro nodos en la primera superficie están
+        /// entre <see cref="ZMin"/> y <see cref="ZMax"/> (ambas incluidas). Las demás celdas no cuentan en nada.
+        /// </summary>
+        public bool UseZFilter;
+        public double ZMin, ZMax;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {
+            if (UseZFilter && (double.IsNaN(ZMin) || double.IsNaN(ZMax) || ZMin > ZMax))
+                throw new VolumeException("El filtro de cotas no es válido: la cota mínima debe ser menor o igual que la máxima.");
             if (!IsFiniteNonNegative(CutFactor) || !IsFiniteNonNegative(FillFactor))
                 throw new VolumeException("Los factores multiplicadores deben ser números mayores o iguales que 0.");
             if (double.IsNaN(InitialCut) || double.IsInfinity(InitialCut) || double.IsNaN(InitialFill) || double.IsInfinity(InitialFill))
