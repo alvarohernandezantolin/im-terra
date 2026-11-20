@@ -125,8 +125,12 @@ namespace IMTerra.Core
         /// un espacio y la letra de tipo; <c>%9.3f%9.3f</c> más si el acuerdo es asimétrico; o <c>%10.3f%9.3f</c> y un espacio en la
         /// variante de dos columnas), con CRLF y salto de línea final. Un vértice sin letra de tipo se escribe como «P».
         /// </summary>
+        /// <exception cref="ArgumentException">Si el modelo es incoherente: sin vértices, PK que decrecen (los repetidos valen), valores no
+        /// finitos, letra de tipo no válida o acuerdos en la variante de dos columnas. La geometría (solape de acuerdos, flecha
+        /// frente a Kv y tangente) no se valida.</exception>
         public static string ToText(RasDocument doc)
         {
+            Validate(doc);
             var sb = new System.Text.StringBuilder();
             var raws = new List<RasRawLine>(doc.RawLines);
             int next = 0;
@@ -148,6 +152,31 @@ namespace IMTerra.Core
         public static void Write(RasDocument doc, string path, bool overwrite)
         {
             RoadText.WriteNew(path, ToText(doc), overwrite);
+        }
+
+        static void Validate(RasDocument doc)
+        {
+            if (doc.Vertices.Count == 0) throw new ArgumentException("el modelo de rasante no tiene vértices");
+            for (int i = 0; i < doc.Vertices.Count; i++)
+            {
+                var v = doc.Vertices[i];
+                string at = " en el vértice " + (i + 1);
+                CheckFinite(v.Pk, "PK", at); CheckFinite(v.Elevation, "cota", at); CheckFinite(v.Parameter, "parámetro", at);
+                CheckFinite(v.Tangent, "tangente", at); CheckFinite(v.Sag, "flecha", at);
+                if (v.HasExit) { CheckFinite(v.ExitParameter, "parámetro de salida", at); CheckFinite(v.ExitTangent, "tangente de salida", at); }
+                if (!string.IsNullOrEmpty(v.Kind) && v.Kind.IndexOfAny(new[] { ' ', '\t', '\r', '\n' }) >= 0)
+                    throw new ArgumentException("la letra de tipo de acuerdo no es válida" + at + ": '" + v.Kind + "'");
+                if (doc.Layout == RasLayout.TwoColumns && (v.Parameter != 0 || v.Tangent != 0 || v.Sag != 0 || v.HasExit))
+                    throw new ArgumentException("la variante de dos columnas no puede guardar un acuerdo vertical" + at);
+                if (i > 0 && v.Pk < doc.Vertices[i - 1].Pk)
+                    throw new ArgumentException("el PK decrece" + at + " (" + v.Pk.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
+                        + " tras " + doc.Vertices[i - 1].Pk.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ")");
+            }
+        }
+
+        static void CheckFinite(double x, string field, string at)
+        {
+            if (double.IsNaN(x) || double.IsInfinity(x)) throw new ArgumentException("valor no finito en " + field + at);
         }
 
         static string VertexLine(RasLayout layout, RasVertex v)
