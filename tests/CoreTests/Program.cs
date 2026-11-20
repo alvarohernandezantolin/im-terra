@@ -152,6 +152,7 @@ namespace CoreTests
             Run("Superficie: avisos y resumen de la creación (RF-9)", TestSurfaceWarnings);
             Run("Superficie: hallar el contorno de una superficie (RF-10)", TestSurfaceOutline);
             RunRoad("Superficie: contorno de prueba_puntos (19 vértices) y de los .SUP de ejemplo (RF-10)", TestSurfaceOutlinePuntos, true);
+            RunRoad("Superficie: Delaunay libre de los vértices de los .SUP de ejemplo frente a el programa de referencia (RF-1)", TestSurfaceDelaunayExamples);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
