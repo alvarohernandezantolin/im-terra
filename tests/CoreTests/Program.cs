@@ -147,6 +147,7 @@ namespace CoreTests
             RunRoad("Superficie: prueba_rotura frente a el programa de referencia (RF-1, RF-2)", TestSurfaceBreakPruebaRotura, true);
             Run("Superficie: progreso y cancelación de la creación (RF-25)", TestSurfaceProgress);
             Run("Superficie: rendimiento, 200 000 puntos con 100 roturas (< 30 s)", TestSurfacePerformance);
+            Run("Superficie: contorno e islas (RF-3, RF-4)", TestSurfaceContourIslands);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);

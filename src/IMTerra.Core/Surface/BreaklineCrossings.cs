@@ -46,7 +46,7 @@ namespace IMTerra.Core
 
             // Reconstruir los segmentos con sus divisiones y quitar los tramos repetidos
             var newSegs = new List<BreakSegment>(n + added);
-            var seen = new HashSet<long>();
+            var seen = new Dictionary<long, BreakSegment>();
             for (int s = 0; s < n; s++)
             {
                 var seg = d.Segments[s];
@@ -66,8 +66,16 @@ namespace IMTerra.Core
                     int a = chain[k], b = chain[k + 1];
                     if (a == b) continue;
                     long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
-                    if (!seen.Add(key)) { continue; }
-                    newSegs.Add(new BreakSegment { A = a, B = b, Layer = seg.Layer, Color = seg.Color });
+                    BreakSegment prev;
+                    if (seen.TryGetValue(key, out prev))
+                    {
+                        prev.Flags |= seg.Flags;
+                        if (prev.Layer == null) { prev.Layer = seg.Layer; prev.Color = seg.Color; }
+                        continue;
+                    }
+                    var ns = new BreakSegment { A = a, B = b, Layer = seg.Layer, Color = seg.Color, Flags = seg.Flags };
+                    seen[key] = ns;
+                    newSegs.Add(ns);
                 }
             }
             d.Segments = newSegs;
