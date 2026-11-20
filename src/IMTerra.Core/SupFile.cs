@@ -87,8 +87,8 @@ namespace IMTerra.Core
                     int a = raw.Ev[6 * i], b = raw.Ev[6 * i + 1];
                     if (raw.Mark[i] == 4 && a >= 0 && b >= 0 && a < raw.NV && b < raw.NV && EdgeInMesh(mesh, a, b))
                     {
+                        // La marca de la arista no guarda a qué capa de la tabla pertenece (T0.5): solo si es de rotura.
                         mesh.AddEdgeFlags(a, b, TriMesh.EdgeBreak);
-                        if (mesh.Layers.Count > 0) mesh.SetEdgeLayer(a, b, 0);
                     }
                 }
             }
@@ -110,7 +110,9 @@ namespace IMTerra.Core
             var raw = new Raw();
             int hl = BitConverter.ToInt32(d, 0);
             if (hl < 0xD0 || hl > d.Length) throw new InvalidDataException("Cabecera del .SUP no válida.");
-            int nLayers = BitConverter.ToInt32(d, 0xAC);
+            // La tabla de capas tiene las capas de rotura (entero en 0xAC) seguidas de las de curvas de nivel (entero en 0xB0, p. ej. CV-M y
+            // CV-N en MollinaEje2.SUP): los dos grupos se guardan uno tras otro.
+            int nLayers = BitConverter.ToInt32(d, 0xAC) + BitConverter.ToInt32(d, 0xB0);
             if (nLayers < 0 || nLayers > 4096) throw new InvalidDataException("Tabla de capas de la superficie no válida.");
             raw.HeaderNT = BitConverter.ToInt32(d, 188);
             raw.Name = CString(d, 16, 44);
