@@ -116,7 +116,12 @@ namespace IMTerra.Core
             return c;
         }
 
-        /// <summary>Calcula la cubicación entre la primera y la segunda superficie (desmonte donde la primera queda por encima).</summary>
+        /// <summary>
+        /// Calcula la cubicación entre la primera y la segunda superficie (desmonte donde la primera queda por encima).
+        /// Orden de aplicación de las opciones, celda a celda: las cuatro cotas de nodo válidas en las dos superficies;
+        /// filtro de cotas (nodos de la primera); contorno (los cuatro nodos dentro); diferencia con el espesor de tierra
+        /// vegetal y diferencia mínima; y, sobre los totales, factor y volumen inicial.
+        /// </summary>
         public static VolumeResult Compute(ISurface a, ISurface b, VolumeOptions options)
             => Compute(a, b, options, null);
 

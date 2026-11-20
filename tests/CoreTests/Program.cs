@@ -110,6 +110,7 @@ namespace CoreTests
             RunRoad("Cubicación: contorno con Ejemplo03 frente a el programa de referencia (RF-10)", TestVolumeContourExample);
             Run("Cubicación: tierra vegetal (RF-12)", TestVolumeTopsoil);
             RunRoad("Cubicación: tierra vegetal con Ejemplo03 frente a el programa de referencia (RF-12)", TestVolumeTopsoilExample);
+            Run("Cubicación: todas las opciones frente a un cálculo independiente (RF-9 a RF-12)", TestVolumeCombinedOptions);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
