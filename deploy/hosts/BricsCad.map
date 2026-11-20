@@ -12,3 +12,4 @@ Autodesk.AutoCAD.Geometry=Teigha.Geometry
 Autodesk.AutoCAD.Colors=Teigha.Colors
 Autodesk.AutoCAD.GraphicsInterface=Teigha.GraphicsInterface
 Autodesk.AutoCAD.Windows=Bricscad.Windows
+Autodesk.Windows=Bricscad.Windows
