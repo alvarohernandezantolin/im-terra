@@ -82,6 +82,16 @@ namespace IMTerra.Core
             if (options == null) options = new VolumeOptions();
             options.Validate();
             CheckSurfaces(a, b);
+            if (options.Method == VolumeMethod.ExactTin)
+            {
+                var ta = a as Tin; var tb = b as Tin;
+                if (ta == null || tb == null)
+                    throw new VolumeException("La triangulación exacta solo vale para dos triangulaciones (TIN). Con mallas u otras superficies use el método de mallas.");
+                if ((options.Contour != null && options.Contour.Count > 0) || options.UseZFilter)
+                    throw new VolumeException("La triangulación exacta no admite contorno ni filtro de cotas: use el método de mallas.");
+                CommonZone(a, b);
+                return ta.TriangleCount;
+            }
             var ga = a as GridDem; var gb = b as GridDem;
             int dc, dr;
             if (ga != null && gb != null && TryAlign(ga, gb, out dc, out dr))
@@ -127,7 +137,8 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Como <see cref="Compute(ISurface, ISurface, VolumeOptions)"/>, pasando cada celda evaluada a
-        /// <paramref name="visitor"/> (detalle celda a celda y mapa) sin guardarlas en memoria.
+        /// <paramref name="visitor"/> (detalle celda a celda y mapa) sin guardarlas en memoria. El método exacto
+        /// (<see cref="VolumeMethod.ExactTin"/>) no trabaja con celdas: no llama al visitante.
         /// </summary>
         public static VolumeResult Compute(ISurface a, ISurface b, VolumeOptions options, Action<VolumeCell> visitor)
             => Compute(a, b, options, visitor, null);
@@ -143,6 +154,13 @@ namespace IMTerra.Core
             CountCells(a, b, options); // valida
             var ga = a as GridDem; var gb = b as GridDem;
             int dc, dr;
+            if (options.Method == VolumeMethod.ExactTin)
+            {
+                var exact = TinVolume.Compute((Tin)a, (Tin)b, options, progress);
+                if (exact.CellsEvaluated == 0)
+                    throw new VolumeException("La zona común queda vacía: los triángulos de las dos superficies no se solapan.");
+                return Finish(exact, options);
+            }
             var contour = VolumeContour.Create(options.Contour);
             double topsoil = contour != null ? options.TopsoilThickness : 0.0;
             VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
