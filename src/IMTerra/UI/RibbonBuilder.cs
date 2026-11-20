@@ -38,8 +38,7 @@ namespace IMTerra.UI
         public static void Init()
         {
             LoadFont();
-            if (ComponentManager.Ribbon != null) Build();
-            else ComponentManager.ItemInitialized += OnItemInitialized;
+            RibbonHost.WhenReady(Build);
             AcApp.SystemVariableChanged += (s, e) =>
             {
                 // Al cambiar de espacio de trabajo la cinta se regenera; al cambiar de tema, los iconos
@@ -88,13 +87,6 @@ namespace IMTerra.UI
                 return true;
             }
             catch (Exception ex) { tried.Add(path + ": " + ex.Message); return false; }
-        }
-
-        static void OnItemInitialized(object sender, RibbonItemEventArgs e)
-        {
-            if (ComponentManager.Ribbon == null) return;
-            ComponentManager.ItemInitialized -= OnItemInitialized;
-            Build();
         }
 
         static void Build()
@@ -215,13 +207,13 @@ namespace IMTerra.UI
                 Image = Icon(b, color, 16),
                 LargeImage = Icon(b, color, 32),
                 Size = large ? RibbonItemSize.Large : RibbonItemSize.Standard,
-                Orientation = large ? System.Windows.Controls.Orientation.Vertical : System.Windows.Controls.Orientation.Horizontal,
                 // ^C^C como en los menús de AutoCAD: cancela lo que esté en curso (ZOOM, ENCUADRE...) antes de empezar
                 CommandParameter = "\x03\x03_" + b.Cmd + " ",
                 CommandHandler = new CommandHandler(),
                 ToolTip = b.Tip + " (" + b.Cmd + ")",
                 Id = "ITCP_" + b.Cmd
             };
+            RibbonHost.Prepare(rb, large);
             _buttons.Add(Tuple.Create(rb, b, colors));
             return rb;
         }
