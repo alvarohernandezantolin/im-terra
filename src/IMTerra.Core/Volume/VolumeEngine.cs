@@ -138,9 +138,12 @@ namespace IMTerra.Core
             CountCells(a, b, options); // valida
             var ga = a as GridDem; var gb = b as GridDem;
             int dc, dr;
+            var contour = VolumeContour.Create(options.Contour);
             VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
-                ? ComputeDirect(ga, gb, dc, dr, options, visitor, progress)
-                : ComputeSampled(a, b, options, visitor, progress);
+                ? ComputeDirect(ga, gb, dc, dr, options, contour, visitor, progress)
+                : ComputeSampled(a, b, options, contour, visitor, progress);
+            if (res.CellsEvaluated == 0)
+                throw new VolumeException("La zona común queda vacía: no hay ninguna celda que evaluar con el contorno, el filtro de cotas y los datos de las superficies.");
             return Finish(res, options);
         }
 
@@ -154,7 +157,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>
-        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, Action<VolumeCell> visitor, Func<double, bool> progress)
+        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, VolumeContour contour, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
@@ -165,13 +168,30 @@ namespace IMTerra.Core
             double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
             long n = 0;
             int rows = Math.Max(1, r1 - 1 - r0);
+            // Contorno: una celda cuenta solo si sus cuatro nodos están dentro; se resuelve cada fila de nodos una vez
+            double[] nodeX = null; bool[] inUp = null, inDown = null;
+            if (contour != null)
+            {
+                nodeX = new double[a.Cols];
+                for (int c = 0; c < a.Cols; c++) nodeX[c] = a.CellX(c);
+                inUp = new bool[a.Cols]; inDown = new bool[a.Cols];
+                contour.ResolveRow(a.CellY(r0), nodeX, inDown);
+            }
             for (int r = r0; r < r1 - 1; r++)
             {
                 Report(progress, (double)(r - r0) / rows);
+                double yc = (a.CellY(r) + a.CellY(r + 1)) / 2;
+                if (contour != null)
+                {
+                    var tmp = inUp; inUp = inDown; inDown = tmp;        // la fila inferior de la anterior es la superior de esta
+                    contour.ResolveRow(a.CellY(r + 1), nodeX, inDown);
+                }
                 double rowCut = 0, rowFill = 0;
                 int ia = r * a.Cols, ia1 = ia + a.Cols, ib = (r - dr) * b.Cols - dc, ib1 = ib + b.Cols;
                 for (int c = c0; c < c1 - 1; c++)
                 {
+                    double xc = (a.CellX(c) + a.CellX(c + 1)) / 2;
+                    if (contour != null && !(inUp[c] && inUp[c + 1] && inDown[c] && inDown[c + 1])) continue;
                     float a00 = da[ia + c], a10 = da[ia + c + 1], a01 = da[ia1 + c], a11 = da[ia1 + c + 1];
                     float b00 = db[ib + c], b10 = db[ib + c + 1], b01 = db[ib1 + c], b11 = db[ib1 + c + 1];
                     if (float.IsNaN(a00) || float.IsNaN(a10) || float.IsNaN(a01) || float.IsNaN(a11)
@@ -180,7 +200,7 @@ namespace IMTerra.Core
                     n++;
                     double z1 = ((double)a00 + a10 + a01 + a11) / 4.0, z2 = ((double)b00 + b10 + b01 + b11) / 4.0;
                     Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
-                        visitor, (a.CellX(c) + a.CellX(c + 1)) / 2, (a.CellY(r) + a.CellY(r + 1)) / 2, z1, z2);
+                        visitor, xc, yc, z1, z2);
                 }
                 cut += rowCut; fill += rowFill;
             }
@@ -230,7 +250,7 @@ namespace IMTerra.Core
         /// anclada a múltiplos de la celda (origen = <c>floor(mín / celda) · celda</c> de la zona común) y se aplica
         /// el mismo método de mallas, recorriendo dos filas de nodos cada vez.
         /// </summary>
-        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, Action<VolumeCell> visitor, Func<double, bool> progress)
+        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, VolumeContour contour, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             double s = o.CellSize, min = o.MinDifference, cellArea = s * s;
             bool zf = o.UseZFilter; double zmin = o.ZMin, zmax = o.ZMax;
@@ -242,14 +262,24 @@ namespace IMTerra.Core
             var za0 = new double[nx]; var zb0 = new double[nx]; var za1 = new double[nx]; var zb1 = new double[nx];
             double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
             long n = 0;
+            double[] nodeX = null; bool[] inS = null, inN = null; // nodos dentro del contorno en la fila j (sur) y j + 1 (norte)
+            if (contour != null)
+            {
+                nodeX = new double[nx];
+                for (int i = 0; i < nx; i++) nodeX[i] = ox + i * s;
+                inS = new bool[nx]; inN = new bool[nx];
+                contour.ResolveRow(oy, nodeX, inS);
+            }
             FillRow(a, b, na, nb, ox, oy, s, nx, za0, zb0);
             for (int j = 0; j < ny - 1; j++)
             {
                 Report(progress, (double)j / Math.Max(1, ny - 1));
                 FillRow(a, b, na, nb, ox, oy + (j + 1) * s, s, nx, za1, zb1);
                 double rowCut = 0, rowFill = 0, yc = oy + (j + 0.5) * s;
+                if (contour != null) contour.ResolveRow(oy + (j + 1) * s, nodeX, inN);
                 for (int i = 0; i < nx - 1; i++)
                 {
+                    if (contour != null && !(inS[i] && inS[i + 1] && inN[i] && inN[i + 1])) continue;
                     double a00 = za0[i], a10 = za0[i + 1], a01 = za1[i], a11 = za1[i + 1];
                     double b00 = zb0[i], b10 = zb0[i + 1], b01 = zb1[i], b11 = zb1[i + 1];
                     if (double.IsNaN(a00) || double.IsNaN(a10) || double.IsNaN(a01) || double.IsNaN(a11)
@@ -262,6 +292,7 @@ namespace IMTerra.Core
                 }
                 cut += rowCut; fill += rowFill;
                 var ta = za0; za0 = za1; za1 = ta; var tb = zb0; zb0 = zb1; zb1 = tb;
+                if (contour != null) { var ti = inS; inS = inN; inN = ti; }
             }
             Report(progress, 1.0);
             res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
