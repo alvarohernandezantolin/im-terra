@@ -87,8 +87,9 @@ namespace IMTerra.Core
                 var ta = a as Tin; var tb = b as Tin;
                 if (ta == null || tb == null)
                     throw new VolumeException("La triangulación exacta solo vale para dos triangulaciones (TIN). Con mallas u otras superficies use el método de mallas.");
-                if ((options.Contour != null && options.Contour.Count > 0) || options.UseZFilter)
-                    throw new VolumeException("La triangulación exacta no admite contorno ni filtro de cotas: use el método de mallas.");
+                if ((options.Contour != null && options.Contour.Count > 0) || options.UseZFilter
+                    || (options.CutLayers != null && options.CutLayers.Count > 0) || (options.FillLayers != null && options.FillLayers.Count > 0))
+                    throw new VolumeException("La triangulación exacta no admite contorno, filtro de cotas ni capas de volúmenes: use el método de mallas.");
                 CommonZone(a, b);
                 return ta.TriangleCount;
             }
@@ -163,9 +164,10 @@ namespace IMTerra.Core
             }
             var contour = VolumeContour.Create(options.Contour);
             double topsoil = contour != null ? options.TopsoilThickness : 0.0;
+            var cutAcc = VolumeLayerAcc.Create(options.CutLayers); var fillAcc = VolumeLayerAcc.Create(options.FillLayers);
             VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
-                ? ComputeDirect(ga, gb, dc, dr, options, contour, topsoil, visitor, progress)
-                : ComputeSampled(a, b, options, contour, topsoil, visitor, progress);
+                ? ComputeDirect(ga, gb, dc, dr, options, contour, topsoil, cutAcc, fillAcc, visitor, progress)
+                : ComputeSampled(a, b, options, contour, topsoil, cutAcc, fillAcc, visitor, progress);
             if (res.CellsEvaluated == 0)
                 throw new VolumeException("La zona común queda vacía: no hay ninguna celda que evaluar con el contorno, el filtro de cotas y los datos de las superficies.");
             res.TopsoilVolume = topsoil * (res.CutArea + res.FillArea + res.NoVolumeArea); // espesor x área evaluada
@@ -178,11 +180,14 @@ namespace IMTerra.Core
             res.CutRaw = res.Cut; res.FillRaw = res.Fill;
             res.Cut = res.CutRaw * o.CutFactor + o.InitialCut;
             res.Fill = res.FillRaw * o.FillFactor + o.InitialFill;
+            foreach (var l in res.CutLayers) l.Volume *= o.CutFactor;
+            foreach (var l in res.FillLayers) l.Volume *= o.FillFactor;
+            res.CutRest *= o.CutFactor; res.FillRest *= o.FillFactor;
             return res;
         }
 
         /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>
-        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, VolumeContour contour, double topsoil, Action<VolumeCell> visitor, Func<double, bool> progress)
+        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, VolumeContour contour, double topsoil, VolumeLayerAcc cutAcc, VolumeLayerAcc fillAcc, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
@@ -225,13 +230,15 @@ namespace IMTerra.Core
                     n++;
                     double z1 = ((double)a00 + a10 + a01 + a11) / 4.0, z2 = ((double)b00 + b10 + b01 + b11) / 4.0;
                     Cell(z1 - topsoil - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
-                        visitor, xc, yc, z1, z2);
+                        visitor, xc, yc, z1, z2, cutAcc, fillAcc);
                 }
                 cut += rowCut; fill += rowFill;
             }
             Report(progress, 1.0);
             res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
             res.CellsEvaluated = n;
+            if (cutAcc != null) { double rest; cutAcc.Fill(res.CutLayers, out rest); res.CutRest = rest; }
+            if (fillAcc != null) { double rest; fillAcc.Fill(res.FillLayers, out rest); res.FillRest = rest; }
             return res;
         }
 
@@ -245,12 +252,13 @@ namespace IMTerra.Core
 
         /// <summary>Clasifica una celda y acumula sus volúmenes y áreas.</summary>
         static void Cell(double dz, double min, double cellArea, ref double rowCut, ref double rowFill,
-            ref double cutArea, ref double fillArea, ref double noneArea, Action<VolumeCell> visitor, double x, double y, double z1, double z2)
+            ref double cutArea, ref double fillArea, ref double noneArea, Action<VolumeCell> visitor, double x, double y, double z1, double z2,
+            VolumeLayerAcc cutAcc, VolumeLayerAcc fillAcc)
         {
             VolumeClass cls; double vol;
             if (dz == 0 || Math.Abs(dz) < min) { cls = VolumeClass.None; vol = 0; noneArea += cellArea; }
-            else if (dz > 0) { cls = VolumeClass.Cut; vol = dz * cellArea; rowCut += vol; cutArea += cellArea; }
-            else { cls = VolumeClass.Fill; vol = -dz * cellArea; rowFill += vol; fillArea += cellArea; }
+            else if (dz > 0) { cls = VolumeClass.Cut; vol = dz * cellArea; rowCut += vol; cutArea += cellArea; if (cutAcc != null) cutAcc.Add(dz, cellArea); }
+            else { cls = VolumeClass.Fill; vol = -dz * cellArea; rowFill += vol; fillArea += cellArea; if (fillAcc != null) fillAcc.Add(-dz, cellArea); }
             if (visitor != null)
                 visitor(new VolumeCell { X = x, Y = y, Z1 = z1, Z2 = z2, Delta = dz, Class = cls, Volume = vol, Area = cellArea });
         }
@@ -275,7 +283,7 @@ namespace IMTerra.Core
         /// anclada a múltiplos de la celda (origen = <c>floor(mín / celda) · celda</c> de la zona común) y se aplica
         /// el mismo método de mallas, recorriendo dos filas de nodos cada vez.
         /// </summary>
-        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, VolumeContour contour, double topsoil, Action<VolumeCell> visitor, Func<double, bool> progress)
+        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, VolumeContour contour, double topsoil, VolumeLayerAcc cutAcc, VolumeLayerAcc fillAcc, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             // Celdas parciales del borde: solo entre dos TIN y sin contorno ni filtro de cotas
             TinRegion region = o.UsePartialBorderCells && a is Tin && b is Tin && contour == null && !o.UseZFilter ? new TinRegion((Tin)a, (Tin)b) : null;
@@ -326,14 +334,14 @@ namespace IMTerra.Core
                         if (!(pa > 1e-12)) continue;
                         n++;
                         Cell(s1 / nv - s2 / nv - topsoil, min, pa, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
-                            visitor, cx + 0.5 * s, yc, s1 / nv, s2 / nv);
+                            visitor, cx + 0.5 * s, yc, s1 / nv, s2 / nv, cutAcc, fillAcc);
                         continue;
                     }
                     if (zf && !(InRange(a00, zmin, zmax) && InRange(a10, zmin, zmax) && InRange(a01, zmin, zmax) && InRange(a11, zmin, zmax))) continue;
                     n++;
                     double z1 = (a00 + a10 + a01 + a11) / 4.0, z2 = (b00 + b10 + b01 + b11) / 4.0;
                     Cell(z1 - topsoil - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
-                        visitor, ox + (i + 0.5) * s, yc, z1, z2);
+                        visitor, ox + (i + 0.5) * s, yc, z1, z2, cutAcc, fillAcc);
                 }
                 cut += rowCut; fill += rowFill;
                 var ta = za0; za0 = za1; za1 = ta; var tb = zb0; zb0 = zb1; zb1 = tb;
@@ -342,6 +350,8 @@ namespace IMTerra.Core
             Report(progress, 1.0);
             res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
             res.CellsEvaluated = n;
+            if (cutAcc != null) { double rest; cutAcc.Fill(res.CutLayers, out rest); res.CutRest = rest; }
+            if (fillAcc != null) { double rest; fillAcc.Fill(res.FillLayers, out rest); res.FillRest = rest; }
             return res;
         }
 

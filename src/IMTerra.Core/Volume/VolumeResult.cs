@@ -35,6 +35,11 @@ namespace IMTerra.Core
         /// <summary>Desmonte menos terraplén.</summary>
         public double Difference => Cut - Fill;
 
+        /// <summary>Reparto por capas de volúmenes (con el factor) y lo que queda por debajo de la última capa.</summary>
+        public System.Collections.Generic.List<VolumeLayerResult> CutLayers = new System.Collections.Generic.List<VolumeLayerResult>();
+        public System.Collections.Generic.List<VolumeLayerResult> FillLayers = new System.Collections.Generic.List<VolumeLayerResult>();
+        public double CutRest, FillRest;
+
         public VolumeMethod Method;
         public double CellSize;
         /// <summary>Celdas evaluadas (con las cuatro cotas en las dos superficies).</summary>
