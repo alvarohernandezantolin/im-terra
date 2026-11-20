@@ -52,6 +52,12 @@ namespace IMTerra.Core
         public bool UseZFilter;
         public double ZMin, ZMax;
 
+        /// <summary>
+        /// Contorno: anillos (polígonos) que limitan el cálculo; los anillos interiores son islas (regla par-impar).
+        /// Una celda cuenta solo si sus cuatro nodos quedan dentro. Nulo o vacío = sin contorno.
+        /// </summary>
+        public System.Collections.Generic.List<System.Collections.Generic.List<XYZ>> Contour;
+
         /// <summary>Lanza <see cref="VolumeException"/> si algún valor no es admisible.</summary>
         public void Validate()
         {

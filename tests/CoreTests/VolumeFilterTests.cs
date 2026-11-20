@@ -32,9 +32,8 @@ namespace CoreTests
             var g = VolumeEngine.Compute(a, b2, new VolumeOptions { UseZFilter = true, ZMin = 3, ZMax = 6 });
             Check(g.CellsEvaluated == 20, "la segunda superficie fuera del rango no importa: " + g.CellsEvaluated);
 
-            // Rango vacío: sin celdas, resultado a cero (no es un error)
-            var none = VolumeEngine.Compute(a, b, new VolumeOptions { UseZFilter = true, ZMin = 50, ZMax = 60 });
-            Check(none.CellsEvaluated == 0 && none.Cut == 0, "rango sin celdas");
+            // Rango sin celdas: la zona común queda vacía (RF-20)
+            VolExpectError("rango sin celdas", () => VolumeEngine.Compute(a, b, new VolumeOptions { UseZFilter = true, ZMin = 50, ZMax = 60 }), "zona común");
 
             // Validación
             VolExpectError("mínima mayor que máxima", new VolumeOptions { UseZFilter = true, ZMin = 6, ZMax = 3 }.Validate, "filtro");
