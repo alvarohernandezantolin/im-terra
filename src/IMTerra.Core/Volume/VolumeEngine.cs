@@ -139,11 +139,13 @@ namespace IMTerra.Core
             var ga = a as GridDem; var gb = b as GridDem;
             int dc, dr;
             var contour = VolumeContour.Create(options.Contour);
+            double topsoil = contour != null ? options.TopsoilThickness : 0.0;
             VolumeResult res = ga != null && gb != null && TryAlign(ga, gb, out dc, out dr)
-                ? ComputeDirect(ga, gb, dc, dr, options, contour, visitor, progress)
-                : ComputeSampled(a, b, options, contour, visitor, progress);
+                ? ComputeDirect(ga, gb, dc, dr, options, contour, topsoil, visitor, progress)
+                : ComputeSampled(a, b, options, contour, topsoil, visitor, progress);
             if (res.CellsEvaluated == 0)
                 throw new VolumeException("La zona común queda vacía: no hay ninguna celda que evaluar con el contorno, el filtro de cotas y los datos de las superficies.");
+            res.TopsoilVolume = topsoil * (res.CutArea + res.FillArea + res.NoVolumeArea); // espesor x área evaluada
             return Finish(res, options);
         }
 
@@ -157,7 +159,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>
-        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, VolumeContour contour, Action<VolumeCell> visitor, Func<double, bool> progress)
+        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, VolumeContour contour, double topsoil, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
@@ -199,7 +201,7 @@ namespace IMTerra.Core
                     if (zf && !(InRange(a00, zmin, zmax) && InRange(a10, zmin, zmax) && InRange(a01, zmin, zmax) && InRange(a11, zmin, zmax))) continue;
                     n++;
                     double z1 = ((double)a00 + a10 + a01 + a11) / 4.0, z2 = ((double)b00 + b10 + b01 + b11) / 4.0;
-                    Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
+                    Cell(z1 - topsoil - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
                         visitor, xc, yc, z1, z2);
                 }
                 cut += rowCut; fill += rowFill;
@@ -250,7 +252,7 @@ namespace IMTerra.Core
         /// anclada a múltiplos de la celda (origen = <c>floor(mín / celda) · celda</c> de la zona común) y se aplica
         /// el mismo método de mallas, recorriendo dos filas de nodos cada vez.
         /// </summary>
-        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, VolumeContour contour, Action<VolumeCell> visitor, Func<double, bool> progress)
+        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, VolumeContour contour, double topsoil, Action<VolumeCell> visitor, Func<double, bool> progress)
         {
             double s = o.CellSize, min = o.MinDifference, cellArea = s * s;
             bool zf = o.UseZFilter; double zmin = o.ZMin, zmax = o.ZMax;
@@ -287,7 +289,7 @@ namespace IMTerra.Core
                     if (zf && !(InRange(a00, zmin, zmax) && InRange(a10, zmin, zmax) && InRange(a01, zmin, zmax) && InRange(a11, zmin, zmax))) continue;
                     n++;
                     double z1 = (a00 + a10 + a01 + a11) / 4.0, z2 = (b00 + b10 + b01 + b11) / 4.0;
-                    Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
+                    Cell(z1 - topsoil - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
                         visitor, ox + (i + 0.5) * s, yc, z1, z2);
                 }
                 cut += rowCut; fill += rowFill;
