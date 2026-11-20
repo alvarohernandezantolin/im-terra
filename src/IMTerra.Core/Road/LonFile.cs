@@ -91,5 +91,51 @@ namespace IMTerra.Core
             if (doc.Points.Count == 0) throw new RoadFormatException(fileName, 0, "el fichero no contiene puntos");
             return doc;
         }
+
+        /// <summary>
+        /// Texto con el formato que escribe el programa de referencia: las líneas de cabecera tal cual y después <c>%8.3f%9.3f</c> y, si hay comentario,
+        /// un espacio y el comentario; CRLF y salto de línea final.
+        /// </summary>
+        /// <exception cref="ArgumentException">Modelo incoherente: sin puntos, PK que decrecen (los repetidos valen), valores no finitos,
+        /// comentarios o cabeceras con saltos de línea o cabeceras sin asterisco.</exception>
+        public static string ToText(LonDocument doc)
+        {
+            Validate(doc);
+            var sb = new StringBuilder();
+            foreach (string h in doc.HeaderLines) sb.Append(h).Append("\r\n");
+            RoadText.AppendRecords(sb, doc.Points.Count, doc.RawLines, i =>
+            {
+                var p = doc.Points[i];
+                string line = RoadText.FormatFixed(p.Pk, 8, 3) + RoadText.FormatFixed(p.Elevation, 9, 3);
+                return p.Comment == null ? line : line + " " + p.Comment;
+            });
+            return sb.ToString();
+        }
+
+        /// <summary>Escribe el fichero (atómico; no sobrescribe un fichero existente salvo que se pida).</summary>
+        public static void Write(LonDocument doc, string path, bool overwrite)
+        {
+            RoadText.WriteNew(path, ToText(doc), overwrite);
+        }
+
+        static void Validate(LonDocument doc)
+        {
+            if (doc.Points.Count == 0) throw new ArgumentException("el perfil no tiene puntos");
+            foreach (string h in doc.HeaderLines)
+                if (h == null || h.Length == 0 || h[0] != '*' || h.IndexOfAny(new[] { '\r', '\n' }) >= 0)
+                    throw new ArgumentException("línea de cabecera no válida (debe empezar por * y no tener saltos de línea): '" + h + "'");
+            for (int i = 0; i < doc.Points.Count; i++)
+            {
+                var p = doc.Points[i];
+                string at = " en el punto " + (i + 1);
+                if (double.IsNaN(p.Pk) || double.IsInfinity(p.Pk)) throw new ArgumentException("valor no finito en PK" + at);
+                if (double.IsNaN(p.Elevation) || double.IsInfinity(p.Elevation)) throw new ArgumentException("valor no finito en cota" + at);
+                if (p.Comment != null && p.Comment.IndexOfAny(new[] { '\r', '\n' }) >= 0)
+                    throw new ArgumentException("el comentario no puede contener saltos de línea" + at);
+                if (i > 0 && p.Pk < doc.Points[i - 1].Pk)
+                    throw new ArgumentException("el PK decrece" + at + " (" + p.Pk.ToString("R", CultureInfo.InvariantCulture) + " tras "
+                        + doc.Points[i - 1].Pk.ToString("R", CultureInfo.InvariantCulture) + ")");
+            }
+        }
     }
 }

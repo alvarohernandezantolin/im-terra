@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -184,6 +185,25 @@ namespace IMTerra.Core
             }
             end = pos;
             return true;
+        }
+
+        /// <summary>
+        /// Añade al texto los registros (cada uno con CRLF) intercalando las líneas no reconocidas en su posición; las que tengan una
+        /// posición mayor que el número de registros van al final.
+        /// </summary>
+        internal static void AppendRecords(StringBuilder sb, int count, IList<RoadRawLine> raws, Func<int, string> record)
+        {
+            int next = 0;
+            for (int i = 0; i <= count; i++)
+            {
+                while (next < raws.Count && (raws[next].Position <= i || i == count))
+                {
+                    sb.Append(raws[next].Text).Append("\r\n");
+                    next++;
+                }
+                if (i == count) break;
+                sb.Append(record(i)).Append("\r\n");
+            }
         }
 
         /// <summary>Separa una línea en campos por espacios y tabuladores, descartando los vacíos.</summary>
