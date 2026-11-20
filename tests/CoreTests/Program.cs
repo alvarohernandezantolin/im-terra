@@ -62,6 +62,7 @@ namespace CoreTests
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
             RunRoad("Vial: datos de ejemplo de tcpMDT 25 presentes", TestRoadDataPresent);
             Run("Vial: formato de ancho fijo (signo del cero, sin cultura)", TestRoadFormatFixed);
+            Run("Vial: lectura de líneas, tokens, números y texto Latin-1", TestRoadReadLines);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
