@@ -60,6 +60,15 @@ namespace CoreTests
             Check(problems.Count == 0, "ficheros con problemas: " + string.Join(" | ", problems));
             Check(ok >= 14 && overlapped == 6, "mallas válidas " + ok + " y con triángulos solapados " + overlapped + " (se esperaban >= 14 y 6)");
 
+            // MollinaEje2.SUP (V-01): la tabla de capas lleva dos grupos, uno en 0xAC (roturas, aquí 0) y otro en 0xB0 (curvas de nivel CV-M y CV-N)
+            string mol = Ex25(Path.Combine("Ejemplo14", "MollinaEje2.SUP"));
+            if (File.Exists(mol))
+            {
+                var mm = SupFile.ReadMesh(mol);
+                Check(mm.Mesh.VertexCount == 10010 && mm.Mesh.Layers.Count == 2 && mm.Mesh.Layers[0].Name == "CV-M" && mm.Mesh.Layers[1].Name == "CV-N", "MollinaEje2.SUP: 10 010 vértices y las capas CV-M y CV-N");
+                Check(mm.Mesh.Validate(true).Count == 0 && mm.Mesh.TriangleCount > 19000, "MollinaEje2.SUP forma una malla válida (" + mm.Mesh.TriangleCount + " triángulos)");
+            }
+
             // Los de 7.5 no tienen indicadores fiables: no se marca ninguna arista
             string old = Ex25(Path.Combine("Ejemplo12", "Terreno.SUP"));
             if (File.Exists(old))
@@ -109,10 +118,6 @@ namespace CoreTests
             bool simpleThrows = false;
             try { SupFile.Read(tr2); } catch (InvalidDataException) { simpleThrows = true; }
             Check(simpleThrows, "SupFile.Read también rechaza un fichero truncado");
-
-            // MollinaEje2.SUP (variante no soportada, V-01) da un error claro
-            string mol = Ex25(Path.Combine("Ejemplo14", "MollinaEje2.SUP"));
-            if (File.Exists(mol)) Check(SurfReadThrows(mol, out msg) && msg.Length > 10, "MollinaEje2.SUP: error claro (" + msg + ")");
 
             foreach (string f in new[] { empty, text, corrupt, tr2 }) try { File.Delete(f); } catch (IOException) { }
         }
