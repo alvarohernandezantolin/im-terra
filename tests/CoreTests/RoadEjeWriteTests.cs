@@ -10,16 +10,7 @@ namespace CoreTests
     {
         static void CheckEjeRoundTrip(string path)
         {
-            string original = RoadText.ReadAllText(path);
-            string text = EjeFile.ToText(EjeFile.Read(path));
-            if (text != original)
-            {
-                int i = 0;
-                while (i < text.Length && i < original.Length && text[i] == original[i]) i++;
-                throw new Exception("Comprobación fallida: la ida y vuelta de " + Path.GetFileName(path) + " difiere en el byte " + i
-                    + ": esperado '" + (i < original.Length ? original.Substring(i, Math.Min(30, original.Length - i)) : "") + "' y salió '"
-                    + (i < text.Length ? text.Substring(i, Math.Min(30, text.Length - i)) : "") + "'");
-            }
+            CheckRoundTripBytes(path, p => EjeFile.ToText(EjeFile.Read(p)));
         }
 
         static void AssertEjeRejected(EjeDocument doc, string contains)
