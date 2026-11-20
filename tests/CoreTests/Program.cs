@@ -158,6 +158,7 @@ namespace CoreTests
             Run("Superficie: escritura del .SUP, bytes frente al formato verificado (RF-11, RF-12)", TestSurfaceWriteBytes);
             Run("Superficie: escritura atómica, sin sobrescribir e ida y vuelta (RF-13, RF-14)", TestSurfaceWriteFiles);
             RunRoad("Superficie: ida y vuelta de los .SUP de ejemplo (RF-14, criterio 3)", TestSurfaceWriteRoundTripExamples, true);
+            Run("Superficie: roturas con cruce escritas y leídas del .SUP (RF-11, RF-14)", TestSurfaceWriteBreaklines);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
