@@ -6,7 +6,12 @@ namespace IMTerra.Core
     /// <summary>Error de la creación, lectura, escritura o edición de superficies triangulares (mensaje en castellano; sin resultado parcial).</summary>
     public class SurfaceException : Exception
     {
+        /// <summary>Verdadero si el usuario canceló el proceso (no es un fallo).</summary>
+        public bool Cancelled { get; private set; }
+
         public SurfaceException(string message) : base(message) { }
+
+        public SurfaceException(string message, bool cancelled) : base(message) { Cancelled = cancelled; }
     }
 
     /// <summary>Capa de líneas de rotura (nombre y color AutoCAD) de la tabla de capas del .SUP.</summary>

@@ -49,6 +49,16 @@ namespace IMTerra.Core
         /// <summary>Triangula una nube de puntos (se ignoran los puntos con coordenadas no válidas).</summary>
         public static SurfaceBuildResult Build(IList<XYZ> points, SurfaceBuildOptions opt)
         {
+            return Build(points, opt, null);
+        }
+
+        /// <summary>
+        /// Como <see cref="Build(IList{XYZ}, SurfaceBuildOptions)"/> con progreso: <paramref name="progress"/> recibe valores crecientes de
+        /// 0 a 1 y, si devuelve falso, se cancela con <see cref="SurfaceException"/> (<see cref="SurfaceException.Cancelled"/>) sin resultado parcial.
+        /// </summary>
+        public static SurfaceBuildResult Build(IList<XYZ> points, SurfaceBuildOptions opt, Func<double, bool> progress)
+        {
+            Report(progress, 0);
             opt = opt ?? new SurfaceBuildOptions();
             if (points == null) throw new SurfaceException("No hay puntos para crear la superficie.");
             var res = new SurfaceBuildResult();
@@ -64,6 +74,7 @@ namespace IMTerra.Core
                 uniq.Add(p);
             }
             if (uniq.Count < 3) throw new SurfaceException("Se necesitan al menos 3 puntos distintos para crear la superficie.");
+            Report(progress, 0.05);
 
             // Líneas de rotura: vértices con cota, cruces resueltos y vértices de rotura que se añaden a la nube
             var all = new List<XYZ>(uniq);
@@ -111,6 +122,7 @@ namespace IMTerra.Core
                 }
             }
 
+            Report(progress, 0.1);
             // Traslado al centro para conservar precisión con coordenadas UTM grandes
             double ox = 0, oy = 0;
             foreach (var p in all) { ox += p.X; oy += p.Y; }
@@ -123,16 +135,21 @@ namespace IMTerra.Core
             if (d.Triangles == null || d.Triangles.Length < 3)
                 throw new SurfaceException("Los puntos están alineados: no se puede crear una superficie.");
 
+            Report(progress, 0.5);
             var x = new double[all.Count]; var y = new double[all.Count]; var z = new double[all.Count];
             for (int i = 0; i < all.Count; i++) { x[i] = all[i].X; y[i] = all[i].Y; z[i] = all[i].Z; }
             var mesh = TriMesh.FromTriangles(x, y, z, d.Triangles);
             foreach (var l in layers) mesh.Layers.Add(l);
-            foreach (var sg in segs)
+            Report(progress, 0.6);
+            for (int k = 0; k < segs.Count; k++)
             {
+                var sg = segs[k];
                 if (sg[0] == sg[1]) continue;
                 ConstrainedTriangulator.InsertSegment(mesh, sg[0], sg[1], TriMesh.EdgeBreak, sg[2]);
                 res.BreakSegments++;
+                if ((k & 15) == 0) Report(progress, 0.6 + 0.35 * k / segs.Count);
             }
+            Report(progress, 0.95);
 
             // Filtros de triángulos
             if (opt.MaxEdgeLength > 0)
@@ -149,6 +166,7 @@ namespace IMTerra.Core
             mesh.RemoveUnusedVertices();
             mesh.PruneEdgeData();
             res.Mesh = mesh;
+            Report(progress, 1.0);
             return res;
         }
 
@@ -159,6 +177,11 @@ namespace IMTerra.Core
             public bool Equals(CellKey o) { return _x == o._x && _y == o._y; }
             public override bool Equals(object o) { return o is CellKey && Equals((CellKey)o); }
             public override int GetHashCode() { return unchecked((int)(_x * 73856093L ^ _y * 19349663L)); }
+        }
+
+        static void Report(Func<double, bool> progress, double f)
+        {
+            if (progress != null && !progress(Math.Min(1.0, Math.Max(0.0, f)))) throw new SurfaceException("Creación de la superficie cancelada.", true);
         }
 
         static double D2(TriMesh m, int a, int b)
