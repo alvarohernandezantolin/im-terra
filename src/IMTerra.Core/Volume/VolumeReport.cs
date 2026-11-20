@@ -30,6 +30,7 @@ namespace IMTerra.Core
             sb.Append(Nl);
             sb.Append(Nl).Append("Parámetros").Append(Nl);
             if (r.Method == VolumeMethod.Grid) sb.Append("  Diferencia mínima de cotas: ").Append(F(o.MinDifference)).Append(" m").Append(Nl);
+            if (r.Method == VolumeMethod.Grid) sb.Append("  Celdas parciales del borde: ").Append(o.UsePartialBorderCells ? "sí" : "no").Append(Nl);
             sb.Append("  Factor de desmonte: ").Append(F(o.CutFactor)).Append(Nl);
             sb.Append("  Factor de terraplén: ").Append(F(o.FillFactor)).Append(Nl);
             sb.Append("  Volumen inicial de desmonte: ").Append(F(o.InitialCut)).Append(Nl);
@@ -78,6 +79,7 @@ namespace IMTerra.Core
             Row(sb, "Método", r.Method == VolumeMethod.ExactTin ? "Triangulación exacta" : "Mallas", "");
             if (r.Method == VolumeMethod.Grid) Row(sb, "Dimensión de celda", F(r.CellSize), "m");
             if (r.Method == VolumeMethod.Grid) Row(sb, "Diferencia mínima de cotas", F(o.MinDifference), "m");
+            if (r.Method == VolumeMethod.Grid) Row(sb, "Celdas parciales del borde", o.UsePartialBorderCells ? "sí" : "no", "");
             Row(sb, "Factor de desmonte", F(o.CutFactor), ""); Row(sb, "Factor de terraplén", F(o.FillFactor), "");
             Row(sb, "Volumen inicial de desmonte", F(o.InitialCut), "m³"); Row(sb, "Volumen inicial de terraplén", F(o.InitialFill), "m³");
             int rings = o.Contour == null ? 0 : o.Contour.Count;

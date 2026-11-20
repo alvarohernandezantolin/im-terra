@@ -10,7 +10,7 @@ namespace IMTerra.Core
     /// </summary>
     internal static class TinVolume
     {
-        sealed class Mesh
+        internal sealed class Mesh
         {
             public double[] X, Y, Z;       // coordenadas relativas al origen común
             public int[] T;
@@ -18,7 +18,7 @@ namespace IMTerra.Core
             public bool[] Ok;              // false si el triángulo es degenerado
         }
 
-        sealed class Grid
+        internal sealed class Grid
         {
             public double MinX, MinY, Cell;
             public int Nx, Ny;
@@ -100,9 +100,9 @@ namespace IMTerra.Core
             };
         }
 
-        static int Clamp(int v, int n) => v < 0 ? 0 : (v >= n ? n - 1 : v);
+        internal static int Clamp(int v, int n) => v < 0 ? 0 : (v >= n ? n - 1 : v);
 
-        static double Cross(double ax, double ay, double bx, double by, double cx, double cy)
+        internal static double Cross(double ax, double ay, double bx, double by, double cx, double cy)
             => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
 
         /// <summary>Cota del plano del triángulo <paramref name="t"/> en (x, y) (coordenadas relativas).</summary>
@@ -116,7 +116,7 @@ namespace IMTerra.Core
         /// Recorta el polígono (n puntos en <paramref name="src"/>) por el semiplano a la izquierda de p→q; devuelve los
         /// puntos del resultado en <paramref name="dst"/>.
         /// </summary>
-        static int ClipHalfPlane(double[] src, int n, double[] dst, double px, double py, double qx, double qy, double eps)
+        internal static int ClipHalfPlane(double[] src, int n, double[] dst, double px, double py, double qx, double qy, double eps)
         {
             double dx = qx - px, dy = qy - py, len = Math.Sqrt(dx * dx + dy * dy);
             double tol = eps * len;
@@ -163,7 +163,7 @@ namespace IMTerra.Core
             else { fill += -smallVol; fillArea += small; cut += restVol; cutArea += area - small; }
         }
 
-        static Mesh Build(Tin t, double ox, double oy)
+        internal static Mesh Build(Tin t, double ox, double oy)
         {
             int nv = t.VertexCount, nt = t.TriangleCount;
             var m = new Mesh { X = new double[nv], Y = new double[nv], Z = t.Z, T = t.T, Gx = new double[nt], Gy = new double[nt], Z0 = new double[nt], Ok = new bool[nt] };
@@ -183,7 +183,7 @@ namespace IMTerra.Core
             return m;
         }
 
-        static Grid BuildGrid(Mesh m, int nt)
+        internal static Grid BuildGrid(Mesh m, int nt)
         {
             double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
             for (int k = 0; k < nt; k++)
