@@ -7,16 +7,32 @@ namespace IMTerra.Core
     /// <summary>Cubicación entre dos superficies: por mallas (como tcpMDT) o por triangulación exacta.</summary>
     public static class VolumeEngine
     {
-        /// <summary>Dos mallas con exactamente la misma cuadrícula (origen, celda y dimensiones).</summary>
-        public static bool IsSameGrid(GridDem a, GridDem b)
+        static bool Near(double u, double v, double scale) => Math.Abs(u - v) <= 1e-9 * Math.Max(1.0, scale);
+
+        /// <summary>
+        /// Dos mallas con la misma celda cuyos nodos coinciden (el origen de una cae sobre un nodo de la otra): la columna
+        /// <c>c</c> de <paramref name="a"/> es la <c>c - dc</c> de <paramref name="b"/>, y la fila <c>r</c>, la <c>r - dr</c>.
+        /// Con la misma cuadrícula, <c>dc = dr = 0</c>.
+        /// </summary>
+        public static bool TryAlign(GridDem a, GridDem b, out int dc, out int dr)
         {
+            dc = dr = 0;
             if (a == null || b == null) return false;
-            return a.Cols == b.Cols && a.Rows == b.Rows
-                && Near(a.X0, b.X0, a.Dx) && Near(a.Y0, b.Y0, a.Dy)
-                && Near(a.Dx, b.Dx, a.Dx) && Near(a.Dy, b.Dy, a.Dy);
+            if (!Near(a.Dx, b.Dx, a.Dx) || !Near(a.Dy, b.Dy, a.Dy)) return false;
+            double fc = (b.X0 - a.X0) / a.Dx, fr = (a.Y0 - b.Y0) / a.Dy;
+            double rc = Math.Round(fc), rr = Math.Round(fr);
+            if (Math.Abs(fc - rc) > 1e-6 || Math.Abs(fr - rr) > 1e-6) return false;
+            if (Math.Abs(rc) > int.MaxValue / 2 || Math.Abs(rr) > int.MaxValue / 2) return false;
+            dc = (int)rc; dr = (int)rr;
+            return true;
         }
 
-        static bool Near(double u, double v, double scale) => Math.Abs(u - v) <= 1e-9 * Math.Max(1.0, scale);
+        /// <summary>Rango [c0, c1) de columnas y [r0, r1) de filas de <paramref name="a"/> que también existen en <paramref name="b"/>.</summary>
+        static void OverlapRange(GridDem a, GridDem b, int dc, int dr, out int c0, out int c1, out int r0, out int r1)
+        {
+            c0 = Math.Max(0, dc); c1 = Math.Min(a.Cols, b.Cols + dc);
+            r0 = Math.Max(0, dr); r1 = Math.Min(a.Rows, b.Rows + dr);
+        }
 
         /// <summary>
         /// Extensión útil de una superficie para cubicar: la de sus nodos. En una malla, desde el primer hasta el último
@@ -67,14 +83,18 @@ namespace IMTerra.Core
             options.Validate();
             CheckSurfaces(a, b);
             var ga = a as GridDem; var gb = b as GridDem;
-            if (ga != null && gb != null && IsSameGrid(ga, gb))
+            int dc, dr;
+            if (ga != null && gb != null && TryAlign(ga, gb, out dc, out dr))
             {
-                CommonZone(a, b); // al menos 2 x 2 nodos
-                return (long)(ga.Cols - 1) * (ga.Rows - 1);
+                int c0, c1, r0, r1;
+                OverlapRange(ga, gb, dc, dr, out c0, out c1, out r0, out r1);
+                if (c1 - c0 < 2 || r1 - r0 < 2)
+                    throw new VolumeException("Las superficies no tienen zona común: sus extensiones no se solapan.");
+                return (long)(c1 - c0 - 1) * (r1 - r0 - 1);
             }
             var z = CommonZone(a, b);
             if (double.IsNaN(options.CellSize))
-                throw new VolumeException("Hay que indicar la dimensión de celda: las superficies no son mallas con la misma cuadrícula.");
+                throw new VolumeException("Hay que indicar la dimensión de celda: las superficies no son mallas con los mismos nodos.");
             double cells = CellEstimate(z, options.CellSize);
             if (cells > VolumeOptions.MaxCells)
                 throw new VolumeException(string.Format(CultureInfo.InvariantCulture,
@@ -109,49 +129,120 @@ namespace IMTerra.Core
             if (options == null) options = new VolumeOptions();
             CountCells(a, b, options); // valida
             var ga = a as GridDem; var gb = b as GridDem;
-            if (ga != null && gb != null && IsSameGrid(ga, gb))
-                return ComputeDirect(ga, gb, options, visitor);
-            throw new NotImplementedException("Cubicación de superficies que no son mallas con la misma cuadrícula (T1.5).");
+            int dc, dr;
+            if (ga != null && gb != null && TryAlign(ga, gb, out dc, out dr))
+                return ComputeDirect(ga, gb, dc, dr, options, visitor);
+            return ComputeSampled(a, b, options, visitor);
         }
 
-        /// <summary>Dos mallas con la misma cuadrícula: se usan sus nodos tal cual.</summary>
-        static VolumeResult ComputeDirect(GridDem a, GridDem b, VolumeOptions o, Action<VolumeCell> visitor)
+        /// <summary>Dos mallas con los nodos coincidentes (misma cuadrícula o desfasada un número entero de celdas): se usan sus nodos tal cual.</summary>
+        static VolumeResult ComputeDirect(GridDem a, GridDem b, int dc, int dr, VolumeOptions o, Action<VolumeCell> visitor)
         {
             var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = a.Dx };
             double cellArea = a.Dx * a.Dy, min = o.MinDifference;
             float[] da = a.Data, db = b.Data;
-            int cols = a.Cols;
+            int c0, c1, r0, r1;
+            OverlapRange(a, b, dc, dr, out c0, out c1, out r0, out r1);
             double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
             long n = 0;
-            for (int r = 0; r < a.Rows - 1; r++)
+            for (int r = r0; r < r1 - 1; r++)
             {
                 double rowCut = 0, rowFill = 0;
-                int i0 = r * cols, i1 = i0 + cols;
-                for (int c = 0; c < cols - 1; c++)
+                int ia = r * a.Cols, ia1 = ia + a.Cols, ib = (r - dr) * b.Cols - dc, ib1 = ib + b.Cols;
+                for (int c = c0; c < c1 - 1; c++)
                 {
-                    float a00 = da[i0 + c], a10 = da[i0 + c + 1], a01 = da[i1 + c], a11 = da[i1 + c + 1];
-                    float b00 = db[i0 + c], b10 = db[i0 + c + 1], b01 = db[i1 + c], b11 = db[i1 + c + 1];
+                    float a00 = da[ia + c], a10 = da[ia + c + 1], a01 = da[ia1 + c], a11 = da[ia1 + c + 1];
+                    float b00 = db[ib + c], b10 = db[ib + c + 1], b01 = db[ib1 + c], b11 = db[ib1 + c + 1];
                     if (float.IsNaN(a00) || float.IsNaN(a10) || float.IsNaN(a01) || float.IsNaN(a11)
                         || float.IsNaN(b00) || float.IsNaN(b10) || float.IsNaN(b01) || float.IsNaN(b11)) continue;
                     n++;
                     double z1 = ((double)a00 + a10 + a01 + a11) / 4.0, z2 = ((double)b00 + b10 + b01 + b11) / 4.0;
-                    double dz = z1 - z2;
-                    VolumeClass cls; double vol;
-                    if (dz == 0 || Math.Abs(dz) < min) { cls = VolumeClass.None; vol = 0; noneArea += cellArea; }
-                    else if (dz > 0) { cls = VolumeClass.Cut; vol = dz * cellArea; rowCut += vol; cutArea += cellArea; }
-                    else { cls = VolumeClass.Fill; vol = -dz * cellArea; rowFill += vol; fillArea += cellArea; }
-                    if (visitor != null)
-                        visitor(new VolumeCell
-                        {
-                            X = (a.CellX(c) + a.CellX(c + 1)) / 2, Y = (a.CellY(r) + a.CellY(r + 1)) / 2,
-                            Z1 = z1, Z2 = z2, Delta = dz, Class = cls, Volume = vol, Area = cellArea
-                        });
+                    Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
+                        visitor, (a.CellX(c) + a.CellX(c + 1)) / 2, (a.CellY(r) + a.CellY(r + 1)) / 2, z1, z2);
                 }
                 cut += rowCut; fill += rowFill;
             }
             res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
             res.CellsEvaluated = n;
             return res;
+        }
+
+        /// <summary>Clasifica una celda y acumula sus volúmenes y áreas.</summary>
+        static void Cell(double dz, double min, double cellArea, ref double rowCut, ref double rowFill,
+            ref double cutArea, ref double fillArea, ref double noneArea, Action<VolumeCell> visitor, double x, double y, double z1, double z2)
+        {
+            VolumeClass cls; double vol;
+            if (dz == 0 || Math.Abs(dz) < min) { cls = VolumeClass.None; vol = 0; noneArea += cellArea; }
+            else if (dz > 0) { cls = VolumeClass.Cut; vol = dz * cellArea; rowCut += vol; cutArea += cellArea; }
+            else { cls = VolumeClass.Fill; vol = -dz * cellArea; rowFill += vol; fillArea += cellArea; }
+            if (visitor != null)
+                visitor(new VolumeCell { X = x, Y = y, Z1 = z1, Z2 = z2, Delta = dz, Class = cls, Volume = vol, Area = cellArea });
+        }
+
+        /// <summary>
+        /// Cota de un nodo del muestreo. Una malla solo vale dentro de su rejilla de nodos (no en el medio paso de borde
+        /// que <see cref="ISurface.TryGetZ"/> acepta por extrapolación).
+        /// </summary>
+        static bool NodeZ(ISurface s, Bounds2 nodes, double x, double y, out double z)
+        {
+            z = double.NaN;
+            if (s is GridDem)
+            {
+                const double e = 1e-9;
+                if (x < nodes.MinX - e || x > nodes.MaxX + e || y < nodes.MinY - e || y > nodes.MaxY + e) return false;
+            }
+            return s.TryGetZ(x, y, out z);
+        }
+
+        /// <summary>
+        /// Superficies que no son mallas con los nodos coincidentes: se obtiene una malla de nodos cada <c>CellSize</c> m,
+        /// anclada a múltiplos de la celda (origen = <c>floor(mín / celda) · celda</c> de la zona común) y se aplica
+        /// el mismo método de mallas, recorriendo dos filas de nodos cada vez.
+        /// </summary>
+        static VolumeResult ComputeSampled(ISurface a, ISurface b, VolumeOptions o, Action<VolumeCell> visitor)
+        {
+            double s = o.CellSize, min = o.MinDifference, cellArea = s * s;
+            var z = CommonZone(a, b);
+            Bounds2 na = NodeBounds(a), nb = NodeBounds(b);
+            double ox = Math.Floor(z.MinX / s) * s, oy = Math.Floor(z.MinY / s) * s;
+            int nx = (int)Math.Floor((z.MaxX - ox) / s + 1e-9) + 1, ny = (int)Math.Floor((z.MaxY - oy) / s + 1e-9) + 1;
+            var res = new VolumeResult { Method = VolumeMethod.Grid, CellSize = s };
+            var za0 = new double[nx]; var zb0 = new double[nx]; var za1 = new double[nx]; var zb1 = new double[nx];
+            double cut = 0, fill = 0, cutArea = 0, fillArea = 0, noneArea = 0;
+            long n = 0;
+            FillRow(a, b, na, nb, ox, oy, s, nx, za0, zb0);
+            for (int j = 0; j < ny - 1; j++)
+            {
+                FillRow(a, b, na, nb, ox, oy + (j + 1) * s, s, nx, za1, zb1);
+                double rowCut = 0, rowFill = 0, yc = oy + (j + 0.5) * s;
+                for (int i = 0; i < nx - 1; i++)
+                {
+                    double a00 = za0[i], a10 = za0[i + 1], a01 = za1[i], a11 = za1[i + 1];
+                    double b00 = zb0[i], b10 = zb0[i + 1], b01 = zb1[i], b11 = zb1[i + 1];
+                    if (double.IsNaN(a00) || double.IsNaN(a10) || double.IsNaN(a01) || double.IsNaN(a11)
+                        || double.IsNaN(b00) || double.IsNaN(b10) || double.IsNaN(b01) || double.IsNaN(b11)) continue;
+                    n++;
+                    double z1 = (a00 + a10 + a01 + a11) / 4.0, z2 = (b00 + b10 + b01 + b11) / 4.0;
+                    Cell(z1 - z2, min, cellArea, ref rowCut, ref rowFill, ref cutArea, ref fillArea, ref noneArea,
+                        visitor, ox + (i + 0.5) * s, yc, z1, z2);
+                }
+                cut += rowCut; fill += rowFill;
+                var ta = za0; za0 = za1; za1 = ta; var tb = zb0; zb0 = zb1; zb1 = tb;
+            }
+            res.Cut = cut; res.Fill = fill; res.CutArea = cutArea; res.FillArea = fillArea; res.NoVolumeArea = noneArea;
+            res.CellsEvaluated = n;
+            return res;
+        }
+
+        /// <summary>Cotas de los nodos de una fila (y fija) en las dos superficies; NaN donde alguna no tiene dato.</summary>
+        static void FillRow(ISurface a, ISurface b, Bounds2 na, Bounds2 nb, double ox, double y, double s, int nx, double[] za, double[] zb)
+        {
+            for (int i = 0; i < nx; i++)
+            {
+                double x = ox + i * s, u, v;
+                if (NodeZ(a, na, x, y, out u) && NodeZ(b, nb, x, y, out v)) { za[i] = u; zb[i] = v; }
+                else { za[i] = double.NaN; zb[i] = double.NaN; }
+            }
         }
     }
 }

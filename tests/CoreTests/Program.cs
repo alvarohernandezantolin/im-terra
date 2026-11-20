@@ -93,6 +93,10 @@ namespace CoreTests
             Run("Cubicación: diferencia mínima de cotas (RF-6)", TestVolumeMinimumDifference);
             Run("Cubicación: detalle celda a celda (RF-16)", TestVolumeVisitor);
             RunRoad("Cubicación: mallas de Ejemplo03 frente a tcpMDT 25 (RF-1, RF-4)", TestVolumeExampleMeshes);
+            Run("Cubicación: mallas alineadas con desfase (RF-4)", TestVolumeAlignedGrids);
+            Run("Cubicación: mallas con celdas distintas, muestreo (RF-4, RF-5)", TestVolumeSampledMeshes);
+            Run("Cubicación: TIN y mallas muestreados (RF-2, RF-5)", TestVolumeTinSampled);
+            RunRoad("Cubicación: .SUP de Ejemplo03 frente a tcpMDT 25 (RF-2, RF-5)", TestVolumeSupExample);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
