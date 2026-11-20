@@ -261,6 +261,37 @@ namespace IMTerra.Core
             return false;
         }
 
+        /// <summary>Triángulos que rodean el vértice v (en orden antihorario cuando el abanico es abierto; cualquier orden si no).</summary>
+        public List<int> TrianglesAround(int v)
+        {
+            var res = new List<int>();
+            int t0 = _vt[v];
+            if (t0 < 0) return res;
+            res.Add(t0);
+            int t = t0;
+            bool closed = false;
+            for (int g = 0; g <= TriangleCount; g++)
+            {
+                int i = IndexOf(t, v);
+                int nb = N[3 * t + i]; // a través de la arista v → siguiente
+                if (nb < 0) break;
+                if (nb == t0) { closed = true; break; }
+                res.Add(nb);
+                t = nb;
+            }
+            if (closed) return res;
+            t = t0;
+            for (int g = 0; g <= TriangleCount; g++)
+            {
+                int i = IndexOf(t, v);
+                int nb = N[3 * t + (i + 2) % 3]; // a través de la arista anterior → v
+                if (nb < 0 || nb == t0) break;
+                res.Add(nb);
+                t = nb;
+            }
+            return res;
+        }
+
         /// <summary>Número de aristas distintas.</summary>
         public int EdgeCount()
         {

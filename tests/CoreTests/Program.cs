@@ -140,6 +140,8 @@ namespace CoreTests
             Run("Superficie: triangulación de una nube de puntos (RF-1, RF-6)", TestSurfaceBuildBasic);
             RunRoad("Superficie: prueba_puntos frente a tcpMDT 25, 178 triángulos (RF-1)", TestSurfaceBuildPuntos, true);
             Run("Superficie: normalización de líneas de rotura, cotas y vértices compartidos (RF-5, RF-6)", TestSurfaceBreaklines);
+            Run("Superficie: forzado de segmentos en la triangulación (RF-1, RF-5)", TestSurfaceForceSegments);
+            Run("Superficie: forzado de segmentos con puntos degenerados (RF-1, RF-5)", TestSurfaceForceSegmentsStress);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
