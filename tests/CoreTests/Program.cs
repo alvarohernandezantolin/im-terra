@@ -78,6 +78,7 @@ namespace CoreTests
             Run("Vial: .EJE lectura de elementos (RF-1)", TestRoadEjeRead);
             Run("Vial: .EJE escritura e ida y vuelta (RF-9, RF-10, RF-14)", TestRoadEjeWrite);
             Run("Vial: .EJE alineaciones tipadas lectura (RF-2)", TestRoadEjeAlignmentsRead);
+            Run("Vial: .EJE alineaciones escritura e ida y vuelta (RF-2, RF-9, RF-10)", TestRoadEjeAlignmentsWrite);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
