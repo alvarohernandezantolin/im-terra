@@ -74,6 +74,7 @@ namespace CoreTests
             RunRoad("Códigos: líneas con sufijos I y F frente a el programa de referencia (spec 010)", TestLineBuilderSuffix, true);
             Run("Códigos: reglas de inicio y fin de línea (spec 010)", TestLineBuilderSuffixRules);
             Run("Códigos: cierre de líneas y tipo de elevación (spec 010)", TestLineBuilderClose);
+            RunRoad("Códigos: líneas sin sufijos y prefijos numéricos frente a el programa de referencia (spec 010)", TestLineBuilderNoSuffix, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);

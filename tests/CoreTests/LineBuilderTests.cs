@@ -62,6 +62,57 @@ namespace CoreTests
             CheckLines(got, esperadas, "codigos_prueba.pun con sufijos");
         }
 
+        /// <summary>Spec 010, RF-8: sin sufijos, una línea por código con todos sus puntos y prefijos numéricos (salida_2 de el programa de referencia).</summary>
+        static void TestLineBuilderNoSuffix()
+        {
+            // codigos_prueba.pun sin sufijos, con prefijos, sin alfanuméricos y con el rango por defecto de el programa de referencia (1 a 141)
+            var got = BuildLines("codigos_prueba.pun", false, true, false, "1", "141");
+            var esperadas = new[]
+            {
+                "CAMINO|-|2D|10,115,0;30,115,0",
+                "CAMINO|-|2D|0,110,0;20,110,0;40,110,0",
+                "CAMINO|-|2D|0,100,0;10,100,0;20,105,0;30,100,0",
+                "EJE|-|3D|0,60,1;10,60,2;30,60,4",
+                "LBI|-|2D|0,80,0;10,80,0;20,80,0;30,80,0;5,95,0;15,95,0",
+                "LBD|-|2D|0,90,0;10,90,0;20,90,0;0,160,0;10,160,0",
+                "EXP|-|2D|0,40,0;10,40,0;15,45,0;20,50,0;25,45,0;35,45,0",
+                "CT|-|2D|0,20,5;10,20,5;10,30,5;0,30,5",
+                "BAJO_TALUD|-|3D|0,0,10;10,0,10;20,5,10;30,0,10;40,0,10;50,0,10;0,120,0;10,120,0;20,120,0;0,130,0;10,130,0;30,130,0",
+                "ALTO_TALUD|-|2D|0,140,0;10,140,0;20,140,0",
+            };
+            CheckLines(got, esperadas, "codigos_prueba.pun sin sufijos");
+
+            // Sin prefijos, 1CAMINO y 2CAMINO no están en la BDC: no hay líneas con ellos
+            var sinPref = BuildLines("codigos_prueba.pun", false, false, false, "1", "141").Where(l => l.Entry.Layer == "CAMINO").ToList();
+            CheckLines(sinPref, new[] { "CAMINO|-|2D|0,100,0;10,100,0;20,105,0;30,100,0" }, "sin prefijos solo CAMINO");
+
+            // Casos sintéticos
+            var table = new List<CodeEntry>
+            {
+                new CodeEntry { Code = "BT", Kind = CodeKind.Line, Layer = "BT" },
+                new CodeEntry { Code = "EJE*", Kind = CodeKind.Line, Layer = "EJE" },
+                new CodeEntry { Code = "ARBOL", Kind = CodeKind.Block, Layer = "ARBOLES" },
+            };
+            Func<string[], List<CodeLine>> build = codes =>
+            {
+                var pts = new List<PointRecord>();
+                for (int i = 0; i < codes.Length; i++) pts.Add(new PointRecord { Name = (i + 1).ToString(), X = i * 10, Y = 0, Z = 1, Code = codes[i] });
+                return LineBuilder.Build(pts, new CodeResolver(table, new CodeSuffixes(), true), new LineBuildOptions { UseSuffixes = false });
+            };
+            Func<IList<CodeLine>, string> xs = l => string.Join(" | ", l.Select(x => x.Entry.Layer + (x.Prefix.Length > 0 ? "#" + x.Prefix : "") + ":" + string.Join(",", x.Vertices.Select(v => N(v.X)))));
+
+            // I, F, C y los de arco no se interpretan: el punto cuenta como del código
+            var l1 = build(new[] { "BT I", "BT", "BT F", "BT C", "BT CI", "BT CC", "BT CF", "BT CP" });
+            Check(xs(l1) == "BT:0,10,20,30,40,50,60,70" && !l1[0].Closed && l1[0].Vertices.All(v => v.Mark == SuffixKind.None), "los sufijos no se interpretan: " + xs(l1));
+
+            // Sin sufijos y sin cierre; sin I tampoco hace falta; un solo punto no es línea
+            Check(xs(build(new[] { "BT", "BT" })) == "BT:0,10" && build(new[] { "BT" }).Count == 0, "sin I basta con 2 puntos");
+
+            // Un grupo por código real y por prefijo, por orden de aparición
+            var l2 = build(new[] { "EJE2", "EJE1", "EJE2", "1BT", "EJE1", "2BT", "1BT", "ARBOL", "XXX", "" });
+            Check(xs(l2) == "EJE:0,20 | EJE:10,40 | BT#1:30,60", "grupos por código real y prefijo: " + xs(l2));
+        }
+
         /// <summary>Spec 010, RF-7 y RF-9: cierre con ` C` y tipo de elevación.</summary>
         static void TestLineBuilderClose()
         {
