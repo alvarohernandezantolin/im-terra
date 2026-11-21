@@ -207,6 +207,10 @@ namespace CoreTests
             Run("Superficie: editar vértices y cotas (RF-19, RF-21, RF-22)", TestSurfaceEditVertices);
             Run("Superficie: incorporar puntos y roturas (RF-20, RF-22)", TestSurfaceEditIncorporate);
             Run("Superficie: deshacer y ediciones aleatorias (RF-22)", TestSurfaceEditUndoRandom);
+            RunRoad("Mapas: oráculos presentes (spec 023)", TestTerrainOraclesPresent, true);
+            Run("Mapas: paletas, clasificación y color (spec 023, RF-1)", TestPaletteClassify);
+            Run("Mapas: paletas .plm, colores*.dat y paletas.dat (spec 023, RF-1)", TestPaletteIO);
+            Run("Mapas: paleta automática (spec 023, RF-2)", TestPaletteAuto);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
