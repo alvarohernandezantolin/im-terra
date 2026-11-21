@@ -29,12 +29,15 @@ namespace IMTerra.Commands
                 var draw = AppSettings.Clone(s.Points);
                 string path;
                 PointFormat fmt;
-                using (var f = new ImportPointsForm(s.Import, draw))
+                bool byCodes;
+                using (var f = new ImportPointsForm(s.Import, draw, s.Codes.DrawAfterImport))
                 {
                     if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
                     path = f.FilePath;
                     fmt = f.Format;
+                    byCodes = f.DrawByCodes;
                 }
+                s.Codes.DrawAfterImport = byCodes;
                 s.Points = draw;
                 s.Import.Fields = fmt.FieldsString;
                 s.Import.Separator = fmt.Separator;
@@ -64,6 +67,8 @@ namespace IMTerra.Commands
                 CadUtil.Msg(string.Format("{0} puntos importados de {1}{2}.", pts.Count, path,
                     fromSurf > 0 ? " (" + fromSurf + " con cota tomada de la superficie)" : ""));
                 if (draw.ZoomAfter) ZoomTo(pts);
+                // Dibujar por códigos los puntos recién importados, con la BDC y las opciones de ITPUNCOD (spec 010)
+                if (byCodes) CodeCommands.DrawFromPoints(db, pts, s.Codes);
             }
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
