@@ -67,6 +67,86 @@ namespace IMTerra.Cad
         }
 
         /// <summary>
+        /// Garantiza las definiciones de bloque que piden los símbolos y devuelve, por nombre de bloque, su definición: la del dibujo si ya existe o la
+        /// que se inserta desde <c>&lt;nombre&gt;.dwg</c> buscado en <paramref name="blockFolders"/> (<see cref="BlockLocator"/>). Si no se encuentra o no se puede
+        /// cargar se avisa «Bloque '%s' no encontrado (código '%s')» y el símbolo no se dibuja. Va <b>antes</b> de la transacción de dibujo.
+        /// </summary>
+        public static Dictionary<string, ObjectId> ResolveBlocks(Database db, IEnumerable<CodeSymbol> symbols, IList<string> blockFolders, List<string> warnings)
+        {
+            var map = new Dictionary<string, ObjectId>(StringComparer.OrdinalIgnoreCase);
+            var missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var s in symbols)
+            {
+                string name = CadUtil.CleanSymbolName(s.Entry.Element);
+                if (map.ContainsKey(name) || missing.Contains(name)) continue;
+                ObjectId id = FindBlock(db, name);
+                if (id.IsNull)
+                {
+                    string path = BlockLocator.FindDwg(name, blockFolders);
+                    if (path == null)
+                    {
+                        warnings.Add("Bloque '" + name + "' no encontrado (código '" + s.Code + "').");
+                        missing.Add(name);
+                        continue;
+                    }
+                    try
+                    {
+                        using (var src = new Database(false, true))
+                        {
+                            src.ReadDwgFile(path, FileOpenMode.OpenForReadAndAllShare, true, "");
+                            id = db.Insert(name, src, false);
+                        }
+                    }
+                    catch (System.Exception ex)
+                    {
+                        warnings.Add("No se pudo cargar el bloque '" + name + "' de " + path + ": " + ex.Message);
+                        missing.Add(name);
+                        continue;
+                    }
+                }
+                map[name] = id;
+            }
+            return map;
+        }
+
+        static ObjectId FindBlock(Database db, string name)
+        {
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                ObjectId id = bt.Has(name) ? bt[name] : ObjectId.Null;
+                tr.Commit();
+                return id;
+            }
+        }
+
+        /// <summary>
+        /// Inserta los bloques: en el punto (con su cota), giro 0, en la capa de la BDC (con su color) y con la escala del símbolo. Los símbolos cuyo bloque
+        /// no se resolvió (<see cref="ResolveBlocks"/>) no se dibujan.
+        /// </summary>
+        public static int DrawSymbols(Transaction tr, Database db, IEnumerable<CodeSymbol> symbols, IDictionary<string, ObjectId> blocks, CodeDrawResult result)
+        {
+            var ms = CadUtil.ModelSpace(tr, db);
+            int n = 0;
+            foreach (var s in symbols)
+            {
+                string name = CadUtil.CleanSymbolName(s.Entry.Element);
+                if (blocks == null || !blocks.TryGetValue(name, out ObjectId def)) continue;
+                string layer = CadUtil.CleanSymbolName(s.Entry.Layer);
+                CadUtil.EnsureLayer(tr, db, layer, (short)Math.Max(1, Math.Min(255, s.Entry.Color)));
+                double z = double.IsNaN(s.Point.Z) ? 0 : s.Point.Z;
+                var br = new BlockReference(new Point3d(s.Point.X, s.Point.Y, z), def)
+                {
+                    Layer = layer, ScaleFactors = new Scale3d(s.Scale), Rotation = 0
+                };
+                result.Created.Add(CadUtil.Add(tr, ms, br));
+                n++;
+            }
+            result.Symbols += n;
+            return n;
+        }
+
+        /// <summary>
         /// Dibuja las líneas: una <c>Polyline</c> con elevación si todos los vértices tienen la misma Z (con <c>bulge</c> en los arcos) o una
         /// <c>Polyline3d</c> si no (sin arcos: se dibujan rectos y se avisa una vez); capa con el color de la BDC; tipo de línea de la BDC;
         /// color por capa. Las líneas de un solo tramo no cerrado con vértices repetidos se dibujan tal cual.
