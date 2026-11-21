@@ -55,6 +55,9 @@ namespace IMTerra.UI
                 || t == typeof(GridShiftOptions) || t == typeof(GridMergeOptions) || t == typeof(GridInfoOptions) || t == typeof(GridOutputOptions)) return Wrap((g, r, o) => GridPreview(g, r, o));
             if (t == typeof(MapHeightOptions) || t == typeof(MapSlopeOptions) || t == typeof(MapAspectOptions) || t == typeof(MapArrowOptions) || t == typeof(MapRoughnessOptions)
                 || t == typeof(MapViewshedOptions) || t == typeof(MapSightLineOptions) || t == typeof(MapHillshadeOptions)) return Wrap((g, r, o) => TerrainPreview(g, r, o));
+            if (t == typeof(CurveGeneralizeOptions) || t == typeof(CurveFilterOptions) || t == typeof(CurveSmoothOptions) || t == typeof(CurveDiscretizeOptions) || t == typeof(CurveJoinSettings)
+                || t == typeof(CurveSplitOptions) || t == typeof(CurveClipOptions) || t == typeof(CurveSeparateOptions) || t == typeof(CurveElevationOptions) || t == typeof(CurveElevateOptions)
+                || t == typeof(CurveInterpolateOptions)) return Wrap((g, r, o) => CurvePreview(g, r, o));
             return null;
         }
 

@@ -13,9 +13,9 @@ namespace CoreTests
         static void TestCommandTable()
         {
             var p = CommandTable.Panels;
-            string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Curvado", "Perfiles", "Volúmenes", "Mapas", "Mallas", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 8, 13, 9, 4, 3, 1, 8, 11, 3, 2, 6, 3, 2 };
-            int[] large = { 3, 4, 3, 4, 2, 1, 3, 3, 3, 2, 2, 2, 1 };
+            string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Curvado", "Perfiles", "Volúmenes", "Mapas", "Mallas", "Curvas", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
+            int[] counts = { 8, 13, 9, 4, 3, 1, 8, 11, 11, 3, 2, 6, 3, 2 };
+            int[] large = { 3, 4, 3, 4, 2, 1, 3, 3, 3, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
             {
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 73, "total de botones: " + all.Count + " (esperados 73)");
+            Check(all.Count == 84, "total de botones: " + all.Count + " (esperados 84)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {
