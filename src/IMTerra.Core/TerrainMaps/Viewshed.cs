@@ -71,6 +71,18 @@ namespace IMTerra.Core
             return res;
         }
 
+        /// <summary>
+        /// Visibilidad sobre cualquier superficie: una malla se usa tal cual; un TIN se rasteriza antes con píxeles de <paramref name="pixel"/> m
+        /// (como hace el programa de referencia, D-A y D-I) y el ráster resultante se devuelve en <paramref name="raster"/>.
+        /// </summary>
+        public static ViewshedResult Compute(ISurface s, ViewshedOptions o, double pixel, out GridDem raster)
+        {
+            if (s == null) throw new ArgumentNullException(nameof(s));
+            if (s is GridDem g) { raster = g; return Compute(g, o); }
+            if (s is Tin t) { raster = TinRaster.Build(t, pixel, TinRaster.DefaultMaxPixels, out _); return Compute(raster, o); }
+            throw new NotSupportedException("Superficie no admitida para la visibilidad.");
+        }
+
         static void Single(GridDem g, ViewshedObserver ob, ViewshedOptions o, double[] hor, bool[] vis)
         {
             int nc = g.Cols, nr = g.Rows;
