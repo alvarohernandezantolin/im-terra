@@ -68,6 +68,7 @@ namespace CoreTests
             Run("Listados: perfiles transversales (spec 009)", TestSectionListing);
             Run("Códigos: lector de la BDC, filas y codificaciones (spec 010)", TestBdcFormat);
             RunRoad("Códigos: las seis BDC de el programa de referencia (spec 010)", TestBdcFiles, true);
+            Run("Códigos: dónde se busca la BDC y BDC de ejemplo propia (spec 010)", TestBdcLocator);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
