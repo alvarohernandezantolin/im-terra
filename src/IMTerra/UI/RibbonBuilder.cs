@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Autodesk.Windows;
+using IMTerra.Core;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace IMTerra.UI
@@ -97,64 +98,28 @@ namespace IMTerra.UI
             var tab = new RibbonTab { Title = "IM-Terra", Id = TabId };
             rc.Tabs.Add(tab);
 
+            // La tabla de botones es única (IMTerra.Core.CommandTable) y la comparte el menú de la barra de BricsCAD.
             // Primero los botones grandes (principales); el resto, pequeños apilados en columnas de 3 con el texto a la derecha
-            Panel(tab, "Puntos", Points, 3,
-                B("Importar", "ITPUNIMP", 0xEB37, "Importar puntos de fichero de texto/CSV"),
-                B("Exportar", "ITPUNEXP", 0xEA98, "Exportar puntos o vértices a fichero"),
-                B("Insertar", "ITPUNINS", 0xEA1B, "Insertar puntos en pantalla"),
-                B("Convertir", "ITPUNCONV", 0xEA02, "Convertir entidades en puntos"),
-                B("Visibilidad", "ITPUNVIS", 0xEAC3, "Atributos visibles y altura"),
-                B("Información", "ITPUNINFO", 0xEB1C, "Información de puntos"));
+            foreach (var p in CommandTable.Panels)
+                Panel(tab, p.Title, PanelColors(p.Title), p.Large,
+                    p.Buttons.Select(b => B(b.Text, b.Cmd, b.Glyph, b.Tip)).ToArray());
+        }
 
-            Panel(tab, "Superficies", Surfaces, 3,
-                B("Superficie actual", "ITSUPACT", 0xEB41, "Cargar .SUP, LandXML o malla (MDE, GeoTIFF, ASC) como superficie actual y, si se quiere, dibujarla"),
-                B("Crear superficie", "ITSUPCREAR", 0xEAB8, "Triangular puntos y curvas de nivel"),
-                B("Guardar .SUP", "ITSUPGUARDAR", 0xEAE1, "Guardar la superficie actual como .SUP de el programa de referencia"),
-                B("Hallar contorno", "ITSUPCONTORNO", 0xEB41, "Dibujar el contorno (polilínea 3D) y las islas de la superficie actual"),
-                B("Editar superficie", "ITSUPEDITAR", 0xEA6A, "Editar la superficie: invertir diagonal, insertar línea, borrar triángulos, líneas y vértices, incorporar puntos y roturas, cambiar cotas"),
-                B("Dibujar superficie", "ITSUPDIB", 0xEB20, "Dibujar superficie actual"),
-                B("Consultar cota", "ITSUPZ", 0xEB12, "Consultar cota"),
-                B("Información", "ITSUPINFO", 0xEB13, "Información de la superficie"),
-                B("Exportar", "ITSUPEXP", 0xEAE1, "Exportar LandXML / ASC"));
-
-            Panel(tab, "Curvado", Contours, 4,
-                B("Curvar", "ITCURVAR", 0xEA5C, "Curvas de nivel"),
-                B("Etiquetar curvas", "ITETIQ", 0xEAC1, "Etiquetar curvas de nivel"),
-                B("Borrar etiquetas", "ITBORRAETIQ", 0xEAC2, "Borrar etiquetas"),
-                B("Situar cotas", "ITCOTAS", 0xEA83, "Cotas de terreno: puntos, rejilla, zonas llanas y pistas"));
-
-            Panel(tab, "Perfiles", Profiles, 2,
-                B("Longitudinal", "ITPERLON", 0xEB51, "Perfil longitudinal"),
-                B("Transversales", "ITPERTRANS", 0xEB52, "Perfiles transversales"));
-
-            Panel(tab, "Volúmenes", Surfaces, 1,
-                B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como el programa de referencia) o triangulación exacta, con mapa, zonas e informe"));
-
-            Panel(tab, "Viales", Roads, 3,
-                B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
-                B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),
-                B("Detectar pistas", "ITPISTADETECTAR", 0xEA66, "Detección automática de pistas en una zona"));
-
-            Panel(tab, "Infraestructuras", Infra, 2,
-                B("Datos abiertos", "ITDATOSABIERTOS", 0xEA59, "Edificios y parcelas del Catastro y ejes de viales del IGN en una zona"),
-                B("Árboles y zonas verdes", "ITVEGETACION", 0xEA5A, "Árboles (bloque en cada copa) y manchas de vegetación a partir del MDS de dron y la ortofoto"));
-
-            Panel(tab, "Imágenes", Images, 2,
-                B("Insertar imagen", "ITIMGINS", 0xEB6C, "Insertar imágenes con fichero de mundo / GeoTIFF; las que no lo tienen, una debajo de otra"),
-                B("Situar por fichero de mundo", "ITIMGGEO", 0xEA68, "Situar imágenes ya enlazadas con su fichero de mundo (.tfw, .jgw, .pgw, .wld...), como GEOREFIMG"),
-                B("Georreferenciar por puntos", "ITIMGREF", 0xEB1A, "Helmert 2D / afín con pares de puntos o líneas de referencia"),
-                B("Líneas de referencia", "ITIMGLREF", 0xEA76, "Líneas imagen -> terreno"),
-                B("Guardar fichero de mundo", "ITIMGMUNDO", 0xEB30, "Escribir el fichero de mundo de imágenes ya situadas (como WORLDOUT)"),
-                B("Georreferencia automática", "ITIMGAUTO", 0xEB31, "Activar/desactivar: las imágenes enlazadas con los comandos de AutoCAD se sitúan solas con su fichero de mundo"));
-
-            Panel(tab, "Presentación", Layouts, 2,
-                B("Retícula", "ITRETICULA", 0xEB25, "Retícula de coordenadas sobre una ventana: clic dentro, paso y bordes (RETICULA)"),
-                B("Escala cajetín", "ITAUTOESCALA", 0xEB01, "Escala del bloque AE_ESCALAS: clic dentro de la ventana o teclear la escala (AE)"),
-                B("Borrar retícula", "ITBORRARETICULA", 0xEAEA, "Borrar la retícula de una ventana o toda la capa MARCO COORDENADAS (BORRARETICULA)"));
-
-            Panel(tab, "Ayuda", Help, 1,
-                B("Comandos", "ITAYUDA", 0xEAB5, "Lista de comandos"),
-                B("Actualizar", "ITACTUALIZAR", 0xEA97, "Buscar e instalar una nueva versión de IM-Terra"));
+        static Color[] PanelColors(string title)
+        {
+            switch (title)
+            {
+                case "Puntos": return Points;
+                case "Superficies": return Surfaces;
+                case "Curvado": return Contours;
+                case "Perfiles": return Profiles;
+                case "Volúmenes": return Surfaces;
+                case "Viales": return Roads;
+                case "Infraestructuras": return Infra;
+                case "Imágenes": return Images;
+                case "Presentación": return Layouts;
+                default: return Help;
+            }
         }
 
         sealed class Btn { public string Text, Cmd, Tip; public int Glyph; }
