@@ -12,7 +12,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Une en líneas los puntos de un mismo conjunto, ya en orden, según su código y la BDC (spec 010, RF-6 y RF-8). Sin referencias de CAD.
     /// Con sufijos: un punto con inicio abre una línea del grupo (código real y prefijo) que recoge los siguientes puntos de ese grupo,
-    /// consecutivos o no, hasta su final o el siguiente inicio; un grupo sin línea abierta ignora los puntos sin inicio; las líneas de un
+    /// consecutivos o no, hasta su final o el siguiente inicio (el cierre añade el punto y cierra la línea si tiene 3 o más vértices); un grupo sin línea abierta ignora los puntos sin inicio; las líneas de un
     /// solo vértice se descartan. Las líneas salen por orden de apertura.
     /// </summary>
     public static class LineBuilder
@@ -46,8 +46,10 @@ namespace IMTerra.Core
                             cur.Vertices.Add(Vertex(p, part.Suffix));
                             break;
                         case SuffixKind.End:
-                        case SuffixKind.Close:
                             if (cur != null) { cur.Vertices.Add(Vertex(p, part.Suffix)); open.Remove(key); }
+                            break;
+                        case SuffixKind.Close: // añade el punto y cierra (sin repetir el primer vértice); con menos de 3 vértices queda abierta
+                            if (cur != null) { cur.Vertices.Add(Vertex(p, part.Suffix)); cur.Closed = true; open.Remove(key); }
                             break;
                         default: // sin sufijo y marcas de arco: se añade a la línea abierta, si la hay
                             if (cur != null) cur.Vertices.Add(Vertex(p, part.Suffix));
@@ -57,7 +59,7 @@ namespace IMTerra.Core
             }
 
             result.RemoveAll(l => l.Vertices.Count < 2);
-            foreach (var l in result) l.UpdateConstantZ();
+            foreach (var l in result) { if (l.Closed && l.Vertices.Count < 3) l.Closed = false; l.UpdateConstantZ(); }
             return result;
         }
 

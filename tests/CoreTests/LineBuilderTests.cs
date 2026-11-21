@@ -41,7 +41,7 @@ namespace CoreTests
         /// <summary>Spec 010, RF-6: líneas con sufijos ` I` y ` F` frente al dibujo de el programa de referencia (volcados de codigos_prueba.pun).</summary>
         static void TestLineBuilderSuffix()
         {
-            // codigos_prueba.pun con sufijos y prefijos (salida_3 de el programa de referencia). El cierre ` C` llega en T2.2 y los arcos en T2.4: aquí CT se queda abierta y EXP recta.
+            // codigos_prueba.pun con sufijos y prefijos (salida_3 de el programa de referencia). Los arcos llegan en T2.4: aquí EXP queda recta.
             var got = BuildLines("codigos_prueba.pun", true, true, true);
             var esperadas = new[]
             {
@@ -57,9 +57,41 @@ namespace CoreTests
                 "CAMINO|-|2D|0,100,0;10,100,0;20,105,0;30,100,0",
                 "ALTO_TALUD|-|2D|10,140,0;20,140,0",
                 "EXP|-|2D|0,40,0;10,40,0;15,45,0;20,50,0;25,45,0;35,45,0",
-                "CT|-|2D|0,20,5;10,20,5;10,30,5;0,30,5",
+                "CT|C|2D|0,20,5;10,20,5;10,30,5;0,30,5",
             };
             CheckLines(got, esperadas, "codigos_prueba.pun con sufijos");
+        }
+
+        /// <summary>Spec 010, RF-7 y RF-9: cierre con ` C` y tipo de elevación.</summary>
+        static void TestLineBuilderClose()
+        {
+            var table = new List<CodeEntry> { new CodeEntry { Code = "CT", Kind = CodeKind.Line, Layer = "CT" }, new CodeEntry { Code = "BT", Kind = CodeKind.Line, Layer = "BT" } };
+            Func<PointRecord[], List<CodeLine>> build = pts => LineBuilder.Build(pts, new CodeResolver(table, new CodeSuffixes(), true), new LineBuildOptions());
+            Func<string, double, double, double, PointRecord> pt = (c, x, y, z) => new PointRecord { Name = "1", Code = c, X = x, Y = y, Z = z };
+
+            // Cuadrado cerrado: el último vértice es el del punto con C, sin repetir el primero
+            var l = build(new[] { pt("CT I", 0, 0, 5), pt("CT", 10, 0, 5), pt("CT", 10, 10, 5), pt("CT C", 0, 10, 5) });
+            Check(l.Count == 1 && l[0].Closed && l[0].Vertices.Count == 4 && l[0].ConstantZ && l[0].Vertices[3].X == 0 && l[0].Vertices[3].Y == 10, "cuadrado cerrado");
+            Check(LineText(l[0]) == "CT|C|2D|0,0,5;10,0,5;10,10,5;0,10,5", "texto del cuadrado: " + LineText(l[0]));
+
+            // Triángulo (3 vértices) es el mínimo para cerrar; con 2 vértices se queda abierta
+            l = build(new[] { pt("CT I", 0, 0, 0), pt("CT", 5, 0, 0), pt("CT C", 0, 5, 0) });
+            Check(l.Count == 1 && l[0].Closed && l[0].Vertices.Count == 3, "triángulo cerrado");
+            l = build(new[] { pt("CT I", 0, 0, 0), pt("CT C", 5, 0, 0) });
+            Check(l.Count == 1 && !l[0].Closed && l[0].Vertices.Count == 2, "con 2 vértices no se cierra (queda abierta)");
+
+            // Cierre en 3D
+            l = build(new[] { pt("CT I", 0, 0, 1), pt("CT", 10, 0, 2), pt("CT", 10, 10, 3), pt("CT C", 0, 10, 4) });
+            Check(l.Count == 1 && l[0].Closed && !l[0].ConstantZ, "cerrada 3D");
+
+            // C sin línea abierta se ignora; después de C los puntos sin I no entran; otro I abre una nueva
+            Check(build(new[] { pt("CT C", 0, 0, 0), pt("CT", 1, 0, 0) }).Count == 0, "C sin I");
+            l = build(new[] { pt("CT I", 0, 0, 0), pt("CT", 1, 0, 0), pt("CT C", 1, 1, 0), pt("CT", 9, 9, 9), pt("CT I", 20, 0, 0), pt("CT", 21, 0, 0), pt("CT", 21, 1, 0) });
+            Check(l.Count == 2 && l[0].Closed && l[0].Vertices.Count == 3 && !l[1].Closed && l[1].Vertices.Count == 3, "tras C: nueva línea con I");
+
+            // Líneas de códigos distintos intercaladas
+            l = build(new[] { pt("CT I", 0, 0, 0), pt("BT I", 0, 5, 0), pt("CT", 1, 0, 0), pt("BT", 1, 5, 0), pt("CT C", 1, 1, 0), pt("BT F", 2, 5, 0) });
+            Check(l.Count == 2 && l[0].Entry.Layer == "CT" && l[0].Closed && l[1].Entry.Layer == "BT" && !l[1].Closed, "CT cerrada y BT abierta");
         }
 
         /// <summary>Casos sintéticos de las reglas de ` I` y ` F`.</summary>
