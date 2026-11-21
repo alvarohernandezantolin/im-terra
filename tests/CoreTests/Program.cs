@@ -71,6 +71,8 @@ namespace CoreTests
             Run("Códigos: dónde se busca la BDC y BDC de ejemplo propia (spec 010)", TestBdcLocator);
             Run("Códigos: coincidencia de códigos, sufijos y prefijos (spec 010)", TestCodeMatcher);
             RunRoad("Códigos: selección y orden de puntos (spec 010)", TestPointSelector, true);
+            RunRoad("Códigos: líneas con sufijos I y F frente a el programa de referencia (spec 010)", TestLineBuilderSuffix, true);
+            Run("Códigos: reglas de inicio y fin de línea (spec 010)", TestLineBuilderSuffixRules);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
