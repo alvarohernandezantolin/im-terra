@@ -231,6 +231,58 @@ namespace CoreTests
             });
         }
 
+        static string Row(ListingTable t, int i) { return string.Join(";", t.Format(false)[i]); }
+
+        /// <summary>Spec 009, RF-1: listado de puntos con campos y orden elegidos, ordenado por nombre.</summary>
+        static void TestPointListing()
+        {
+            var pts = new[]
+            {
+                new PointRecord { Name = "10", X = 272.797, Y = 315.505, Z = 48.18, Code = "" },
+                new PointRecord { Name = "2", X = 257.836, Y = 264.781, Z = 46.57, Code = null },
+                new PointRecord { Name = "16", X = 287.658, Y = 346.885, Z = 51.14, Code = "ALB I" },
+                new PointRecord { Name = "A1", X = 1, Y = 2, Z = double.NaN, Code = "PTE,LTE" },
+            };
+            var all = PointListing.Build(pts, PointFormat.ParseFields("NXYZC"));
+            Check(all.Title == "LISTADO DE PUNTOS" && all.Columns.Count == 5, "título y cinco columnas");
+            Check(all.Columns[0].Header == "Nombre" && all.Columns[1].Header == "Coord. X" && all.Columns[2].Header == "Coord. Y" && all.Columns[3].Header == "Coord. Z" && all.Columns[4].Header == "Código", "cabeceras como tcpMDT");
+            Check(all.Columns[0].Align == ListingAlign.Left && all.Columns[1].Align == ListingAlign.Right && all.Columns[4].Align == ListingAlign.Left && all.Columns[1].Decimals == 3, "alineaciones y decimales");
+            // Orden: nombres numéricos de menor a mayor y después el resto
+            Check(Row(all, 0) == "2;257.836;264.781;46.570;" && Row(all, 1) == "10;272.797;315.505;48.180;" && Row(all, 2).StartsWith("16;") && Row(all, 3) == "A1;1.000;2.000;;PTE,LTE", "orden por nombre y celdas vacías: " + Row(all, 0) + " | " + Row(all, 3));
+            // Campos y orden elegidos, y decimales distintos para X/Y y para Z
+            var sub = PointListing.Build(pts, PointFormat.ParseFields("CZN"), 2, 1);
+            Check(sub.Columns.Count == 3 && sub.Columns[0].Header == "Código" && sub.Columns[1].Header == "Coord. Z" && sub.Columns[1].Decimals == 1 && Row(sub, 2) == "ALB I;51.1;16", "campos CZN con Z a 1 decimal: " + Row(sub, 2));
+            Check(PointListing.Build(pts, PointFormat.ParseFields("NXYZC"), 2, 1).Columns[1].Decimals == 2, "decimales de X e Y");
+            // Sin ordenar: el orden de entrada
+            var raw = PointListing.Build(pts, PointFormat.ParseFields("N"), 3, 3, false);
+            Check(Row(raw, 0) == "10" && Row(raw, 1) == "2", "sin ordenar");
+            // Campos ignorados y repetidos: «-» no sale
+            Check(PointListing.Build(pts, PointFormat.ParseFields("N-X")).Columns.Count == 2, "el campo ignorado no genera columna");
+            // Sin puntos
+            Check(PointListing.Build(new PointRecord[0], PointFormat.ParseFields("NXYZC")).Rows.Count == 0, "sin puntos: listado vacío");
+            // Nombres iguales: orden estable
+            var dup = PointListing.Build(new[] { new PointRecord { Name = "5", X = 1 }, new PointRecord { Name = "5", X = 2 }, new PointRecord { Name = "4", X = 3 } }, PointFormat.ParseFields("NX"));
+            Check(Row(dup, 0) == "4;3.000" && Row(dup, 1) == "5;1.000" && Row(dup, 2) == "5;2.000", "nombres repetidos: orden estable");
+
+            RunRoadPruebas(() =>
+            {
+                string tabla = Pruebas25("listados009") + "\\tabla_tcpmdt.csv";
+                Check(File.Exists(tabla), "falta el oráculo tabla_tcpmdt.csv");
+                if (!File.Exists(tabla)) return;
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+                var lines = File.ReadAllLines(tabla, System.Text.Encoding.Default).Skip(2).ToList();
+                var recs = lines.Select(l => { var c = l.Split(';'); return new PointRecord { Name = c[0], X = double.Parse(c[1], ci), Y = double.Parse(c[2], ci), Z = double.Parse(c[3], ci), Code = c[4] }; }).ToList();
+                // Se mezclan los puntos y se comprueba que el listado devuelve la tabla de tcpMDT celda a celda
+                var shuffled = recs.OrderBy(r => (r.Name.GetHashCode() * 31) ^ 12345).ToList();
+                var listing = PointListing.Build(shuffled, PointFormat.ParseFields("NXYZC"));
+                Check(listing.Rows.Count == 101, "101 puntos: " + listing.Rows.Count);
+                int bad = 0;
+                for (int i = 0; i < lines.Count && i < listing.Rows.Count; i++)
+                    if (Row(listing, i) != lines[i]) { if (bad++ < 3) Check(false, "fila " + i + ": «" + Row(listing, i) + "» frente a «" + lines[i] + "» de tcpMDT"); }
+                Check(bad == 0, "las 101 filas coinciden con la tabla de tcpMDT (" + bad + " distintas)");
+            });
+        }
+
         static string FirstDifference(string a, string b)
         {
             int i = 0;
