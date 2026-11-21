@@ -175,3 +175,23 @@ Sonda externa (`Referencias\Analisis_tcp_MDT\_pruebas\sonda037`, no es del repo)
 | **Guardar y reabrir** el `.dwg` (base de datos lateral con `SaveAs` y `ReadDwgFile`) | **OK:** puntos con nivel y el grupo intactos |
 | **Una operación = un paso de deshacer** (una transacción que inserta puntos, escribe la XData y crea el diccionario; después `U`) | **OK:** un solo `U` quita puntos, XData y diccionario |
 | Insertar `ITCP_PUNTO` en una base de datos lateral | Hay que fijar `HostApplicationServices.WorkingDatabase` (si no, `eWrongDatabase` en `EnsureBlock`) |
+
+### Operaciones de edición de puntos frente a tcpMDT (spec 021, F5-F7; BricsCAD V25.2 con la DLL final)
+Con una sonda externa (`_pruebas\sonda039`, no es del repo) que ejecuta las operaciones con el **mismo núcleo y el mismo `PointEditService` que los comandos** (sin diálogos), sobre `Demo1.pun` importado con `PointService.Insert`, y se compara cada estado con el volcado de tcpMDT (`comparar.js`, por nombre de punto, tolerancia 2·10⁻³):
+| Operación (como en tcpMDT) | Volcado de tcpMDT | Resultado |
+|---|---|---|
+| Filtrar 0,5 m en 2D (101 → 97) | `p1` | idéntico (97 puntos) |
+| Cota relativa +2,5 | `p2` | idéntico |
+| Añadir `PT` al último / quitar `PT` | `p3` / `p4` | idénticos (códigos) |
+| Nivel 3 | `p5` | idéntico (nivel guardado como 7.º valor de la XData) |
+| Capa por código | `p6` | idéntico (capas y niveles) |
+| Renumerar respetando saltos / correlativo con incremento 10 | `p7` / `p8` | idénticos |
+| Girar 90 gon en (250, 250) / trasladar (10, −5) | `p9` / `p10` | idénticos |
+- **Coherencia del dibujo:** tras mover los 97 puntos, la posición del bloque es X, Y, Z, los atributos `NUMERO`, `COTA` y `CODIGO` llevan los textos y se han movido con el bloque (0 incoherentes de 97).
+- **Deshacer:** un solo `U` revierte un traslado de 97 puntos (97 de 97 vuelven a su sitio).
+- **Crear:** interpolar 3 puntos entre el 5 y el 15 da los puntos a 1/4, 1/2 y 3/4 con la cota lineal y nombres desde el siguiente al mayor; la rejilla (0,0)-(30,20) a 10 × 10 da **los mismos 6 puntos que `p12`**; mezclar `mezcla_prueba.pun` no importa el 5 ni el 15 («Nombre existente en el dibujo»).
+- **Casos límite en vivo:** con **la capa de los puntos bloqueada** los puntos se modifican igualmente (108 de 108); «mover a capa» crea la capa que falta; un nombre de capa no válido se limpia con `CleanSymbolName`.
+- **Rendimiento (50.600 puntos):** crear la rejilla 2,2 s; cambiar la cota de 50.708 puntos 2,4 s; cambiar de capa por código 1,9 s; filtrar a 2 m 0,6 s (4 eliminados); renumerar 50.704 puntos 2,0 s (todo en una transacción cada operación).
+- **Comandos reales con diálogo:** `ITPUNCOTA` (selección común con vista previa «6 de 108» + opciones con vista previa + aviso de superficie), `ITPUNGRUPO` (crear `GR1` con `969-974` y listar) e `ITPUNCOMP` (ventana «Diferencia de Cotas» con 108 puntos comparados). Capturas en `Referencias\Analisis_tcp_MDT\capturas\funciones\021_*.jpg`.
+- **Lo que no se hizo en vivo:** `ITPUNGIRAR`, `ITPUNTRASL`, `ITPUNFILTRO`, `ITPUNRENUM`, `ITPUNINTERP`, `ITPUNREJILLA` e `ITPUNPEND` **con sus diálogos** (se ejecutó el mismo código con la sonda); la operación «Mezclar» dentro del diálogo de `ITPUNIMP`; y todo en AutoCAD.
+- **Hallazgo de la prueba:** en BricsCAD, tras `BlockReference.TransformBy` los atributos abiertos dejan de estar abiertos para escritura (`eNotOpenForWrite`); `PointEditService` cambia primero los textos y después mueve el bloque (commit `946dec9`).
