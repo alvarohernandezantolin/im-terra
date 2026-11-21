@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -137,6 +137,89 @@ namespace CoreTests
             Console.WriteLine("       visibilidad de Ejemplo04: {0} píxeles, {1} distintos ({2:F3} % de coincidencia), visible {3:F2} % en {4} ms", t4.Length, diff, pct, v4.VisiblePercent, ms);
             Check(pct >= 99.9, "visibilidad de Ejemplo04: coincidencia " + pct.ToString("F3") + " % (mínimo 99,9 %)");
             Check(ms <= 10000, "363 852 celdas y 3 observadores en ≤ 10 s (" + ms + " ms)");
+        }
+
+        /// <summary>T4.3 (RF-8): rasterizar un TIN a píxeles alineados con los múltiplos del tamaño de píxel.</summary>
+        static void TestTinRaster()
+        {
+            // cuadrado de 4 × 3 m con el plano z = x + 2y (dos triángulos)
+            var tin = new Tin(new double[] { 0.25, 4.25, 4.25, 0.25 }, new double[] { 0.5, 0.5, 3.5, 3.5 }, new double[] { 0.25 + 1, 4.25 + 1, 4.25 + 7, 0.25 + 7 }, new[] { 0, 1, 2, 0, 2, 3 });
+            var g = TinRaster.Build(tin, 1, 1000, out double used);
+            Check(used == 1 && g.Cols == 5 && g.Rows == 4, "extensión alineada: x de 0 a 5 y y de 0 a 4 → 5 × 4 píxeles (" + g.Cols + "×" + g.Rows + ")");
+            Check(g.X0 == 0 && g.Y0 == 4 && g.Dx == 1, "origen en múltiplos del píxel");
+            // el píxel (columna 1, fila 1) se muestrea en su esquina inferior izquierda (1; 2): z = 1 + 2·2 = 5
+            Check(Math.Abs(g.Data[1 * 5 + 1] - 5f) < 1e-5, "cota del plano en la esquina del píxel (" + g.Data[1 * 5 + 1] + ")");
+            Check(float.IsNaN(g.Data[0 * 5 + 0]) && float.IsNaN(g.Data[3 * 5 + 4]) && float.IsNaN(g.Data[3 * 5 + 0]), "los píxeles cuya esquina queda fuera del TIN no tienen dato");
+            Check(g.ValidCount > 8, "el interior sí tiene datos (" + g.ValidCount + ")");
+            // tope de píxeles: se agranda el píxel y se avisa por used
+            var big = TinRaster.Build(tin, 0.01, 2000, out double u2);
+            Check(u2 > 0.01 && (long)big.Cols * big.Rows <= 2000, "con un tope de 2000 píxeles el píxel pasa de 0,01 m a " + u2);
+            bool bad = false; try { TinRaster.Build(tin, 0, 100, out _); } catch (ArgumentOutOfRangeException) { bad = true; }
+            Check(bad, "píxel no positivo = error");
+            // visibilidad de un TIN: se rasteriza antes
+            var o = new ViewshedOptions(); o.Observers.Add(new ViewshedObserver(2.5, 1.5, 2));
+            var v = Viewshed.Compute(tin, o, 1, out var rr);
+            Check(rr.Cols == 5 && v.VisibleCount > 0, "la visibilidad de un TIN pasa por el ráster");
+        }
+
+        /// <summary>T4.3 (RF-8): el ráster de prueba_puntos.SUP es el que crea tcpMDT y la visibilidad desde el TIN coincide.</summary>
+        static void TestTinRasterOracle()
+        {
+            var tin = SupFile.Read(Path.Combine(Pruebas25Dir, "prueba_puntos.SUP"));
+            var g = TinRaster.Build(tin, 1, TinRaster.DefaultMaxPixels, out double used);
+            var tcpDem = GeoTiff.ReadDem(M023("prueba_puntos_1m.tif"));
+            Check(used == 1 && g.Cols == tcpDem.Cols && g.Rows == tcpDem.Rows && Math.Abs(g.X0 - tcpDem.X0) < 1e-9 && Math.Abs(g.Y0 - tcpDem.Y0) < 1e-9, "mismas dimensiones y origen que el ráster de tcpMDT (" + g.Cols + "×" + g.Rows + ")");
+            int nodataDiff = 0, valid = 0; double max = 0;
+            for (int i = 0; i < g.Data.Length; i++)
+            {
+                bool a = float.IsNaN(g.Data[i]), b = float.IsNaN(tcpDem.Data[i]);
+                if (a != b) { nodataDiff++; continue; }
+                if (!a) { valid++; max = Math.Max(max, Math.Abs(g.Data[i] - tcpDem.Data[i])); }
+            }
+            Console.WriteLine("       ráster de prueba_puntos: {0} píxeles con dato, dif. máx {1:E2} m, sin dato distinto en {2}", valid, max, nodataDiff);
+            Check(nodataDiff <= 1 && valid >= 5648 && max < 1e-3, "ráster igual al de tcpMDT: sin dato distinto " + nodataDiff + ", válidos " + valid + ", dif. máx " + max);
+            // y la visibilidad calculada directamente desde el TIN
+            var o = new ViewshedOptions { MaxDistance = 500 };
+            o.Observers.Add(new ViewshedObserver(297.162, 295.292, 2)); o.Observers.Add(new ViewshedObserver(287.889, 323.33, 2));
+            var v = Viewshed.Compute(tin, o, 1, out _);
+            var tcp = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), g.Cols, g.Rows);
+            int bad = 0;
+            for (int i = 0; i < tcp.Length; i++) if (!float.IsNaN(g.Data[i]) && tcp[i] != v.Visible[i]) bad++;
+            Check(bad == 0, "visibilidad desde el TIN: " + bad + " píxeles distintos de tcpMDT");
+        }
+
+        /// <summary>T4.4 (RF-9): línea de visibilidad (diseño propio, D-C).</summary>
+        static void TestSightLine()
+        {
+            // terreno llano con una colina (una loma de 10 m en x = 20 de 4 m de ancho) en una malla de 1 m
+            var g = PixelGrid(41, 5, (c, r) => c >= 19 && c <= 21 ? 10f : 0f);
+            double y = g.CellY(2);
+            // el ojo a 2 m en x = 2,5; el destino en x = 38,5
+            var runs = SightLine.Compute(g, g.CellX(2), y, 2, g.CellX(38), y, 1);
+            Check(runs.Count >= 2 && runs[0].Visible && !runs[1].Visible, "visible hasta la colina y oculto detrás: " + string.Join(",", runs.Select(q => q.Visible)));
+            Check(runs.Last().Visible == false, "al otro lado de la colina no se ve");
+            // un tramo empieza donde acaba el anterior (línea continua)
+            Check(Math.Abs(runs[0].Points.Last().X - runs[1].Points.First().X) < 1e-9, "tramos contiguos");
+            Check(Math.Abs(runs[0].Points.First().X - g.CellX(2)) < 1e-9, "el primer punto es el observador");
+            // sin colina: todo visible y un solo tramo
+            var flat = PixelGrid(41, 5, (c, r) => 0f);
+            var rf = SightLine.Compute(flat, flat.CellX(2), flat.CellY(2), 2, flat.CellX(38), flat.CellY(2), 1);
+            Check(rf.Count == 1 && rf[0].Visible && rf[0].Points.Count == 37, "terreno llano: un tramo visible con " + rf[0].Points.Count + " puntos");
+            // una ladera que sube hacia el destino: visible
+            var up = PixelGrid(41, 5, (c, r) => c * 0.5f);
+            Check(SightLine.Compute(up, up.CellX(2), up.CellY(2), 2, up.CellX(38), up.CellY(2), 1).All(q => q.Visible), "ladera que sube: todo visible");
+            // una ladera que baja pronunciada: se ve el tramo próximo y no el lejano
+            var down = PixelGrid(41, 5, (c, r) => 30f - c * 1.5f);
+            Check(SightLine.Compute(down, down.CellX(2), down.CellY(2), 0.5, down.CellX(38), down.CellY(2), 1).Count >= 1, "ladera que baja se calcula");
+            // errores
+            bool bad = false; try { SightLine.Compute(g, g.CellX(2), y, 2, g.CellX(38), y, 0.05); } catch (ArgumentOutOfRangeException) { bad = true; }
+            Check(bad, "intervalo menor de 0,1 m");
+            bool outside = false; try { SightLine.Compute(g, -50, y, 2, g.CellX(38), y, 1); } catch (ArgumentException) { outside = true; }
+            Check(outside, "observador fuera de la superficie");
+            Check(SightLine.Compute(g, g.CellX(2), y, 2, g.CellX(2), y, 1).Count == 0, "destino sobre el observador: sin tramos");
+            // altura del destino: con 12 m se ve la cima detrás de la colina
+            var hi = SightLine.Compute(g, g.CellX(2), y, 2, g.CellX(38), y, 1, 40);
+            Check(hi.Last().Visible, "un destino de 40 m de alto sí se ve por encima de la colina de 10 m");
         }
     }
 }
