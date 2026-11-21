@@ -51,6 +51,8 @@ namespace IMTerra.UI
             if (t == typeof(InterpolateEditOptions)) return Wrap((g, r, o) => InterpolatePreview(g, r, (InterpolateEditOptions)o));
             if (t == typeof(GridEditOptions)) return Wrap((g, r, o) => GridPreview(g, r, (GridEditOptions)o));
             if (t == typeof(SlopeEditOptions)) return Wrap((g, r, o) => SlopePreview(g, r, (SlopeEditOptions)o));
+            if (t == typeof(GridCreateOptions) || t == typeof(GridSmoothOptions) || t == typeof(GridDespikeOptions) || t == typeof(GridFilterOptions) || t == typeof(GridResampleOptions)
+                || t == typeof(GridShiftOptions) || t == typeof(GridMergeOptions) || t == typeof(GridInfoOptions) || t == typeof(GridOutputOptions)) return Wrap((g, r, o) => GridPreview(g, r, o));
             if (t == typeof(MapHeightOptions) || t == typeof(MapSlopeOptions) || t == typeof(MapAspectOptions) || t == typeof(MapArrowOptions) || t == typeof(MapRoughnessOptions)
                 || t == typeof(MapViewshedOptions) || t == typeof(MapSightLineOptions) || t == typeof(MapHillshadeOptions)) return Wrap((g, r, o) => TerrainPreview(g, r, o));
             return null;
