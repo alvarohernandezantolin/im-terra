@@ -165,3 +165,13 @@ Comando **`ITPUNCOD`** (botón «Códigos» del panel Puntos y del menú) y casi
 | `huecos_prueba.pun` (`CC` fuera del medio, arcos horarios, prefijos, conjuntos) | **9 de 9 idénticas** salvo el arco de cuerda horizontal de `LBI` |
 | Botón «Códigos» en la pestaña IM-Terra de la cinta (panel Puntos) | visible y operativo (captura `capturas\funciones\010_imterra_cinta_codigos.jpg`) |
 | Diálogo de opciones con vista previa | captura `capturas\funciones\010_imterra_opciones_codigos.jpg` |
+
+## Edición de puntos en BricsCAD V25: nivel, grupos y deshacer (spec 021, T0.4)
+Sonda externa (`Referencias\Analisis_tcp_MDT\_pruebas\sonda037`, no es del repo) cargada con `NETLOAD` sobre la DLL de IM-Terra de BricsCAD V25.2. Resultado con la API de AutoCAD, **sin `Platform/`**:
+| Prueba | Resultado |
+|---|---|
+| Añadir un **7.º valor `Int16` (nivel)** a la XData `INGEMISUR_TCP` de un `ITCP_PUNTO` (`CadUtil.SetXData` con el valor al final) | **OK.** `PointService.Read` lee igual nombre, Z, código (y la Z ausente `NaN`); la XData pasa de 6 a 7 valores |
+| Diccionario **`ITCP_GRUPOS`** en el diccionario de objetos con nombre, un `Xrecord` por grupo (nombre y nombres de punto como `DxfCode.Text`) | **OK:** `G1\|1\|2\|A7` |
+| **Guardar y reabrir** el `.dwg` (base de datos lateral con `SaveAs` y `ReadDwgFile`) | **OK:** puntos con nivel y el grupo intactos |
+| **Una operación = un paso de deshacer** (una transacción que inserta puntos, escribe la XData y crea el diccionario; después `U`) | **OK:** un solo `U` quita puntos, XData y diccionario |
+| Insertar `ITCP_PUNTO` en una base de datos lateral | Hay que fijar `HostApplicationServices.WorkingDatabase` (si no, `eWrongDatabase` en `EnsureBlock`) |
