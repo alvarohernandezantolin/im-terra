@@ -55,5 +55,35 @@ namespace CoreTests
             Check(string.Join("|", f1.Select(r => string.Join(";", r))) == string.Join("|", f2.Select(r => string.Join(";", r))), "dos llamadas dan lo mismo");
             Check(t.Format(true)[1][1] == "258,914", "la coma decimal no cambia el texto");
         }
+
+        static ListingTable Numbered(int rows)
+        {
+            var t = new ListingTable("LISTADO");
+            t.Columns.Add(new ListingColumn("N"));
+            t.Columns.Add(new ListingColumn("X", ListingAlign.Right, 3));
+            for (int i = 1; i <= rows; i++) t.AddRow(i.ToString(), i * 1.5);
+            return t;
+        }
+
+        /// <summary>Spec 009, RF-6 y RF-7: reparto en bloques de N líneas, con título y columnas en cada bloque.</summary>
+        static void TestListingSplit()
+        {
+            var b0 = ListingSplit.Blocks(Numbered(0), 100);
+            Check(b0.Count == 1 && b0[0].Rows.Count == 0 && b0[0].Columns.Count == 2, "0 filas: un bloque vacío con sus columnas (" + b0.Count + ")");
+            var b1 = ListingSplit.Blocks(Numbered(1), 100);
+            Check(b1.Count == 1 && b1[0].Rows.Count == 1, "1 fila: un bloque");
+            var bn = ListingSplit.Blocks(Numbered(100), 100);
+            Check(bn.Count == 1 && bn[0].Rows.Count == 100, "N filas: un solo bloque (" + bn.Count + ")");
+            var bn1 = ListingSplit.Blocks(Numbered(101), 100);
+            Check(bn1.Count == 2 && bn1[0].Rows.Count == 100 && bn1[1].Rows.Count == 1 && (string)bn1[1].Rows[0][0] == "101", "N+1 filas: dos bloques, la última fila sola");
+            Check(bn1[1].Title == "LISTADO" && bn1[1].Columns.Count == 2 && bn1[1].Columns[1].Decimals == 3, "cada bloque lleva título y columnas");
+            var big = ListingSplit.Blocks(Numbered(10000), 100);
+            Check(big.Count == 100 && big.All(b => b.Rows.Count == 100) && (string)big[99].Rows[99][0] == "10000", "10.000 filas en bloques de 100: " + big.Count);
+            var odd = ListingSplit.Blocks(Numbered(250), 100);
+            Check(odd.Count == 3 && odd[2].Rows.Count == 50, "250 filas: 100, 100 y 50");
+            Check(ListingSplit.Blocks(Numbered(7), 0).Count == 1 && ListingSplit.Blocks(Numbered(7), -5)[0].Rows.Count == 7, "N ≤ 0: un solo bloque con todo");
+            var all = ListingSplit.Blocks(Numbered(33), 10).SelectMany(b => b.Rows).Select(r => (string)r[0]).ToList();
+            Check(all.Count == 33 && all.Select((s, i) => s == (i + 1).ToString()).All(x => x), "el orden se conserva");
+        }
     }
 }

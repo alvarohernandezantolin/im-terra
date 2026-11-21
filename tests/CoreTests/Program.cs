@@ -60,6 +60,7 @@ namespace CoreTests
             Run("Tabla única de comandos de la cinta y el menú (spec 033)", TestCommandTable);
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
+            Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
