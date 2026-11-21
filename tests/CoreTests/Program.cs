@@ -211,6 +211,9 @@ namespace CoreTests
             Run("Mapas: paletas, clasificación y color (spec 023, RF-1)", TestPaletteClassify);
             Run("Mapas: paletas .plm, colores*.dat y paletas.dat (spec 023, RF-1)", TestPaletteIO);
             Run("Mapas: paleta automática (spec 023, RF-2)", TestPaletteAuto);
+            Run("Mapas: rugosidad máx − mín 3×3 (spec 023, RF-7)", TestRoughness);
+            Run("Mapas: alturas por celda de 4 nodos (spec 023, RF-3)", TestHeightMap);
+            Run("Mapas: escritura del .MDE de rugosidad (spec 023, RF-7)", TestMdeWriter);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);

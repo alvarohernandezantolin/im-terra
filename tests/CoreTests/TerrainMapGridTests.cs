@@ -1,0 +1,178 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using IMTerra.Core;
+
+namespace CoreTests
+{
+    /// <summary>Pruebas de alturas y rugosidad (spec 023, RF-3 y RF-7).</summary>
+    static partial class Program
+    {
+        static GridDem MakeGrid(int cols, int rows, float[] z, double dx = 1)
+        {
+            return new GridDem(cols, rows, 0, rows * dx, dx, dx, z);
+        }
+
+        /// <summary>Colores de la paleta SPECTRE de tcpMDT (paletas.dat, orden B,G,R).</summary>
+        static List<int> SpectreColors()
+        {
+            string conf = Path.GetFullPath(Path.Combine(Pruebas25Dir, "..", "_fuentes_locales", "instalacion_es", "Config", "es", "mapas", "paletas.dat"));
+            return PaletteIO.ParsePaletteLibrary(File.ReadAllText(conf))["SPECTRE"];
+        }
+
+        /// <summary>T2.1 (RF-7): rugosidad = máx − mín de la ventana 3×3, sin dato si falta alguna cota.</summary>
+        static void TestRoughness()
+        {
+            // 4×4 con una cota de más en el centro
+            var z = new float[16];
+            for (int i = 0; i < 16; i++) z[i] = 10;
+            z[1 * 4 + 1] = 13; z[2 * 4 + 2] = 9;
+            var g = MakeGrid(4, 4, z);
+            var r = Roughness.Compute(g);
+            Check(r[1 * 4 + 1] == 4 && r[2 * 4 + 2] == 4 && r[1 * 4 + 2] == 4 && r[2 * 4 + 1] == 4, "las cuatro ventanas interiores ven 13 y 9: rugosidad 4");
+            Check(r[0] != r[0] && r[3] != r[3] && r[12] != r[12] && r[15] != r[15] && r[1] != r[1], "el borde queda sin dato");
+            // un hueco anula las nueve ventanas que lo contienen
+            var h = new float[25];
+            for (int i = 0; i < 25; i++) h[i] = i;
+            h[2 * 5 + 2] = float.NaN;
+            var rh = Roughness.Compute(MakeGrid(5, 5, h));
+            Check(rh.Count(v => !float.IsNaN(v)) == 0, "con un hueco en el centro de 5×5 ninguna ventana interior es completa");
+            var h6 = new float[36];
+            for (int i = 0; i < 36; i++) h6[i] = i;
+            h6[1 * 6 + 1] = float.NaN;
+            var r6 = Roughness.Compute(MakeGrid(6, 6, h6));
+            Check(float.IsNaN(r6[1 * 6 + 1]) && float.IsNaN(r6[2 * 6 + 2]) && !float.IsNaN(r6[3 * 6 + 3]) && !float.IsNaN(r6[4 * 6 + 4] ), "el hueco anula su ventana y las vecinas, no las lejanas");
+            Check(r6[3 * 6 + 3] == 14, "plano inclinado: 14 = 8 + 6");
+            Check(Roughness.ToGrid(g).Cols == 4, "malla de rugosidad con las mismas dimensiones");
+
+            RunRoadPruebas(() =>
+            {
+                string e4 = Ex25("Ejemplo04");
+                if (!Directory.Exists(e4)) return;
+                var g4 = GridDem.ReadMde(Path.Combine(e4, "1066_LID_X8.MDE"));
+                var rg = GridDem.ReadMde(Path.Combine(e4, "Resultados", "1066_LID_X8_roughness.MDE"));
+                var mine = Roughness.Compute(g4);
+                Check(mine.Length == rg.Data.Length && g4.Cols == 758 && g4.Rows == 480, "misma rejilla de 758 × 480");
+                // El .MDE de tcpMDT guarda 0 (no «sin dato») en 550 nodos del borde y de la columna añadida; el resto coincide.
+                double maxDiff = 0; int nanDiff = 0, valid = 0, zeroInTcp = 0;
+                for (int i = 0; i < mine.Length; i++)
+                {
+                    bool a = float.IsNaN(mine[i]), b = float.IsNaN(rg.Data[i]);
+                    if (a && !b && rg.Data[i] == 0) { zeroInTcp++; continue; }
+                    if (a != b) { nanDiff++; continue; }
+                    if (!a) { valid++; maxDiff = Math.Max(maxDiff, Math.Abs(mine[i] - rg.Data[i])); }
+                }
+                Console.WriteLine("       rugosidad de Ejemplo04: {0} celdas, dif. máx {1:E2}, {2} nodos con 0 en el .MDE de tcpMDT", valid, maxDiff, zeroInTcp);
+                // 71 nodos de rugosidad alta (108-164) salen sin dato en el .MDE de tcpMDT aunque su .tif sí los trae: el .tif es la referencia
+                Check(nanDiff <= 100 && zeroInTcp <= 600, "mismo patrón de sin dato que el .MDE de tcpMDT salvo los nodos a 0 (" + nanDiff + " distintos, " + zeroInTcp + " a 0)");
+                Check(maxDiff <= 1e-5, "rugosidad igual a la de tcpMDT (dif. máx " + maxDiff + ")");
+                // y frente al .tif de float32 (una fila menos: el .tif empieza en la segunda fila de nodos)
+                var tif = GeoTiff.ReadDem(Path.Combine(e4, "Resultados", "1066_LID_X8_roughness.tif"));
+                int bad = 0, cmp = 0;
+                for (int r = 0; r < tif.Rows; r++)
+                    for (int c = 0; c < tif.Cols; c++)
+                    {
+                        float t = tif.Data[r * tif.Cols + c], m = mine[(r + 1) * g4.Cols + c];
+                        if (float.IsNaN(t) && float.IsNaN(m)) continue;
+                        cmp++;
+                        if (float.IsNaN(t) != float.IsNaN(m) || Math.Abs(t - m) > 1e-5) bad++;
+                    }
+                Check(bad == 0, "frente al .tif de tcpMDT: " + bad + " de " + cmp + " distintas");
+            });
+        }
+
+        /// <summary>T2.2 (RF-3): alturas por celda de cuatro nodos con la cota máxima.</summary>
+        static void TestHeightMap()
+        {
+            var pal = new Palette();
+            pal.Add(0, 10, 1); pal.Add(10, 20, 2); pal.Add(20, 30, 3);
+            // 3×3 nodos → 2×2 celdas
+            var z = new float[] { 1, 2, 9, 3, 25, 4, 5, float.NaN, 6 };
+            var res = HeightMap.Compute(MakeGrid(3, 3, z), pal);
+            Check(res.Cols == 2 && res.Rows == 2, "2 × 2 celdas");
+            Check(res.Class[0] == 2 && res.MaxZ[0] == 25, "celda (0,0): máx 25 → intervalo 2");
+            Check(res.Class[1] == 2, "celda (1,0): máx 25");
+            Check(res.Class[2] == -2 && float.IsNaN(res.MaxZ[2]) && res.Class[3] == -2, "celdas con el nodo sin dato: no se dibujan");
+            Check(res.Incomplete == 2 && res.Drawn == 2 && res.Uncolored == 0, "contadores");
+            var low = HeightMap.Compute(MakeGrid(2, 2, new float[] { 5, 8, 9.5f, 40 }), pal);
+            Check(low.Class[0] == -1 && low.Uncolored == 1 && low.MaxZ[0] == 40, "cota 40 fuera de la paleta: sin color");
+            Check(HeightMap.Compute(MakeGrid(1, 1, new float[] { 1 }), pal).Class.Length == 0, "una malla de un solo nodo no tiene celdas");
+
+            RunRoadPruebas(() =>
+            {
+                string e4 = Ex25("Ejemplo04");
+                if (!Directory.Exists(e4)) return;
+                var g4 = GridDem.ReadMde(Path.Combine(e4, "1066_LID_X8.MDE"));
+                var plm = PaletteIO.ReadPlm(Path.Combine(e4, "alturas.plm"));
+                var hc = HeightMap.Compute(g4, plm);
+                using (var bmp = new Bitmap(Path.Combine(e4, "Resultados", "Mapas_elevation.tif")))
+                {
+                    int cmp = 0, bad = 0;
+                    for (int r = 0; r < hc.Rows; r++)
+                        for (int c = 0; c < hc.Cols; c++)
+                        {
+                            int k = hc.Class[r * hc.Cols + c];
+                            if (k == -2) continue;
+                            var px = bmp.GetPixel(c + 1, r + 3);
+                            int expect = k >= 0 ? plm.Intervals[k].Color : 0;
+                            int got = px.R | (px.G << 8) | (px.B << 16);
+                            cmp++;
+                            if (got != expect) bad++;
+                        }
+                    Console.WriteLine("       alturas de Ejemplo04: {0} celdas, {1} distintas ({2:P4})", cmp, bad, (double)bad / cmp);
+                    Check(cmp > 350000 && bad <= cmp * 0.0001, "celdas de Ejemplo04 con el color de tcpMDT: " + bad + " de " + cmp + " distintas");
+                }
+
+                // prueba_puntos.MDE (5 m) frente a las caras 3D que dibuja tcpMDT con la paleta automática de 10 intervalos
+                var gp = GridDem.ReadMde(M023("prueba_puntos_5m.MDE"));
+                var auto = HeightMap.AutoPalette(gp, 10, SpectreColors(), false);
+                var hp = HeightMap.Compute(gp, auto);
+                var faces = ReadFaceDump(M023("alt_caras.txt")).Where(f => f.V.Length == 4 && Math.Abs(f.V[1][0] - f.V[0][0] - 5) < 1e-3 && Math.Abs(f.V[2][1] - f.V[1][1] - 5) < 1e-3).ToList();
+                Check(faces.Count == 182 && hp.Drawn == 182, "182 celdas completas (" + faces.Count + " caras, " + hp.Drawn + " mías; malla " + gp.Cols + "x" + gp.Rows + " nodos válidos " + gp.ValidCount + ")");
+                int missing = 0, wrongColor = 0, wrongZ = 0;
+                foreach (var f in faces)
+                {
+                    // el primer vértice de la cara es la esquina inferior izquierda (x, y de la celda)
+                    int c = (int)Math.Round((f.V[0][0] - gp.CellX(0)) / gp.Dx);
+                    int r = (int)Math.Round((gp.CellY(0) - f.V[3][1]) / gp.Dy);   // vértice 3 = noroeste
+                    if (c < 0 || r < 0 || c >= hp.Cols || r >= hp.Rows) { missing++; continue; }
+                    int k = hp.Class[r * hp.Cols + c];
+                    if (k < 0) { missing++; continue; }
+                    if (auto.Intervals[k].Color != f.Color) wrongColor++;
+                    if (Math.Abs(hp.MaxZ[r * hp.Cols + c] - f.V.Max(v => v[2])) > 1e-3) wrongZ++;
+                }
+                Check(missing == 0 && wrongColor == 0 && wrongZ == 0, "caras de prueba_puntos: sin celda " + missing + ", color distinto " + wrongColor + ", cota distinta " + wrongZ);
+            });
+        }
+
+        /// <summary>T2.3 (RF-7): el .MDE de rugosidad se escribe con el formato de tcpMDT y se lee de vuelta.</summary>
+        static void TestMdeWriter()
+        {
+            var z = new float[] { 1, 2, float.NaN, 4, 5, 6 };
+            var g = new GridDem(3, 2, 100, 200, 2, 2, z);
+            string f = Path.Combine(_out, "rug_prueba.MDE");
+            MdeWriter.Write(f, g);
+            var back = GridDem.ReadMde(f);
+            Check(back.Cols == 3 && back.Rows == 2 && back.X0 == 100 && back.Y0 == 200 && back.Dx == 2 && back.Dy == 2, "georreferencia de ida y vuelta");
+            Check(back.Data[0] == 1 && back.Data[1] == 2 && float.IsNaN(back.Data[2]) && back.Data[5] == 6, "datos de ida y vuelta");
+            Check(new FileInfo(f).Length == 48 + 6 * 4, "tamaño 48 + celdas × 4");
+            Check(!File.Exists(f + ".tmp"), "sin ficheros temporales");
+            RunRoadPruebas(() =>
+            {
+                string e4 = Ex25("Ejemplo04");
+                if (!Directory.Exists(e4)) return;
+                string src = Path.Combine(e4, "1066_LID_X8.MDE");
+                var g4 = GridDem.ReadMde(src);
+                byte[] mine = MdeWriter.ToBytes(g4), orig = File.ReadAllBytes(src);
+                Check(mine.Length == orig.Length && mine.SequenceEqual(orig), "reescribir 1066_LID_X8.MDE da los mismos bytes que tcpMDT");
+                var rough = Roughness.ToGrid(g4);
+                string rf = Path.Combine(_out, "1066_LID_X8_roughness.MDE");
+                MdeWriter.Write(rf, rough);
+                var rr = GridDem.ReadMde(rf);
+                Check(rr.Cols == g4.Cols && rr.Rows == g4.Rows && rr.ValidCount == rough.ValidCount, "la rugosidad escrita se lee de vuelta");
+            });
+        }
+    }
+}
