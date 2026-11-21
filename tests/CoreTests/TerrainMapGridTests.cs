@@ -284,5 +284,32 @@ namespace CoreTests
             MapImage.WriteRgb(Path.Combine(_out, "mapa_grande.tif"), 757, 479, big, null);
             Check(sw.ElapsedMilliseconds <= 2000, "363 503 píxeles en ≤ 2 s (" + sw.ElapsedMilliseconds + " ms)");
         }
+
+        /// <summary>T7.1 (RF-1, RF-2, RF-11): paletas por defecto propias y la imagen de un mapa por triángulos.</summary>
+        static void TestDefaultPalettes()
+        {
+            foreach (string n in DefaultPalettes.Names)
+            {
+                var b = DefaultPalettes.Base(n);
+                Check(b.Count == 20 && b.Distinct().Count() >= 2, "paleta base " + n + ": 20 colores");
+            }
+            Check(DefaultPalettes.Base("no existe").Count == 20, "un nombre desconocido da Espectro");
+            var sp = DefaultPalettes.Slope(false);
+            Check(sp.Count == 5 && sp.Classify(1.99) == 0 && sp.Classify(99.9) == 4 && sp.Classify(100) == -1, "pendientes positivas 0-100");
+            var sn = DefaultPalettes.Slope(true);
+            Check(sn.Count == 5 && sn.Classify(-0.5) == 4 && sn.Classify(-20000) == -1 && sn.Classify(-9999) == 0, "pendientes negativas −10000-0");
+            var asp = DefaultPalettes.Aspect();
+            Check(asp.Count == 9 && asp.Classify(0) == 0 && asp.Classify(399.9) == 8 && asp.Classify(25) == 1, "ocho sectores (N dos veces)");
+            // imagen de triángulos: dos triángulos de un cuadrado de 4 × 4 con colores distintos
+            var t = new TerrainTriangles(new double[] { 0, 4, 4, 0, 4, 0 }, new double[] { 0, 0, 4, 0, 4, 4 }, new double[6]);
+            var img = TriangleRaster.Render(t, new[] { 7, 9 }, 1, 1000, out int cols, out int rows, out var wf, out double used);
+            Check(cols == 4 && rows == 4 && used == 1 && img.Length == 16, "4 × 4 píxeles");
+            Check(Math.Abs(wf.C - 0.5) < 1e-9 && Math.Abs(wf.F - 3.5) < 1e-9 && wf.A == 1 && wf.E == -1, "fichero de mundo en el centro del primer píxel");
+            Check(img[3 * 4 + 3] == 7 || img[3 * 4 + 3] == 9, "la esquina inferior derecha tiene color");
+            Check(img.Count(c => c == 7) + img.Count(c => c == 9) == 16 && img.Count(c => c == 9) == 6, "los dos triángulos cubren el cuadrado (los píxeles de la diagonal son del primero)");
+            Check(TriangleRaster.Render(t, new[] { -1, 9 }, 1, 1000, out _, out _, out _, out _).Count(c => c == 9) > 0, "sin color: negro");
+            bool bad = false; try { TriangleRaster.Render(t, new[] { 1 }, 1, 100, out _, out _, out _, out _); } catch (ArgumentException) { bad = true; }
+            Check(bad, "faltan los colores de un triángulo");
+        }
     }
 }

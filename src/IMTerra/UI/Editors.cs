@@ -61,4 +61,18 @@ namespace IMTerra.UI
             }
         }
     }
+
+    /// <summary>Selector de fichero de paleta (.plm) de los mapas del terreno.</summary>
+    public class PaletteFileEditor : UITypeEditor
+    {
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) => UITypeEditorEditStyle.Modal;
+
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var dlg = new OpenFileDialog { Filter = "Paleta de colores (*.plm)|*.plm|Todos los ficheros|*.*", Title = "Paleta de colores" })
+            {
+                return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
+            }
+        }
+    }
 }
