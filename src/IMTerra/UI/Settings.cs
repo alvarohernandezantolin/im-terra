@@ -583,6 +583,10 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool ExportCsv { get; set; } = false;
 
+        [Category("4. Varios"), DisplayName("Listado"), Description("Al terminar, lista el perfil con las opciones de «Listado» (ITPUNLIST / ITPERLIST): ventana, tabla en el dibujo, CSV o texto. Con varias superficies se lista la primera.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool Listing { get; set; } = false;
+
         [Category("5. Intersecciones"), DisplayName("Cruces con otros perfiles"), Description("Al designar varias líneas, cada perfil marca dónde lo cortan las demás, con su nombre.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool MarkOtherAxes { get; set; } = true;
@@ -665,6 +669,10 @@ namespace IMTerra.UI
         [Category("3. Varios"), DisplayName("Exportar CSV"), Description("Guarda también los datos del perfil en un fichero CSV para Excel.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool ExportCsv { get; set; } = false;
+
+        [Category("3. Varios"), DisplayName("Listado"), Description("Al terminar, lista los transversales con las opciones de «Listado» (ITPUNLIST / ITPERLIST): ventana, tabla en el dibujo, CSV o texto.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool Listing { get; set; } = false;
 
         [Category("4. Intersecciones"), DisplayName("Capas a marcar"), Description("Líneas que se marcan donde cortan a cada transversal: perfiles longitudinales, límite de cantera, caminos... Cada cruce es una línea vertical del color de la línea cortada, rotulada con el nombre de su capa.")]
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
