@@ -53,6 +53,7 @@ namespace IMTerra
             new[] { "ITPUNVIS", "Visibilidad y altura de los atributos de los puntos" },
             new[] { "ITPUNINFO", "Información de la nube de puntos" },
             new[] { "ITPUNLIST", "Listado de puntos (nombre, X, Y, Z, código) en ventana, tabla del dibujo, CSV o listado de texto como el de tcpMDT" },
+            new[] { "ITPUNCOD", "Dibujar a partir de códigos: líneas (' I' inicio, ' F' fin, ' C' cierre), arcos (CI, CC, CF, CP) y bloques según la BDC de tcpMDT" },
             new[] { "SUPERFICIES Y MALLAS", "" },
             new[] { "ITSUPACT", "Superficie actual desde fichero (.SUP de MDT, LandXML, mallas .MDE, GeoTIFF, ASC) y, opcionalmente, dibujarla" },
             new[] { "ITSUPCREAR", "Crear superficie (triangulación) desde puntos, curvas de nivel y líneas; con líneas de rotura, contorno, islas y filtros; guarda .SUP o LandXML" },
