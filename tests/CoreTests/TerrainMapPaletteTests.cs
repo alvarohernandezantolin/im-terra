@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -12,6 +12,9 @@ namespace CoreTests
     {
         static string M023(string file) => Pruebas25(Path.Combine("mapas023", file));
 
+        /// <summary>El color true color de DXF (código 420) es <c>R·65536 + G·256 + B</c>; el de las paletas, <c>R + 256·G + 65536·B</c>.</summary>
+        static int DxfToColor(int c) => ((c >> 16) & 255) | (c & 0xFF00) | ((c & 255) << 16);
+
         /// <summary>Una entidad volcada de el programa de referencia: color (true color) y sus vértices.</summary>
         sealed class DumpFace { public int Color; public double[][] V; }
 
@@ -23,7 +26,7 @@ namespace CoreTests
             {
                 var p = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 if (p.Length < 4) continue;
-                var f = new DumpFace { Color = p[0].StartsWith("i") ? -1 : int.Parse(p[0], CultureInfo.InvariantCulture) };
+                var f = new DumpFace { Color = p[0].StartsWith("i") ? -1 : DxfToColor(int.Parse(p[0], CultureInfo.InvariantCulture)) };
                 f.V = p.Skip(1).Select(q => q.Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray()).ToArray();
                 l.Add(f);
             }
@@ -80,7 +83,7 @@ namespace CoreTests
             var d = PaletteIO.ParseColorsDat("0.000\t2.000\t171\t$ff668c\t< 2%     \r\n2.000\t5.000\t141\t$ffec66\t2 - 5%     \r\n");
             Check(d.Count == 2 && d.Intervals[0].Color == Palette.Rgb(0x8c, 0x66, 0xff) && d.Intervals[1].Label == "2 - 5%", "colores*.dat con $BBGGRR");
             var lib = PaletteIO.ParsePaletteLibrary("SPECTRE:\t152,000,198 / 105,000,217 / 033,000,214 / 000,024,212 \t\r\nGRAY:\t000,000,000 / 255,255,255\r\n");
-            Check(lib.Count == 2 && lib["SPECTRE"].Count == 4 && lib["spectre"][0] == Palette.Rgb(198, 0, 152), "paletas.dat en orden B,G,R");
+            Check(lib.Count == 2 && lib["SPECTRE"].Count == 4 && lib["spectre"][0] == Palette.Rgb(152, 0, 198), "paletas.dat en orden R,G,B");
 
             RunRoadPruebas(() =>
             {
@@ -102,12 +105,13 @@ namespace CoreTests
         {
             var spectre = new[] { 152, 0, 198, 105, 0, 217, 33, 0, 214, 0, 24, 212, 0, 107, 230, 0, 181, 231, 0, 239, 222, 0, 247, 148, 0, 255, 66, 0, 255, 0, 76, 253, 1, 173, 255, 0, 255, 247, 0, 255, 214, 0, 255, 189, 8, 255, 156, 0, 247, 132, 0, 255, 82, 0, 255, 57, 0, 255, 0, 0 };
             var colors = new List<int>();
-            for (int i = 0; i < spectre.Length; i += 3) colors.Add(Palette.Rgb(spectre[i + 2], spectre[i + 1], spectre[i])); // B,G,R
+            for (int i = 0; i < spectre.Length; i += 3) colors.Add(Palette.Rgb(spectre[i], spectre[i + 1], spectre[i + 2])); // R,G,B
             Check(colors.Count == 20, "SPECTRE tiene 20 colores");
             var p = Palette.Auto(45.085, 52.663, 10, colors, false);
             Check(p.Count == 10 && Math.Abs(p.Intervals[1].Min - (45.085 + 0.7578)) < 1e-9 && p.Classify(52.663) == 9 && p.Classify(45.085) == 0, "10 intervalos iguales; el máximo cae en el último");
             // colores de las 10 clases dibujadas por el programa de referencia en prueba_puntos (alt_caras.txt, ordenadas por cota)
-            int[] seen = { 9961670, 2162902, 27622, 61406, 65346, 5045505, 16774912, 16760072, 16221184, 16711680 };
+            int[] dxf = { 9961670, 2162902, 27622, 61406, 65346, 5045505, 16774912, 16760072, 16221184, 16711680 };
+            int[] seen = dxf.Select(DxfToColor).ToArray();
             for (int k = 0; k < 10; k++) Check(p.Intervals[k].Color == seen[k], "color del intervalo " + k + ": " + p.Intervals[k].Color + " ≠ " + seen[k]);
             var inv = Palette.Auto(0, 10, 10, colors, true);
             Check(inv.Intervals[0].Color == colors[19] && inv.Intervals[9].Color == colors[0], "invertir colores");
