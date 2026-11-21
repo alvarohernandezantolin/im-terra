@@ -1280,6 +1280,7 @@ namespace IMTerra.UI
         public ExportOptions Export { get; set; } = new ExportOptions();
         public ListingOptions Listing { get; set; } = new ListingOptions();
         public CodeOptions Codes { get; set; } = new CodeOptions();
+        public PointEditOptions PointEdit { get; set; } = new PointEditOptions();
         public SurfaceCreateOptions SurfaceCreate { get; set; } = new SurfaceCreateOptions();
         public SurfaceDrawOptions SurfaceDraw { get; set; } = new SurfaceDrawOptions();
         public ContourOptions Contours { get; set; } = new ContourOptions();

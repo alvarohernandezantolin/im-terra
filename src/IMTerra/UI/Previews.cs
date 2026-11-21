@@ -39,6 +39,17 @@ namespace IMTerra.UI
             if (t == typeof(VolumeCadOptions)) return Wrap((g, r, o) => VolumePreview(g, r, (VolumeCadOptions)o));
             if (t == typeof(ListingOptions)) return Wrap((g, r, o) => ListingPreview(g, r, (ListingOptions)o));
             if (t == typeof(CodeOptions)) return Wrap((g, r, o) => CodesPreview(g, r, (CodeOptions)o));
+            if (t == typeof(ElevationEditOptions)) return Wrap((g, r, o) => ElevationPreview(g, r, (ElevationEditOptions)o));
+            if (t == typeof(CodeEditOptions)) return Wrap((g, r, o) => CodeEditPreview(g, r, (CodeEditOptions)o));
+            if (t == typeof(LayerEditOptions)) return Wrap((g, r, o) => LayerEditPreview(g, r, (LayerEditOptions)o));
+            if (t == typeof(LevelEditOptions)) return Wrap((g, r, o) => LevelEditPreview(g, r, (LevelEditOptions)o));
+            if (t == typeof(RenumberEditOptions)) return Wrap((g, r, o) => RenumberPreview(g, r, (RenumberEditOptions)o));
+            if (t == typeof(FilterEditOptions)) return Wrap((g, r, o) => FilterPreview(g, r, (FilterEditOptions)o));
+            if (t == typeof(RotateEditOptions)) return Wrap((g, r, o) => RotatePreview(g, r, (RotateEditOptions)o));
+            if (t == typeof(TranslateEditOptions)) return Wrap((g, r, o) => TranslatePreview(g, r, (TranslateEditOptions)o));
+            if (t == typeof(InterpolateEditOptions)) return Wrap((g, r, o) => InterpolatePreview(g, r, (InterpolateEditOptions)o));
+            if (t == typeof(GridEditOptions)) return Wrap((g, r, o) => GridPreview(g, r, (GridEditOptions)o));
+            if (t == typeof(SlopeEditOptions)) return Wrap((g, r, o) => SlopePreview(g, r, (SlopeEditOptions)o));
             return null;
         }
 
