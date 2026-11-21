@@ -136,6 +136,21 @@ namespace CoreTests
             Check(bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF, "el fichero empieza con el BOM de UTF-8");
             Check(System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3) == "Nombre;Coord. X;Código\r\n2;257,836;\r\n16;287,658;ALB I\r\n", "contenido del fichero (acentos)");
             Check(bytes.Skip(3).Count(b => b == 0xC3) >= 1, "«ó» en UTF-8 (2 bytes)");
+            // Ruta con acentos y espacios (CSV y listado de texto)
+            string acc = System.IO.Path.Combine(_out, "ruta ñandú áéíó");
+            System.IO.Directory.CreateDirectory(acc);
+            ListingCsv.Write(System.IO.Path.Combine(acc, "listado.csv"), t, FieldSeparator.PuntoYComa, false, true);
+            ListingText.Write(System.IO.Path.Combine(acc, "listado.prn"), t, false);
+            Check(System.IO.File.Exists(System.IO.Path.Combine(acc, "listado.csv")) && System.IO.File.Exists(System.IO.Path.Combine(acc, "listado.prn")), "ficheros en una ruta con acentos y espacios");
+            // Fichero abierto por otro programa: la excepción llega a quien llama (la ventana y los comandos la muestran)
+            string bloqueado = System.IO.Path.Combine(acc, "bloqueado.csv");
+            using (var fs = new System.IO.FileStream(bloqueado, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.None))
+            {
+                bool lanzo = false;
+                try { ListingCsv.Write(bloqueado, t, FieldSeparator.PuntoYComa, false, true); }
+                catch (System.IO.IOException) { lanzo = true; }
+                Check(lanzo, "un CSV abierto en otro programa lanza IOException");
+            }
         }
 
         /// <summary>Spec 009, RF-9: listado de texto idéntico, byte a byte, al «.txt» del motor de listados de el programa de referencia.</summary>
