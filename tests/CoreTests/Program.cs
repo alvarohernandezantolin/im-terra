@@ -95,6 +95,9 @@ namespace CoreTests
             RunRoad("Edición de puntos: mezclar al importar (spec 021)", TestMerge, true);
             RunRoad("Edición de puntos: girar en gradianes (spec 021)", TestRotate, true);
             RunRoad("Edición de puntos: trasladar (spec 021)", TestTranslate, true);
+            RunRoad("Edición de puntos: interpolar (spec 021)", TestInterpolate, true);
+            RunRoad("Edición de puntos: rejilla (spec 021)", TestGrid, true);
+            RunRoad("Edición de puntos: en pendiente (spec 021)", TestSlope, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
