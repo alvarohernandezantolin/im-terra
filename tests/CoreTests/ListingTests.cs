@@ -85,5 +85,55 @@ namespace CoreTests
             var all = ListingSplit.Blocks(Numbered(33), 10).SelectMany(b => b.Rows).Select(r => (string)r[0]).ToList();
             Check(all.Count == 33 && all.Select((s, i) => s == (i + 1).ToString()).All(x => x), "el orden se conserva");
         }
+
+        static ListingTable CsvSample()
+        {
+            var t = new ListingTable("LISTADO DE PUNTOS");
+            t.Columns.Add(new ListingColumn("Nombre"));
+            t.Columns.Add(new ListingColumn("Coord. X", ListingAlign.Right, 3));
+            t.Columns.Add(new ListingColumn("Código"));
+            t.AddRow("2", 257.836, "");
+            t.AddRow("16", 287.658, "ALB I");
+            return t;
+        }
+
+        /// <summary>Spec 009, RF-8: CSV con separador y decimales elegidos, escape de comillas y BOM.</summary>
+        static void TestListingCsv()
+        {
+            var t = CsvSample();
+            Check(ListingCsv.ToText(t, FieldSeparator.PuntoYComa, true, true) == "Nombre;Coord. X;Código\r\n2;257,836;\r\n16;287,658;ALB I\r\n", "punto y coma con coma decimal y cabecera: «" + ListingCsv.ToText(t, FieldSeparator.PuntoYComa, true, true).Replace("\r\n", "\\n") + "»");
+            Check(ListingCsv.ToText(t, FieldSeparator.PuntoYComa, false, false) == "2;257.836;\r\n16;287.658;ALB I\r\n", "sin cabecera y con punto decimal");
+            Check(ListingCsv.ToText(t, FieldSeparator.Tabulador, false, true) == "Nombre\tCoord. X\tCódigo\r\n2\t257.836\t\r\n16\t287.658\tALB I\r\n", "tabulador");
+            Check(ListingCsv.ToText(t, FieldSeparator.Coma, false, false) == "2,257.836,\r\n16,287.658,ALB I\r\n", "coma con punto decimal");
+            // Con espacios como separador, el texto con espacios va entre comillas
+            Check(ListingCsv.ToText(t, FieldSeparator.Espacios, false, false) == "2 257.836 \r\n16 287.658 \"ALB I\"\r\n", "espacios: «" + ListingCsv.ToText(t, FieldSeparator.Espacios, false, false).Replace("\r\n", "\\n") + "»");
+            // Conflicto: coma decimal con separador coma → punto y coma, y se avisa
+            bool changed;
+            Check(ListingCsv.Resolve(FieldSeparator.Coma, true, out changed) == FieldSeparator.PuntoYComa && changed, "coma decimal con separador coma pasa a punto y coma");
+            Check(ListingCsv.Resolve(FieldSeparator.Coma, false, out changed) == FieldSeparator.Coma && !changed, "sin conflicto no cambia");
+            Check(ListingCsv.Resolve(FieldSeparator.Tabulador, true, out changed) == FieldSeparator.Tabulador && !changed, "el tabulador no tiene conflicto");
+            Check(ListingCsv.ToText(t, FieldSeparator.Coma, true, false) == "2;257,836;\r\n16;287,658;ALB I\r\n", "ToText aplica la resolución del conflicto");
+            // Escape: separador, comillas y saltos de línea dentro del texto
+            var q = new ListingTable("T");
+            q.Columns.Add(new ListingColumn("A"));
+            q.Columns.Add(new ListingColumn("B"));
+            q.AddRow("PTE;LTE", "dice \"hola\"");
+            q.AddRow("dos\nlíneas", "normal");
+            q.AddRow("PTE,LTE", "");
+            string s = ListingCsv.ToText(q, FieldSeparator.PuntoYComa, false, false);
+            Check(s == "\"PTE;LTE\";\"dice \"\"hola\"\"\"\r\n\"dos\nlíneas\";normal\r\nPTE,LTE;\r\n", "escape de separador, comillas y salto de línea: «" + s.Replace("\r\n", "\\r\\n").Replace("\n", "\\n") + "»");
+            Check(ListingCsv.ToText(q, FieldSeparator.Coma, false, false).Contains("\"PTE,LTE\""), "con separador coma, «PTE,LTE» va entre comillas");
+            // Cabecera con separador: también se escapa
+            var h = new ListingTable("T");
+            h.Columns.Add(new ListingColumn("X;Y"));
+            Check(ListingCsv.ToText(h, FieldSeparator.PuntoYComa, false, true) == "\"X;Y\"\r\n", "cabecera escapada");
+            // Fichero: UTF-8 con BOM
+            string f = System.IO.Path.Combine(_out, "listado_prueba.csv");
+            ListingCsv.Write(f, t, FieldSeparator.PuntoYComa, true, true);
+            var bytes = System.IO.File.ReadAllBytes(f);
+            Check(bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF, "el fichero empieza con el BOM de UTF-8");
+            Check(System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3) == "Nombre;Coord. X;Código\r\n2;257,836;\r\n16;287,658;ALB I\r\n", "contenido del fichero (acentos)");
+            Check(bytes.Skip(3).Count(b => b == 0xC3) >= 1, "«ó» en UTF-8 (2 bytes)");
+        }
     }
 }
