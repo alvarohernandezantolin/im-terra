@@ -69,6 +69,7 @@ namespace CoreTests
             Run("Códigos: lector de la BDC, filas y codificaciones (spec 010)", TestBdcFormat);
             RunRoad("Códigos: las seis BDC de el programa de referencia (spec 010)", TestBdcFiles, true);
             Run("Códigos: dónde se busca la BDC y BDC de ejemplo propia (spec 010)", TestBdcLocator);
+            Run("Códigos: dónde se buscan los .dwg de los bloques (spec 010)", TestBlockLocator);
             Run("Códigos: coincidencia de códigos, sufijos y prefijos (spec 010)", TestCodeMatcher);
             RunRoad("Códigos: selección y orden de puntos (spec 010)", TestPointSelector, true);
             RunRoad("Códigos: líneas con sufijos I y F frente a el programa de referencia (spec 010)", TestLineBuilderSuffix, true);
