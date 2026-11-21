@@ -10,7 +10,9 @@
 #      una vez por arranque y el bloque hace NETLOAD de la DLL. Medido en BricsCAD V25: no cargan solos un .NET ni la clave
 #      "Applications", ni un paquete ApplicationPlugins, ni la lista de inicio de APPLOAD.
 #   3. Escribe el registro de lo hecho: %APPDATA%\IMTerra\instalacion-bricscad.json (lo usa desinstalar-bricscad.ps1).
-# No toca el registro de Windows, ni Program Files, ni los .cui, ni ninguna otra cosa de BricsCAD.
+# No toca el registro de Windows, ni Program Files, ni los .cui, ni ninguna otra cosa de BricsCAD. (El menu "IM-Terra" de la barra
+# NO lo crea este script: lo crea IM-Terra al cargarse, en %LOCALAPPDATA%\IMTerra\menu, y BricsCAD lo anota en su interfaz activa;
+# lo retira desinstalar-bricscad.ps1. Spec 033.)
 # Con BricsCAD abierto tambien funciona: la DLL nueva se carga al REINICIARLO (un ensamblado .NET cargado no se puede sustituir).
 
 param(
