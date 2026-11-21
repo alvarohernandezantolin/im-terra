@@ -35,7 +35,7 @@ AutoCAD 2025 y posteriores usan .NET 8 y necesitarían un proyecto aparte.
 
 | Panel | Comando | Función | Equivalente tcpMDT |
 |---|---|---|---|
-| Puntos | `ITPUNIMP` | Importar puntos de texto/CSV: asignación de cada columna (Nombre, X, Y, Z, Código, Ignorar), separador, coma decimal, líneas de cabecera, vista previa, capa, atributos visibles, 2D/3D, añadir o reemplazar | Puntos > Importar |
+| Puntos | `ITPUNIMP` | Importar puntos de texto/CSV: asignación de cada columna (Nombre, X, Y, Z, Código, Ignorar), separador, coma decimal, líneas de cabecera, vista previa, capa, atributos visibles, 2D/3D, añadir, reemplazar o **mezclar** (solo entran los puntos con nombre y coordenadas nuevos; informa los descartados) | Puntos > Importar |
 | | `ITPUNEXP` | Exportar puntos, vértices de polilíneas, bloques, textos... eligiendo campos, orden, separador, decimales y cabecera | Puntos > Exportar |
 | | `ITPUNINS` | Insertar puntos en pantalla (cota de la superficie actual o tecleada) | Puntos > Insertar |
 | | `ITPUNCONV` | Convertir entidades en puntos (bloques, puntos, polilíneas, líneas, caras 3D, círculos, textos con cota) | Convertir > Entidades / Vértices de polilínea |
@@ -43,6 +43,19 @@ AutoCAD 2025 y posteriores usan .NET 8 y necesitarían un proyecto aparte.
 | | `ITPUNINFO` | Rango de coordenadas, cotas extremas, códigos, nombres repetidos | Puntos > Información |
 | | `ITPUNLIST` | Listado de puntos (nombre, X, Y, Z, código), ordenado por nombre, en una ventana, en una tabla del dibujo (nativa, con respaldo de textos y líneas), en CSV para Excel o en un listado de texto de ancho fijo idéntico al de tcpMDT | Puntos > Listar, Rotular Puntos |
 | | `ITPUNCOD` | Dibujo a partir de códigos de punto con la BDC de tcpMDT (fichero `.BDC`): polilíneas por código (` I` inicio, ` F` fin, ` C` cierre; sin sufijos, una por código; prefijos `1CAMINO`), arcos (`CI`, `CC`, `CF`, `CP`) y bloques (escala = factor de la BDC × escala/1000), con «Borrar capas» y un informe de los códigos sin definición. También como casilla «Dibujar por códigos» de `ITPUNIMP` | Puntos > Dibujar a partir de Códigos |
+| | `ITPUNCOTA` | Cambiar la cota de los puntos seleccionados: absoluta, relativa (se suma un valor) o la de la superficie actual (un punto fuera de ella no cambia) | Edición de puntos > Cota |
+| | `ITPUNCODIGO` | Añadir un código al primero o último lugar del de cada punto (con separador, `ALB` → `ALB,PT`), quitar una de sus partes o sustituir el código completo | Edición de puntos > Código |
+| | `ITPUNCAPA` | Cambiar de capa los puntos: a la capa de su código (el primer componente antes de coma o espacio; se crean las capas) o a una elegida | Edición de puntos > Capa |
+| | `ITPUNNIVEL` | Cambiar el nivel de los puntos (0 por defecto, 1 relleno, 2 rotura, 3 información, 4 replanteo; se guarda en la XData del punto) | Edición de puntos > Nivel |
+| | `ITPUNGRUPO` | Grupos de puntos (se guardan en el dibujo, en el diccionario `ITCP_GRUPOS`): crear, editar con números y rangos (`5-35, 40`), borrar y listar | Edición de puntos > Grupos |
+| | `ITPUNRENUM` | Renumerar un rango: respetando los saltos (nuevo = inicial nuevo + viejo − inicial) o correlativo con incremento; no aplica nada si repitiera nombres; actualiza los grupos | Edición de puntos > Renumerar |
+| | `ITPUNFILTRO` | Eliminar o cambiar de capa los puntos más cercanos que una distancia mínima (planta o 3D); de cada grupo de cercanos se conserva el de menor número | Edición de puntos > Filtrar |
+| | `ITPUNGIRAR` | Girar puntos en **gradianes y sentido horario** alrededor de unas coordenadas o de un punto (absoluto, o relativo con ángulo de referencia) | Edición de puntos > Girar |
+| | `ITPUNTRASL` | Trasladar puntos con un desplazamiento (relativo) o de un origen a un destino (absoluto); por defecto solo en planta | Edición de puntos > Trasladar |
+| | `ITPUNINTERP` | Interpolar puntos entre dos puntos: por número (el método observado en tcpMDT), distancia, incrementos, cota o coordenadas designadas | Edición de puntos > Interpolar |
+| | `ITPUNREJILLA` | Crear puntos en una rejilla rectangular o triangular entre dos esquinas (el borde lejano no entra; numeración por filas o en zigzag; cota constante o de la superficie) | Edición de puntos > Rejilla |
+| | `ITPUNPEND` | Crear puntos en pendiente a partir de un punto: la primera coordenada marca la dirección en que sube la pendiente en % | Edición de puntos > En pendiente |
+| | `ITPUNCOMP` | Comparar las cotas de los puntos con la superficie actual: tabla Núm., X, Y, Z, Cota Sup. y Z − CS, con resumen y CSV | Edición de puntos > Comparar cotas |
 | Superficies | `ITSUPACT` | Superficie actual desde `.SUP` (tcpMDT), LandXML, `.MDE` (malla tcpMDT), GeoTIFF o ASC; se recuerda en el dibujo. Opcionalmente la dibuja (triángulos, líneas, contorno o malla poligonal con paso de celdas). `ITMALLA` queda como alias | Superficies > Superficie actual, Mallas > Importar / Dibujar |
 | | `ITSUPCREAR` | Triangular (Delaunay) puntos, curvas de nivel elevadas, polilíneas 3D, caras y textos de cota, con **líneas de rotura** (cada tramo es una arista; los cruces reciben un vértice y se avisan), **contorno**, **islas**, ventana y filtros de longitud. Guarda `.SUP` de tcpMDT 25 o LandXML | Superficies > Crear |
 | | `ITSUPGUARDAR` | Guardar la superficie actual como `.SUP` de tcpMDT 25 (se abre con tcpMDT) | Superficies > Guardar .SUP |
