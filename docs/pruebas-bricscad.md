@@ -130,3 +130,18 @@ Comandos `ITPUNLIST` (puntos), `ITPERLIST` (perfil longitudinal de un `.LON` de 
 - **Tabla en el dibujo:** entidad de tabla nativa (`ACAD_TABLE`: título combinado, cabecera y datos) repartida en tablas de «Líneas por tabla» filas (100 por defecto); la API de tablas es la misma en AutoCAD y BricsCAD (no hace falta código por plataforma). Si el CAD no puede crearla, se dibuja el mismo contenido con textos y líneas y se avisa una vez; para forzarlo en una prueba, variable de entorno `ITCP_SIN_TABLA=1` antes de abrir BricsCAD.
 - **Resultados medidos (BricsCAD V25.2):** las tablas nativas de los 101 puntos tienen **las mismas 505 celdas que la tabla de «Rotular Puntos» de el programa de referencia** (0 diferencias) y el respaldo dibuja exactamente esos textos (505 textos y 119 líneas en 2 bloques); el listado de texto y el CSV de `Eje1.LON` coinciden con el programa de referencia en las 36 filas; un `.LON` de **10.000 puntos** abre la ventana al instante (rejilla virtual) y se reparte en **100 tablas nativas (10.305 filas) en unos 10 s**; `ITPERLON` con «Listado» abre el listado del perfil recién calculado. No medido: respaldo con 10.000 filas, AutoCAD y V26, ni Excel (no está instalado; LibreOffice abre bien el CSV con y sin BOM).
 - Límites: el listado de un perfil sale de un `.LON` o del perfil recién calculado (IM-Terra no guarda los perfiles en el dibujo); no hay `.xlsx` (el programa de referencia escribe `.xls`; queda para otra spec); los listados de transversales no se han comparado con el programa de referencia.
+
+## API del dibujo por códigos medida en BricsCAD V25.2 (spec 010, T0.3)
+Antes de escribir el servicio de dibujo por códigos se midió, con una DLL de sonda (fuera del repositorio) que usa los mismos nombres de API que el código compartido, qué funciona igual que en AutoCAD:
+
+| Operación (nombre de AutoCAD) | Resultado en BricsCAD V25.2 |
+|---|---|
+| `Database.Insert(nombre, Database origen, false)` tras `ReadDwgFile(...)` para meter un `.dwg` (p. ej. `Arbol.dwg` de el programa de referencia) como definición de bloque | **OK:** la definición queda en la tabla de bloques con sus 20 entidades |
+| `BlockReference` con `ScaleFactors = new Scale3d(5)`, giro 0, capa y punto de inserción | **OK:** escala y giro leídos de vuelta 5 y 0 |
+| `Polyline` con `Elevation`, `AddVertexAt(i, punto, bulge, 0, 0)`, `Closed` y `Linetype` | **OK:** elevación 50,25, cerrada y `bulge` 0,4142 leídos de vuelta |
+| `Polyline3d(Poly3dType.SimplePoly, Point3dCollection, false)` añadida al espacio modelo | **OK:** 3 vértices (la polilínea 3D no admite `bulge`) |
+| Crear la capa con color de índice (`LayerTableRecord` + `Color.FromColorIndex`) | **OK** |
+| Borrar por capa las `Polyline`, `Polyline2d`, `Polyline3d` y `BlockReference` (`UpgradeOpen` + `Erase`) | **OK:** 3 de 3 |
+| `Database.LoadLineTypeFile("DASHED", fichero)` | **Depende del fichero:** `acad.lin` y `acadiso.lin` dan `eCantOpenFile` (BricsCAD usa `default.lin` e `iso.lin`); **`default.lin` carga el tipo**; `iso.lin` da `eDuplicateRecordName` (ya cargado por `default.lin`: el tipo existe) |
+
+**Consecuencia para el diseño (plan D-12):** no hace falta `Platform/` para estas operaciones. Para los tipos de línea el servicio probará, en orden, `acad.lin`, `acadiso.lin`, `default.lin` e `iso.lin` capturando `eCantOpenFile`, y comprobará con `LinetypeTable.Has` si el tipo existe después (incluido el caso «duplicado»); si no existe avisará «Tipo de línea '%s' no cargado» y usará `Continuous`. La sonda no se ha ejecutado en AutoCAD: lo comprobará Álvaro.
