@@ -61,7 +61,9 @@ namespace IMTerra.UI
                 if (loaded) Unload(path);     // el contenido cambió: se descarga el antiguo antes de escribir el nuevo
                 File.WriteAllText(path, text, new UTF8Encoding(false));
             }
-
+            // Medido en la 033 (T4.1): si alguien borra el .cui mientras BricsCAD lo tiene anotado en su interfaz, al cargarlo otra vez
+            // BricsCAD añade una segunda línea PartialMenuFile igual (el menú sale una sola vez; UnloadPartialMenu antes de cargar no la
+            // evita). Es inocuo y el desinstalador deja la interfaz limpia (ver deploy\bricscad).
             Application.LoadPartialMenu(path);
             if (!Application.IsMenuGroupLoaded(MenuCui.Group)) throw new InvalidOperationException("BricsCAD no cargó el grupo de menú " + MenuCui.Group);
         }
