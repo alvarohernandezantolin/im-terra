@@ -85,42 +85,42 @@ namespace CoreTests
             // Oráculo p12: (0,0)-(30,20) a 10 × 10 → 6 puntos, nombres 969-974 por filas, código RJ, Z 100, nivel 0
             var p12 = ReadPointDump(P021("p12_rejilla_10x10.txt"));
             var baseline = p12.Where(p => long.Parse(p.Name) < 969).ToList();
-            var r = Generate.Grid(baseline, new GridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 20, StepX = 10, StepY = 10, Code = "RJ", ConstantZ = 100 });
+            var r = Generate.Grid(baseline, new PointGridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 20, StepX = 10, StepY = 10, Code = "RJ", ConstantZ = 100 });
             CheckNewAgainstDump(r.Added, P021("p12_rejilla_10x10.txt"), 969, "rejilla 10 × 10 (p12)");
             Check(r.Info[0] == "6 puntos creados en la rejilla." && r.Warnings.Count == 0, "informe");
 
-            Func<GridOptions, string> run = o => string.Join(" ", Generate.Grid(new EditPoint[0], o).Added.Select(p => p.Name + "(" + p.X + "," + p.Y + ")"));
-            var g = new GridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 20, StepX = 10, StepY = 10 };
+            Func<PointGridOptions, string> run = o => string.Join(" ", Generate.Grid(new EditPoint[0], o).Added.Select(p => p.Name + "(" + p.X + "," + p.Y + ")"));
+            var g = new PointGridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 20, StepX = 10, StepY = 10 };
             Check(run(g) == "1(0,0) 2(10,0) 3(20,0) 4(0,10) 5(10,10) 6(20,10)", "por filas: " + run(g));
             g.Zigzag = true;
             Check(run(g) == "1(0,0) 2(10,0) 3(20,0) 4(20,10) 5(10,10) 6(0,10)", "zigzag: " + run(g));
             g.Zigzag = false; g.X1 = 30; g.Y1 = 20; g.X2 = 0; g.Y2 = 0;
             Check(run(g) == "1(0,0) 2(10,0) 3(20,0) 4(0,10) 5(10,10) 6(20,10)", "esquinas en orden inverso: la rejilla va de la mínima a la máxima");
-            g = new GridOptions { X1 = 0, Y1 = 0, X2 = 25, Y2 = 15, StepX = 10, StepY = 10 };
+            g = new PointGridOptions { X1 = 0, Y1 = 0, X2 = 25, Y2 = 15, StepX = 10, StepY = 10 };
             Check(run(g) == "1(0,0) 2(10,0) 3(20,0) 4(0,10) 5(10,10) 6(20,10)", "un lado que no es múltiplo del intervalo");
-            Check(run(new GridOptions { X1 = 0, Y1 = 0, X2 = 5, Y2 = 5, StepX = 10, StepY = 10 }) == "1(0,0)", "intervalo mayor que el lado: solo la esquina");
-            Check(run(new GridOptions { X1 = 0, Y1 = 0, X2 = 0.3, Y2 = 0.2, StepX = 0.1, StepY = 0.1 }) == "1(0,0) 2(0.1,0) 3(0.2,0) 4(0,0.1) 5(0.1,0.1) 6(0.2,0.1)", "intervalos decimales sin errores de redondeo");
-            var tri = new GridOptions { Kind = GridKind.Triangular, X1 = 0, Y1 = 0, X2 = 30, Y2 = 30, StepX = 10, StepY = 10 };
+            Check(run(new PointGridOptions { X1 = 0, Y1 = 0, X2 = 5, Y2 = 5, StepX = 10, StepY = 10 }) == "1(0,0)", "intervalo mayor que el lado: solo la esquina");
+            Check(run(new PointGridOptions { X1 = 0, Y1 = 0, X2 = 0.3, Y2 = 0.2, StepX = 0.1, StepY = 0.1 }) == "1(0,0) 2(0.1,0) 3(0.2,0) 4(0,0.1) 5(0.1,0.1) 6(0.2,0.1)", "intervalos decimales sin errores de redondeo");
+            var tri = new PointGridOptions { Kind = GridKind.Triangular, X1 = 0, Y1 = 0, X2 = 30, Y2 = 30, StepX = 10, StepY = 10 };
             Check(run(tri) == "1(0,0) 2(10,0) 3(20,0) 4(5,10) 5(15,10) 6(25,10) 7(0,20) 8(10,20) 9(20,20)", "triangular: las filas impares desplazadas medio intervalo: " + run(tri));
 
             // Cota constante frente a la de la superficie (fuera de ella no se crean)
             SurfaceZ plane = delegate (double x, double y, out double z) { z = 100 + 0.1 * x; return x <= 15; };
-            var s = Generate.Grid(new EditPoint[0], new GridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 10, StepX = 10, StepY = 10, Surface = plane, ConstantZ = 5 });
+            var s = Generate.Grid(new EditPoint[0], new PointGridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 10, StepX = 10, StepY = 10, Surface = plane, ConstantZ = 5 });
             Check(s.Added.Count == 2 && Math.Abs(s.Added[1].Z - 101) < 1e-9 && s.Warnings.Count == 1, "cota de la superficie: 2 puntos y 1 fuera");
             // Nombre inicial, código, nivel, capa
-            var o = Generate.Grid(new[] { EP("2", 100, 100, 0) }, new GridOptions { X1 = 0, Y1 = 0, X2 = 20, Y2 = 10, StepX = 10, StepY = 10, FirstName = "1", Code = "RJ", Level = 4, Layer = "REJ" });
+            var o = Generate.Grid(new[] { EP("2", 100, 100, 0) }, new PointGridOptions { X1 = 0, Y1 = 0, X2 = 20, Y2 = 10, StepX = 10, StepY = 10, FirstName = "1", Code = "RJ", Level = 4, Layer = "REJ" });
             Check(string.Join(",", o.Added.Select(p => p.Name)) == "1,3" && o.Added.All(p => p.Code == "RJ" && p.Level == 4 && p.Layer == "REJ"), "el nombre ocupado se salta; código, nivel y capa");
             // Puntos que ya existen
-            var ex = Generate.Grid(new[] { EP("9", 10, 0, 0) }, new GridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 10, StepX = 10, StepY = 10 });
+            var ex = Generate.Grid(new[] { EP("9", 10, 0, 0) }, new PointGridOptions { X1 = 0, Y1 = 0, X2 = 30, Y2 = 10, StepX = 10, StepY = 10 });
             Check(ex.Added.Count == 2 && ex.Warnings.Count == 1 && ex.Warnings[0].Contains("1 puntos"), "no se duplican las coordenadas existentes");
             // No válidos
-            Check(Generate.Grid(new EditPoint[0], new GridOptions { X1 = 0, Y1 = 0, X2 = 10, Y2 = 10, StepX = 0 }).IsEmpty, "intervalo 0");
-            Check(Generate.Grid(new EditPoint[0], new GridOptions { X1 = 0, Y1 = 0, X2 = 10, Y2 = 10, StepX = -1, StepY = 1 }).Warnings.Count == 1, "intervalo negativo");
-            Check(Generate.Grid(new EditPoint[0], new GridOptions { X1 = 5, Y1 = 5, X2 = 5, Y2 = 9 }).Warnings.Count == 1, "esquinas alineadas");
-            Check(Generate.Grid(new EditPoint[0], new GridOptions { X1 = 0, Y1 = 0, X2 = 1e6, Y2 = 1e6, StepX = 1, StepY = 1 }).IsEmpty, "rejilla gigante avisa");
+            Check(Generate.Grid(new EditPoint[0], new PointGridOptions { X1 = 0, Y1 = 0, X2 = 10, Y2 = 10, StepX = 0 }).IsEmpty, "intervalo 0");
+            Check(Generate.Grid(new EditPoint[0], new PointGridOptions { X1 = 0, Y1 = 0, X2 = 10, Y2 = 10, StepX = -1, StepY = 1 }).Warnings.Count == 1, "intervalo negativo");
+            Check(Generate.Grid(new EditPoint[0], new PointGridOptions { X1 = 5, Y1 = 5, X2 = 5, Y2 = 9 }).Warnings.Count == 1, "esquinas alineadas");
+            Check(Generate.Grid(new EditPoint[0], new PointGridOptions { X1 = 0, Y1 = 0, X2 = 1e6, Y2 = 1e6, StepX = 1, StepY = 1 }).IsEmpty, "rejilla gigante avisa");
             // Rendimiento: 100 × 100 = 10.000 puntos
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var big = Generate.Grid(new EditPoint[0], new GridOptions { X1 = 0, Y1 = 0, X2 = 1000, Y2 = 1000, StepX = 10, StepY = 10 });
+            var big = Generate.Grid(new EditPoint[0], new PointGridOptions { X1 = 0, Y1 = 0, X2 = 1000, Y2 = 1000, StepX = 10, StepY = 10 });
             sw.Stop();
             Check(big.Added.Count == 10000 && sw.ElapsedMilliseconds < 1000, "10.000 puntos en " + sw.ElapsedMilliseconds + " ms");
         }
