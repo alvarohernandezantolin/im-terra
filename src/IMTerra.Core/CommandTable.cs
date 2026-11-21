@@ -32,7 +32,8 @@ namespace IMTerra.Core
                 B("Convertir", "ITPUNCONV", 0xEA02, "Convertir entidades en puntos"),
                 B("Visibilidad", "ITPUNVIS", 0xEAC3, "Atributos visibles y altura"),
                 B("Información", "ITPUNINFO", 0xEB1C, "Información de puntos"),
-                B("Listar", "ITPUNLIST", 0xEA85, "Listado de puntos en ventana, tabla del dibujo, CSV o texto")),
+                B("Listar", "ITPUNLIST", 0xEA85, "Listado de puntos en ventana, tabla del dibujo, CSV o texto"),
+                B("Códigos", "ITPUNCOD", 0xEA01, "Dibujar líneas, cierres, arcos y bloques a partir de los códigos de los puntos (BDC de el programa de referencia)")),
 
             P("Superficies", 3,
                 B("Superficie actual", "ITSUPACT", 0xEB41, "Cargar .SUP, LandXML o malla (MDE, GeoTIFF, ASC) como superficie actual y, si se quiere, dibujarla"),
