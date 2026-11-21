@@ -86,6 +86,9 @@ namespace CoreTests
             Run("Edición de puntos: orden natural de los nombres (spec 021)", TestPointNames);
             RunRoad("Edición de puntos: selección por números y rangos (spec 021)", TestSelectionNumbers, true);
             Run("Edición de puntos: selección por código, nivel, capa, cotas, ventana y grupo (spec 021)", TestSelectionFilters);
+            RunRoad("Edición de puntos: cambiar cotas (spec 021)", TestElevation, true);
+            RunRoad("Edición de puntos: añadir, quitar y sustituir códigos (spec 021)", TestCodeOps, true);
+            RunRoad("Edición de puntos: capa por código (spec 021)", TestLayerByCode, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
