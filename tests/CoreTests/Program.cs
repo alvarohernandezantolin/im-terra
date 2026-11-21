@@ -59,6 +59,7 @@ namespace CoreTests
             Run("Fichero de mundo: extensiones y comprobaciones", TestWorldChecks);
             Run("Tabla única de comandos de la cinta y el menú (spec 033)", TestCommandTable);
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
+            Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
