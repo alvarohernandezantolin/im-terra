@@ -77,6 +77,7 @@ namespace CoreTests
             Run("Códigos: curvatura de los tramos de un arco (spec 010)", TestArcBulges);
             RunRoad("Códigos: arcos CI, CC, CF y CP frente a tcpMDT (spec 010)", TestArcsOracle, true);
             Run("Códigos: reglas de los arcos (spec 010)", TestArcRules);
+            RunRoad("Códigos: plan de dibujo, símbolos e informe (spec 010)", TestCodePlan, true);
             RunRoad("Códigos: líneas sin sufijos y prefijos numéricos frente a tcpMDT (spec 010)", TestLineBuilderNoSuffix, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);

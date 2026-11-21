@@ -9,6 +9,8 @@ namespace IMTerra.Core
         public bool UseSuffixes = true;
         /// <summary>Con sufijos, convierte las ternas <c>CI</c>, <c>CC</c>, <c>CF</c> en arcos (curvatura de los tramos).</summary>
         public bool BuildArcs = true;
+        /// <summary>Código de una fila de la BDC: solo se construyen las líneas de esa fila (vacío = todas).</summary>
+        public string OnlyCode;
     }
 
     /// <summary>
@@ -20,11 +22,17 @@ namespace IMTerra.Core
     public static class LineBuilder
     {
         public static List<CodeLine> Build(IList<PointRecord> orderedPoints, CodeResolver resolver, LineBuildOptions options)
+            => Build(orderedPoints, resolver, options, out int _);
+
+        /// <param name="discarded">Líneas de un solo vértice que se descartaron.</param>
+        public static List<CodeLine> Build(IList<PointRecord> orderedPoints, CodeResolver resolver, LineBuildOptions options, out int discarded)
         {
+            discarded = 0;
             var result = new List<CodeLine>();
             if (orderedPoints == null || resolver == null) return result;
             var o = options ?? new LineBuildOptions();
             bool suffixes = o.UseSuffixes, build = o.BuildArcs;
+            string only = string.IsNullOrWhiteSpace(o.OnlyCode) ? null : o.OnlyCode.Trim();
             var open = new Dictionary<string, CodeLine>(StringComparer.Ordinal);
 
             for (int i = 0; i < orderedPoints.Count; i++)
@@ -34,6 +42,7 @@ namespace IMTerra.Core
                 foreach (var part in resolver.Resolve(p.Code))
                 {
                     if (part.Entry == null || part.Entry.Kind != CodeKind.Line) continue;
+                    if (only != null && !string.Equals(part.Entry.Code, only, StringComparison.OrdinalIgnoreCase)) continue;
                     string key = part.Key;
                     open.TryGetValue(key, out CodeLine cur);
                     if (!suffixes)
@@ -74,7 +83,7 @@ namespace IMTerra.Core
                 }
             }
 
-            result.RemoveAll(l => l.Vertices.Count < 2);
+            discarded = result.RemoveAll(l => l.Vertices.Count < 2);
             foreach (var l in result)
             {
                 if (l.Closed && l.Vertices.Count < 3) l.Closed = false;
