@@ -226,6 +226,7 @@ namespace CoreTests
             Run("Mapas: rasterizar un TIN (spec 023, RF-8)", TestTinRaster);
             RunRoad("Mapas: ráster y visibilidad de un TIN frente a el programa de referencia (spec 023, RF-8)", TestTinRasterOracle, true);
             Run("Mapas: línea de visibilidad (spec 023, RF-9)", TestSightLine);
+            Run("Mapas: sombreado con azimut y altitud (spec 023, RF-10)", TestHillshade);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
