@@ -14,7 +14,7 @@ namespace CoreTests
         {
             var p = CommandTable.Panels;
             string[] titles = { "Puntos", "Superficies", "Curvado", "Perfiles", "Volúmenes", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 6, 9, 4, 2, 1, 3, 2, 6, 3, 2 };
+            int[] counts = { 7, 9, 4, 3, 1, 3, 2, 6, 3, 2 };
             int[] large = { 3, 3, 4, 2, 1, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 38, "total de botones: " + all.Count + " (esperados 38)");
+            Check(all.Count == 40, "total de botones: " + all.Count + " (esperados 40)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {

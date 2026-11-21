@@ -31,7 +31,8 @@ namespace IMTerra.Core
                 B("Insertar", "ITPUNINS", 0xEA1B, "Insertar puntos en pantalla"),
                 B("Convertir", "ITPUNCONV", 0xEA02, "Convertir entidades en puntos"),
                 B("Visibilidad", "ITPUNVIS", 0xEAC3, "Atributos visibles y altura"),
-                B("Información", "ITPUNINFO", 0xEB1C, "Información de puntos")),
+                B("Información", "ITPUNINFO", 0xEB1C, "Información de puntos"),
+                B("Listar", "ITPUNLIST", 0xEA85, "Listado de puntos en ventana, tabla del dibujo, CSV o texto")),
 
             P("Superficies", 3,
                 B("Superficie actual", "ITSUPACT", 0xEB41, "Cargar .SUP, LandXML o malla (MDE, GeoTIFF, ASC) como superficie actual y, si se quiere, dibujarla"),
@@ -52,7 +53,8 @@ namespace IMTerra.Core
 
             P("Perfiles", 2,
                 B("Longitudinal", "ITPERLON", 0xEB51, "Perfil longitudinal"),
-                B("Transversales", "ITPERTRANS", 0xEB52, "Perfiles transversales")),
+                B("Transversales", "ITPERTRANS", 0xEB52, "Perfiles transversales"),
+                B("Listar", "ITPERLIST", 0xEA86, "Listado de un perfil longitudinal .LON en ventana, tabla del dibujo, CSV o texto")),
 
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como tcpMDT) o triangulación exacta, con mapa, zonas e informe")),
