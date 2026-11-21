@@ -27,7 +27,7 @@ namespace IMTerra.UI
     public enum EntidadCurva { [Description("Polilínea")] Polilinea, [Description("Polilínea 3D")] Polilinea3D }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
-    public enum OperacionImportar { [Description("Añadir")] Anadir, [Description("Reemplazar puntos de la capa")] ReemplazarCapa }
+    public enum OperacionImportar { [Description("Añadir")] Anadir, [Description("Reemplazar puntos de la capa")] ReemplazarCapa, [Description("Mezclar (solo los puntos nuevos)")] Mezclar }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum BordesVial { Ambos, Izquierdo, Derecho, [Description("Más cercano")] MasCercano }
