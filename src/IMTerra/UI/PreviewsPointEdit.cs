@@ -23,9 +23,9 @@ namespace IMTerra.UI
         {
             Prepare(g, r);
             int cols = headers.Length;
-            float x0 = r.Left + 12, y0 = r.Top + 10, rowH = 20f, colW = (r.Width - 24 - 28) / (2f * cols);
-            using (var f = new Font("Consolas", 8.5f))
-            using (var fb = new Font("Consolas", 8.5f, FontStyle.Bold))
+            float x0 = r.Left + 12, y0 = r.Top + 10, rowH = 20f, colW = (r.Width - 24 - 16) / (2f * cols);
+            using (var f = new Font("Consolas", 7.5f))
+            using (var fb = new Font("Consolas", 7.5f, FontStyle.Bold))
             using (var head = new SolidBrush(Color.FromArgb(150, 165, 180)))
             using (var same = new SolidBrush(Color.FromArgb(205, 212, 220)))
             using (var changed = new SolidBrush(Color.FromArgb(255, 205, 80)))
@@ -34,10 +34,10 @@ namespace IMTerra.UI
                 for (int c = 0; c < cols; c++)
                 {
                     g.DrawString(headers[c], fb, head, x0 + c * colW, y0);
-                    g.DrawString(headers[c], fb, head, x0 + (cols + c) * colW + 28, y0);
+                    g.DrawString(headers[c], fb, head, x0 + (cols + c) * colW + 16, y0);
                 }
                 g.DrawLine(line, x0, y0 + rowH - 3, r.Right - 12, y0 + rowH - 3);
-                g.DrawString("→", fb, head, x0 + cols * colW + 4, y0 + rowH + 2);
+                g.DrawString("→", fb, head, x0 + cols * colW + 2, y0 + rowH + 2);
                 for (int i = 0; i < before.Count; i++)
                 {
                     float y = y0 + rowH * (i + 1);
@@ -45,7 +45,7 @@ namespace IMTerra.UI
                     {
                         g.DrawString(before[i][c], f, same, x0 + c * colW, y);
                         bool ch = before[i][c] != after[i][c];
-                        g.DrawString(after[i][c], ch ? fb : f, ch ? changed : same, x0 + (cols + c) * colW + 28, y);
+                        g.DrawString(after[i][c], ch ? fb : f, ch ? changed : same, x0 + (cols + c) * colW + 16, y);
                     }
                 }
             }
@@ -67,6 +67,12 @@ namespace IMTerra.UI
 
         static readonly string[] BAHead = { "Núm", "Cota", "Código", "Capa", "Nv" };
 
+        /// <summary>Solo las columnas pedidas (la vista previa es estrecha): 0 Núm, 1 Cota, 2 Código, 3 Capa, 4 Nivel.</summary>
+        static void BeforeAfterCols(Graphics g, Rectangle r, int[] cols, List<EditPoint> before, List<EditPoint> after, string note)
+        {
+            BeforeAfter(g, r, cols.Select(c => BAHead[c]).ToArray(), Rows(before).Select(x => cols.Select(c => x[c]).ToArray()).ToList(), Rows(after).Select(x => cols.Select(c => x[c]).ToArray()).ToList(), note);
+        }
+
         // ------------------------------------------------------------- Cota, código, capa, nivel y renumerar
 
         static void ElevationPreview(Graphics g, Rectangle r, ElevationEditOptions o)
@@ -75,7 +81,7 @@ namespace IMTerra.UI
             SurfaceZ plane = delegate (double x, double y, out double z) { z = 102 + 0.05 * x; return x <= 35; };
             var mode = o.Mode == ModoCotaPunto.Absoluta ? ElevationMode.Absolute : ElevationMode.Relative;
             var res = o.FromSurface ? ElevationOps.ToSurface(pts, mode, o.Value, plane) : ElevationOps.SetZ(pts, mode, o.Value);
-            BeforeAfter(g, r, BAHead, Rows(pts), Rows(Apply(pts, res)),
+            BeforeAfterCols(g, r, new[] { 0, 1 }, pts, Apply(pts, res),
                 o.FromSurface ? "Cota de la superficie (aquí un plano de ejemplo): el punto 5 cae fuera de ella y no cambia." : (o.Mode == ModoCotaPunto.Relativa ? "Relativa: se suma " + F2(o.Value) + " a cada cota." : "Absoluta: todas las cotas pasan a " + F2(o.Value) + "."));
         }
 
@@ -91,7 +97,7 @@ namespace IMTerra.UI
                 case OperacionCodigo.Sustituir: res = CodeOps.ReplaceCode(pts, code); break;
                 default: res = CodeOps.AddCode(pts, code, !o.AtEnd, o.UseSeparator, o.Separator); break;
             }
-            BeforeAfter(g, r, BAHead, Rows(pts), Rows(Apply(pts, res)), "Código de ejemplo «" + code + "»" + (string.IsNullOrWhiteSpace(o.Code) ? " (escriba el suyo en «Código»)." : "."));
+            BeforeAfterCols(g, r, new[] { 0, 2 }, pts, Apply(pts, res), "Código de ejemplo «" + code + "»" + (string.IsNullOrWhiteSpace(o.Code) ? " (escriba el suyo en «Código»)." : "."));
         }
 
         static void LayerEditPreview(Graphics g, Rectangle r, LayerEditOptions o)
@@ -99,14 +105,14 @@ namespace IMTerra.UI
             var codes = new[] { "", "ALB", "ALB I", "LEL I,CAS", "PTE,LTE I" };
             var pts = codes.Select((c, i) => SP((i + 1).ToString(), i * 10, 0, 100 + i, c)).ToList();
             var res = o.ByCode ? CodeOps.LayerByCode(pts, "PUNTOS") : CodeOps.SetLayer(pts, string.IsNullOrWhiteSpace(o.Layer) ? "(elija una capa)" : o.Layer);
-            BeforeAfter(g, r, BAHead, Rows(pts), Rows(Apply(pts, res)), o.ByCode ? "La capa es el primer componente del código antes de coma o espacio; sin código, la capa de puntos." : "Todos los puntos pasan a la capa elegida.");
+            BeforeAfterCols(g, r, new[] { 2, 3 }, pts, Apply(pts, res), o.ByCode ? "La capa es el primer componente del código antes de coma o espacio; sin código, la capa de puntos." : "Todos los puntos pasan a la capa elegida.");
         }
 
         static void LevelEditPreview(Graphics g, Rectangle r, LevelEditOptions o)
         {
             var pts = Enumerable.Range(0, 5).Select(i => SP((i + 1).ToString(), i * 10, 0, 100 + i, "", "PUNTOS", i)).ToList();
             var res = Levels.SetLevel(pts, (int)o.Level);
-            BeforeAfter(g, r, BAHead, Rows(pts), Rows(Apply(pts, res)), "Niveles: 0 por defecto, 1 relleno, 2 rotura, 3 información, 4 replanteo.");
+            BeforeAfterCols(g, r, new[] { 0, 4 }, pts, Apply(pts, res), "Niveles: 0 por defecto, 1 relleno, 2 rotura, 3 información, 4 replanteo.");
         }
 
         static void RenumberPreview(Graphics g, Rectangle r, RenumberEditOptions o)
@@ -114,7 +120,7 @@ namespace IMTerra.UI
             var pts = new[] { 2, 3, 5, 6, 8, 9 }.Select(n => SP(n.ToString(), n * 10, 0, 100 + n)).ToList();
             var res = Renumber.Apply(pts, new RenumberOptions { From = o.From, To = o.To, NewStart = (long)o.NewStart, KeepGaps = o.KeepGaps, Increment = (long)o.Increment, IgnoreAlphanumeric = o.IgnoreAlphanumeric });
             var after = Apply(pts, res);
-            BeforeAfter(g, r, BAHead, Rows(pts), Rows(after), res.Warnings.Count > 0 ? res.Warnings[0] : (o.KeepGaps ? "Se respetan los saltos: nuevo = " + o.NewStart + " + (viejo − inicial)." : "Numeración correlativa de " + o.Increment + " en " + o.Increment + "."));
+            BeforeAfterCols(g, r, new[] { 0 }, pts, after, res.Warnings.Count > 0 ? res.Warnings[0] : (o.KeepGaps ? "Se respetan los saltos: nuevo = " + o.NewStart + " + (viejo − inicial)." : "Numeración correlativa de " + o.Increment + " en " + o.Increment + "."));
         }
 
         // ------------------------------------------------------------- Geometría: filtro, giro, traslado, interpolar, rejilla y pendiente
