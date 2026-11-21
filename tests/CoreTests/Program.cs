@@ -57,6 +57,7 @@ namespace CoreTests
             Run("Escala del cajetín (AUTOESC)", TestScaleBar);
             Run("Perfiles: sentido e intersecciones", TestProfileDirectionAndMarks);
             Run("Fichero de mundo: extensiones y comprobaciones", TestWorldChecks);
+            Run("Tabla única de comandos de la cinta y el menú (spec 033)", TestCommandTable);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
