@@ -221,6 +221,8 @@ namespace CoreTests
             Run("Mapas: flechas de pendiente (spec 023, RF-6)", TestArrowMap);
             RunRoad("Mapas: flechas de prueba_puntos frente a tcpMDT 25 (spec 023, RF-6)", TestArrowMapOracle, true);
             Run("Mapas: contornos de zonas (spec 023, RF-4b)", TestZoneContours);
+            Run("Mapas: visibilidad, casos construidos (spec 023, RF-8)", TestViewshed);
+            RunRoad("Mapas: visibilidad frente a tcpMDT 25 (spec 023, RF-8)", TestViewshedOracle, true);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
