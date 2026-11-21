@@ -234,5 +234,55 @@ namespace CoreTests
                 Check(zdiff == 0 && cor >= 0.999, "sombras: correlación " + cor.ToString("F5") + " (mínimo 0,999), sin dato distinto " + zdiff);
             });
         }
+
+        /// <summary>T6.1 (RF-11): TIFF RGB y de 8 bits con su fichero de mundo.</summary>
+        static void TestMapImage()
+        {
+            string rgbPath = Path.Combine(_out, "mapa_prueba.tif");
+            int[] colors = { Palette.Rgb(201, 119, 217), Palette.Rgb(255, 0, 0), -1, Palette.Rgb(0, 255, 0), Palette.Rgb(0, 0, 255), -2 };   // 3 × 2
+            var g = new GridDem(4, 3, 1000, 2000, 10, 10, new float[12]);
+            var wf = MapImage.CellWorldFile(g);
+            Check(Math.Abs(wf.A - 10) < 1e-9 && Math.Abs(wf.E + 10) < 1e-9 && Math.Abs(wf.C - 1010) < 1e-9 && Math.Abs(wf.F - 1990) < 1e-9, "el primer píxel de celda está entre los cuatro primeros nodos (centro 1010; 1990)");
+            var nw = MapImage.NodeWorldFile(g);
+            Check(Math.Abs(nw.C - 1005) < 1e-9 && Math.Abs(nw.F - 1995) < 1e-9, "el primer píxel de nodo está centrado en el nodo (1005; 1995)");
+            MapImage.WriteRgb(rgbPath, 3, 2, MapImage.RgbFromColors(colors), wf);
+            using (var bmp = new Bitmap(rgbPath))
+            {
+                Check(bmp.Width == 3 && bmp.Height == 2, "tamaño 3 × 2");
+                var p0 = bmp.GetPixel(0, 0); var p2 = bmp.GetPixel(2, 0); var p5 = bmp.GetPixel(2, 1); var p4 = bmp.GetPixel(1, 1);
+                Check(p0.R == 201 && p0.G == 119 && p0.B == 217, "color RGB del primer píxel");
+                Check(p2.R == 0 && p2.G == 0 && p2.B == 0 && p5.R == 0 && p5.B == 0, "sin color / sin dato: negro");
+                Check(p4.R == 0 && p4.G == 0 && p4.B == 255, "azul");
+            }
+            var back = WorldFile.Read(Path.ChangeExtension(rgbPath, ".tfw"));
+            Check(Math.Abs(back.A - 10) < 1e-9 && Math.Abs(back.C - 1010) < 1e-9 && Math.Abs(back.F - 1990) < 1e-9, "fichero de mundo escrito y leído");
+            Check(!File.Exists(rgbPath + ".tmp"), "sin ficheros temporales");
+            // 8 bits
+            string grayPath = Path.Combine(_out, "mapa_gris.tif");
+            MapImage.WriteGray(grayPath, 4, 2, new byte[] { 0, 1, 2, 255, 10, 20, 30, 40 }, null);
+            using (var bmp = new Bitmap(grayPath))
+            {
+                Check(bmp.Width == 4 && bmp.Height == 2 && bmp.GetPixel(3, 0).R == 255 && bmp.GetPixel(0, 1).R == 10 && bmp.GetPixel(0, 0).R == 0, "TIFF de 8 bits");
+            }
+            bool bad = false; try { MapImage.WriteRgb(rgbPath, 3, 2, new byte[5], null); } catch (ArgumentException) { bad = true; }
+            Check(bad, "tamaño de datos incorrecto");
+            // un mapa real: las alturas de una malla sintética se leen de vuelta con el color de su paleta
+            var pal = new Palette(); pal.Add(0, 10, Palette.Rgb(10, 20, 30)); pal.Add(10, 20, Palette.Rgb(40, 50, 60));
+            var gg = MakeGrid(4, 3, new float[] { 1, 2, 11, 12, 3, 4, 13, 14, 5, 6, 15, 16 });
+            var hc = HeightMap.Compute(gg, pal);
+            var cols = new int[hc.Cols * hc.Rows];
+            for (int i = 0; i < cols.Length; i++) cols[i] = hc.Class[i] >= 0 ? pal.Intervals[hc.Class[i]].Color : -1;
+            string hp = Path.Combine(_out, "alturas_prueba.tif");
+            MapImage.WriteRgb(hp, hc.Cols, hc.Rows, MapImage.RgbFromColors(cols), MapImage.CellWorldFile(gg));
+            using (var bmp = new Bitmap(hp))
+            {
+                Check(bmp.Width == 3 && bmp.Height == 2 && bmp.GetPixel(0, 0).R == 10 && bmp.GetPixel(2, 0).R == 40, "alturas de una malla sintética en imagen");
+            }
+            // rendimiento: 757 × 479 píxeles (Ejemplo04)
+            var big = new byte[757 * 479 * 3];
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            MapImage.WriteRgb(Path.Combine(_out, "mapa_grande.tif"), 757, 479, big, null);
+            Check(sw.ElapsedMilliseconds <= 2000, "363 503 píxeles en ≤ 2 s (" + sw.ElapsedMilliseconds + " ms)");
+        }
     }
 }
