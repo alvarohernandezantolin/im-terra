@@ -183,6 +183,94 @@ namespace IMTerra.UI
         public string LastFolder { get; set; } = "";
     }
 
+    /// <summary>
+    /// Dibujo a partir de códigos de punto (spec 010): BDC, sufijos, prefijos, rango, escala de bloques y qué hacer al repetir. Los valores
+    /// por defecto son los del diálogo «Dibujar a partir de Códigos» de tcpMDT 25 (sufijos y prefijos activados, borrar capas, escala 1000).
+    /// </summary>
+    public class CodeOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Fichero BDC"), Description("Base de datos de códigos en el formato de tcpMDT (.BDC). Vacío: se usa la de tcpMDT (Config\\idioma\\Puntos\\MDT.BDC) y, si no hay, una BDC de ejemplo de IM-Terra que se crea en la carpeta de datos y se puede editar a mano.")]
+        public string BdcPath { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Carpeta de bloques"), Description("Carpeta con los dibujos .dwg de los bloques de la BDC (se buscan también en sus subcarpetas, p. ej. Planta\\Vegetacion). Vacío: la de tcpMDT si está instalado.")]
+        public string BlocksFolder { get; set; } = "";
+
+        [Category("2. Puntos"), DisplayName("Punto inicial"), Description("Primer número de punto que se procesa; vacío = desde el primero. Solo dígitos.")]
+        public string RangeFrom { get; set; } = "";
+
+        [Category("2. Puntos"), DisplayName("Punto final"), Description("Último número de punto que se procesa; vacío = hasta el último. Solo dígitos.")]
+        public string RangeTo { get; set; } = "";
+
+        [Category("2. Puntos"), DisplayName("Conjuntos alfanuméricos"), Description("Sí: además de los puntos de nombre numérico se procesan, por separado, los de cada prefijo de letras (A1, A2…, B1…); una línea nunca pasa de un conjunto a otro. Sin rango, entran siempre.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool AlphaSets { get; set; } = false;
+
+        [Category("2. Puntos"), DisplayName("Solo el código"), Description("Código de una fila de la BDC (por ejemplo BT o BR*) para dibujar solo ese; vacío = todos los códigos.")]
+        public string OnlyCode { get; set; } = "";
+
+        [Category("3. Líneas"), DisplayName("Considerar sufijos"), Description("Sí: ' I' inicia una línea, ' F' la termina, ' C' la cierra y los de arco la curvan; un código sin inicio no abre línea. No: una línea por código con todos sus puntos.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool UseSuffixes { get; set; } = true;
+
+        [Category("3. Líneas"), DisplayName("Considerar prefijos"), Description("Sí: si el código empieza por un número y no está en la BDC (1CAMINO, 2CAMINO) se busca sin él y cada prefijo forma su propia línea.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool UsePrefixes { get; set; } = true;
+
+        [Category("3. Líneas"), DisplayName("Dibujar arcos"), Description("Sí: tres puntos seguidos con los sufijos de arco inicial, medio y final se dibujan como un arco (dos tramos con curvatura).")]
+        [EnabledIf(nameof(UseSuffixes), true)]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool BuildArcs { get; set; } = true;
+
+        [Category("4. Sufijos"), DisplayName("Inicio de línea"), Description("Sufijo que abre una línea (por defecto I, como tcpMDT). No distingue mayúsculas.")]
+        public string SuffixStart { get; set; } = "I";
+
+        [Category("4. Sufijos"), DisplayName("Final de línea"), Description("Sufijo que termina una línea (por defecto F).")]
+        public string SuffixEnd { get; set; } = "F";
+
+        [Category("4. Sufijos"), DisplayName("Cierre de línea"), Description("Sufijo que cierra una línea (por defecto C).")]
+        public string SuffixClose { get; set; } = "C";
+
+        [Category("4. Sufijos"), DisplayName("Arco: punto inicial"), Description("Sufijo del punto inicial de un arco (por defecto CI).")]
+        public string SuffixArcStart { get; set; } = "CI";
+
+        [Category("4. Sufijos"), DisplayName("Arco: punto medio"), Description("Sufijo del punto medio de un arco (por defecto CC).")]
+        public string SuffixArcMid { get; set; } = "CC";
+
+        [Category("4. Sufijos"), DisplayName("Arco: punto final"), Description("Sufijo del punto final de un arco (por defecto CF).")]
+        public string SuffixArcEnd { get; set; } = "CF";
+
+        [Category("4. Sufijos"), DisplayName("Arco: cierre"), Description("Sufijo que cierra la línea tras un arco repitiendo el primer vértice (por defecto CP).")]
+        public string SuffixArcClose { get; set; } = "CP";
+
+        [Category("5. Dibujo"), DisplayName("Escala de bloques"), Description("Escala del dibujo (1:1000 por defecto): los bloques se insertan con el factor de planta de la BDC × escala / 1000.")]
+        [Limits(1, 1000000)]
+        public double BlockScale { get; set; } = 1000;
+
+        [Category("5. Dibujo"), DisplayName("Borrar capas"), Description("Sí: antes de dibujar se borran las polilíneas e inserciones de las capas de los códigos procesados (también las dibujadas a mano; no las líneas ni círculos). No: se acumulan.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool EraseLayers { get; set; } = true;
+
+        [Category("5. Dibujo"), DisplayName("Dibujar al importar puntos"), Description("Sí: ITPUNIMP dibuja por códigos los puntos recién importados.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool DrawAfterImport { get; set; } = false;
+
+        [Browsable(false)]
+        public string LastFolder { get; set; } = "";
+
+        /// <summary>Sufijos con los valores de las opciones.</summary>
+        public CodeSuffixes ToSuffixes() => new CodeSuffixes
+        {
+            Start = SuffixStart, End = SuffixEnd, Close = SuffixClose, ArcStart = SuffixArcStart, ArcMid = SuffixArcMid, ArcEnd = SuffixArcEnd, ArcClose = SuffixArcClose
+        };
+
+        /// <summary>Opciones del núcleo para preparar el dibujo.</summary>
+        public CodePlanOptions ToPlanOptions() => new CodePlanOptions
+        {
+            UseSuffixes = UseSuffixes, UsePrefixes = UsePrefixes, AlphaSets = AlphaSets, Suffixes = ToSuffixes(),
+            From = RangeFrom, To = RangeTo, OnlyCode = OnlyCode, BlockScale = BlockScale, BuildArcs = BuildArcs
+        };
+    }
+
     public class ImportFormatOptions
     {
         public string Fields { get; set; } = "NXYZC";
@@ -1191,6 +1279,7 @@ namespace IMTerra.UI
         public ImportFormatOptions Import { get; set; } = new ImportFormatOptions();
         public ExportOptions Export { get; set; } = new ExportOptions();
         public ListingOptions Listing { get; set; } = new ListingOptions();
+        public CodeOptions Codes { get; set; } = new CodeOptions();
         public SurfaceCreateOptions SurfaceCreate { get; set; } = new SurfaceCreateOptions();
         public SurfaceDrawOptions SurfaceDraw { get; set; } = new SurfaceDrawOptions();
         public ContourOptions Contours { get; set; } = new ContourOptions();
