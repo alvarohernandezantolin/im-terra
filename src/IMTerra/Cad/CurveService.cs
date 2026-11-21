@@ -84,8 +84,10 @@ namespace IMTerra.Cad
             var pl = tr.GetObject(id, OpenMode.ForRead) as Polyline;
             if (pl == null) return false;
             pl.UpgradeOpen();
-            for (int i = pl.NumberOfVertices - 1; i >= 0; i--) pl.RemoveVertexAt(i);
-            for (int i = 0; i < l.Count; i++) pl.AddVertexAt(i, new Point2d(l.Pts[i].X, l.Pts[i].Y), 0, 0, 0);
+            // BricsCAD no admite quitar todos los vértices (eDegenerateGeometry): primero se añaden los nuevos y después se quitan los antiguos
+            int old = pl.NumberOfVertices;
+            for (int i = 0; i < l.Count; i++) pl.AddVertexAt(old + i, new Point2d(l.Pts[i].X, l.Pts[i].Y), 0, 0, 0);
+            for (int i = old - 1; i >= 0; i--) pl.RemoveVertexAt(i);
             pl.Closed = l.Closed; pl.Elevation = z;
             return true;
         }
