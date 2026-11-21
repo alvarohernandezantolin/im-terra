@@ -32,6 +32,7 @@ namespace IMTerra.Cad
             {
                 if (string.IsNullOrEmpty(sup) || !File.Exists(sup)) { sb.AppendLine("FALLO: falta ITCP_PRUEBA_SUPERFICIE (" + sup + ")"); return; }
                 var s = SurfaceIO.Load(sup);
+                SurfaceManager.SetInMemory(db, s);
                 var b = s.Bounds;
                 sb.AppendLine("Superficie: " + s.Describe());
                 TerrainMapCommands.ProbeLegend = new Point3d(b.MaxX + 5, b.MaxY, 0);
