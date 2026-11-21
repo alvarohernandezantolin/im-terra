@@ -43,6 +43,15 @@ namespace CoreTests
             Check(r.DiscardedLines == 1, "líneas de un solo vértice descartadas (AT I seguido de AT I): " + r.DiscardedLines);
             Check(r.Warnings.Count == 0, "sin avisos");
 
+            // Capas que «Borrar capas» limpia: las de las filas de la BDC de los códigos procesados (líneas y bloques), sin repetir
+            var capas = plan.Layers.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+            var capasEsperadas = new[] { "ALTO_TALUD", "ARBOLES", "BAJO_TALUD", "BASES", "CAMINO", "CT", "EJE", "EXP", "LBD", "LBI", "LINEA_ELEC" };
+            Check(capas.SequenceEqual(capasEsperadas), "capas del plan: " + string.Join(",", capas));
+            var soloBt = PlanOf("codigos_prueba.pun", new CodePlanOptions { OnlyCode = "BT", AlphaSets = true });
+            Check(soloBt.Layers.Count == 1 && soloBt.Layers.Contains("BAJO_TALUD"), "con un solo código, solo su capa: " + string.Join(",", soloBt.Layers));
+            var rango = PlanOf("codigos_prueba.pun", new CodePlanOptions { From = "40", To = "135" });
+            Check(!rango.Layers.Contains("CT") && !rango.Layers.Contains("EXP") && rango.Layers.Contains("ARBOLES"), "con rango solo las capas de los puntos procesados: " + string.Join(",", rango.Layers.OrderBy(x => x)));
+
             // Escala de bloques 500 y rango 40-135 sin alfanuméricos (salida_11 de el programa de referencia): 8 líneas y bloques a 0,5 y 5
             plan = PlanOf("codigos_prueba.pun", new CodePlanOptions { From = "40", To = "135", BlockScale = 500 });
             Check(plan.Lines.Count == 8, "rango 40-135: " + plan.Lines.Count + " líneas");

@@ -42,6 +42,8 @@ namespace IMTerra.Core
         public List<CodeLine> Lines = new List<CodeLine>();
         public List<CodeSymbol> Symbols = new List<CodeSymbol>();
         public CodeReport Report = new CodeReport();
+        /// <summary>Capas de las filas de la BDC (de línea o de bloque) de los códigos de los puntos procesados, sin repetir: las que limpia «Borrar capas».</summary>
+        public HashSet<string> Layers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
 
     public class CodePlanOptions
@@ -100,6 +102,7 @@ namespace IMTerra.Core
                             continue;
                         }
                         if (only != null && !string.Equals(part.Entry.Code, only, StringComparison.OrdinalIgnoreCase)) continue;
+                        if ((part.Entry.Kind == CodeKind.Line || part.Entry.Kind == CodeKind.Block) && !string.IsNullOrWhiteSpace(part.Entry.Layer)) plan.Layers.Add(part.Entry.Layer.Trim());
                         switch (part.Entry.Kind)
                         {
                             case CodeKind.Block:

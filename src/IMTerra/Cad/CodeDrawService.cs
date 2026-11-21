@@ -147,6 +147,31 @@ namespace IMTerra.Cad
         }
 
         /// <summary>
+        /// «Borrar capas»: borra, en las capas indicadas, las polilíneas (2D, 3D y ligeras) y las inserciones de bloque que no sean puntos de IM-Terra,
+        /// incluidas las dibujadas a mano; no toca líneas, círculos, textos ni puntos (como el programa de referencia, T0.2). Las entidades de capas bloqueadas no se
+        /// pueden borrar: se avisa una vez.
+        /// </summary>
+        public static int EraseLayers(Transaction tr, Database db, IEnumerable<string> layers, CodeDrawResult result)
+        {
+            var wanted = new HashSet<string>(layers.Select(CadUtil.CleanSymbolName), StringComparer.OrdinalIgnoreCase);
+            if (wanted.Count == 0) return 0;
+            var ms = CadUtil.ModelSpace(tr, db, OpenMode.ForRead);
+            int n = 0, locked = 0;
+            foreach (ObjectId id in ms)
+            {
+                var e = (Entity)tr.GetObject(id, OpenMode.ForRead);
+                if (!wanted.Contains(e.Layer)) continue;
+                bool ok = e is Polyline || e is Polyline2d || e is Polyline3d || (e is BlockReference br && !PointService.IsPoint(tr, br));
+                if (!ok) continue;
+                try { e.UpgradeOpen(); e.Erase(); n++; }
+                catch (System.Exception) { locked++; }
+            }
+            if (locked > 0) result.Warnings.Add(locked + " entidades de capas bloqueadas no se pudieron borrar.");
+            result.Erased += n;
+            return n;
+        }
+
+        /// <summary>
         /// Dibuja las líneas: una <c>Polyline</c> con elevación si todos los vértices tienen la misma Z (con <c>bulge</c> en los arcos) o una
         /// <c>Polyline3d</c> si no (sin arcos: se dibujan rectos y se avisa una vez); capa con el color de la BDC; tipo de línea de la BDC;
         /// color por capa. Las líneas de un solo tramo no cerrado con vértices repetidos se dibujan tal cual.
