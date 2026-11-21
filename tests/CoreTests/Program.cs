@@ -229,6 +229,22 @@ namespace CoreTests
             Run("Mapas: sombreado con azimut y altitud (spec 023, RF-10)", TestHillshade);
             Run("Mapas: imagen TIFF y fichero de mundo (spec 023, RF-11)", TestMapImage);
             Run("Mapas: paletas por defecto e imagen de triángulos (spec 023, RF-1, RF-11)", TestDefaultPalettes);
+            RunRoad("Mallas: oráculos presentes (spec 022a)", TestGridOraclesPresent, true);
+            Run("Mallas: suavizar (spec 022a, RF-4)", TestGridSmooth);
+            RunRoad("Mallas: suavizar frente a tcpMDT 25 (spec 022a, RF-4)", TestGridSmoothOracle, true);
+            Run("Mallas: crear desde superficie (spec 022a, RF-1)", TestGridFromSurface);
+            RunRoad("Mallas: crear desde superficie frente a tcpMDT 25 (spec 022a, RF-1)", TestGridFromSurfaceOracle, true);
+            Run("Mallas: rellenar huecos (spec 022a, RF-6)", TestGridFillHoles);
+            RunRoad("Mallas: rellenar huecos frente a tcpMDT 25 (spec 022a, RF-6)", TestGridFillHolesOracle, true);
+            Run("Mallas: fusionar (spec 022a, RF-10)", TestGridMerge);
+            RunRoad("Mallas: fusionar frente a tcpMDT 25 (spec 022a, RF-10)", TestGridMergeOracle, true);
+            Run("Mallas: eliminar picos (spec 022a, RF-5)", TestGridDespike);
+            RunRoad("Mallas: eliminar picos frente a tcpMDT 25 (spec 022a, RF-5)", TestGridDespikeOracle, true);
+            Run("Mallas: filtrar, remuestrear, vaciar, desplazar e información (spec 022a)", TestGridTools);
+            Run("Mallas: ida y vuelta de los resultados en .MDE (spec 022a, RF-13)", TestGridWriteBack);
+            RunRoad("Mallas: rendimiento con 363 852 nodos (spec 022a)", TestGridPerformance);
+            Run("Mallas: crear desde puntos y curvas (spec 022a, RF-2)", TestGridFromPoints);
+            Run("Mallas: leer malla de caras 3D (spec 022a, RF-3)", TestGridFromFaces);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
