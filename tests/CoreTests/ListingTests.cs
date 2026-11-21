@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using IMTerra.Core;
 
@@ -134,6 +135,109 @@ namespace CoreTests
             Check(bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF, "el fichero empieza con el BOM de UTF-8");
             Check(System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3) == "Nombre;Coord. X;Código\r\n2;257,836;\r\n16;287,658;ALB I\r\n", "contenido del fichero (acentos)");
             Check(bytes.Skip(3).Count(b => b == 0xC3) >= 1, "«ó» en UTF-8 (2 bytes)");
+        }
+
+        /// <summary>Spec 009, RF-9: listado de texto idéntico, byte a byte, al «.txt» del motor de listados de tcpMDT.</summary>
+        static void TestListingText()
+        {
+            // Casos propios (no dependen de ficheros)
+            var t = new ListingTable("LISTADO DE PUNTOS");
+            t.Columns.Add(new ListingColumn("Nombre"));
+            t.Columns.Add(new ListingColumn("Coord. X", ListingAlign.Right, 3));
+            t.AddRow("2", 257.836);
+            t.AddRow("16", 1234.5);
+            // anchos 6 y 9 → línea de 6+1+9+1 = 17; título de 17 caracteres → sangría ⌊(17−17−4)/2⌋ → 0 (nunca negativa)
+            string expected = "LISTADO DE PUNTOS\r\n" +
+                              "Nombre Coord. X \r\n" +
+                              "------ -------- \r\n" +
+                              "2       257.836 \r\n" +
+                              "16     1234.500 \r\n" +
+                              "\r\n\r\n\r\n";
+            string got = ListingText.Render(t, false);
+            Check(got == expected, "listado pequeño: «" + got.Replace("\r\n", "\\n") + "»");
+            // Columna de texto vacía y acentos; coma decimal
+            var u = new ListingTable("LISTADO DE PUNTOS CON TÍTULO LARGO");
+            u.Columns.Add(new ListingColumn("Código"));
+            u.Columns.Add(new ListingColumn("Z", ListingAlign.Right, 2));
+            u.AddRow("", 1.0);
+            string gu = ListingText.Render(u, true);
+            // ancho: 6+1+2+1 = 10 → sangría ⌊(10−34−4)/2⌋ negativa → 0
+            // Columna «Z» a la derecha en 4 posiciones («1,00»): cabecera «   Z»
+            Check(gu.StartsWith("LISTADO DE PUNTOS CON TÍTULO LARGO\r\nCódigo    Z \r\n------ ---- \r\n"), "título más largo que la tabla y acentos: «" + gu.Replace("\r\n", "\\n") + "»");
+            Check(gu.Contains("\r\n       1,00 \r\n\r\n\r\n\r\n"), "coma decimal y columna de texto vacía: «" + gu.Replace("\r\n", "\\n") + "»");
+            // Sin BOM y en UTF-8
+            string f = System.IO.Path.Combine(_out, "listado_prueba.txt");
+            ListingText.Write(f, u, false);
+            var bytes = System.IO.File.ReadAllBytes(f);
+            Check(!(bytes[0] == 0xEF && bytes[1] == 0xBB), "sin BOM");
+            Check(System.Text.Encoding.UTF8.GetString(bytes) == ListingText.Render(u, false), "el fichero es el texto en UTF-8");
+
+            RunRoadPruebas(() =>
+            {
+                string dir = Pruebas25("listados009");
+                // Puntos: la tabla de tcpMDT (nombre;X;Y;Z;código) más la columna constante «Nivel» del listado de tcpMDT
+                string oraclePts = dir + "\\listar_puntos_tcpmdt.txt";
+                string tabla = dir + "\\tabla_tcpmdt.csv";
+                Check(File.Exists(oraclePts) && File.Exists(tabla), "faltan los oráculos de puntos de tcpMDT en " + dir);
+                if (File.Exists(oraclePts) && File.Exists(tabla))
+                {
+                    var p = new ListingTable("LISTADO DE PUNTOS");
+                    p.Columns.Add(new ListingColumn("Nombre"));
+                    p.Columns.Add(new ListingColumn("Nivel"));
+                    p.Columns.Add(new ListingColumn("Coord. X", ListingAlign.Right, 3));
+                    p.Columns.Add(new ListingColumn("Coord. Y", ListingAlign.Right, 3));
+                    p.Columns.Add(new ListingColumn("Coord. Z", ListingAlign.Right, 3));
+                    p.Columns.Add(new ListingColumn("Código"));
+                    var ci = System.Globalization.CultureInfo.InvariantCulture;
+                    foreach (var line in File.ReadAllLines(tabla, System.Text.Encoding.Default).Skip(2))
+                    {
+                        var c = line.Split(';');
+                        p.AddRow(c[0], "1 Relleno", double.Parse(c[1], ci), double.Parse(c[2], ci), double.Parse(c[3], ci), c[4]);
+                    }
+                    string oracle = File.ReadAllText(oraclePts, new System.Text.UTF8Encoding(false));
+                    string mine = ListingText.Render(p, false);
+                    Check(p.Rows.Count == 101, "101 puntos del oráculo: " + p.Rows.Count);
+                    Check(mine == oracle, "listado de puntos idéntico al .txt de tcpMDT" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
+                }
+                // Perfil: Eje1.LON con las dos filas «0.000» que tcpMDT añade al imprimir (condicionan el ancho de la pendiente)
+                string oracleLon = dir + "\\listar_perfil_tcpmdt.txt";
+                Check(File.Exists(oracleLon), "falta el oráculo del perfil de tcpMDT en " + dir);
+                if (File.Exists(oracleLon))
+                {
+                    var lon = LonFile.Read(Pruebas25("Eje1.LON"));
+                    var q = new ListingTable("LISTADO DE PERFILES LONGITUDINALES");
+                    q.Columns.Add(new ListingColumn("P.K.", ListingAlign.Right, 3));
+                    q.Columns.Add(new ListingColumn("Cota", ListingAlign.Right, 3));
+                    q.Columns.Add(new ListingColumn("Parcial", ListingAlign.Right, 3));
+                    q.Columns.Add(new ListingColumn("Pendiente", ListingAlign.Right, 6));
+                    q.Columns.Add(new ListingColumn("Código", ListingAlign.Right));
+                    q.AddRow(0.0, 0.0, 0.0, 0.0, "");
+                    q.AddRow(0.0, 0.0, 0.0, 100000000.0, "");
+                    for (int i = 0; i < lon.Points.Count; i++)
+                    {
+                        var a = lon.Points[i];
+                        if (i + 1 < lon.Points.Count)
+                        {
+                            var b = lon.Points[i + 1];
+                            double parcial = b.Pk - a.Pk;
+                            q.AddRow(a.Pk, a.Elevation, parcial, (b.Elevation - a.Elevation) / parcial, a.Comment ?? "");
+                        }
+                        else q.AddRow(a.Pk, a.Elevation, null, null, a.Comment ?? "");
+                    }
+                    string oracle = File.ReadAllText(oracleLon, new System.Text.UTF8Encoding(false));
+                    string mine = ListingText.Render(q, false);
+                    Check(mine == oracle, "listado de perfil idéntico al .txt de tcpMDT" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
+                }
+            });
+        }
+
+        static string FirstDifference(string a, string b)
+        {
+            int i = 0;
+            while (i < a.Length && i < b.Length && a[i] == b[i]) i++;
+            int from = Math.Max(0, i - 25);
+            return "difieren en la posición " + i + " (línea " + (a.Take(i).Count(ch => ch == '\n') + 1) + "): «" +
+                   a.Substring(from, Math.Min(60, a.Length - from)).Replace("\r\n", "\\n") + "» frente a «" + b.Substring(from, Math.Min(60, b.Length - from)).Replace("\r\n", "\\n") + "»";
         }
     }
 }

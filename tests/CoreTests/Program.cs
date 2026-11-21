@@ -62,6 +62,7 @@ namespace CoreTests
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
+            Run("Listados: texto de ancho fijo como tcpMDT (spec 009)", TestListingText);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
