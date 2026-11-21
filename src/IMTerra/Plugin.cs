@@ -27,10 +27,16 @@ namespace IMTerra
             catch (System.Exception ex) { CadUtil.Msg("Georreferencia automática no disponible: " + ex.Message); }
             try { InitRibbon(); }
             catch (System.Exception ex) { CadUtil.Msg("No se pudo crear la cinta IM-Terra: " + ex.Message); }
+            try { InitMenu(); }
+            catch (System.Exception ex) { CadUtil.Msg("No se pudo crear el menú IM-Terra: " + ex.Message); }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void InitRibbon() => UI.RibbonBuilder.Init();
+
+        /// <summary>Menú de la barra (spec 033): solo BricsCAD lo crea; en AutoCAD no hace nada.</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void InitMenu() => UI.MenuHost.Init();
 
         public void Terminate() { }
     }
