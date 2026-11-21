@@ -37,6 +37,7 @@ namespace IMTerra.UI
             if (t == typeof(OpenDataOptions)) return Wrap((g, r, o) => OpenDataPreview(g, r, (OpenDataOptions)o));
             if (t == typeof(VegetationOptions)) return Wrap((g, r, o) => VegetationPreview(g, r, (VegetationOptions)o));
             if (t == typeof(VolumeCadOptions)) return Wrap((g, r, o) => VolumePreview(g, r, (VolumeCadOptions)o));
+            if (t == typeof(ListingOptions)) return Wrap((g, r, o) => ListingPreview(g, r, (ListingOptions)o));
             return null;
         }
 
