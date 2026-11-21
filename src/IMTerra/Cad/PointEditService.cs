@@ -100,27 +100,14 @@ namespace IMTerra.Cad
             var target = new Point3d(m.X, m.Y, flat ? 0 : (m.HasZ ? m.Z : 0));
             var delta = target - br.Position;
 
-            // Posiciones de los atributos antes de mover (algunos CAD no arrastran los atributos con el bloque)
-            var atts = new List<AttributeReference>();
+            // Primero los textos (tras mover el bloque, algunos CAD cierran los atributos abiertos) y después la posición
+            var ids = new List<ObjectId>();
             var before = new List<Point3d>();
             foreach (ObjectId aid in br.AttributeCollection)
             {
                 var ar = (AttributeReference)tr.GetObject(aid, OpenMode.ForWrite, false, true);
-                atts.Add(ar);
+                ids.Add(aid);
                 before.Add(ar.Position);
-            }
-            if (delta.Length > 1e-12)
-            {
-                br.TransformBy(Matrix3d.Displacement(delta));
-                for (int i = 0; i < atts.Count; i++)
-                {
-                    var want = before[i] + delta;
-                    var off = want - atts[i].Position;
-                    if (off.Length > 1e-9) atts[i].TransformBy(Matrix3d.Displacement(off));
-                }
-            }
-            foreach (var ar in atts)
-            {
                 switch (ar.Tag.ToUpperInvariant())
                 {
                     case PointService.TagName: if (ar.TextString != m.Name) ar.TextString = m.Name ?? ""; break;
@@ -129,6 +116,17 @@ namespace IMTerra.Cad
                         string z = m.HasZ ? CadUtil.F(m.Z, draw.DecimalsZ) : "";
                         if (ar.TextString != z) ar.TextString = z;
                         break;
+                }
+            }
+            if (delta.Length > 1e-12)
+            {
+                br.TransformBy(Matrix3d.Displacement(delta));
+                // Algunos CAD no arrastran los atributos con el bloque: se comprueba y se corrige
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    var ar = (AttributeReference)tr.GetObject(ids[i], OpenMode.ForWrite, false, true);
+                    var off = (before[i] + delta) - ar.Position;
+                    if (off.Length > 1e-9) ar.TransformBy(Matrix3d.Displacement(off));
                 }
             }
             if (!string.Equals(br.Layer, m.Layer, StringComparison.Ordinal) && !string.IsNullOrEmpty(m.Layer)) br.Layer = CadUtil.CleanSymbolName(m.Layer);
