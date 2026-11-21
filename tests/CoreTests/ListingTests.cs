@@ -337,6 +337,37 @@ namespace CoreTests
             });
         }
 
+        /// <summary>Spec 009, RF-4: listado de transversales; el CSV es el mismo que escribe ITPERTRANS.</summary>
+        static void TestSectionListing()
+        {
+            var secs = new List<CrossSection>();
+            for (int k = 0; k < 2; k++)
+            {
+                var s = new CrossSection { Station = 20.0 * k };
+                for (int surf = 0; surf < 2; surf++)
+                {
+                    var pts = new List<ProfilePoint>();
+                    for (int i = -1; i <= 1; i++) pts.Add(new ProfilePoint { Dist = i * 2.5, X = 500000 + k * 20 + i, Y = 4100000 + surf, Z = (k == 1 && i == 1 && surf == 1) ? double.NaN : 100 + k + surf * 0.5 + i * 0.0007 });
+                    s.Terrains.Add(pts);
+                }
+                secs.Add(s);
+            }
+            var names = new[] { "Terreno", "Proyecto" };
+            var t = SectionListing.FromSections(secs, names, 100);
+            Check(t.Title == "LISTADO DE PERFILES TRANSVERSALES" && string.Join("|", t.Columns.Select(c => c.Header)) == "PK|Superficie|Desplazamiento|X|Y|Z", "título y columnas: " + string.Join("|", t.Columns.Select(c => c.Header)));
+            Check(t.Rows.Count == 12, "2 secciones × 2 superficies × 3 puntos: " + t.Rows.Count);
+            Check(t.Columns[1].Align == ListingAlign.Left && t.Columns.Skip(2).All(c => c.Align == ListingAlign.Right && c.Decimals == 3), "alineación y decimales");
+            Check(Row(t, 0) == "0+100.00;Terreno;-2.500;499999.000;4100000.000;99.999", "primera fila: " + Row(t, 0));
+            Check(Row(t, 11) == "0+120.00;Proyecto;2.500;500021.000;4100001.000;", "última fila con cota fuera de superficie: " + Row(t, 11));
+            // El CSV del listado es idéntico al que ya escribe ITPERTRANS
+            string old = Path.Combine(_out, "transversales_antiguo.csv");
+            ProfileExport.WriteSectionsCsv(old, 100, names, secs);
+            string viejo = File.ReadAllText(old);
+            string nuevo = ListingCsv.ToText(t, FieldSeparator.PuntoYComa, false, true);
+            Check(viejo.Replace("\r\n", "\n") == nuevo.Replace("\r\n", "\n"), "el CSV coincide con ProfileExport.WriteSectionsCsv" + (viejo == nuevo ? "" : ": " + FirstDifference(nuevo, viejo)));
+            Check(SectionListing.FromSections(new List<CrossSection>(), names, 0).Rows.Count == 0, "sin secciones");
+        }
+
         static string FirstDifference(string a, string b)
         {
             int i = 0;

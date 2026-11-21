@@ -65,6 +65,7 @@ namespace CoreTests
             Run("Listados: texto de ancho fijo como tcpMDT (spec 009)", TestListingText);
             Run("Listados: puntos (spec 009)", TestPointListing);
             Run("Listados: perfil longitudinal (spec 009)", TestProfileListing);
+            Run("Listados: perfiles transversales (spec 009)", TestSectionListing);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
