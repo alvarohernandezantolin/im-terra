@@ -1291,6 +1291,7 @@ namespace IMTerra.UI
         public ImageOptions Images { get; set; } = new ImageOptions();
         public VolumeCadOptions Volume { get; set; } = new VolumeCadOptions();
         public TerrainMapSettings TerrainMaps { get; set; } = new TerrainMapSettings();
+        public GridSettings Grids { get; set; } = new GridSettings();
 
         static AppSettings _current;
 
