@@ -262,5 +262,37 @@ namespace IMTerra.UI
             foreach (var p in res.Added) { Dot(g, P(p.X, p.Y), Color.FromArgb(0, 170, 190)); Label(g, P(p.X, p.Y), "z" + F2(p.Z), Color.FromArgb(0, 200, 220)); }
             Note(g, r, "Pendiente " + F2(o.Percent) + " % en la dirección de la primera coordenada (flecha): sube en ese sentido, baja en el contrario y no cambia en la perpendicular.");
         }
+
+        /// <summary>Puntos del dibujo que el comando de edición deja a la vista previa de la selección (null: se usan unos de ejemplo).</summary>
+        public static List<EditPoint> SelectionSnapshot;
+        public static PointGroups SelectionGroups;
+
+        static void SelectionPreview(Graphics g, Rectangle r, PointSelectionOptions o)
+        {
+            Prepare(g, r);
+            var all = SelectionSnapshot;
+            if (all == null || all.Count == 0)
+            {
+                var rnd = new Random(3);
+                all = Enumerable.Range(1, 40).Select(i => SP(i.ToString(), rnd.NextDouble() * 100, rnd.NextDouble() * 60, 100 + rnd.NextDouble() * 20, i % 3 == 0 ? "BT" : (i % 3 == 1 ? "LEL,CAS" : ""), "PUNTOS", i % 5)).ToList();
+            }
+            var warn = new List<string>();
+            var chosen = new HashSet<string>();
+            List<EditPoint> sel;
+            try { sel = o.ToQuery(SelectionGroups, warn).Apply(all); } catch (Exception) { sel = new List<EditPoint>(); }
+            foreach (var p in sel) chosen.Add((p.Tag ?? p.Name).ToString());
+            double x0 = all.Min(p => p.X), x1 = all.Max(p => p.X), y0 = all.Min(p => p.Y), y1 = all.Max(p => p.Y);
+            double w = Math.Max(1e-6, x1 - x0), h = Math.Max(1e-6, y1 - y0);
+            var P = Frame(r, w, h, x0, y0);
+            // Con muchos puntos solo se dibujan los primeros (la cuenta de abajo es la de todos)
+            foreach (var p in all.Take(6000))
+            {
+                var c = P(p.X, p.Y);
+                bool on = chosen.Contains((p.Tag ?? p.Name).ToString());
+                g.FillRectangle(on ? Brushes.Gold : Brushes.DimGray, c.X - (on ? 1.8f : 1f), c.Y - (on ? 1.8f : 1f), on ? 3.6f : 2f, on ? 3.6f : 2f);
+            }
+            Note(g, r, sel.Count + " de " + all.Count + " puntos seleccionados (en amarillo)." + (warn.Count > 0 ? " " + warn[0] : "") + (o.Source == OrigenSeleccion.Pantalla ? " Después se designan en pantalla." : ""));
+        }
+
     }
 }

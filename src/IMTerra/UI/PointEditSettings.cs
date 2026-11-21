@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using IMTerra.Core;
 
@@ -269,6 +270,75 @@ namespace IMTerra.UI
 
         [Category("Puntos nuevos"), DisplayName("Nivel")]
         public NivelPunto Level { get; set; } = NivelPunto.PorDefecto;
+    }
+
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum OrigenSeleccion { [Description("Todos los puntos")] Todos, [Description("Designar en pantalla")] Pantalla }
+
+    /// <summary>Selección común de puntos (RF-1): los criterios indicados se combinan con «y»; vacío = sin criterio. No se guarda en la configuración.</summary>
+    public class PointSelectionOptions
+    {
+        [Category("Puntos"), DisplayName("Puntos"), Description("Todos los puntos del dibujo o los que se designen en pantalla (los criterios de abajo se aplican después).")]
+        public OrigenSeleccion Source { get; set; } = OrigenSeleccion.Todos;
+
+        [Category("Criterios"), DisplayName("Números"), Description("Lista y rangos de números de punto: 5-35, 40, A3. Los rangos dan los puntos que existen entre esos números.")]
+        public string Numbers { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Código"), Description("Códigos (con ? y *, varios separados por comas): BT, LEL, BR*. Casa también con una parte de un código compuesto (LEL,CAS). Vacío = sin criterio.")]
+        public string Code { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Niveles"), Description("Niveles (0-4 o su nombre) separados por comas: 1,3 o Relleno,Rotura.")]
+        public string Levels { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Capa"), Description("Capas (con ? y *, varias separadas por comas).")]
+        public string Layer { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Cota desde"), Description("Cota mínima (los puntos sin cota quedan fuera si se indica alguna). Vacío = sin límite.")]
+        public string ZFrom { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Cota hasta"), Description("Cota máxima. Vacío = sin límite.")]
+        public string ZTo { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Grupo"), Description("Nombre de un grupo de puntos (ITPUNGRUPO).")]
+        public string Group { get; set; } = "";
+
+        [Category("Criterios"), DisplayName("Invertir"), Description("Sí: se eligen los puntos que NO cumplen los criterios.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool Invert { get; set; } = false;
+
+        static bool TryNum(string t, out double v)
+        {
+            v = 0;
+            return GeomUtil.TryParseDouble((t ?? "").Trim(), (t ?? "").Contains(",") && !(t ?? "").Contains("."), out v);
+        }
+
+        /// <summary>Convierte las opciones en una consulta del núcleo; los textos que no se entienden se avisan en <paramref name="warnings"/>.</summary>
+        public PointQuery ToQuery(PointGroups groups, List<string> warnings)
+        {
+            var q = new PointQuery { Invert = Invert };
+            if (!string.IsNullOrWhiteSpace(Numbers)) q.Numbers = Numbers;
+            if (!string.IsNullOrWhiteSpace(Code)) q.Code = Code;
+            if (!string.IsNullOrWhiteSpace(Layer)) q.Layer = Layer;
+            if (!string.IsNullOrWhiteSpace(Levels))
+            {
+                q.Levels = new List<int>();
+                foreach (string t in Levels.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    int lv;
+                    if (IMTerra.Core.Levels.TryParse(t, out lv)) q.Levels.Add(lv);
+                    else if (warnings != null) warnings.Add("Nivel no válido: " + t.Trim());
+                }
+            }
+            double z;
+            if (!string.IsNullOrWhiteSpace(ZFrom)) { if (TryNum(ZFrom, out z)) q.ZFrom = z; else if (warnings != null) warnings.Add("Cota desde no válida: " + ZFrom); }
+            if (!string.IsNullOrWhiteSpace(ZTo)) { if (TryNum(ZTo, out z)) q.ZTo = z; else if (warnings != null) warnings.Add("Cota hasta no válida: " + ZTo); }
+            if (!string.IsNullOrWhiteSpace(Group))
+            {
+                q.GroupNames = groups == null ? null : groups.NamesOf(Group);
+                if (q.GroupNames == null) { q.GroupNames = new HashSet<string>(); if (warnings != null) warnings.Add("No existe el grupo '" + Group.Trim() + "'."); }
+            }
+            return q;
+        }
     }
 
     /// <summary>Contenedor de las opciones de edición de puntos en <c>config.xml</c>.</summary>

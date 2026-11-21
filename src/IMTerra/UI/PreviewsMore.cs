@@ -253,7 +253,7 @@ namespace IMTerra.UI
                 "Texto " + M(o.TextHeight) + " · cota con " + o.DecimalsZ + " dec.",
                 "Atributos: " + string.Join(", ", new[] { o.ShowName ? "nombre" : null, o.ShowZ ? "cota" : null, o.ShowCode ? "código" : null }.Where(v => v != null)),
                 o.Draw3D ? "Puntos en 3D (a su cota)" : "Puntos en Z = 0",
-                "Importar: " + (o.Operation == OperacionImportar.Anadir ? "añadir" : "reemplazar la capa") + (string.IsNullOrEmpty(o.NamePrefix) ? "" : " · prefijo «" + o.NamePrefix + "»"),
+                "Importar: " + (o.Operation == OperacionImportar.Anadir ? "añadir" : (o.Operation == OperacionImportar.Mezclar ? "mezclar: solo los puntos con nombre y coordenadas nuevos" : "reemplazar la capa")) + (string.IsNullOrEmpty(o.NamePrefix) ? "" : " · prefijo «" + o.NamePrefix + "»"),
                 (o.ZFromSurface ? "Z de la superficie si falta" : "") + (o.ZoomAfter ? (o.ZFromSurface ? " · " : "") + "zoom al final" : ""));
         }
 

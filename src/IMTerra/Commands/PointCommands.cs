@@ -53,6 +53,7 @@ namespace IMTerra.Commands
                 if (pts.Count == 0) { CadUtil.Msg("No se ha leído ningún punto."); return; }
 
                 int fromSurf = FillZ(db, pts, draw.ZFromSurface);
+                MergeResult merge = null;
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
                     int erased = 0;
@@ -60,9 +61,22 @@ namespace IMTerra.Commands
                         erased = CadUtil.EraseOnLayer(tr, db, CadUtil.CleanSymbolName(draw.Layer),
                             e => e is BlockReference br && PointService.IsPoint(tr, br));
                     PointService.AutoName(pts, PointService.NextNumber(tr, db), draw.NamePrefix);
+                    if (draw.Operation == OperacionImportar.Mezclar)
+                    {
+                        // Mezclar (spec 021, RF-9): solo entran los puntos con nombre y coordenadas X, Y nuevos; los existentes no cambian
+                        var incoming = pts.Select(p => EditPoint.From(p)).ToList();
+                        merge = MergeOps.Apply(PointService.AllEditPoints(tr, db), incoming);
+                        pts = merge.Added.Select(p => p.ToRecord()).ToList();
+                    }
                     PointService.Insert(tr, db, pts, draw);
                     tr.Commit();
                     if (erased > 0) CadUtil.Msg(erased + " puntos anteriores borrados de la capa " + draw.Layer + ".");
+                }
+                if (merge != null)
+                {
+                    CadUtil.Msg(merge.Info[0]);
+                    foreach (var w in merge.Warnings.Take(15)) CadUtil.Msg(w);
+                    if (merge.Warnings.Count > 15) CadUtil.Msg("... y " + (merge.Warnings.Count - 15) + " puntos más no importados.");
                 }
                 CadUtil.Msg(string.Format("{0} puntos importados de {1}{2}.", pts.Count, path,
                     fromSurf > 0 ? " (" + fromSurf + " con cota tomada de la superficie)" : ""));
