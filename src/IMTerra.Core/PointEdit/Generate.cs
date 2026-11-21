@@ -53,7 +53,7 @@ namespace IMTerra.Core
 
     public enum GridKind { Rectangular, Triangular }
 
-    public class GridOptions
+    public class PointGridOptions
     {
         public GridKind Kind = GridKind.Rectangular;
         /// <summary>Esquinas de la rejilla (en cualquier orden): la rejilla va de la esquina mínima a la máxima y <b>el borde lejano no entra</b>.</summary>
@@ -202,7 +202,7 @@ namespace IMTerra.Core
         /// impares al revés); <b>el borde lejano no entra</b> ((0,0)-(30,20) a 10 × 10 da x ∈ {0, 10, 20} e y ∈ {0, 10}). Triangular
         /// (diseño propio): las filas impares se desplazan medio intervalo en X.
         /// </summary>
-        public static EditResult Grid(IEnumerable<EditPoint> existing, GridOptions o)
+        public static EditResult Grid(IEnumerable<EditPoint> existing, PointGridOptions o)
         {
             var r = new EditResult();
             if (!(o.StepX > 0) || !(o.StepY > 0) || double.IsInfinity(o.StepX) || double.IsInfinity(o.StepY)) { r.Warnings.Add("Los intervalos de la rejilla deben ser mayores que 0."); return r; }
