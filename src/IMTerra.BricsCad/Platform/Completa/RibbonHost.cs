@@ -13,7 +13,8 @@ namespace IMTerra.UI
     /// trabajo BricsCAD reconstruye la cinta y se pierden las pestañas añadidas por API</b> (también las de el programa de referencia), sin que
     /// <c>WSCURRENT</c> avise a tiempo. Por eso la cinta se vigila en inactividad y se vuelve a construir si falta.
     /// Si BricsCAD no ofrece cinta (edición o versión), a los 20 s se avisa una vez de que los comandos <c>IT…</c> se escriben
-    /// (<c>ITAYUDA</c> los lista): la API .NET no permite añadir un menú a la barra de menús.
+    /// (<c>ITAYUDA</c> los lista). El menú de la barra no sale de la API de la cinta sino de un <c>.cui</c> parcial: lo crea
+    /// <c>MenuHost</c> (spec 033), también sin cinta.
     /// </summary>
     internal static class RibbonHost
     {
