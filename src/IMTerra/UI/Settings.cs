@@ -1292,6 +1292,7 @@ namespace IMTerra.UI
         public VolumeCadOptions Volume { get; set; } = new VolumeCadOptions();
         public TerrainMapSettings TerrainMaps { get; set; } = new TerrainMapSettings();
         public GridSettings Grids { get; set; } = new GridSettings();
+        public CurveSettings Curves { get; set; } = new CurveSettings();
 
         static AppSettings _current;
 
