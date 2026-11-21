@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
@@ -74,6 +74,16 @@ namespace IMTerra.Core
 
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como el programa de referencia) o triangulación exacta, con mapa, zonas e informe")),
+
+            P("Mapas", 3,
+                B("Alturas", "ITMAPALT", 0xEB20, "Mapa de alturas: celdas de una malla coloreadas por la cota máxima de sus cuatro nodos, en caras 3D o imagen"),
+                B("Pendientes", "ITMAPPEND", 0xEB13, "Mapa de pendientes por triángulo: máxima o en una dirección, con rango, paletas y contornos de zonas"),
+                B("Visibilidad", "ITMAPVIS", 0xEA66, "Zonas visibles desde uno o varios puntos (algoritmo de GDAL, como el programa de referencia), como imagen georreferenciada"),
+                B("Direcciones", "ITMAPDIR", 0xEA7B, "Mapa de direcciones de pendientes: 8 sectores de 50 gon por el acimut del descenso"),
+                B("Flechas", "ITMAPFLE", 0xEA5C, "Una flecha por triángulo hacia el descenso máximo, con la pendiente"),
+                B("Rugosidad", "ITMAPRUG", 0xEB25, "Rugosidad (máximo menos mínimo de la ventana 3×3) como imagen georreferenciada"),
+                B("Sombras", "ITMAPSOMB", 0xEAB8, "Sombreado del relieve con azimut y altitud solares, como imagen de 8 bits"),
+                B("Línea de visibilidad", "ITLINVIS", 0xEB12, "Línea entre un observador y un destino, coloreada en los tramos visibles y no visibles")),
 
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),

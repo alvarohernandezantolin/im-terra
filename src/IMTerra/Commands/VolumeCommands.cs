@@ -107,7 +107,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>Superficie actual del dibujo o de un fichero; «other» es la ya elegida (para no repetirla).</summary>
-        static ISurface PickSurface(Database db, string which, ISurface other)
+        internal static ISurface PickSurface(Database db, string which, ISurface other)
         {
             var current = SurfaceManager.Get(db);
             bool canCurrent = current != null && !ReferenceEquals(current, other) && !(other != null && string.Equals(other.SourcePath, current.SourcePath, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(current.SourcePath));

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -201,7 +201,7 @@ namespace IMTerra.Cad
         // ------------------------------------------------------------------ zonas
 
         /// <summary>Contornos de zonas: una polilínea cerrada por contorno, en una capa por clase con el rango en el nombre.</summary>
-        public static int DrawZones(Database db, IList<MapZone> zones, Palette pal, string baseLayer, bool clean)
+        public static int DrawZones(Database db, IList<MapZone> zones, Func<int, PaletteInterval> intervalOf, string baseLayer, bool clean)
         {
             int n = 0;
             using (var tr = db.TransactionManager.StartTransaction())
@@ -210,7 +210,7 @@ namespace IMTerra.Cad
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var z in zones)
                 {
-                    var iv = pal.Intervals[z.Class];
+                    var iv = intervalOf(z.Class);
                     string label = !string.IsNullOrWhiteSpace(iv.Label) ? iv.Label.Trim() : iv.Min.ToString("0.###", CultureInfo.InvariantCulture) + " - " + iv.Max.ToString("0.###", CultureInfo.InvariantCulture);
                     string layer = CadUtil.CleanSymbolName(baseLayer + "-" + label);
                     var aci = CadUtil.EnsureLayer(tr, db, layer, 7);
