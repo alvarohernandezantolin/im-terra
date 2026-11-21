@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -25,7 +25,7 @@ namespace IMTerra.UI
         {
             var d = new float[TCols * TRows];
             for (int r = 0; r < TRows; r++)
-                for (int c = 0; c < TCols; c++) d[r * TCols + c] = (float)(TerrainZ(c / (double)(TCols - 1), 1 - r / (double)(TRows - 1)) * 100);
+                for (int c = 0; c < TCols; c++) d[r * TCols + c] = (float)(TerrainZ(c / (double)(TCols - 1), 1 - r / (double)(TRows - 1)) * 7);
             return new GridDem(TCols, TRows, 0, TRows, 1, 1, d);
         }
 
@@ -46,12 +46,9 @@ namespace IMTerra.UI
                 for (int i = 0; i < tri.Count; i++)
                 {
                     if (colors[i] < 0) continue;
-                    var pts = new[]
-                    {
-                        new PointF(area.Left + (float)tri.X[3 * i] * cw - cw / 2, area.Top + (TRows - 1 - ((float)tri.Y[3 * i] - 0.5f)) * ch - ch / 2 - ch * 0.0f),
-                        new PointF(area.Left + (float)tri.X[3 * i + 1] * cw - cw / 2, area.Top + (TRows - 1 - ((float)tri.Y[3 * i + 1] - 0.5f)) * ch - ch / 2),
-                        new PointF(area.Left + (float)tri.X[3 * i + 2] * cw - cw / 2, area.Top + (TRows - 1 - ((float)tri.Y[3 * i + 2] - 0.5f)) * ch - ch / 2)
-                    };
+                    var pts = new PointF[3];
+                    for (int k = 0; k < 3; k++)
+                        pts[k] = new PointF(area.Left + ((float)tri.X[3 * i + k] - 0.5f) * cw, area.Top + (TRows - 0.5f - (float)tri.Y[3 * i + k]) * ch);
                     using (var b = new SolidBrush(Col(colors[i]))) g.FillPolygon(b, pts);
                 }
             };
@@ -95,7 +92,7 @@ namespace IMTerra.UI
                 using (var pen = new Pen(Color.FromArgb(235, 235, 235), 1f))
                     foreach (var ar in arrows)
                     {
-                        float sx = area.Left + ((float)ar.X - 0.5f) * cw + cw / 2, sy = area.Top + (TRows - 1 - ((float)ar.Y - 0.5f)) * ch - ch / 2 + 0;
+                        float sx = area.Left + ((float)ar.X - 0.5f) * cw, sy = area.Top + (TRows - 0.5f - (float)ar.Y) * ch;
                         float len = (float)ar.Scale * cw;
                         double ang = ar.Rotation + Math.PI / 2;   // dirección del descenso (matemática)
                         float ex = sx + (float)Math.Cos(ang) * len, ey = sy - (float)Math.Sin(ang) * len;
@@ -121,7 +118,7 @@ namespace IMTerra.UI
             else if (opt is MapViewshedOptions v2)
             {
                 var o = new ViewshedOptions { MaxDistance = 0 };
-                o.Observers.Add(new ViewshedObserver(grid.CellX(5), grid.CellY(7), Math.Max(0.1, v2.ObserverHeight) * 10));
+                o.Observers.Add(new ViewshedObserver(grid.CellX(5), grid.CellY(7), Math.Max(0.1, v2.ObserverHeight) * 2));
                 var res = Viewshed.Compute(grid, o);
                 Color vis = CadUtil.AciColor((short)v2.VisibleColor), hid = CadUtil.AciColor((short)v2.HiddenColor);
                 for (int rr = 0; rr < TRows; rr++)
@@ -141,7 +138,7 @@ namespace IMTerra.UI
                 double zmax = profile.Max() * 1.3;
                 for (int c = 0; c < TCols; c++) pts.Add(new PointF(area.Left + c * cw, area.Bottom - (float)(profile[c] / zmax) * area.Height));
                 using (var pen = new Pen(Color.FromArgb(150, 200, 150), 1.5f)) g.DrawLines(pen, pts.ToArray());
-                double eye = profile[1] + l.EyeHeight * 10, maxS = double.NegativeInfinity;
+                double eye = profile[1] + l.EyeHeight * 2, maxS = double.NegativeInfinity;
                 for (int c = 2; c < TCols; c++)
                 {
                     double slope = (profile[c] - eye) / (c - 1);
@@ -153,7 +150,7 @@ namespace IMTerra.UI
             }
             else if (opt is MapHillshadeOptions hs)
             {
-                var sh = Hillshade.Compute(grid, hs.Azimuth, hs.Altitude, hs.ZFactor * 0.1);
+                var sh = Hillshade.Compute(grid, hs.Azimuth, hs.Altitude, hs.ZFactor);
                 for (int rr = 0; rr < TRows; rr++)
                     for (int c = 0; c < TCols; c++)
                     {

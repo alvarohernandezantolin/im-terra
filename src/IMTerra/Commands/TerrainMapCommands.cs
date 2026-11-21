@@ -324,7 +324,7 @@ namespace IMTerra.Commands
         internal static void RunViewshed(Database db, ISurface s, MapViewshedOptions opt)
         {
             var obs = NoPrompts ? ProbeObservers : PickObservers(db, opt);
-            if (obs == null || obs.Count == 0) return;
+            if (obs == null || obs.Count == 0) { CadUtil.Msg("** No hay puntos de observación: no se dibuja nada."); return; }
             var vo = new ViewshedOptions { MaxDistance = opt.MaxDistance, TargetHeight = opt.TargetHeight };
             vo.Observers.AddRange(obs);
             CadUtil.Msg("Calculando la visibilidad desde " + obs.Count + " punto(s)...");
