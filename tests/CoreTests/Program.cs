@@ -90,6 +90,7 @@ namespace CoreTests
             RunRoad("Edición de puntos: añadir, quitar y sustituir códigos (spec 021)", TestCodeOps, true);
             RunRoad("Edición de puntos: capa por código (spec 021)", TestLayerByCode, true);
             RunRoad("Edición de puntos: grupos de puntos (spec 021)", TestGroups, true);
+            RunRoad("Edición de puntos: renumerar (spec 021)", TestRenumber, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
