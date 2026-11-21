@@ -1290,6 +1290,7 @@ namespace IMTerra.UI
         public CrossOptions Cross { get; set; } = new CrossOptions();
         public ImageOptions Images { get; set; } = new ImageOptions();
         public VolumeCadOptions Volume { get; set; } = new VolumeCadOptions();
+        public TerrainMapSettings TerrainMaps { get; set; } = new TerrainMapSettings();
 
         static AppSettings _current;
 
