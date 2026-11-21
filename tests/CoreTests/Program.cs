@@ -63,6 +63,7 @@ namespace CoreTests
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
             Run("Listados: texto de ancho fijo como el programa de referencia (spec 009)", TestListingText);
+            Run("Listados: puntos (spec 009)", TestPointListing);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
