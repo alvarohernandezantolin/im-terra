@@ -35,6 +35,16 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum OrigenTerreno { [Description("Superficie actual")] Superficie, [Description("Curvas de nivel del dibujo")] Curvas }
 
+    /// <summary>Destino de un listado (spec 009).</summary>
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum ListingDestination
+    {
+        [Description("Ventana")] Ventana,
+        [Description("Tabla en el dibujo")] Tabla,
+        [Description("Fichero CSV (Excel)")] Csv,
+        [Description("Listado de texto (.PRN)")] Texto
+    }
+
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum SentidoPerfil
     {
@@ -110,6 +120,67 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool RemoveDuplicates { get; set; } = true;
         public string LastFile { get; set; } = "";
+    }
+
+    /// <summary>
+    /// Listados de puntos y perfiles (spec 009): qué columnas, con qué formato y adónde van (ventana, tabla en el dibujo, CSV
+    /// o texto). Los valores por defecto son los del listado de el programa de referencia (3 decimales con punto; tabla de 100 líneas).
+    /// </summary>
+    public class ListingOptions
+    {
+        [Category("1. Destino"), DisplayName("Destino del listado"), Description("Dónde se pone el listado: una ventana, una tabla en el dibujo, un fichero CSV para Excel o un listado de texto de ancho fijo como el de el programa de referencia.")]
+        public ListingDestination Destination { get; set; } = ListingDestination.Ventana;
+
+        [Category("2. Puntos"), DisplayName("Campos y orden"), Description("Letras de las columnas, en orden: N nombre, X, Y, Z coordenadas, C código. Por ejemplo NXYZC (como el programa de referencia) o NZC. Los puntos se ordenan por nombre.")]
+        public string PointFields { get; set; } = "NXYZC";
+
+        [Category("3. Perfiles"), DisplayName("Distancia acumulada"), Description("Añade al perfil longitudinal la columna Distancia (desde el primer punto). Por defecto sólo salen las columnas de el programa de referencia: P.K., Cota, Parcial, Pendiente y Código.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool ProfileDistance { get; set; } = false;
+
+        [Category("3. Perfiles"), DisplayName("Desnivel del tramo"), Description("Añade al perfil longitudinal la columna Desnivel (cota del punto siguiente menos la de la fila). Parcial, desnivel y pendiente son los del tramo que empieza en cada fila.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool ProfileDrop { get; set; } = false;
+
+        [Category("3. Perfiles"), DisplayName("Pendiente en %"), Description("Sí: porcentaje (4 decimales). No: tanto por uno con 6 decimales, como el programa de referencia.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool SlopePercent { get; set; } = false;
+
+        [Category("4. Formato"), DisplayName("Decimales de X, Y y distancias"), Description("Decimales de las coordenadas X e Y y de las distancias, cotas y desniveles de los perfiles.")]
+        [Limits(0, 8)]
+        public int DecimalsXY { get; set; } = 3;
+
+        [Category("4. Formato"), DisplayName("Decimales de Z"), Description("Decimales de las cotas de los puntos.")]
+        [Limits(0, 8)]
+        public int DecimalsZ { get; set; } = 3;
+
+        [Category("4. Formato"), DisplayName("Coma decimal"), Description("Sí: 257,836. No: 257.836. Vale para la ventana, la tabla, el CSV y el listado de texto, para que den las mismas cifras.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool DecimalComma { get; set; } = false;
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Líneas por tabla"), Description("Si el listado tiene más filas, se reparte en varias tablas contiguas de este número de líneas (como «Líneas» de Rotular Puntos). 0 = una sola tabla.")]
+        [Limits(0, 100000)]
+        public int LinesPerTable { get; set; } = 100;
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Altura del texto (m)"), Description("Altura del texto de la tabla. Se aplica a las celdas de la tabla y a los textos del respaldo; con 0 manda el estilo de tabla.")]
+        [Limits(0, 1000)]
+        public double TextHeight { get; set; } = 2.5;
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Capa"), Description("Capa de la tabla (se crea si no existe).")]
+        public string Layer { get; set; } = "ITCP-LISTADOS";
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Estilo de tabla"), Description("Nombre del estilo de tabla del dibujo; vacío = el estilo actual.")]
+        public string TableStyle { get; set; } = "";
+
+        [Category("6. Ficheros"), DisplayName("Separador del CSV"), Description("Separador de campos del CSV. Con coma decimal y separador «Coma» se usa punto y coma para no partir las cifras.")]
+        public FieldSeparator CsvSeparator { get; set; } = FieldSeparator.PuntoYComa;
+
+        [Category("6. Ficheros"), DisplayName("Cabecera en el CSV"), Description("Primera línea del CSV con el nombre de las columnas.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool CsvHeader { get; set; } = true;
+
+        [Browsable(false)]
+        public string LastFolder { get; set; } = "";
     }
 
     public class ImportFormatOptions
@@ -1111,6 +1182,7 @@ namespace IMTerra.UI
         public PointDrawOptions Points { get; set; } = new PointDrawOptions();
         public ImportFormatOptions Import { get; set; } = new ImportFormatOptions();
         public ExportOptions Export { get; set; } = new ExportOptions();
+        public ListingOptions Listing { get; set; } = new ListingOptions();
         public SurfaceCreateOptions SurfaceCreate { get; set; } = new SurfaceCreateOptions();
         public SurfaceDrawOptions SurfaceDraw { get; set; } = new SurfaceDrawOptions();
         public ContourOptions Contours { get; set; } = new ContourOptions();
