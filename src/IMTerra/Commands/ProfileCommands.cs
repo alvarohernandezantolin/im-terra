@@ -303,6 +303,15 @@ namespace IMTerra.Commands
                         }
                     }
                 }
+
+                // Listado (spec 009): el mismo del comando ITPERLIST, con las opciones de listados
+                if (o.Listing)
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        var lo = AppSettings.Current.Listing;
+                        var listing = ProfileListing.FromProfile(items[i].Item3[0], o.StartPk, ListingCommands.ProfileOptions(lo));
+                        ListingCommands.Deliver(listing, lo, "perfil_" + CadUtil.CleanSymbolName(items[i].Item1));
+                    }
             }
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
@@ -367,6 +376,10 @@ namespace IMTerra.Commands
                         }
                     }
                 }
+
+                // Listado (spec 009): el mismo del comando ITPERLIST, con las opciones de listados
+                if (o.Listing)
+                    ListingCommands.Deliver(SectionListing.FromSections(secs, names, o.StartPk), AppSettings.Current.Listing, "transversales");
             }
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
