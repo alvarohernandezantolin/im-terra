@@ -214,6 +214,13 @@ namespace CoreTests
             Run("Mapas: rugosidad máx − mín 3×3 (spec 023, RF-7)", TestRoughness);
             Run("Mapas: alturas por celda de 4 nodos (spec 023, RF-3)", TestHeightMap);
             Run("Mapas: escritura del .MDE de rugosidad (spec 023, RF-7)", TestMdeWriter);
+            Run("Mapas: pendiente por triángulo, signo, rango y negativas (spec 023, RF-4)", TestSlopeMap);
+            RunRoad("Mapas: pendientes de prueba_puntos frente a tcpMDT 25 (spec 023, RF-4)", TestSlopeMapOracle, true);
+            Run("Mapas: orientaciones en 8 sectores de 50 gon (spec 023, RF-5)", TestAspectMap);
+            RunRoad("Mapas: orientaciones de prueba_puntos frente a tcpMDT 25 (spec 023, RF-5)", TestAspectMapOracle, true);
+            Run("Mapas: flechas de pendiente (spec 023, RF-6)", TestArrowMap);
+            RunRoad("Mapas: flechas de prueba_puntos frente a tcpMDT 25 (spec 023, RF-6)", TestArrowMapOracle, true);
+            Run("Mapas: contornos de zonas (spec 023, RF-4b)", TestZoneContours);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);

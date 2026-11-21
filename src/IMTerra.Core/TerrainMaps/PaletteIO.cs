@@ -73,8 +73,8 @@ namespace IMTerra.Core
         public static Palette ReadColorsDat(string path) => ParseColorsDat(File.ReadAllText(path, Encoding.GetEncoding(1252)));
 
         /// <summary>
-        /// Lee <c>paletas.dat</c>: una paleta por línea, <c>NOMBRE:⇥…⇥B,G,R / B,G,R / …</c>. Los valores van en orden <b>azul, verde, rojo</b>
-        /// (comprobado: SPECTRE empieza por 152,000,198 y tcpMDT dibuja el color de rojo 198, verde 0 y azul 152).
+        /// Lee <c>paletas.dat</c>: una paleta por línea, <c>NOMBRE:⇥…⇥R,G,B / R,G,B / …</c> (rojo, verde, azul). Comprobado: SPECTRE empieza por 152,000,198
+        /// y es el color de los sectores «N» de <c>coloresDirPendientes.dat</c> (<c>$c60098</c>, es decir azul 198 y rojo 152).
         /// </summary>
         public static Dictionary<string, List<int>> ParsePaletteLibrary(string text)
         {
@@ -89,7 +89,7 @@ namespace IMTerra.Core
                 {
                     string[] f = item.Trim().Split(',');
                     if (f.Length != 3) continue;
-                    if (int.TryParse(f[0], NumberStyles.Integer, Inv, out int b) && int.TryParse(f[1], NumberStyles.Integer, Inv, out int g) && int.TryParse(f[2], NumberStyles.Integer, Inv, out int r))
+                    if (int.TryParse(f[0], NumberStyles.Integer, Inv, out int r) && int.TryParse(f[1], NumberStyles.Integer, Inv, out int g) && int.TryParse(f[2], NumberStyles.Integer, Inv, out int b))
                         colors.Add(Palette.Rgb(r, g, b));
                 }
                 if (colors.Count > 0) d[name] = colors;
