@@ -70,6 +70,7 @@ namespace CoreTests
             RunRoad("Códigos: las seis BDC de tcpMDT 25 (spec 010)", TestBdcFiles, true);
             Run("Códigos: dónde se busca la BDC y BDC de ejemplo propia (spec 010)", TestBdcLocator);
             Run("Códigos: coincidencia de códigos, sufijos y prefijos (spec 010)", TestCodeMatcher);
+            RunRoad("Códigos: selección y orden de puntos (spec 010)", TestPointSelector, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
