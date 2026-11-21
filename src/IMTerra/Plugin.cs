@@ -71,6 +71,7 @@ namespace IMTerra
             new[] { "PERFILES", "" },
             new[] { "ITPERLON", "Perfil longitudinal de un eje o de varias líneas" },
             new[] { "ITPERTRANS", "Perfiles transversales de un eje" },
+            new[] { "ITPERLIST", "Listado de un perfil longitudinal .LON (P.K., cota, parcial, pendiente, código) en ventana, tabla del dibujo, CSV o listado de texto como el de tcpMDT" },
             new[] { "VOLÚMENES", "" },
             new[] { "ITVOLUMEN", "Cubicación entre dos superficies (desmonte y terraplén): por mallas, como Diferencia de Superficies y de Mallas de tcpMDT, o por triangulación exacta; con contorno, factores, filtro de cotas, tierra vegetal, capas de volúmenes, zonas, mapa de celdas coloreadas e informe (texto y CSV)" },
             new[] { "VIALES", "" },
