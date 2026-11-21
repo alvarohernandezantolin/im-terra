@@ -81,6 +81,11 @@ namespace CoreTests
             RunRoad("Códigos: plan de dibujo, símbolos e informe (spec 010)", TestCodePlan, true);
             RunRoad("Códigos: Demo1.pun frente a el programa de referencia, vértice a vértice (spec 010)", TestCodeDemo1, true);
             RunRoad("Códigos: líneas sin sufijos y prefijos numéricos frente a el programa de referencia (spec 010)", TestLineBuilderNoSuffix, true);
+            Run("Edición de puntos: punto editable y resultado de operación (spec 021)", TestEditModel);
+            RunRoad("Edición de puntos: niveles de el programa de referencia (spec 021)", TestLevels, true);
+            Run("Edición de puntos: orden natural de los nombres (spec 021)", TestPointNames);
+            RunRoad("Edición de puntos: selección por números y rangos (spec 021)", TestSelectionNumbers, true);
+            Run("Edición de puntos: selección por código, nivel, capa, cotas, ventana y grupo (spec 021)", TestSelectionFilters);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
