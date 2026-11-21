@@ -93,6 +93,8 @@ namespace CoreTests
             RunRoad("Edición de puntos: renumerar (spec 021)", TestRenumber, true);
             RunRoad("Edición de puntos: filtrar por distancia (spec 021)", TestFilter, true);
             RunRoad("Edición de puntos: mezclar al importar (spec 021)", TestMerge, true);
+            RunRoad("Edición de puntos: girar en gradianes (spec 021)", TestRotate, true);
+            RunRoad("Edición de puntos: trasladar (spec 021)", TestTranslate, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
