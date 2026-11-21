@@ -25,16 +25,18 @@ namespace CoreTests
             Check(g.SequenceEqual(e), what + ":\n  obtenidas:\n   " + string.Join("\n   ", g) + "\n  esperadas:\n   " + string.Join("\n   ", e));
         }
 
-        static List<CodeLine> BuildLines(string pun, bool suffixes, bool prefixes, bool alphaSets, string from = null, string to = null, string bdc = "es_REF.BDC")
+        /// <param name="arcs">Con false no se construyen arcos (como en las pruebas anteriores a T2.4).</param>
+        /// <param name="skipPoint">Nombre de un punto que se quita (el programa de referencia rechaza al importar un punto con coordenadas repetidas).</param>
+        static List<CodeLine> BuildLines(string pun, bool suffixes, bool prefixes, bool alphaSets, string from = null, string to = null, string bdc = "es_REF.BDC", bool arcs = false, string skipPoint = null)
         {
             string dir = Pruebas25("codigos010");
             var lines = PointFile.ReadLines(Path.Combine(dir, pun));
-            var pts = PointFile.Parse(lines, PointFile.Guess(lines), null);
+            var pts = PointFile.Parse(lines, PointFile.Guess(lines), null).Where(p => p.Name != skipPoint).ToList();
             var table = BdcFile.Read(Path.Combine(dir, "bdc", bdc)).Entries;
             var resolver = new CodeResolver(table, new CodeSuffixes(), prefixes);
             var res = new List<CodeLine>();
             foreach (var set in PointSelector.Select(pts, from, to, alphaSets).Sets)
-                res.AddRange(LineBuilder.Build(set.Points, resolver, new LineBuildOptions { UseSuffixes = suffixes }));
+                res.AddRange(LineBuilder.Build(set.Points, resolver, new LineBuildOptions { UseSuffixes = suffixes, BuildArcs = arcs }));
             return res;
         }
 

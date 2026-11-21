@@ -7,6 +7,8 @@ namespace IMTerra.Core
     {
         /// <summary>Con sufijos (por defecto): <c>I</c> abre, <c>F</c> termina…; sin ellos, una línea por código con todos sus puntos.</summary>
         public bool UseSuffixes = true;
+        /// <summary>Con sufijos, convierte las ternas <c>CI</c>, <c>CC</c>, <c>CF</c> en arcos (curvatura de los tramos).</summary>
+        public bool BuildArcs = true;
     }
 
     /// <summary>
@@ -21,7 +23,8 @@ namespace IMTerra.Core
         {
             var result = new List<CodeLine>();
             if (orderedPoints == null || resolver == null) return result;
-            bool suffixes = (options ?? new LineBuildOptions()).UseSuffixes;
+            var o = options ?? new LineBuildOptions();
+            bool suffixes = o.UseSuffixes, build = o.BuildArcs;
             var open = new Dictionary<string, CodeLine>(StringComparer.Ordinal);
 
             for (int i = 0; i < orderedPoints.Count; i++)
@@ -51,6 +54,19 @@ namespace IMTerra.Core
                         case SuffixKind.Close: // añade el punto y cierra (sin repetir el primer vértice); con menos de 3 vértices queda abierta
                             if (cur != null) { cur.Vertices.Add(Vertex(p, part.Suffix)); cur.Closed = true; open.Remove(key); }
                             break;
+                        case SuffixKind.ArcClose: // añade el punto y cierra repitiendo el primer vértice (el programa de referencia); con menos de 3 vértices no se cierra
+                            if (cur != null)
+                            {
+                                cur.Vertices.Add(Vertex(p, part.Suffix));
+                                if (cur.Vertices.Count >= 3)
+                                {
+                                    var f = cur.Vertices[0];
+                                    cur.Vertices.Add(new CodeVertex { X = f.X, Y = f.Y, Z = f.Z, PointName = f.PointName });
+                                    cur.Closed = true;
+                                }
+                                open.Remove(key);
+                            }
+                            break;
                         default: // sin sufijo y marcas de arco: se añade a la línea abierta, si la hay
                             if (cur != null) cur.Vertices.Add(Vertex(p, part.Suffix));
                             break;
@@ -59,7 +75,12 @@ namespace IMTerra.Core
             }
 
             result.RemoveAll(l => l.Vertices.Count < 2);
-            foreach (var l in result) { if (l.Closed && l.Vertices.Count < 3) l.Closed = false; l.UpdateConstantZ(); }
+            foreach (var l in result)
+            {
+                if (l.Closed && l.Vertices.Count < 3) l.Closed = false;
+                if (suffixes && build) ArcBuilder.Apply(l);
+                l.UpdateConstantZ();
+            }
             return result;
         }
 
