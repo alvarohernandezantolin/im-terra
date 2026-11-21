@@ -98,6 +98,7 @@ namespace CoreTests
             RunRoad("Edición de puntos: interpolar (spec 021)", TestInterpolate, true);
             RunRoad("Edición de puntos: rejilla (spec 021)", TestGrid, true);
             RunRoad("Edición de puntos: en pendiente (spec 021)", TestSlope, true);
+            RunRoad("Edición de puntos: comparar con la superficie (spec 021)", TestSurfaceCompare, true);
             Run("Arquitectura: el núcleo no referencia ningún CAD", TestArchitecture);
             Run("Lector JSON propio", TestMiniJson);
             Run("Actualizador: versiones, índices, descarga e instalación", TestUpdater);
