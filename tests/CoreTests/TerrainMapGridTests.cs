@@ -174,5 +174,65 @@ namespace CoreTests
                 Check(rr.Cols == g4.Cols && rr.Rows == g4.Rows && rr.ValidCount == rough.ValidCount, "la rugosidad escrita se lee de vuelta");
             });
         }
+
+        /// <summary>T5.1 (RF-10): sombreado de Horn con azimut y altitud.</summary>
+        static void TestHillshade()
+        {
+            // plano horizontal: cos del ángulo = sen(altitud); con 45° → 1 + 254·0,7071 = 180
+            var flat = new GridDem(5, 5, 0, 5, 1, 1, new float[25]);
+            var hs = Hillshade.Compute(flat, 315, 45);
+            Check(hs[2 * 5 + 2] == 180 && hs[0] == 0 && hs[4 * 5 + 4] == 0 && hs[1 * 5 + 1] == 180, "plano horizontal con altitud 45° = 180; el borde, 0 (sin dato)");
+            // pendiente que sube al sur (luz del norte): más oscura que la que sube al norte
+            var z = new float[25];
+            for (int r = 0; r < 5; r++) for (int c = 0; c < 5; c++) z[r * 5 + c] = -r * 0.5f;   // sube hacia el norte (filas bajas)
+            var up = new GridDem(5, 5, 0, 5, 1, 1, z);
+            byte a = Hillshade.Compute(up, 180, 45)[2 * 5 + 2], b = Hillshade.Compute(up, 0, 45)[2 * 5 + 2];
+            Check(a > b, "ladera que mira al sur: más clara con el sol del sur (" + a + ") que con el del norte (" + b + ")");
+            Check(Hillshade.Compute(up, 0, 5)[2 * 5 + 2] >= 1, "nunca por debajo de 1 salvo sin dato");
+            // un hueco anula las nueve ventanas que lo contienen
+            var hz = new float[25]; hz[2 * 5 + 2] = float.NaN;
+            var hh = Hillshade.Compute(new GridDem(5, 5, 0, 5, 1, 1, hz), 315, 45);
+            Check(hh[1 * 5 + 1] == 0 && hh[2 * 5 + 2] == 0 && hh.Count(v => v != 0) == 0, "con el hueco en el centro de 5×5 no queda ninguna ventana completa");
+            bool bad = false; try { Hillshade.Compute(flat, 0, 120); } catch (ArgumentOutOfRangeException) { bad = true; }
+            Check(bad, "altitud fuera de 0-90°");
+
+            RunRoadPruebas(() =>
+            {
+                string e4 = Ex25("Ejemplo04");
+                if (!Directory.Exists(e4)) return;
+                var dem = GeoTiff.ReadDem(Path.Combine(e4, "Resultados", "1066_LID_X8.tif"));
+                // frente a gdaldem hillshade (GDAL 3.10, azimut 177,8 y altitud 43,3): misma fórmula salvo el redondeo (±1)
+                string gd = M023("hs_gdal_177.8_43.3.tif");
+                if (File.Exists(gd))
+                {
+                    var g = GeoTiff.ReadDem(gd);
+                    var mine = Hillshade.Compute(dem, 177.8, 43.3);
+                    int diff = 0, n = 0, zero = 0;
+                    for (int i = 0; i < mine.Length; i++)
+                    {
+                        float gv = g.Data[i]; if (float.IsNaN(gv)) gv = 0;
+                        if ((gv == 0) != (mine[i] == 0)) zero++;
+                        if (gv != 0 && mine[i] != 0) { n++; if (Math.Abs(gv - mine[i]) > 1) diff++; }
+                    }
+                    Check(zero == 0 && diff == 0 && n > 350000, "frente a gdaldem: sin dato distinto " + zero + ", diferencias de más de 1 nivel " + diff + " de " + n);
+                }
+                // frente al mapa de sombras de tcpMDT: mismo patrón de sin dato y correlación ≥ 0,999
+                var tcp = new System.Drawing.Bitmap(Path.Combine(e4, "Resultados", "1066_LID_X8_2024_12_2-9_45.tif"));
+                var m2 = Hillshade.Compute(dem, 2.2, 43.3);
+                double sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; int cnt = 0, zdiff = 0;
+                for (int r = 0; r < dem.Rows; r++)
+                    for (int c = 0; c < dem.Cols; c++)
+                    {
+                        int tv = tcp.GetPixel(c, r).R, mv = m2[r * dem.Cols + c];
+                        if ((tv == 0) != (mv == 0)) zdiff++;
+                        if (tv == 0 || mv == 0) continue;
+                        cnt++; sx += tv; sy += mv; sxx += (double)tv * tv; syy += (double)mv * mv; sxy += (double)tv * mv;
+                    }
+                tcp.Dispose();
+                double cor = (cnt * sxy - sx * sy) / Math.Sqrt((cnt * sxx - sx * sx) * (cnt * syy - sy * sy));
+                Console.WriteLine("       sombras de Ejemplo04: {0} píxeles, correlación {1:F5} con tcpMDT, sin dato distinto en {2}", cnt, cor, zdiff);
+                Check(zdiff == 0 && cor >= 0.999, "sombras: correlación " + cor.ToString("F5") + " (mínimo 0,999), sin dato distinto " + zdiff);
+            });
+        }
     }
 }
