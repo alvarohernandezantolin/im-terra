@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using IMTerra.Core;
@@ -280,6 +281,59 @@ namespace CoreTests
                 for (int i = 0; i < lines.Count && i < listing.Rows.Count; i++)
                     if (Row(listing, i) != lines[i]) { if (bad++ < 3) Check(false, "fila " + i + ": «" + Row(listing, i) + "» frente a «" + lines[i] + "» de el programa de referencia"); }
                 Check(bad == 0, "las 101 filas coinciden con la tabla de el programa de referencia (" + bad + " distintas)");
+            });
+        }
+
+        static LonDocument LonOf(params double[] pkz)
+        {
+            var d = new LonDocument();
+            for (int i = 0; i + 1 < pkz.Length; i += 2) d.Points.Add(new LonPoint { Pk = pkz[i], Elevation = pkz[i + 1] });
+            return d;
+        }
+
+        /// <summary>Spec 009, RF-2 y RF-3: listado de un perfil longitudinal (tramo que empieza en cada fila).</summary>
+        static void TestProfileListing()
+        {
+            var lon = LonOf(0, 10, 2, 11, 5, 11, 7, 8);
+            lon.Points[0].Comment = "Punto Singular,REF"; lon.Points[1].Comment = "REF";
+            var l = ProfileListing.FromLon(lon);
+            Check(l.Title == "LISTADO DE PERFILES LONGITUDINALES" && l.Columns.Count == 5, "título y 5 columnas por defecto: " + l.Columns.Count);
+            Check(string.Join("|", l.Columns.Select(c => c.Header)) == "P.K.|Cota|Parcial|Pendiente|Código" && l.Columns.All(c => c.Align == ListingAlign.Right), "columnas y alineación de el programa de referencia");
+            Check(l.Columns[3].Decimals == 6 && l.Columns[0].Decimals == 3, "pendiente a 6 decimales y el resto a 3");
+            Check(Row(l, 0) == "0.000;10.000;2.000;0.500000;Punto Singular,REF", "fila 0 (tramo 0→2): " + Row(l, 0));
+            Check(Row(l, 1) == "2.000;11.000;3.000;0.000000;REF", "fila 1 (cotas iguales: pendiente 0): " + Row(l, 1));
+            Check(Row(l, 2) == "5.000;11.000;2.000;-1.500000;", "fila 2 (bajada): " + Row(l, 2));
+            Check(Row(l, 3) == "7.000;8.000;;;", "última fila: parcial y pendiente vacíos: " + Row(l, 3));
+            // Distancia y desnivel opcionales; pendiente en %
+            var x = ProfileListing.FromLon(lon, new ProfileListingOptions { Distance = true, Drop = true, SlopePercent = true });
+            Check(string.Join("|", x.Columns.Select(c => c.Header)) == "P.K.|Distancia|Cota|Parcial|Desnivel|Pendiente|Código", "columnas con distancia y desnivel: " + string.Join("|", x.Columns.Select(c => c.Header)));
+            Check(Row(x, 2) == "5.000;5.000;11.000;2.000;-3.000;-150.0000;", "fila 2 con distancia, desnivel y %: " + Row(x, 2));
+            Check(Row(x, 3) == "7.000;7.000;8.000;;;;", "última fila con opciones: " + Row(x, 3));
+            // Con PK inicial distinto de 0 la distancia sigue contando desde el primer punto
+            Check(Row(ProfileListing.FromLon(LonOf(100, 5, 110, 6), new ProfileListingOptions { Distance = true }), 1) == "110.000;10.000;6.000;;;", "distancia desde el primer punto");
+            // Casos límite
+            Check(ProfileListing.FromLon(LonOf(0, 1)).Rows.Count == 1 && Row(ProfileListing.FromLon(LonOf(0, 1)), 0) == "0.000;1.000;;;", "un solo punto: parcial y pendiente vacíos");
+            Check(Row(ProfileListing.FromLon(LonOf(5, 1, 5, 1, 6, 2)), 0) == "5.000;1.000;0.000;0.000000;", "PK repetido con la misma cota: pendiente 0");
+            Check(Row(ProfileListing.FromLon(LonOf(5, 1, 5, 3, 6, 2)), 0) == "5.000;1.000;0.000;;", "PK repetido con otra cota: pendiente vacía");
+            Check(ProfileListing.FromLon(new LonDocument()).Rows.Count == 0, "sin puntos");
+            // Desde un perfil calculado (ProfilePoint): mismo cálculo, con PK inicial y cotas fuera de superficie
+            var pp = new List<ProfilePoint> { new ProfilePoint { Dist = 0, Z = 10 }, new ProfilePoint { Dist = 2, Z = double.NaN }, new ProfilePoint { Dist = 5, Z = 11 } };
+            var fp = ProfileListing.FromProfile(pp, 1000);
+            Check(Row(fp, 0) == "1000.000;10.000;2.000;;" && Row(fp, 1) == "1002.000;;3.000;;" && Row(fp, 2) == "1005.000;11.000;;;", "perfil calculado con PK inicial y NaN: " + Row(fp, 0) + " | " + Row(fp, 1) + " | " + Row(fp, 2));
+
+            RunRoadPruebas(() =>
+            {
+                string oracleLon = Pruebas25("listados009") + "\\listar_perfil_el programa de referencia.txt";
+                Check(File.Exists(oracleLon), "falta el oráculo del perfil de el programa de referencia");
+                if (!File.Exists(oracleLon)) return;
+                var t = ProfileListing.FromLon(LonFile.Read(Pruebas25("Eje1.LON")));
+                Check(t.Rows.Count == 36, "36 puntos de Eje1.LON: " + t.Rows.Count);
+                // el programa de referencia añade al imprimir dos filas «0.000» al principio (las líneas *ruta del .LON); se ponen para comparar byte a byte
+                t.Rows.Insert(0, new object[] { 0.0, 0.0, 0.0, 100000000.0, "" });
+                t.Rows.Insert(0, new object[] { 0.0, 0.0, 0.0, 0.0, "" });
+                string mine = ListingText.Render(t, false);
+                string oracle = File.ReadAllText(oracleLon, new System.Text.UTF8Encoding(false));
+                Check(mine == oracle, "las 36 filas de Eje1.LON coinciden con el listado de el programa de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
             });
         }
 
