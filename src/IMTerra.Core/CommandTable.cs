@@ -111,6 +111,14 @@ namespace IMTerra.Core
                 B("Elevar a las curvas", "ITCVELEVAR", 0xEB51, "Dar a una polilínea la cota de las curvas de nivel que cruza"),
                 B("Interpolar", "ITCVINTERPOLAR", 0xEAB8, "Crear curvas intermedias entre dos curvas por casado de vértices")),
 
+            P("Transformaciones", 3,
+                B("Sistemas locales", "ITTRDEFINIR", 0xEB1A, "Calcular una transformación (traslación, Helmert, afín, proyectiva; 2D, 3D, 2D+1D) con pares de puntos o parámetros y guardar el .NTR"),
+                B("Transformar puntos", "ITTRPUNTOS", 0xEA5A, "Aplicar un .NTR a los puntos de IM-Terra, en su sitio o creando puntos nuevos con prefijo"),
+                B("Transformar dibujo", "ITTRDIBUJO", 0xEB13, "Aplicar un .NTR a las entidades del dibujo, capas o entidades designadas"),
+                B("Transformar fichero", "ITTRFICHERO", 0xEB30, "Aplicar un .NTR a un fichero de puntos y escribir otro .TXT o .PUN"),
+                B("Planas a proyectadas", "ITPLANAPROY", 0xEB25, "Escalar un levantamiento con el factor de escala de la proyección desde un origen"),
+                B("Proyectadas a planas", "ITPROYAPLANA", 0xEB41, "Operación inversa: aplica el factor inverso desde un origen")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),

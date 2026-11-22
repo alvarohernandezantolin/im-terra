@@ -58,6 +58,7 @@ namespace IMTerra.UI
             if (t == typeof(CurveGeneralizeOptions) || t == typeof(CurveFilterOptions) || t == typeof(CurveSmoothOptions) || t == typeof(CurveDiscretizeOptions) || t == typeof(CurveJoinSettings)
                 || t == typeof(CurveSplitOptions) || t == typeof(CurveClipOptions) || t == typeof(CurveSeparateOptions) || t == typeof(CurveElevationOptions) || t == typeof(CurveElevateOptions)
                 || t == typeof(CurveInterpolateOptions)) return Wrap((g, r, o) => CurvePreview(g, r, o));
+            if (t == typeof(TransformDefineOptions) || t == typeof(ScaleConvertOptions)) return Wrap((g, r, o) => TransformPreview(g, r, o));
             return null;
         }
 
