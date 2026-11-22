@@ -170,5 +170,32 @@ namespace CoreTests
             for (int i = 0; i < 100; i++) { var p = AxisQuery.PointAt(big, len * i / 100.0); AxisQuery.Project(big, p.X, p.Y); }
             Check(big.Elements.Count == 10000 && t1 < 2000 && !double.IsNaN(sum), "10 000 elementos y 100 000 PK en " + t1 + " ms (100 proyecciones: " + sw2.ElapsedMilliseconds + " ms)");
         }
+
+        /// <summary>T3 (RF-2, RF-7): nodos con A, escritura y lectura de ida y vuelta, casos de error.</summary>
+        static void TestClothoidNodes()
+        {
+            foreach (double sign in new[] { -1.0, 1.0 })
+            {
+                var ax = ClotChain(1000, sign, 250);
+                var nodes = ax.ToNodes();
+                Check(nodes.Count == 6 && nodes[1].ClothoidParameter == 40 && nodes[1].Radius == sign * 100 && nodes[2].ClothoidParameter == 0 && nodes[2].Radius == sign * 100
+                    && nodes[3].ClothoidParameter == 30 && nodes[3].Radius == 0 && nodes[5].ClothoidParameter == 0, "nodos: entrada (A y R), arco, salida (A y R = 0) y final");
+                string text = AxisEje.ToText(ax);
+                var back = AxisEje.FromDocument(EjeFile.Parse(text, "x.EJE"));
+                Check(back.Issues.Count == 0 && back.Elements.Count == 5 && back.Elements[1].Entering && !back.Elements[3].Entering && Near(back.Elements[3].Radius, sign * 100, 1e-9), "lectura: sin avisos y la salida toma el radio del arco: " + string.Join("|", back.Issues.Select(i => i.Message)));
+                ClotNodesMatch(back.ToNodes(), EjeFile.Parse(text, "x.EJE"), "ida y vuelta de un eje con clotoides", 1e-6, 1e-6);
+                Check(AxisEje.ToText(back) == text, "el texto reescrito es idéntico");
+            }
+            // clotoide de salida sin curva anterior
+            bool bad = false; string msg = "";
+            try { AxisEje.FromDocument(EjeFile.Parse("* Generica 80.000 0\r\n\r\n 0.0 0.0 0.0 100.0 0.0 0.0\r\n 50.0 0.0 50.0 100.0 30.0 0.0\r\n 80.0 0.0 80.0 100.0 0.0 0.0\r\n", "s.EJE")); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("sin curva anterior"), "salida sin curva anterior: " + msg);
+            // longitud que no coincide con A²/R: aviso
+            var ax2 = ClotChain(0, -1);
+            var doc = EjeFile.Parse(AxisEje.ToText(ax2), "y.EJE");
+            doc.Elements[1].ClothoidParameter = 41; // L ≠ A²/R
+            var w = AxisEje.FromDocument(doc);
+            Check(w.Issues.Any(i => i.Message.Contains("A²/R")), "longitud distinta de A²/R: aviso");
+        }
     }
 }
