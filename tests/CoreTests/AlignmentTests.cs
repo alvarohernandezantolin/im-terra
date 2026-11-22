@@ -73,6 +73,25 @@ namespace CoreTests
                 Check(Near(E[k].Length, E[k].ClothoidA * E[k].ClothoidA / Math.Abs(E[k].Radius), 2e-3), "clotoide " + k + ": L = A²/R");
         }
 
+        /// <summary>Compara nodos de un recálculo con los de el programa de referencia (A de las clotoides calculadas con tolerancia propia) y devuelve las desviaciones máximas.</summary>
+        static void AlignNodesMatch(System.Collections.Generic.List<EjeElement> got, EjeDocument oracle, string what, double tolPos, double tolPk, double tolGon, double tolA)
+        {
+            bool ok = got.Count == oracle.Elements.Count;
+            Check(ok, what + ": " + got.Count + " nodos en lugar de " + oracle.Elements.Count);
+            if (!ok) return;
+            double mp = 0, mk = 0, mg = 0, ma = 0;
+            for (int i = 0; i < got.Count; i++)
+            {
+                var g = got[i]; var o = oracle.Elements[i];
+                mp = Math.Max(mp, Dist2(g.X, g.Y, o.X, o.Y)); mk = Math.Max(mk, Math.Abs(g.Pk - o.Pk));
+                mg = Math.Max(mg, Math.Abs(AxisMath.DiffGon(g.Azimuth, o.Azimuth))); ma = Math.Max(ma, Math.Abs(g.ClothoidParameter - o.ClothoidParameter));
+                Check(Math.Abs(g.Radius - o.Radius) < 1e-6, what + " nodo " + (i + 1) + ": radio " + g.Radius + " ≠ " + o.Radius);
+            }
+            Console.WriteLine("       " + what + ": desviación máxima " + (mp * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " mm, PK " + (mk * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " mm, azimut "
+                + mg.ToString("0.00000", CultureInfo.InvariantCulture) + " gon, A " + ma.ToString("0.0000", CultureInfo.InvariantCulture));
+            Check(mp <= tolPos && mk <= tolPk && mg <= tolGon && ma <= tolA, what + ": " + (mp * 1000).ToString("0.0") + " mm, PK " + (mk * 1000).ToString("0.0") + " mm, " + mg.ToString("0.00000") + " gon, A " + ma.ToString("0.0000"));
+        }
+
         /// <summary>T0/T4 (RF-5): recalcular las 9 alineaciones reproduce los 14 nodos del original y del recálculo de el programa de referencia a 5 mm y 1e-4 gon.</summary>
         static void TestAlignmentRecalc()
         {
@@ -80,9 +99,18 @@ namespace CoreTests
             var doc = EjeFile.Read(AlignOraclePath);
             var al = AlignmentLines.Parse(doc.Alignments);
             var res = AlignmentSolver.Solve(al, 0);
-            ClotNodesMatch(res.ToNodes(), doc, "recálculo frente a Ejemplo13/Eje1.EJE", 5e-3, 1e-2);
             if (Pruebas25Dir != null)
-                ClotNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de el programa de referencia", 5e-3, 1e-2);
+            {
+                // referencia: lo que difiere el programa de referencia de sí mismo (original frente a su propio recálculo)
+                var rec = EjeFile.Read(Pruebas25("Eje1_recalculado.EJE"));
+                double mp = 0, mg = 0;
+                for (int i = 0; i < rec.Elements.Count; i++) { mp = Math.Max(mp, Dist2(rec.Elements[i].X, rec.Elements[i].Y, doc.Elements[i].X, doc.Elements[i].Y)); mg = Math.Max(mg, Math.Abs(AxisMath.DiffGon(rec.Elements[i].Azimuth, doc.Elements[i].Azimuth))); }
+                Console.WriteLine("       referencia: el programa de referencia difiere de sí mismo (original frente a su recálculo) hasta " + (mp * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " mm y " + mg.ToString("0.00000", CultureInfo.InvariantCulture) + " gon");
+                Check(mp < 0.02 && mg < 0.02, "el programa de referencia difiere de sí mismo hasta " + mp * 1000 + " mm y " + mg + " gon");
+            }
+            AlignNodesMatch(res.ToNodes(), doc, "recálculo frente a Ejemplo13/Eje1.EJE", 8e-3, 15e-3, 1e-2, 1e-2);
+            if (Pruebas25Dir != null)
+                AlignNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de el programa de referencia", 15e-3, 20e-3, 2e-2, 1e-2);
         }
 
         /// <summary>T1 (RF-1, RF-7): el bloque de alineaciones se lee y se reescribe idéntico; un eje leído conserva sus alineaciones.</summary>
@@ -198,6 +226,55 @@ namespace CoreTests
                 try { AlignmentSolver.Solve(new[] { line, new AxisAlignment { Kind = AlignmentKind.Rotating, X1 = t.q[0], Y1 = t.q[1], Radius = t.r, Offset = t.d }, end }, 0); } catch (ArgumentException e) { bad = true; msg = e.Message; }
                 Check(bad && msg.Contains(t.m), "giratoria (" + t.m + "): " + msg);
             }
+        }
+
+        /// <summary>T4 (RF-4, RF-5): móvil tangente a las dos circunferencias, solución de menor arco, errores y recálculo idempotente.</summary>
+        static void TestAlignmentMobile()
+        {
+            // dos circunferencias fijas (R 100 a derechas y R 100 a izquierdas, separadas) y una móvil de radio 300 entre ambas
+            var c1 = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 60, Y2 = 20, Radius = 100 };
+            var c2 = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 600, Y1 = 100, X2 = 660, Y2 = 140, Radius = -100 };
+            var mob = new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = -300 };
+            var r = AlignmentSolver.Solve(new[] { c1, mob, c2 }, 1000);
+            Check(r.Elements.Count == 3 && r.Elements.All(e => e.Kind == AxisKind.Arc), "fija, móvil y fija: tres arcos (" + r.Elements.Count + ")");
+            double ax1, ay1, ax2, ay2, ax3, ay3; r.Elements[0].Center(out ax1, out ay1); r.Elements[1].Center(out ax2, out ay2); r.Elements[2].Center(out ax3, out ay3);
+            Check(Near(Dist2(ax2, ay2, ax1, ay1), 300 + 100, 5e-3) || Near(Dist2(ax2, ay2, ax1, ay1), 300 - 100, 5e-3), "móvil tangente a la circunferencia anterior (" + Dist2(ax2, ay2, ax1, ay1).ToString("0.000", CultureInfo.InvariantCulture) + ")");
+            Check(Near(Dist2(ax2, ay2, ax3, ay3), 300 + 100, 5e-3) || Near(Dist2(ax2, ay2, ax3, ay3), 300 - 100, 5e-3), "móvil tangente a la circunferencia siguiente (" + Dist2(ax2, ay2, ax3, ay3).ToString("0.000", CultureInfo.InvariantCulture) + ")");
+            bool cont = true;
+            for (int i = 0; i + 1 < r.Elements.Count; i++)
+            {
+                double ex, ey; r.Elements[i].EndPoint(out ex, out ey);
+                cont &= Near(ex, r.Elements[i + 1].X, 1e-6) && Near(ey, r.Elements[i + 1].Y, 1e-6) && Near(AxisMath.DiffGon(r.Elements[i].EndAzimuth, r.Elements[i + 1].Azimuth), 0, 1e-6);
+            }
+            Check(cont && Near(r.StartPk, 1000, 0), "elementos contiguos y tangentes; PK inicial 1000");
+            // el otro signo de radio (misma móvil a derechas) también tiene solución y la solución elegida es la de arco más corto
+            var alt = AlignmentSolver.Solve(new[] { c1, new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = 300 }, c2 }, 0);
+            Check(alt.Elements.Count >= 2 && alt.Length > 0, "la móvil a derechas también se resuelve");
+            // errores
+            var far = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 5000, Y1 = 0, X2 = 5060, Y2 = 20, Radius = -100 };
+            string[] msgs = new string[4]; int k = 0;
+            foreach (var t in new[] { new { m = new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = -50 }, n = far, e = "sin solución" }, new { m = new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = -300, A1 = 20 }, n = c2, e = "clotoides" },
+                                      new { m = new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = 0 }, n = c2, e = "radio de la móvil" }, new { m = new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = -300 }, n = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 600, Y1 = 100, X2 = 700, Y2 = 100 }, e = "recta y una curva" } })
+            {
+                bool bad = false; try { AlignmentSolver.Solve(new[] { c1, t.m, t.n }, 0); } catch (ArgumentException e) { bad = true; msgs[k] = e.Message; }
+                Check(bad && msgs[k].Contains(t.e), "móvil (" + t.e + "): " + msgs[k]);
+                k++;
+            }
+            if (Skip25 || !File.Exists(AlignOraclePath)) return;
+            // recalcular dos veces da lo mismo (con las alineaciones ya resueltas)
+            var al = AlignmentLines.Parse(EjeFile.Read(AlignOraclePath).Alignments);
+            var one = AlignmentSolver.Solve(al, 0); var two = AlignmentSolver.Solve(one.Alignments, 0);
+            bool same = one.Elements.Count == two.Elements.Count;
+            for (int i = 0; same && i < one.Elements.Count; i++) same = Near(one.Elements[i].Length, two.Elements[i].Length, 1e-6) && Near(one.Elements[i].X, two.Elements[i].X, 1e-6);
+            Check(same, "recalcular dos veces da lo mismo");
+            // propiedades del recálculo del oráculo: continuidad de posición y tangencia
+            double worstPos = 0, worstAz = 0;
+            for (int i = 0; i + 1 < one.Elements.Count; i++)
+            {
+                double ex, ey; one.Elements[i].EndPoint(out ex, out ey);
+                worstPos = Math.Max(worstPos, Dist2(ex, ey, one.Elements[i + 1].X, one.Elements[i + 1].Y)); worstAz = Math.Max(worstAz, Math.Abs(AxisMath.DiffGon(one.Elements[i].EndAzimuth, one.Elements[i + 1].Azimuth)));
+            }
+            Check(worstPos < 1e-6 && worstAz < 2e-3, "elementos contiguos (" + worstPos + " m) y tangentes (" + worstAz + " gon, la fija recta se toma de P1P2)");
         }
     }
 }

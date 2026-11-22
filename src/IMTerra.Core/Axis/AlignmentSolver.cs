@@ -53,7 +53,50 @@ namespace IMTerra.Core
             for (int i = 0; i < al.Count; i++)
                 if (al[i].Kind == AlignmentKind.Rotating) SolveRotating(al, loci, i, input, issues);
             for (int i = 0; i < al.Count; i++)
-                if (loci[i] == null) throw Fail(i, "móvil sin calcular");
+                if (al[i].Kind == AlignmentKind.Mobile) SolveMobile(al, loci, i);
+            for (int i = 0; i < al.Count; i++)
+                if (loci[i] == null) throw Fail(i, "alineación sin calcular");
+        }
+
+        /// <summary>Punto de tangencia sobre la circunferencia (cp, rp) de otra circunferencia de centro c y radio r.</summary>
+        static void TangentPoint(Locus other, double cx, double cy, double r, bool external, out double tx, out double ty)
+        {
+            double dx = cx - other.Px, dy = cy - other.Py, d = Math.Sqrt(dx * dx + dy * dy);
+            double sg = (external || other.R > r) ? 1 : -1;
+            tx = other.Px + sg * other.R * dx / d; ty = other.Py + sg * other.R * dy / d;
+        }
+
+        /// <summary>Móvil (A1 = A2 = 0): circunferencia de radio R tangente a las circunferencias de la alineación anterior y de la siguiente; de las dos soluciones, la de arco más corto.</summary>
+        static void SolveMobile(IList<AxisAlignment> al, Locus[] loci, int i)
+        {
+            var a = al[i];
+            if (i == 0 || i == al.Count - 1) throw Fail(i, "la móvil necesita una alineación anterior y otra posterior");
+            if (a.Radius == 0) throw Fail(i, "el radio de la móvil no puede ser 0");
+            if (a.A1 > 0 || a.A2 > 0) throw Fail(i, "móvil con clotoides: no se admite todavía");
+            var p = loci[i - 1]; var q = loci[i + 1];
+            if (p == null || q == null) throw Fail(i, "la móvil necesita las alineaciones anterior y posterior calculadas");
+            if (p.IsLine || q.IsLine) throw Fail(i, "móvil entre una recta y una curva: no se admite todavía");
+            double R = Math.Abs(a.Radius); int side = a.Radius > 0 ? 1 : -1;
+            bool extP = side != p.Side, extQ = side != q.Side;
+            double d1 = extP ? R + p.R : Math.Abs(R - p.R), d2 = extQ ? R + q.R : Math.Abs(R - q.R);
+            double dx = q.Px - p.Px, dy = q.Py - p.Py, dc = Math.Sqrt(dx * dx + dy * dy);
+            if (dc < 1e-9) throw Fail(i, "las circunferencias vecinas son concéntricas");
+            double along = (d1 * d1 - d2 * d2 + dc * dc) / (2 * dc), h2 = d1 * d1 - along * along;
+            if (h2 < -1e-6) throw Fail(i, "móvil sin solución (radio demasiado pequeño)");
+            double h = Math.Sqrt(Math.Max(0, h2)), ex = dx / dc, ey = dy / dc;
+            double[] cxs = { p.Px + along * ex - h * ey, p.Px + along * ex + h * ey };
+            double[] cys = { p.Py + along * ey + h * ex, p.Py + along * ey - h * ex };
+            int best = -1; double bestTurn = double.MaxValue;
+            for (int k = 0; k < 2; k++)
+            {
+                double t1x, t1y, t2x, t2y;
+                TangentPoint(p, cxs[k], cys[k], R, extP, out t1x, out t1y);
+                TangentPoint(q, cxs[k], cys[k], R, extQ, out t2x, out t2y);
+                double r1 = AlignmentGeometry.Azimuth(t1x - cxs[k], t1y - cys[k]), r2 = AlignmentGeometry.Azimuth(t2x - cxs[k], t2y - cys[k]);
+                double turn = AlignmentGeometry.Wrap((r2 - r1) * side);
+                if (turn < bestTurn) { bestTurn = turn; best = k; }
+            }
+            loci[i] = new Locus { Px = cxs[best], Py = cys[best], R = R, Side = side };
         }
 
         static double Cross(double ax, double ay, double bx, double by) { return ax * by - ay * bx; }
