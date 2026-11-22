@@ -19,7 +19,9 @@ namespace IMTerra.Core
                 double az = e.EndAzimuth + 200.0;
                 r.Elements.Add(e.Kind == AxisKind.Line
                     ? AxisElement.NewLine(pk, x, y, az, e.Length)
-                    : AxisElement.NewArc(pk, x, y, az, e.Length, -e.Radius));
+                    : e.Kind == AxisKind.Clothoid
+                        ? AxisElement.NewClothoid(pk, x, y, az, e.Length, e.ClothoidA, -e.Radius, !e.Entering)
+                        : AxisElement.NewArc(pk, x, y, az, e.Length, -e.Radius));
                 pk += e.Length;
             }
             return r;
@@ -52,6 +54,13 @@ namespace IMTerra.Core
             {
                 double a = Math.Max(pk1, e.Pk), b = Math.Min(pk2, e.EndPk);
                 if (b - a <= tol) continue;
+                if (e.Kind == AxisKind.Clothoid)
+                {
+                    if (a > e.Pk + tol || b < e.EndPk - tol)
+                        throw new ArgumentException("no se puede recortar dentro de una clotoide (PK " + a.ToString("0.###", CultureInfo.InvariantCulture) + " a " + b.ToString("0.###", CultureInfo.InvariantCulture) + "): recorte en una recta, un arco o entre elementos");
+                    r.Elements.Add(new AxisElement { Kind = e.Kind, Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Length = e.Length, Radius = e.Radius, ClothoidA = e.ClothoidA, Entering = e.Entering });
+                    continue;
+                }
                 double x, y, az; e.PointAt(a - e.Pk, out x, out y, out az);
                 r.Elements.Add(e.Kind == AxisKind.Line ? AxisElement.NewLine(a, x, y, az, b - a) : AxisElement.NewArc(a, x, y, az, b - a, e.Radius));
             }

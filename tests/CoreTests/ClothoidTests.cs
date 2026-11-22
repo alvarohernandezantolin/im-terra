@@ -276,5 +276,48 @@ namespace CoreTests
             Check(two.Elements.Count == 9 && two.Elements.Count(e => e.Kind == AxisKind.Clothoid) == 4, "dos curvas con clotoides en un eje de tres rectas: " + two.Elements.Count + " elementos");
             Check(AxisClothoid.ToLine(AxisClothoid.ToLine(two, 2), 3).Elements.Count == 3 && Near(AxisClothoid.ToLine(AxisClothoid.ToLine(two, 2), 3).Length, three.Length, 1e-6), "adaptar a recta las dos curvas devuelve las tres rectas");
         }
+
+        /// <summary>T5 (RF-1, RF-8): invertir, recortar y listar un eje con clotoides.</summary>
+        static void TestClothoidEditReport()
+        {
+            foreach (double sign in new[] { -1.0, 1.0 })
+            {
+                var ax = ClotChain(1000, sign);
+                var rev = AxisEdit.Reverse(ax);
+                Check(rev.Elements[1].Kind == AxisKind.Clothoid && rev.Elements[1].Entering && Near(rev.Elements[1].ClothoidA, 30, 1e-12) && Near(rev.Elements[1].Radius, -sign * 100, 1e-12)
+                    && rev.Elements[3].Kind == AxisKind.Clothoid && !rev.Elements[3].Entering, "invertir: la salida pasa a entrada con su A y el radio cambia de signo");
+                double len = ax.Length, worst = 0;
+                for (double pk = 0; pk <= len; pk += 0.9)
+                {
+                    var p = AxisQuery.PointAt(ax, ax.StartPk + pk);
+                    var q = AxisQuery.PointAt(rev, rev.StartPk + len - pk);
+                    worst = Math.Max(worst, Math.Max(Math.Abs(p.X - q.X), Math.Abs(p.Y - q.Y)));
+                    if (pk > 0.1 && pk < len - 0.1) worst = Math.Max(worst, Math.Abs(AxisMath.DiffGon(p.Azimuth + 200, q.Azimuth)));
+                }
+                Check(worst < 1e-8, "invertir: el mismo punto con el azimut opuesto (" + worst + ")");
+                var twice = AxisEdit.Reverse(rev);
+                bool same = twice.Elements.Count == ax.Elements.Count;
+                for (int i = 0; same && i < ax.Elements.Count; i++)
+                {
+                    var a = ax.Elements[i]; var b = twice.Elements[i];
+                    same = a.Kind == b.Kind && a.Entering == b.Entering && Near(a.X, b.X, 1e-8) && Near(a.Y, b.Y, 1e-8) && Near(AxisMath.DiffGon(a.Azimuth, b.Azimuth), 0, 1e-8) && Near(a.Radius, b.Radius, 1e-9) && Near(a.ClothoidA, b.ClothoidA, 1e-12) && Near(a.Pk, b.Pk, 1e-9);
+                }
+                Check(same, "invertir dos veces = original");
+                // recortar: por la mitad de la clotoide no se puede; entre elementos o dentro de una recta sí
+                bool bad = false; string msg = "";
+                try { AxisEdit.Trim(ax, 1000 + 55, 1000 + 120); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+                Check(bad && msg.Contains("clotoide"), "recortar dentro de una clotoide: " + msg);
+                var t = AxisEdit.Trim(ax, 1000 + 20, 1000 + 125);
+                Check(t.Elements.Count == 5 && Near(t.StartPk, 1020, 1e-9) && t.Elements[1].Kind == AxisKind.Clothoid && Near(t.Elements[1].Pk, 1050, 1e-9), "recortar por rectas conserva las clotoides enteras y los PK");
+            }
+            var chain = ClotChain(0, -1);
+            string el = AxisReport.Elements(chain);
+            Check(el.Contains("Clot.") && el.Contains("(entrada)") && el.Contains("(salida)") && el.Contains("40.000") && el.Contains("30.000") && el.Contains("Parámetro A"), "listado de elementos con clotoides y su A");
+            string pts = AxisReport.Points(chain, chain.StartPk, chain.EndPk, 25);
+            Check(pts.Contains("TS") && pts.Contains("SC") && pts.Contains("CS") && pts.Contains("ST") && pts.Contains("Punto"), "puntos singulares TS, SC, CS y ST");
+            var adapted = AxisClothoid.Insert(ClotTwoLines(60), 0, 150, 60, 50);
+            string z = AxisReport.Points(adapted, adapted.StartPk, adapted.EndPk, 100);
+            Check(z.Contains("TS"), "TS en el listado de un eje adaptado");
+        }
     }
 }
