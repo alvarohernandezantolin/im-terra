@@ -132,6 +132,52 @@ namespace IMTerra.Cad
             o.Erase();
         }
 
+        /// <summary>Datos del perfil al que pertenece una rasante: el del terreno guardado por su manejador o, si ya no existe, uno reconstruido con el marco de la rasante.</summary>
+        public static ProfileDrawer.ProfileData ProfileOf(Transaction tr, Database db, ObjectId gradeId, ProfileFrame frame)
+        {
+            var x = CadUtil.GetXData(tr.GetObject(gradeId, OpenMode.ForRead));
+            string hs = x != null && x.Length > 4 ? x[4].Value as string : null;
+            long h;
+            ObjectId tid;
+            if (!string.IsNullOrEmpty(hs) && long.TryParse(hs, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out h)
+                && db.TryGetObjectId(new Handle(h), out tid) && !tid.IsErased)
+            {
+                var d = ProfileDrawer.ReadProfile(tr, tid);
+                if (d != null) return d;
+            }
+            return new ProfileDrawer.ProfileData { Frame = frame, TextHeight = 2.5, TextStyle = "" };
+        }
+
+        /// <summary>Rasantes ya dibujadas sobre el terreno de un perfil.</summary>
+        public static List<ObjectId> FindFor(Transaction tr, Database db, ObjectId terrainId)
+        {
+            var res = new List<ObjectId>();
+            string hs = terrainId.Handle.ToString();
+            var ms = CadUtil.ModelSpace(tr, db, OpenMode.ForRead);
+            foreach (ObjectId e in ms)
+            {
+                var o = tr.GetObject(e, OpenMode.ForRead);
+                if (!(o is Polyline) || CadUtil.XKind(o) != Kind) continue;
+                var x = CadUtil.GetXData(o);
+                if (x != null && x.Length > 4 && (x[4].Value as string) == hs) res.Add(e);
+            }
+            return res;
+        }
+
+        /// <summary>Puntos del terreno del perfil (Dist = distancia al origen del perfil, Z = cota) de su primera polilínea.</summary>
+        public static List<ProfilePoint> TerrainPoints(Transaction tr, ProfileDrawer.ProfileData prof)
+        {
+            var list = new List<ProfilePoint>();
+            var pl = tr.GetObject(prof.TerrainId, OpenMode.ForRead) as Polyline;
+            if (pl == null) return list;
+            for (int i = 0; i < pl.NumberOfVertices; i++)
+            {
+                var q = pl.GetPoint2dAt(i);
+                list.Add(new ProfilePoint { Dist = q.X - prof.Frame.OriginX, Z = prof.Frame.Datum + (q.Y - prof.Frame.OriginY) / prof.Frame.Exaggeration });
+            }
+            return list;
+        }
+
         /// <summary>Terreno del perfil como función PK → cota (NaN fuera del tramo con cota), con la primera polilínea de terreno.</summary>
         public static Func<double, double> GroundOf(Transaction tr, ProfileDrawer.ProfileData prof)
         {
