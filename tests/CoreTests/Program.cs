@@ -254,6 +254,7 @@ namespace CoreTests
             Run("Curvas: interpolar y rendimiento (spec 022b, RF-9)", TestCurveInterpolate);
             Run("Transformaciones: métodos 2D (spec 024, RF-1)", TestTransform2D);
             Run("Eje: construcción, tangencias y curvas con los oráculos de el programa de referencia (spec 006a, RF-1 a RF-3)", TestAxisBuild);
+            Run("Eje: PK, punto, proyección, desplazamiento y listados (spec 006a, RF-4 y RF-6)", TestAxisQuery);
             Run("Transformaciones: 3D y 2D+1D (spec 024, RF-2)", TestTransform3D);
             Run("Transformaciones: estadísticos, inversa y aplicar (spec 024, RF-3, RF-4)", TestTransformStats);
             Run("Transformaciones: ángulos sexagesimales (spec 024, RF-4)", TestTransformAngles);
