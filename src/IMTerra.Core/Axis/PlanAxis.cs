@@ -33,7 +33,12 @@ namespace IMTerra.Core
         {
             var nodes = new List<EjeElement>();
             foreach (var e in Elements)
-                nodes.Add(new EjeElement { Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Radius = e.Radius });
+                nodes.Add(new EjeElement
+                {
+                    Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth,
+                    ClothoidParameter = e.Kind == AxisKind.Clothoid ? e.ClothoidA : 0,
+                    Radius = e.Kind == AxisKind.Clothoid && !e.Entering ? 0 : e.Radius // la clotoide de salida lleva radio 0 (el del arco anterior)
+                });
             if (Elements.Count > 0)
             {
                 var last = Elements[Elements.Count - 1];

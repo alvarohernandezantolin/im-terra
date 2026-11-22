@@ -91,11 +91,11 @@ namespace CoreTests
             var cat = a.Clone(); cat.Category = "Carretera general"; cat.Speed = 100;
             Check(AxisEje.ToText(cat).StartsWith("* Carretera_general  100.000 0"), "categoría con espacios: «_» en la cabecera");
 
-            // clotoides: rechazo con mensaje
-            string clo = "* Generica 80.000 0\r\n\r\n 0.0 0.0 0.0 100.0 0.0 0.0\r\n 50.0 50.0 0.0 100.0 80.0 100.0\r\n 80.0 80.0 0.0 100.0 0.0 0.0\r\n";
+            // clotoide entre dos curvas: rechazo con mensaje (006b: fuera de alcance)
+            string clo = "* Generica 80.000 0\r\n\r\n 0.0 0.0 0.0 100.0 0.0 100.0\r\n 50.0 50.0 0.0 100.0 80.0 100.0\r\n 80.0 80.0 0.0 100.0 0.0 0.0\r\n";
             bool bad = false; string msg = "";
             try { AxisEje.FromDocument(EjeFile.Parse(clo, "c.EJE")); } catch (ArgumentException e) { bad = true; msg = e.Message; }
-            Check(bad && msg.Contains("clotoide") && msg.Contains("006b"), "un .EJE con clotoides se rechaza: " + msg);
+            Check(bad && msg.Contains("clotoide entre dos curvas"), "un .EJE con una clotoide entre curvas se rechaza: " + msg);
             bad = false; try { AxisEje.FromDocument(EjeFile.Parse("* Generica 80.000 0\r\n\r\n 0.0 0.0 0.0 100.0 0.0 0.0\r\n", "u.EJE")); } catch (ArgumentException) { bad = true; }
             Check(bad, "un solo nodo: error");
             // escritura en disco: no sobrescribe sin permiso
