@@ -141,12 +141,63 @@ namespace IMTerra.UI
     /// <summary>Importar un .EJE como eje (ITEJEIMPORTAR).</summary>
     public class AxisImportOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje en planta de el programa de referencia de rectas y arcos. Los ejes con clotoides se rechazan (llegan con la spec 006b).")]
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje en planta de el programa de referencia (rectas, arcos y clotoides). Una clotoide entre dos curvas se rechaza.")]
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
 
         [Category("2. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje.")]
         public string Layer { get; set; } = "EJE";
+
+        [Category("2. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides (1 m en el programa de referencia); el eje guarda sus elementos exactos en los datos del dibujo.")]
+        [Limits(0.05, 1000)]
+        public double ClothoidInterval { get; set; } = 1.0;
+    }
+
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum ClotoideDato
+    {
+        [Description("Parámetro A de la clotoide (m)")] Parametro,
+        [Description("Longitud de la clotoide (m); A = √(L·R)")] Longitud
+    }
+
+    /// <summary>Adaptar a clotoide (ITEJECLOTOIDE): clotoide de entrada, arco y clotoide de salida en un vértice entre dos rectas.</summary>
+    public class AxisClothoidOptions
+    {
+        [Category("1. Curva"), DisplayName("Radio (m)"), Description("Radio del arco entre las dos clotoides.")]
+        [Limits(0.001, 1000000)]
+        public double Radius { get; set; } = 100;
+
+        [Category("2. Clotoide de entrada"), DisplayName("Dato"), Description("Si se da el parámetro A o la longitud de la clotoide.")]
+        public ClotoideDato Input { get; set; } = ClotoideDato.Parametro;
+
+        [Category("2. Clotoide de entrada"), DisplayName("Valor"), Description("Parámetro A o longitud (m) de la clotoide de entrada (L = A²/R).")]
+        [Limits(0.001, 1000000)]
+        public double EntryValue { get; set; } = 40;
+
+        [Category("3. Clotoide de salida"), DisplayName("Igual que la de entrada"), Description("Usa el mismo valor que la de entrada. Desmarcada, la de salida puede ser distinta (clotoide asimétrica).")]
+        public bool SameAsEntry { get; set; } = false;
+
+        [Category("3. Clotoide de salida"), DisplayName("Valor"), Description("Parámetro A o longitud (m) de la clotoide de salida (con el mismo tipo de dato que la de entrada).")]
+        [EnabledIf(nameof(SameAsEntry), false), Limits(0.001, 1000000)]
+        public double ExitValue { get; set; } = 30;
+
+        [Category("4. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides.")]
+        [Limits(0.05, 1000)]
+        public double ClothoidInterval { get; set; } = 1.0;
+
+        [Category("4. Resultado"), DisplayName("Actualizar el .EJE exportado"), Description("Si el eje tiene un .EJE asociado, lo sobrescribe con el eje nuevo (el programa de referencia lo hace siempre).")]
+        public bool UpdateFile { get; set; } = false;
+    }
+
+    /// <summary>Adaptar a recta (ITEJERECTA): sustituye una curva o clotoide por las rectas que se cortan en su vértice.</summary>
+    public class AxisToLineOptions
+    {
+        [Category("1. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides que queden.")]
+        [Limits(0.05, 1000)]
+        public double ClothoidInterval { get; set; } = 1.0;
+
+        [Category("1. Resultado"), DisplayName("Actualizar el .EJE exportado"), Description("Si el eje tiene un .EJE asociado, lo sobrescribe con el eje nuevo.")]
+        public bool UpdateFile { get; set; } = false;
     }
 
     /// <summary>Opciones de los comandos de eje (sección opcional <c>Axis</c> de config.xml).</summary>
@@ -157,5 +208,7 @@ namespace IMTerra.UI
         public AxisListOptions List { get; set; } = new AxisListOptions();
         public AxisExportOptions Export { get; set; } = new AxisExportOptions();
         public AxisImportOptions Import { get; set; } = new AxisImportOptions();
+        public AxisClothoidOptions Clothoid { get; set; } = new AxisClothoidOptions();
+        public AxisToLineOptions ToLine { get; set; } = new AxisToLineOptions();
     }
 }

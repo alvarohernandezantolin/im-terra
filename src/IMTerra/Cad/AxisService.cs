@@ -16,7 +16,10 @@ namespace IMTerra.Cad
     {
         public const string Kind = "EJE";
         public const string ErrorLayer = "ERROR_EJE";
-        const int Version = 1;
+        const int Version = 1;          // eje de rectas y arcos: se reconstruye desde los vértices (spec 006a)
+        const int VersionClothoid = 2;  // con clotoides: los elementos van en los datos (spec 006b)
+        /// <summary>Máximo de elementos que se guardan en el dibujo en un eje con clotoides (límite de 16 KB de los datos extendidos).</summary>
+        public const int MaxElements = 400;
 
         /// <summary>Vértices de una polilínea: X, Y y el bulge del segmento que parte de cada vértice.</summary>
         public sealed class AxisVertices
@@ -70,11 +73,23 @@ namespace IMTerra.Cad
         }
 
         /// <summary>Vértices (con bulge) del eje: un vértice por elemento y el final del último.</summary>
-        public static AxisVertices VerticesOf(PlanAxis axis, double elevation)
+        public static AxisVertices VerticesOf(PlanAxis axis, double elevation, double clothoidInterval = 1.0)
         {
             var v = new AxisVertices { Elevation = elevation };
+            if (!(clothoidInterval > 0)) clothoidInterval = 1.0;
             foreach (var e in axis.Elements)
             {
+                if (e.Kind == AxisKind.Clothoid)
+                {
+                    // clotoide discretizada: un vértice cada intervalo (al menos 2 tramos) y el siguiente elemento cierra el último
+                    int n = (int)Math.Max(2, Math.Ceiling(e.Length / clothoidInterval));
+                    for (int k = 0; k < n; k++)
+                    {
+                        double px, py, pa; e.PointAt(e.Length * k / n, out px, out py, out pa);
+                        v.X.Add(px); v.Y.Add(py); v.Bulge.Add(0);
+                    }
+                    continue;
+                }
                 v.X.Add(e.X); v.Y.Add(e.Y);
                 v.Bulge.Add(e.Kind == AxisKind.Line ? 0 : (e.Radius < 0 ? 1 : -1) * Math.Tan(e.Length / Math.Abs(e.Radius) / 4));
             }
@@ -84,18 +99,21 @@ namespace IMTerra.Cad
         }
 
         /// <summary>Crea la polilínea del eje con sus datos extendidos y devuelve su identificador. <paramref name="ejePath"/> es la ruta del .EJE exportado ("" si no hay).</summary>
-        public static ObjectId Create(Transaction tr, Database db, PlanAxis axis, string layer, double elevation, string ejePath)
+        public static ObjectId Create(Transaction tr, Database db, PlanAxis axis, string layer, double elevation, string ejePath, double clothoidInterval = 1.0)
         {
             CadUtil.EnsureRegApp(tr, db);
             CadUtil.EnsureLayer(tr, db, string.IsNullOrWhiteSpace(layer) ? "EJE" : layer, 1);
-            var v = VerticesOf(axis, elevation);
+            bool hasClothoid = axis.Elements.Any(e => e.Kind == AxisKind.Clothoid);
+            if (hasClothoid && axis.Elements.Count > MaxElements)
+                throw new InvalidOperationException("El eje tiene " + axis.Elements.Count + " elementos; el máximo que se guarda en el dibujo con clotoides es " + MaxElements + ". Exporte el eje a .EJE.");
+            var v = VerticesOf(axis, elevation, clothoidInterval);
             var pl = new Polyline { Elevation = elevation, Layer = CadUtil.CleanSymbolName(string.IsNullOrWhiteSpace(layer) ? "EJE" : layer) };
             for (int i = 0; i < v.X.Count; i++) pl.AddVertexAt(i, new Point2d(v.X[i], v.Y[i]), v.Bulge[i], 0, 0);
             var ms = CadUtil.ModelSpace(tr, db, OpenMode.ForWrite);
             var id = CadUtil.Add(tr, ms, pl);
             var first = axis.Elements[0];
-            CadUtil.SetXData(pl, Kind,
-                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)Version),
+            var xd = new List<TypedValue> {
+                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(hasClothoid ? VersionClothoid : Version)),
                 new TypedValue((int)DxfCode.ExtendedDataAsciiString, axis.Name ?? ""),
                 new TypedValue((int)DxfCode.ExtendedDataReal, axis.StartPk),
                 new TypedValue((int)DxfCode.ExtendedDataReal, first.Azimuth),
@@ -103,7 +121,19 @@ namespace IMTerra.Cad
                 new TypedValue((int)DxfCode.ExtendedDataAsciiString, axis.Category ?? ""),
                 new TypedValue((int)DxfCode.ExtendedDataAsciiString, ejePath ?? ""),
                 new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)Math.Min(axis.Elements.Count, short.MaxValue)),
-                new TypedValue((int)DxfCode.ExtendedDataAsciiString, AxisChecksum.Compute(v.X, v.Y, v.Bulge)));
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, AxisChecksum.Compute(v.X, v.Y, v.Bulge)) };
+            if (hasClothoid)
+            {
+                xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, first.X)); xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, first.Y));
+                foreach (var e in axis.Elements)
+                {
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(e.Kind == AxisKind.Line ? 0 : e.Kind == AxisKind.Arc ? 1 : e.Entering ? 2 : 3)));
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Length));
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Radius));
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.ClothoidA));
+                }
+            }
+            CadUtil.SetXData(pl, Kind, xd.ToArray());
             return id;
         }
 
@@ -129,8 +159,37 @@ namespace IMTerra.Cad
                     warning = "Inconsistencia entre los vértices: la polilínea del eje se ha modificado respecto de sus datos (PK, azimut, radio). Se recalcula con los vértices actuales.";
             }
             else warning = "La polilínea no tiene datos de eje de IM-Terra: se toma como eje con PK inicial 0.";
+            if (xd != null && xd.Length >= 11 && Convert.ToInt32(xd[2].Value, CultureInfo.InvariantCulture) >= VersionClothoid)
+            {
+                // versión 2 (con clotoides): los elementos van en los datos y se encadenan desde el primer punto
+                if (warning != null) warning = warning.Replace("Se recalcula con los vértices actuales.", "Se usan los datos guardados (vuelva a dibujar el eje para recuperar la coincidencia).");
+                var chain = ChainFromData(xd, startPk, ToDouble(xd[5].Value, 0));
+                chain.Name = name; chain.Speed = speed; chain.Category = cat;
+                return chain;
+            }
             var axis = AxisBuilder.FromVertices(v.X, v.Y, v.Bulge, startPk, v.Closed);
             axis.Name = name; axis.Speed = speed; axis.Category = cat;
+            return axis;
+        }
+
+        /// <summary>Eje de los elementos guardados en los datos de la versión 2 (tipo, longitud, radio y A de cada uno), encadenados desde el primer punto y azimut.</summary>
+        static PlanAxis ChainFromData(TypedValue[] xd, double startPk, double az0)
+        {
+            int n = Convert.ToInt32(xd[9].Value, CultureInfo.InvariantCulture);
+            if (xd.Length < 13 + 4 * n) throw new InvalidOperationException("Los datos del eje están incompletos.");
+            var axis = new PlanAxis();
+            double x = ToDouble(xd[11].Value, 0), y = ToDouble(xd[12].Value, 0), az = az0, pk = startPk;
+            for (int i = 0; i < n; i++)
+            {
+                int p = 13 + 4 * i;
+                int kind = Convert.ToInt32(xd[p].Value, CultureInfo.InvariantCulture);
+                double len = ToDouble(xd[p + 1].Value, 0), radius = ToDouble(xd[p + 2].Value, 0), a = ToDouble(xd[p + 3].Value, 0);
+                AxisElement e = kind == 0 ? AxisElement.NewLine(pk, x, y, az, len)
+                    : kind == 1 ? AxisElement.NewArc(pk, x, y, az, len, radius)
+                    : AxisElement.NewClothoid(pk, x, y, az, len, a, radius, kind == 2);
+                axis.Elements.Add(e);
+                e.EndPoint(out x, out y); az = e.EndAzimuth; pk = e.EndPk;
+            }
             return axis;
         }
 
