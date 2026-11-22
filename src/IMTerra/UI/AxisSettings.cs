@@ -200,6 +200,101 @@ namespace IMTerra.UI
         public bool UpdateFile { get; set; } = false;
     }
 
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum AlineacionCampo
+    {
+        [Description("Radio con signo (positivo a derechas; 0 = recta en una fija)")] Radio,
+        [Description("Parámetro A1 de la clotoide de entrada")] A1,
+        [Description("Parámetro A2 de la clotoide de salida (en la giratoria se calcula)")] A2,
+        [Description("X del punto 1 (o del punto de paso de la giratoria)")] X1,
+        [Description("Y del punto 1 (o del punto de paso de la giratoria)")] Y1,
+        [Description("X del punto 2 (fija)")] X2,
+        [Description("Y del punto 2 (fija)")] Y2,
+        [Description("Retranqueo de una fija")] Retranqueo
+    }
+
+    /// <summary>Recalcular un eje con alineaciones tipadas (ITALINCALCULAR).</summary>
+    public class AlignCalcOptions
+    {
+        [Category("1. Origen"), DisplayName("Leer de un fichero .EJE"), Description("Recalcula las alineaciones de un .EJE en lugar de las del eje designado en el dibujo.")]
+        public bool FromFile { get; set; } = false;
+
+        [Category("1. Origen"), DisplayName("Fichero .EJE"), Description("Fichero de eje de el programa de referencia con su bloque de alineaciones.")]
+        [EnabledIf(nameof(FromFile), true), Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+
+        [Category("2. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje (al recalcular un eje del dibujo se conserva la suya).")]
+        public string Layer { get; set; } = "EJE";
+
+        [Category("2. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides.")]
+        [Limits(0.05, 1000)]
+        public double ClothoidInterval { get; set; } = 1.0;
+
+        [Category("2. Resultado"), DisplayName("Actualizar el .EJE"), Description("Reescribe el .EJE (el de origen o el asociado al eje) con los nodos recalculados y el bloque de alineaciones.")]
+        public bool UpdateFile { get; set; } = false;
+    }
+
+    /// <summary>Listar las alineaciones de un eje y los elementos que resultan (ITALINLISTAR).</summary>
+    public class AlignListOptions
+    {
+        [Category("1. Salida"), DisplayName("Guardar en fichero"), Description("Escribe también el listado en un fichero de texto.")]
+        public bool ToFile { get; set; } = false;
+
+        [Category("1. Salida"), DisplayName("Fichero"), Description("Fichero de texto de salida.")]
+        [EnabledIf(nameof(ToFile), true), Editor(typeof(TextSaveEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+    }
+
+    /// <summary>Cambiar un dato de una alineación y recalcular (ITALINEDITAR).</summary>
+    public class AlignEditOptions
+    {
+        [Category("1. Alineación"), DisplayName("Número"), Description("Número de la alineación (1 = la primera del eje).")]
+        [Limits(1, 100000)]
+        public int Number { get; set; } = 1;
+
+        [Category("1. Alineación"), DisplayName("Dato"), Description("Qué dato de la alineación se cambia.")]
+        public AlineacionCampo Field { get; set; } = AlineacionCampo.Radio;
+
+        [Category("1. Alineación"), DisplayName("Valor"), Description("Nuevo valor del dato (m, o m con signo para el radio).")]
+        public double Value { get; set; } = 0;
+
+        [Category("2. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides.")]
+        [Limits(0.05, 1000)]
+        public double ClothoidInterval { get; set; } = 1.0;
+
+        [Category("2. Resultado"), DisplayName("Actualizar el .EJE exportado"), Description("Si el eje tiene un .EJE asociado, lo sobrescribe con el eje recalculado.")]
+        public bool UpdateFile { get; set; } = false;
+    }
+
+    /// <summary>Exportar un eje con alineaciones a .EJE (ITALINEXPORTAR).</summary>
+    public class AlignExportOptions
+    {
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Fichero de salida con los nodos del eje y su bloque de alineaciones.")]
+        [Editor(typeof(EjeSaveEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+
+        [Category("1. Fichero"), DisplayName("Sobrescribir"), Description("Si el fichero existe, lo sobrescribe.")]
+        public bool Overwrite { get; set; } = false;
+    }
+
+    /// <summary>Importar un .EJE con alineaciones (ITALINIMPORTAR).</summary>
+    public class AlignImportOptions
+    {
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje de el programa de referencia con su bloque de alineaciones.")]
+        [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+
+        [Category("2. Resultado"), DisplayName("Recalcular al importar"), Description("Recalcula los elementos desde las alineaciones; si no, se dibujan los nodos del fichero.")]
+        public bool Recalculate { get; set; } = false;
+
+        [Category("2. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje.")]
+        public string Layer { get; set; } = "EJE";
+
+        [Category("2. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides.")]
+        [Limits(0.05, 1000)]
+        public double ClothoidInterval { get; set; } = 1.0;
+    }
+
     /// <summary>Opciones de los comandos de eje (sección opcional <c>Axis</c> de config.xml).</summary>
     public class AxisSettings
     {
@@ -210,5 +305,10 @@ namespace IMTerra.UI
         public AxisImportOptions Import { get; set; } = new AxisImportOptions();
         public AxisClothoidOptions Clothoid { get; set; } = new AxisClothoidOptions();
         public AxisToLineOptions ToLine { get; set; } = new AxisToLineOptions();
+        public AlignCalcOptions AlignCalc { get; set; } = new AlignCalcOptions();
+        public AlignListOptions AlignList { get; set; } = new AlignListOptions();
+        public AlignEditOptions AlignEdit { get; set; } = new AlignEditOptions();
+        public AlignExportOptions AlignExport { get; set; } = new AlignExportOptions();
+        public AlignImportOptions AlignImport { get; set; } = new AlignImportOptions();
     }
 }

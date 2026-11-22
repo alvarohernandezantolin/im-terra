@@ -18,6 +18,9 @@ namespace IMTerra.Cad
         public const string ErrorLayer = "ERROR_EJE";
         const int Version = 1;          // eje de rectas y arcos: se reconstruye desde los vértices (spec 006a)
         const int VersionClothoid = 2;  // con clotoides: los elementos van en los datos (spec 006b)
+        const int VersionAlign = 3;     // con alineaciones tipadas: elementos y alineaciones (spec 006d)
+        /// <summary>Máximos que se guardan en el dibujo en un eje con alineaciones (límite de 16 KB de los datos extendidos).</summary>
+        public const int MaxAlignElements = 200, MaxAlignments = 100;
         /// <summary>Máximo de elementos que se guardan en el dibujo en un eje con clotoides (límite de 16 KB de los datos extendidos).</summary>
         public const int MaxElements = 400;
 
@@ -103,7 +106,10 @@ namespace IMTerra.Cad
         {
             CadUtil.EnsureRegApp(tr, db);
             CadUtil.EnsureLayer(tr, db, string.IsNullOrWhiteSpace(layer) ? "EJE" : layer, 1);
-            bool hasClothoid = axis.Elements.Any(e => e.Kind == AxisKind.Clothoid);
+            bool hasAlign = axis.Alignments.Count > 0;
+            bool hasClothoid = hasAlign || axis.Elements.Any(e => e.Kind == AxisKind.Clothoid);
+            if (hasAlign && (axis.Elements.Count > MaxAlignElements || axis.Alignments.Count > MaxAlignments))
+                throw new InvalidOperationException("El eje tiene " + axis.Elements.Count + " elementos y " + axis.Alignments.Count + " alineaciones; el máximo que se guarda en el dibujo con alineaciones es " + MaxAlignElements + " y " + MaxAlignments + ". Exporte el eje a .EJE.");
             if (hasClothoid && axis.Elements.Count > MaxElements)
                 throw new InvalidOperationException("El eje tiene " + axis.Elements.Count + " elementos; el máximo que se guarda en el dibujo con clotoides es " + MaxElements + ". Exporte el eje a .EJE.");
             var v = VerticesOf(axis, elevation, clothoidInterval);
@@ -113,7 +119,7 @@ namespace IMTerra.Cad
             var id = CadUtil.Add(tr, ms, pl);
             var first = axis.Elements[0];
             var xd = new List<TypedValue> {
-                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(hasClothoid ? VersionClothoid : Version)),
+                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(hasAlign ? VersionAlign : hasClothoid ? VersionClothoid : Version)),
                 new TypedValue((int)DxfCode.ExtendedDataAsciiString, axis.Name ?? ""),
                 new TypedValue((int)DxfCode.ExtendedDataReal, axis.StartPk),
                 new TypedValue((int)DxfCode.ExtendedDataReal, first.Azimuth),
@@ -131,6 +137,16 @@ namespace IMTerra.Cad
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Length));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Radius));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.ClothoidA));
+                }
+            }
+            if (hasAlign)
+            {
+                xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)axis.Alignments.Count));
+                foreach (var a in axis.Alignments)
+                {
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(int)a.Kind));
+                    if (a.Kind == AlignmentKind.Unknown) { xd.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, a.RawLine ?? "")); continue; }
+                    foreach (double d in new[] { a.X1, a.Y1, a.X2, a.Y2, a.Radius, a.A1, a.A2, a.Offset }) xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, d));
                 }
             }
             CadUtil.SetXData(pl, Kind, xd.ToArray());
@@ -165,6 +181,7 @@ namespace IMTerra.Cad
                 if (warning != null) warning = warning.Replace("Se recalcula con los vértices actuales.", "Se usan los datos guardados (vuelva a dibujar el eje para recuperar la coincidencia).");
                 var chain = ChainFromData(xd, startPk, ToDouble(xd[5].Value, 0));
                 chain.Name = name; chain.Speed = speed; chain.Category = cat;
+                if (Convert.ToInt32(xd[2].Value, CultureInfo.InvariantCulture) >= VersionAlign) ReadAlignments(xd, chain);
                 return chain;
             }
             var axis = AxisBuilder.FromVertices(v.X, v.Y, v.Bulge, startPk, v.Closed);
@@ -191,6 +208,26 @@ namespace IMTerra.Cad
                 e.EndPoint(out x, out y); az = e.EndAzimuth; pk = e.EndPk;
             }
             return axis;
+        }
+
+        /// <summary>Alineaciones de los datos de la versión 3 (tras los elementos): tipo y ocho reales por alineación, o el texto de una línea de otro tipo.</summary>
+        static void ReadAlignments(TypedValue[] xd, PlanAxis axis)
+        {
+            int n = Convert.ToInt32(xd[9].Value, CultureInfo.InvariantCulture);
+            int p = 13 + 4 * n;
+            if (p >= xd.Length) throw new InvalidOperationException("Los datos del eje están incompletos.");
+            int count = Convert.ToInt32(xd[p++].Value, CultureInfo.InvariantCulture);
+            for (int i = 0; i < count; i++)
+            {
+                if (p >= xd.Length) throw new InvalidOperationException("Los datos de las alineaciones están incompletos.");
+                var kind = (AlignmentKind)Convert.ToInt32(xd[p++].Value, CultureInfo.InvariantCulture);
+                var a = new AxisAlignment { Kind = kind };
+                if (kind == AlignmentKind.Unknown) { a.RawLine = xd[p++].Value as string ?? ""; axis.Alignments.Add(a); continue; }
+                if (p + 7 >= xd.Length) throw new InvalidOperationException("Los datos de las alineaciones están incompletos.");
+                a.X1 = ToDouble(xd[p].Value, 0); a.Y1 = ToDouble(xd[p + 1].Value, 0); a.X2 = ToDouble(xd[p + 2].Value, 0); a.Y2 = ToDouble(xd[p + 3].Value, 0);
+                a.Radius = ToDouble(xd[p + 4].Value, 0); a.A1 = ToDouble(xd[p + 5].Value, 0); a.A2 = ToDouble(xd[p + 6].Value, 0); a.Offset = ToDouble(xd[p + 7].Value, 0);
+                p += 8; axis.Alignments.Add(a);
+            }
         }
 
         static double ToDouble(object o, double def)
