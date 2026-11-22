@@ -119,6 +119,13 @@ namespace IMTerra.Core
                 B("Planas a proyectadas", "ITPLANAPROY", 0xEB25, "Escalar un levantamiento con el factor de escala de la proyección desde un origen"),
                 B("Proyectadas a planas", "ITPROYAPLANA", 0xEB41, "Operación inversa: aplica el factor inverso desde un origen")),
 
+            P("Ejes", 3,
+                B("Convertir polilínea a eje", "ITEJE", 0xEB6F, "Convertir una polilínea de rectas y arcos en un eje con PK, azimut y radio; opcionalmente inserta curvas y exporta a .EJE"),
+                B("Información de eje", "ITEJEINFO", 0xEA76, "PK, desplazamiento, azimut y radio de un punto respecto del eje, o el punto de un PK"),
+                B("Listar eje", "ITEJELISTAR", 0xEA59, "Elementos del eje y puntos por intervalo de PK"),
+                B("Exportar a .EJE", "ITEJEEXPORTAR", 0xEB30, "Escribir el eje en un fichero .EJE de tcpMDT"),
+                B("Importar .EJE", "ITEJEIMPORTAR", 0xEB13, "Dibujar como eje un .EJE de tcpMDT de rectas y arcos")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),
