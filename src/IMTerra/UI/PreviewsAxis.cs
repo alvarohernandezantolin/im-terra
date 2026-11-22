@@ -141,5 +141,59 @@ namespace IMTerra.UI
             Info(g, r, false, info.ToArray());
             Note(g, r, note);
         }
+
+        // Vista previa de las alineaciones (006d): una fija recta, una giratoria que pasa por su punto de paso y otra fija recta, resueltas con el mismo
+        // solucionador que los comandos (AlignmentSolver). En «Editar alineación» se aplica el dato elegido a la giratoria (alineación 2).
+        static void AlignPreview(Graphics g, Rectangle r, object opt)
+        {
+            Prepare(g, r);
+            var al = new List<AxisAlignment>
+            {
+                new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 23.186, Y2 = 19.037 },
+                new AxisAlignment { Kind = AlignmentKind.Rotating, X1 = 114.657, Y1 = 85.689, Radius = 45 },
+                new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 176.513, Y1 = 66.518, X2 = 212.314, Y2 = 48.679 }
+            };
+            string note = "Fija recta, giratoria (pasa por el punto de paso, su A2 se calcula) y fija recta; los extremos de cada tramo los fijan las vecinas.";
+            var info = new List<string>();
+            if (opt is AlignEditOptions eo && eo.Number >= 1 && eo.Number <= 3)
+            {
+                try { al = IMTerra.Commands.AxisCommands.ApplyAlignEdit(al, eo); note = "Alineación " + eo.Number + ": " + eo.Field + " = " + AxN(eo.Value, 3) + " (la vista previa usa tres alineaciones de muestra)."; }
+                catch (Exception ex) { info.Add(ex.Message); }
+            }
+            PlanAxis res = null;
+            try { res = AlignmentSolver.Solve(al, 0); } catch (ArgumentException ex) { info.Add(ex.Message); }
+            double minx = -10, maxx = 230, miny = -10, maxy = 130;
+            float w = r.Width - 60, h = r.Height - 150;
+            double k = Math.Min(w / (maxx - minx), h / (maxy - miny));
+            Func<double, double, PointF> map = (x, y) => new PointF(r.Left + 30 + (float)((w - (maxx - minx) * k) / 2 + (x - minx) * k), r.Top + 80 + (float)(h - (y - miny) * k));
+            using (var pen = new Pen(Color.FromArgb(120, 130, 140), 1f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
+                foreach (var a in al.Where(a => a.Kind == AlignmentKind.Fixed && a.Radius == 0))
+                {
+                    double dx = a.X2 - a.X1, dy = a.Y2 - a.Y1;
+                    g.DrawLine(pen, map(a.X1 - 2 * dx, a.Y1 - 2 * dy), map(a.X2 + 4 * dx, a.Y2 + 4 * dy));
+                }
+            if (res != null)
+            {
+                foreach (var e in res.Elements)
+                {
+                    var pts = new List<PointF>();
+                    int n = e.Kind == AxisKind.Line ? 2 : 60;
+                    for (int i = 0; i < n; i++) { double x, y, az; e.PointAt(e.Length * i / (n - 1), out x, out y, out az); pts.Add(map(x, y)); }
+                    Color col = e.Kind == AxisKind.Line ? Color.FromArgb(0, 190, 210) : e.Kind == AxisKind.Arc ? Color.FromArgb(120, 210, 120) : e.Entering ? Color.FromArgb(90, 150, 255) : Color.FromArgb(255, 160, 60);
+                    using (var pen = new Pen(col, 2.2f)) g.DrawLines(pen, pts.ToArray());
+                }
+                var q = al.FirstOrDefault(a => a.Kind == AlignmentKind.Rotating);
+                if (q != null)
+                {
+                    var p = map(q.X1, q.Y1);
+                    using (var br = new SolidBrush(Color.FromArgb(240, 200, 60))) { g.FillEllipse(br, p.X - 4, p.Y - 4, 8, 8); using (var f = new Font("Segoe UI", 8f)) g.DrawString("punto de paso", f, br, p.X + 6, p.Y - 6); }
+                }
+                var rot = res.Alignments.FirstOrDefault(a => a.Kind == AlignmentKind.Rotating);
+                info.Add(res.Alignments.Count + " alineaciones, " + res.Elements.Count + " elementos, " + AxN(res.Length, 2) + " m");
+                if (rot != null) info.Add("Giratoria: R " + AxN(rot.Radius, 2) + ", A2 calculado " + AxN(rot.A2, 3));
+            }
+            Info(g, r, false, info.ToArray());
+            Note(g, r, note);
+        }
     }
 }
