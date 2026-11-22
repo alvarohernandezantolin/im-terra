@@ -28,7 +28,24 @@ namespace IMTerra.Core
 
         public double EndPk { get { return Pk + Length; } }
         /// <summary>Azimut al final (gon, en [0, 400)).</summary>
-        public double EndAzimuth { get { return Kind == AxisKind.Line ? Azimuth : AxisMath.NormGon(Azimuth + AxisMath.RadToGon(Length / Radius)); } }
+        public double EndAzimuth
+        {
+            get
+            {
+                if (Kind == AxisKind.Line) return Azimuth;
+                if (Kind == AxisKind.Clothoid) return AxisMath.NormGon(Azimuth + Math.Sign(Radius) * AxisMath.RadToGon(Length / (2 * Math.Abs(Radius))));
+                return AxisMath.NormGon(Azimuth + AxisMath.RadToGon(Length / Radius));
+            }
+        }
+
+        /// <summary>Radio instantáneo con signo a la distancia s del inicio (0 = infinito: recta, o extremo de curvatura 0 de una clotoide).</summary>
+        public double RadiusAt(double s)
+        {
+            if (Kind == AxisKind.Line) return 0;
+            if (Kind == AxisKind.Arc) return Radius;
+            double d = Entering ? s : Length - s;
+            return d <= 1e-12 ? 0 : Math.Sign(Radius) * ClothoidA * ClothoidA / d;
+        }
 
         /// <summary>Punto del elemento a la distancia <paramref name="s"/> de su inicio (0 ≤ s ≤ Length; se admite fuera: prolonga la recta o sigue el círculo).</summary>
         public void PointAt(double s, out double x, out double y, out double azimuthGon)
@@ -40,6 +57,7 @@ namespace IMTerra.Core
                 x = X + s * sa; y = Y + s * ca; azimuthGon = Azimuth;
                 return;
             }
+            if (Kind == AxisKind.Clothoid) { ClothoidPoint(s, sa, ca, out x, out y, out azimuthGon); return; }
             double r = Math.Abs(Radius);
             double phi = s / r; // ángulo recorrido (≥ 0)
             double fwd = r * Math.Sin(phi);
@@ -48,6 +66,33 @@ namespace IMTerra.Core
             x = X + fwd * sa + side * lat * ca;
             y = Y + fwd * ca - side * lat * sa;
             azimuthGon = AxisMath.NormGon(Azimuth + side * AxisMath.RadToGon(phi));
+        }
+
+        void ClothoidPoint(double s, double sa, double ca, out double x, out double y, out double azimuthGon)
+        {
+            double side = Radius > 0 ? 1 : -1;
+            double a = ClothoidA;
+            double fwd, lat;
+            if (Entering)
+            {
+                ClothoidMath.Local(a, s, out fwd, out lat);
+                x = X + fwd * sa + side * lat * ca;
+                y = Y + fwd * ca - side * lat * sa;
+                azimuthGon = AxisMath.NormGon(Azimuth + side * AxisMath.RadToGon(ClothoidMath.Theta(a, s)));
+                return;
+            }
+            // salida: la de entrada recorrida al revés desde su final (curvatura 0); t = distancia al final
+            double tau = ClothoidMath.Theta(a, Length);
+            double azEnd = AxisMath.GonToRad(Azimuth) + side * tau;
+            double se = Math.Sin(azEnd), ce = Math.Cos(azEnd);
+            double lx, ly;
+            ClothoidMath.Local(a, Length, out lx, out ly);
+            double ex = X - (-lx * se + side * ly * ce), ey = Y - (-lx * ce - side * ly * se);
+            double t = Length - s;
+            ClothoidMath.Local(a, t, out fwd, out lat);
+            x = ex + (-fwd) * se + side * lat * ce;
+            y = ey + (-fwd) * ce - side * lat * se;
+            azimuthGon = AxisMath.NormGon(AxisMath.RadToGon(azEnd) - side * AxisMath.RadToGon(ClothoidMath.Theta(a, t)));
         }
 
         public void EndPoint(out double x, out double y) { double a; PointAt(Length, out x, out y, out a); }
