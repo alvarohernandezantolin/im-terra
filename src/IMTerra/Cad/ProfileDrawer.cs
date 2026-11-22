@@ -64,8 +64,12 @@ namespace IMTerra.Cad
             double Y(double z) => oy + (z - lay.Datum) * k;
 
             // Terrenos
+            Polyline firstTerrain = null;
             for (int i = 0; i < profs.Count; i++)
-                DrawProfileLine(tr, ms, i == 0 ? lTer : lTer2, profs[i], p => X(p.Dist), p => Y(p.Z));
+            {
+                var pl = DrawProfileLine(tr, ms, i == 0 ? lTer : lTer2, profs[i], p => X(p.Dist), p => Y(p.Z));
+                if (i == 0) firstTerrain = pl;
+            }
 
             if (marks != null && marks.Count > 0)
                 DrawMarks(tr, db, ms, CadUtil.CleanSymbolName(P + "-INTERSECCIONES"), style, marks, profs, oy, X, Y, h,
@@ -74,6 +78,12 @@ namespace IMTerra.Cad
             // Guitarra: líneas horizontales y verticales. La línea interior (y la escala de cotas)
             // se separa del PK 0 para que los textos verticales no la toquen.
             double xi = ox - 1.2 * h, x0 = xi - titleW, x1 = ox + L + 1.2 * h;
+            // Datos del perfil para la rasante (006c): marco, guitarra y capas, en el XDATA del terreno
+            if (firstTerrain != null)
+            {
+                CadUtil.EnsureRegApp(tr, db);
+                TagProfile(firstTerrain, lay, o, origin, L, nRows, rowH, x0, xi, x1, P);
+            }
             for (int r = 0; r <= nRows; r++) CadUtil.AddLine(tr, ms, lGui, new Point3d(x0, oy - r * rowH, 0), new Point3d(x1, oy - r * rowH, 0));
             foreach (double x in new[] { x0, xi, x1 }) CadUtil.AddLine(tr, ms, lGui, new Point3d(x, oy, 0), new Point3d(x, oy - nRows * rowH, 0));
 
@@ -186,13 +196,15 @@ namespace IMTerra.Cad
         static void VText(Transaction tr, Database db, BlockTableRecord ms, string layer, ObjectId style, string s, double x, double y, double h)
             => CadUtil.AddText(tr, db, ms, layer, style, s, new Point3d(x, y, 0), h, Math.PI / 2, TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid);
 
-        static void DrawProfileLine(Transaction tr, BlockTableRecord ms, string layer, List<ProfilePoint> prof,
+        /// <summary>Dibuja el perfil como polilíneas (una por tramo con cota) y devuelve la primera (null si no hay ninguna).</summary>
+        static Polyline DrawProfileLine(Transaction tr, BlockTableRecord ms, string layer, List<ProfilePoint> prof,
                                     Func<ProfilePoint, double> fx, Func<ProfilePoint, double> fy)
         {
             var run = new List<Point2d>();
+            Polyline first = null;
             void Flush()
             {
-                if (run.Count >= 2) CadUtil.AddPolyline(tr, ms, layer, run);
+                if (run.Count >= 2) { var pl = CadUtil.AddPolyline(tr, ms, layer, run); if (first == null) first = pl; }
                 run.Clear();
             }
             foreach (var p in prof)
@@ -201,6 +213,87 @@ namespace IMTerra.Cad
                 run.Add(new Point2d(fx(p), fy(p)));
             }
             Flush();
+            return first;
+        }
+
+        // ------------------------------------------------------------------ Datos del perfil (spec 006c)
+
+        /// <summary>Tipo de datos extendidos con que se marca la primera polilínea del terreno de un perfil longitudinal.</summary>
+        public const string ProfileKind = "PERFIL";
+
+        /// <summary>Marco y guitarra de un perfil longitudinal dibujado, leídos de los datos extendidos de su terreno.</summary>
+        public sealed class ProfileData
+        {
+            public ProfileFrame Frame = new ProfileFrame();
+            public double Length, TextHeight, RowHeight, X0, Xi, X1;
+            public int Rows;
+            public string LayerPrefix = "PERLONG", TextStyle = "";
+            public ObjectId TerrainId;
+        }
+
+        static void TagProfile(Polyline terrain, LongLayout lay, LongProfileOptions o, Point3d origin, double length, int rows, double rowH, double x0, double xi, double x1, string prefix)
+        {
+            CadUtil.SetXData(terrain, ProfileKind,
+                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)1),
+                new TypedValue((int)DxfCode.ExtendedDataReal, origin.X), new TypedValue((int)DxfCode.ExtendedDataReal, origin.Y),
+                new TypedValue((int)DxfCode.ExtendedDataReal, lay.Datum), new TypedValue((int)DxfCode.ExtendedDataReal, o.Exaggeration),
+                new TypedValue((int)DxfCode.ExtendedDataReal, o.StartPk), new TypedValue((int)DxfCode.ExtendedDataReal, length),
+                new TypedValue((int)DxfCode.ExtendedDataReal, o.TextHeight), new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)rows),
+                new TypedValue((int)DxfCode.ExtendedDataReal, rowH), new TypedValue((int)DxfCode.ExtendedDataReal, x0),
+                new TypedValue((int)DxfCode.ExtendedDataReal, xi), new TypedValue((int)DxfCode.ExtendedDataReal, x1),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, prefix), new TypedValue((int)DxfCode.ExtendedDataAsciiString, o.TextStyle ?? ""));
+        }
+
+        static double Real(TypedValue v) => v.Value is double d ? d : Convert.ToDouble(v.Value, System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>Lee los datos de un perfil (null si la entidad no es el terreno de un perfil de IM-Terra con datos de la 006c).</summary>
+        public static ProfileData ReadProfile(Transaction tr, ObjectId id)
+        {
+            if (id.IsNull) return null;
+            var o = tr.GetObject(id, OpenMode.ForRead);
+            if (CadUtil.XKind(o) != ProfileKind) return null;
+            var x = CadUtil.GetXData(o);
+            if (x == null || x.Length < 17) return null;
+            var d = new ProfileData { TerrainId = id };
+            d.Frame.OriginX = Real(x[3]); d.Frame.OriginY = Real(x[4]); d.Frame.Datum = Real(x[5]);
+            d.Frame.Exaggeration = Real(x[6]); d.Frame.Pk0 = Real(x[7]);
+            d.Length = Real(x[8]); d.TextHeight = Real(x[9]); d.Rows = Convert.ToInt32(x[10].Value);
+            d.RowHeight = Real(x[11]); d.X0 = Real(x[12]); d.Xi = Real(x[13]); d.X1 = Real(x[14]);
+            d.LayerPrefix = x[15].Value as string ?? "PERLONG"; d.TextStyle = x[16].Value as string ?? "";
+            return d.Frame.IsValid ? d : null;
+        }
+
+        /// <summary>
+        /// Añade una fila a la guitarra de un perfil (bajo las que ya tiene): su línea, su título y un texto vertical en cada PK dado.
+        /// Actualiza el número de filas en los datos del perfil. Devuelve el índice (0…) de la fila nueva.
+        /// </summary>
+        public static int AddGuitarRow(Transaction tr, Database db, ProfileData d, string title, IList<double> pks, IList<string> texts)
+        {
+            var ms = CadUtil.ModelSpace(tr, db);
+            string lGui = CadUtil.CleanSymbolName(d.LayerPrefix + "-GUITARRA"), lTxt = CadUtil.CleanSymbolName(d.LayerPrefix + "-TEXTOS");
+            CadUtil.EnsureLayer(tr, db, lGui, 7);
+            CadUtil.EnsureLayer(tr, db, lTxt, 7);
+            var style = CadUtil.EnsureTextStyle(tr, db, d.TextStyle);
+            double oy = d.Frame.OriginY, h = d.TextHeight, rowH = d.RowHeight;
+            int r = d.Rows;
+            double yTop = oy - r * rowH, yBot = oy - (r + 1) * rowH;
+            CadUtil.AddLine(tr, ms, lGui, new Point3d(d.X0, yBot, 0), new Point3d(d.X1, yBot, 0));
+            foreach (double x in new[] { d.X0, d.Xi, d.X1 }) CadUtil.AddLine(tr, ms, lGui, new Point3d(x, yTop, 0), new Point3d(x, yBot, 0));
+            CadUtil.AddText(tr, db, ms, lTxt, style, title, new Point3d(d.X0 + h, yTop - 0.5 * rowH, 0), h, 0,
+                TextHorizontalMode.TextLeft, TextVerticalMode.TextVerticalMid);
+            for (int i = 0; i < pks.Count; i++)
+            {
+                if (string.IsNullOrEmpty(texts[i])) continue;
+                double x = d.Frame.OriginX + (pks[i] - d.Frame.Pk0);
+                VText(tr, db, ms, lTxt, style, texts[i], x, yTop - 0.5 * rowH, h);
+            }
+            var o = tr.GetObject(d.TerrainId, OpenMode.ForWrite);
+            var xd = CadUtil.GetXData(o);
+            xd[10] = new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(r + 1));
+            var rb = new ResultBuffer(xd);
+            o.XData = rb;
+            d.Rows = r + 1;
+            return r;
         }
 
         // ------------------------------------------------------------------ Transversales
