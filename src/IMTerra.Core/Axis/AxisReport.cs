@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace IMTerra.Core
+{
+    /// <summary>Listados de texto de un eje en planta (spec 006a, RF-6). Números con punto decimal y 3 decimales (azimut con 4).</summary>
+    public static class AxisReport
+    {
+        /// <summary>Número máximo de puntos de un listado por intervalo (evita listados de millones de líneas).</summary>
+        public const int MaxPoints = 200000;
+
+        static string F(double v, int dec) { return v.ToString("F" + dec, CultureInfo.InvariantCulture); }
+
+        /// <summary>Cabecera del eje y una línea por elemento: tipo, PK inicial y final, longitud, azimut inicial y final, radio y coordenadas iniciales.</summary>
+        public static string Elements(PlanAxis axis)
+        {
+            if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("el eje no tiene elementos");
+            var sb = new StringBuilder();
+            sb.Append("Eje ").Append(axis.Name).Append(" · categoría ").Append(axis.Category).Append(" · velocidad ").Append(F(axis.Speed, 0))
+              .Append(" km/h · PK ").Append(F(axis.StartPk, 3)).Append(" a ").Append(F(axis.EndPk, 3)).Append(" · longitud ").Append(F(axis.Length, 3)).Append(" m\r\n");
+            sb.Append("  Nº  Tipo    PK inicial     PK final   Longitud  Azimut ini  Azimut fin        Radio           X ini           Y ini\r\n");
+            for (int i = 0; i < axis.Elements.Count; i++)
+            {
+                var e = axis.Elements[i];
+                sb.Append(Pad((i + 1).ToString(CultureInfo.InvariantCulture), 4)).Append("  ").Append(e.Kind == AxisKind.Line ? "Recta" : "Arco ").Append(' ')
+                  .Append(Pad(F(e.Pk, 3), 11)).Append(Pad(F(e.EndPk, 3), 13)).Append(Pad(F(e.Length, 3), 11))
+                  .Append(Pad(F(e.Azimuth, 4), 12)).Append(Pad(F(e.EndAzimuth, 4), 12))
+                  .Append(Pad(e.Kind == AxisKind.Line ? "-" : F(e.Radius, 3), 13)).Append(Pad(F(e.X, 3), 16)).Append(Pad(F(e.Y, 3), 16)).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Puntos del eje entre dos PK: el inicial, uno cada <paramref name="step"/> m, los inicios de elemento intermedios y el final.
+        /// Columnas PK, X, Y, azimut (gon) y radio.
+        /// </summary>
+        public static string Points(PlanAxis axis, double pk1, double pk2, double step)
+        {
+            if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("el eje no tiene elementos");
+            if (!(step > 0)) throw new ArgumentException("el intervalo debe ser positivo");
+            if (double.IsNaN(pk1) || double.IsNaN(pk2) || double.IsInfinity(pk1) || double.IsInfinity(pk2)) throw new ArgumentException("PK no finito");
+            if (pk2 < pk1) { double t = pk1; pk1 = pk2; pk2 = t; }
+            if (pk1 < axis.StartPk - 1e-9 || pk2 > axis.EndPk + 1e-9)
+                throw new ArgumentException("el intervalo [" + F(pk1, 3) + ", " + F(pk2, 3) + "] sale del eje [" + F(axis.StartPk, 3) + ", " + F(axis.EndPk, 3) + "]");
+            if ((pk2 - pk1) / step > MaxPoints) throw new ArgumentException("demasiados puntos (máximo " + MaxPoints + "): aumente el intervalo");
+            var pks = new SortedSet<double>();
+            int n = (int)Math.Floor((pk2 - pk1) / step + 1e-9);
+            for (int i = 0; i <= n; i++) pks.Add(pk1 + i * step);
+            pks.Add(pk1); pks.Add(pk2);
+            foreach (var e in axis.Elements) if (e.Pk > pk1 + 1e-9 && e.Pk < pk2 - 1e-9) pks.Add(e.Pk);
+            var sb = new StringBuilder();
+            sb.Append("          PK              X              Y   Azimut (gon)          Radio\r\n");
+            foreach (double pk in pks)
+            {
+                var p = AxisQuery.PointAt(axis, Math.Min(Math.Max(pk, axis.StartPk), axis.EndPk));
+                sb.Append(Pad(F(pk, 3), 12)).Append(Pad(F(p.X, 3), 15)).Append(Pad(F(p.Y, 3), 15)).Append(Pad(F(p.Azimuth, 4), 15))
+                  .Append(Pad(p.Radius == 0 ? "-" : F(p.Radius, 3), 15)).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
+        static string Pad(string s, int w) { return s.Length >= w ? s : new string(' ', w - s.Length) + s; }
+    }
+}
