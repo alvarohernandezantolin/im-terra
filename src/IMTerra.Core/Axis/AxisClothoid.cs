@@ -97,6 +97,7 @@ namespace IMTerra.Core
             double newLen2 = l2.Length - T2;
             if (newLen2 > 1e-6) res.Elements.Add(AxisElement.NewLine(0, sx, sy, l2.Azimuth, newLen2));
             for (int i = line + 2; i < axis.Elements.Count; i++) res.Elements.Add(Copy(axis.Elements[i]));
+            if (axis.Alignments.Count > 0) res.Issues.Add(new AxisIssue { Message = "El eje tenía asociadas alineaciones fijas, móviles, etc.: se han eliminado con esta edición (se conserva la geometría)" });
             Renumber(res, axis.StartPk);
             return res;
         }
@@ -135,6 +136,7 @@ namespace IMTerra.Core
             res.Elements.Add(AxisElement.NewLine(l1.Pk, l1.X, l1.Y, l1.Azimuth, t));
             res.Elements.Add(AxisElement.NewLine(0, vx, vy, l2.Azimuth, len2));
             for (int i = e + 2; i < els.Count; i++) res.Elements.Add(Copy(els[i]));
+            if (axis.Alignments.Count > 0) res.Issues.Add(new AxisIssue { Message = "El eje tenía asociadas alineaciones fijas, móviles, etc.: se han eliminado con esta edición (se conserva la geometría)" });
             Renumber(res, axis.StartPk);
             return res;
         }

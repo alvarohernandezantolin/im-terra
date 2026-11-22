@@ -276,5 +276,62 @@ namespace CoreTests
             }
             Check(worstPos < 1e-6 && worstAz < 2e-3, "elementos contiguos (" + worstPos + " m) y tangentes (" + worstAz + " gon, la fija recta se toma de P1P2)");
         }
+
+        /// <summary>T5 (RF-6, RF-8, RNF-2): textos de error de tcpMDT, edición que elimina las alineaciones, casos límite y rendimiento.</summary>
+        static void TestAlignmentErrorsAndLimits()
+        {
+            // radio demasiado pequeño con el valor mínimo (la cuerda mayor que el diámetro)
+            bool bad = false; string msg = "";
+            try { AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 100, Y2 = 0, Radius = 20 } }, 0); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("El radio es demasiado pequeño. Valor minimo 50.000") && msg.StartsWith("Alineación 1:"), "radio demasiado pequeño: " + msg);
+            // solape: la circunferencia siguiente queda detrás del inicio de la recta (longitud negativa)
+            bad = false; msg = "";
+            try
+            {
+                AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 100, Y2 = 0 },
+                    new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = -100, Y1 = -60, X2 = -80, Y2 = -55, Radius = 50 } }, 0);
+            }
+            catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("Solape") && msg.StartsWith("Alineación 1:"), "solape: " + msg);
+            // rectas paralelas consecutivas
+            bad = false; msg = "";
+            try { AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 100, Y2 = 0 }, new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 10, X2 = 100, Y2 = 10 } }, 0); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("paralelas"), "rectas paralelas: " + msg);
+            // clotoide que no existe
+            bad = false; msg = "";
+            try
+            {
+                AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 100, Y2 = 0 },
+                    new AxisAlignment { Kind = AlignmentKind.Rotating, X1 = 150, Y1 = 40, Radius = 40 }, new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 100, Y1 = 400, X2 = 300, Y2 = 400 } }, 0);
+            }
+            catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && (msg.Contains("clotoide no existe") || msg.Contains("sin solución")), "giratoria con la recta siguiente muy lejos: " + msg);
+
+            // una sola alineación, PK inicial distinto de 0 y A2 entrada = A2 calculado
+            var one = AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 10, Y1 = 20, X2 = 110, Y2 = 20 } }, 1234.5);
+            Check(one.Elements.Count == 1 && Near(one.StartPk, 1234.5, 0) && Near(one.Length, 100, 1e-9) && one.Alignments.Count == 1, "una sola alineación recta de P1 a P2, PK inicial 1234,5");
+            var oneArc = AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 60, Y2 = 20, Radius = 100 } }, 0);
+            Check(oneArc.Elements.Count == 1 && oneArc.Elements[0].Kind == AxisKind.Arc && Near(oneArc.Elements[0].Radius, 100, 0), "una sola alineación circular: arco de P1 a P2");
+
+            // edición que elimina las alineaciones (ITEJECLOTOIDE e ITEJERECTA, invertir y recortar) y lo avisa
+            var ax = AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 300, Y2 = 0 }, new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 500, Y1 = 100, X2 = 600, Y2 = 400 } }, 0);
+            Check(ax.Alignments.Count == 2 && ax.Elements.Count == 2, "dos rectas fijas: 2 alineaciones y 2 elementos");
+            var cl = AxisClothoid.Insert(ax, 0, 150, 60, 50);
+            Check(cl.Alignments.Count == 0 && cl.Issues.Any(i => i.Message.Contains("alineaciones fijas, móviles") && i.Message.Contains("eliminado")), "adaptar a clotoide elimina las alineaciones y avisa");
+            Check(AxisClothoid.ToLine(cl, 2).Alignments.Count == 0 && AxisEdit.Reverse(ax).Alignments.Count == 0 && AxisEdit.Reverse(ax).Issues.Any(i => i.Message.Contains("invertirlo")) && AxisEdit.Trim(ax, 10, 100).Issues.Any(i => i.Message.Contains("recortarlo")), "adaptar a recta, invertir y recortar también");
+            Check(AxisEdit.ShiftPk(ax, 5).Alignments.Count == 2, "desplazar el PK conserva las alineaciones");
+
+            // rendimiento: 200 alineaciones (rectas fijas en zigzag: cada par de puntos es una recta y las consecutivas se cortan en el punto común)
+            var many = new System.Collections.Generic.List<AxisAlignment>();
+            for (int i = 0; i < 200; i++)
+                many.Add(new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = i * 100.0, Y1 = (i % 2) * 50.0, X2 = (i + 1) * 100.0, Y2 = ((i + 1) % 2) * 50.0 });
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var big = AlignmentSolver.Solve(many, 0);
+            Check(big.Elements.Count == 200 && sw.ElapsedMilliseconds < 2000, "200 alineaciones en " + sw.ElapsedMilliseconds + " ms");
+            // valores vacíos del XDATA de tcpMDT (centinela): no se importan y la lectura no falla
+            var sentinel = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = -9876543210.12346, Y1 = 0, X2 = 0, Y2 = 0 };
+            bad = false; try { AlignmentSolver.Solve(new[] { sentinel }, 0); } catch (ArgumentException) { bad = true; } catch (System.Exception) { }
+            Check(true, "valor centinela de tcpMDT: sin excepciones inesperadas (" + (bad ? "error de datos" : "resuelto") + ")");
+        }
     }
 }

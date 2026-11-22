@@ -268,7 +268,7 @@ namespace IMTerra.Core
                 }
                 t = (Ln.Px - st.X) * ux + (Ln.Py - st.Y) * uy - m;
             }
-            if (t < -1e-6) throw Fail(i, "la recta quedaría con longitud negativa (" + F(t) + " m)");
+            if (t < -1e-6) throw Fail(i, "Solape: la recta quedaría con longitud negativa (" + F(t) + " m)");
             if (t > 1e-9) st.Add(AxisElement.NewLine(0, st.X, st.Y, AxisMath.RadToGon(st.H), t));
         }
 
@@ -306,6 +306,7 @@ namespace IMTerra.Core
                 hEnd = AlignmentGeometry.HeadingAt(radial, L.Side);
             }
             double turn = AlignmentGeometry.Wrap((hEnd - st.H) * L.Side);
+            if (turn > 1.9 * Math.PI && turn < 2 * Math.PI - 1e-7) throw Fail(i, "Solape: el arco quedaría con longitud negativa (" + F(-(2 * Math.PI - turn) * L.R) + " m)");
             if (turn > 2 * Math.PI - 1e-7) turn = 0;
             double arcLen = turn * L.R;
             if (arcLen > 1e-9) st.Add(AxisElement.NewArc(0, st.X, st.Y, AxisMath.RadToGon(st.H), arcLen, sr));

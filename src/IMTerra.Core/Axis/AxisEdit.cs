@@ -24,6 +24,7 @@ namespace IMTerra.Core
                         : AxisElement.NewArc(pk, x, y, az, e.Length, -e.Radius));
                 pk += e.Length;
             }
+            if (axis.Alignments.Count > 0) r.Issues.Add(new AxisIssue { Message = "El eje tenía asociadas alineaciones fijas, móviles, etc.: se han eliminado al invertirlo (se conserva la geometría)" });
             return r;
         }
 
@@ -64,6 +65,7 @@ namespace IMTerra.Core
                 double x, y, az; e.PointAt(a - e.Pk, out x, out y, out az);
                 r.Elements.Add(e.Kind == AxisKind.Line ? AxisElement.NewLine(a, x, y, az, b - a) : AxisElement.NewArc(a, x, y, az, b - a, e.Radius));
             }
+            if (axis.Alignments.Count > 0) r.Issues.Add(new AxisIssue { Message = "El eje tenía asociadas alineaciones fijas, móviles, etc.: se han eliminado al recortarlo (se conserva la geometría)" });
             return r;
         }
 
