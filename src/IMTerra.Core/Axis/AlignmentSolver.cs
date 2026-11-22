@@ -29,6 +29,9 @@ namespace IMTerra.Core
             if (alignments[n - 1].Kind != AlignmentKind.Fixed) throw Fail(n - 1, "la última alineación debe ser fija");
             if (alignments[0].A1 > 0) throw Fail(0, "la clotoide inicial no puede ser el origen de un eje: inserte antes una curva");
 
+            var input = alignments;
+            alignments = new List<AxisAlignment>();
+            foreach (var s in input) alignments.Add(s.Clone());
             var loci = new Locus[n];
             for (int i = 0; i < n; i++)
                 if (alignments[i].Kind == AlignmentKind.Fixed)
@@ -36,15 +39,127 @@ namespace IMTerra.Core
                     try { loci[i] = AlignmentGeometry.FixedLocus(alignments[i]); }
                     catch (ArgumentException e) { throw Fail(i, e.Message); }
                 }
-            ComputeVariableLoci(alignments, loci);
-            return Chain(alignments, loci, startPk);
+            var issues = new List<AxisIssue>();
+            ComputeVariableLoci(alignments, loci, input, issues);
+            var axis = Chain(alignments, loci, startPk);
+            axis.Issues.AddRange(issues);
+            axis.Alignments.AddRange(alignments);
+            return axis;
         }
 
-        /// <summary>Lugares geométricos de las giratorias y las móviles (T3 y T4).</summary>
-        static void ComputeVariableLoci(IList<AxisAlignment> al, Locus[] loci)
+        /// <summary>Lugares geométricos de las giratorias (T3) y las móviles (T4).</summary>
+        static void ComputeVariableLoci(IList<AxisAlignment> al, Locus[] loci, IList<AxisAlignment> input, List<AxisIssue> issues)
         {
             for (int i = 0; i < al.Count; i++)
-                if (loci[i] == null) throw Fail(i, al[i].Kind == AlignmentKind.Rotating ? "giratoria sin calcular" : "móvil sin calcular");
+                if (al[i].Kind == AlignmentKind.Rotating) SolveRotating(al, loci, i, input, issues);
+            for (int i = 0; i < al.Count; i++)
+                if (loci[i] == null) throw Fail(i, "móvil sin calcular");
+        }
+
+        static double Cross(double ax, double ay, double bx, double by) { return ax * by - ay * bx; }
+
+        /// <summary>Giratoria: circunferencia de radio R tangente a la alineación anterior que pasa por el punto de paso; la clotoide de salida (A2) se calcula contra la recta siguiente.</summary>
+        static void SolveRotating(IList<AxisAlignment> al, Locus[] loci, int i, IList<AxisAlignment> input, List<AxisIssue> issues)
+        {
+            var a = al[i];
+            if (i == 0) throw Fail(i, "la giratoria necesita una alineación anterior");
+            if (a.Radius == 0) throw Fail(i, "el radio de la giratoria no puede ser 0");
+            if (a.Offset != 0) throw Fail(i, "la distancia al punto de paso no se admite todavía (sin observar en el programa de referencia)");
+            var prev = loci[i - 1];
+            if (prev == null) throw Fail(i, "la giratoria no puede seguir a una móvil");
+            double R = Math.Abs(a.Radius); int side = a.Radius > 0 ? 1 : -1;
+            double qx = a.X1, qy = a.Y1;
+            double reff = R;
+            if (a.A1 > 0)
+            {
+                if (!prev.IsLine) throw Fail(i, "clotoide de entrada entre dos curvas: no se admite todavía");
+                double l, tau, m, p, lx, ly;
+                AlignmentGeometry.ClothoidJoin(a.A1, R, out l, out tau, out m, out p, out lx, out ly);
+                reff = R + p;
+            }
+            double[] cxs = new double[2], cys = new double[2]; int count = 0;
+            if (prev.IsLine)
+            {
+                double ux = Math.Sin(prev.Az), uy = Math.Cos(prev.Az);
+                double nx = side * Math.Cos(prev.Az), ny = -side * Math.Sin(prev.Az); // normal hacia el lado de giro
+                double wx = qx - (prev.Px + reff * nx), wy = qy - (prev.Py + reff * ny);
+                double wv = wx * nx + wy * ny, wu = wx * ux + wy * uy;
+                double disc = R * R - wv * wv;
+                if (disc < -1e-9) throw Fail(i, "giratoria sin solución");
+                double sq = Math.Sqrt(Math.Max(0, disc));
+                foreach (double sgn in new[] { -1.0, 1.0 })
+                {
+                    double t = wu + sgn * sq;
+                    cxs[count] = prev.Px + reff * nx + t * ux; cys[count] = prev.Py + reff * ny + t * uy; count++;
+                }
+            }
+            else
+            {
+                bool external = side != prev.Side;
+                double d = external ? R + prev.R : Math.Abs(R - prev.R);
+                double dx = qx - prev.Px, dy = qy - prev.Py, dq = Math.Sqrt(dx * dx + dy * dy);
+                if (dq < 1e-9) throw Fail(i, "el punto de paso coincide con el centro de la circunferencia anterior");
+                double along = (d * d - R * R + dq * dq) / (2 * dq), h2 = d * d - along * along;
+                if (h2 < -1e-9) throw Fail(i, "giratoria sin solución");
+                double h = Math.Sqrt(Math.Max(0, h2));
+                double ex = dx / dq, ey = dy / dq;
+                cxs[0] = prev.Px + along * ex - h * ey; cys[0] = prev.Py + along * ey + h * ex;
+                cxs[1] = prev.Px + along * ex + h * ey; cys[1] = prev.Py + along * ey - h * ex; count = 2;
+            }
+            // se elige la solución en la que el arco desde la tangencia hasta el punto de paso es el más corto
+            int best = -1; double bestTurn = double.MaxValue;
+            for (int k = 0; k < count; k++)
+            {
+                double tx, ty;
+                if (prev.IsLine)
+                {
+                    double nx = side * Math.Cos(prev.Az), ny = -side * Math.Sin(prev.Az);
+                    tx = cxs[k] - R * nx; ty = cys[k] - R * ny; // pie de la tangencia
+                }
+                else
+                {
+                    double dxc = cxs[k] - prev.Px, dyc = cys[k] - prev.Py, dc = Math.Sqrt(dxc * dxc + dyc * dyc);
+                    bool external = side != prev.Side;
+                    double sg = (external || prev.R > R) ? 1 : -1;
+                    tx = prev.Px + sg * prev.R * dxc / dc; ty = prev.Py + sg * prev.R * dyc / dc;
+                }
+                double radT = AlignmentGeometry.Azimuth(tx - cxs[k], ty - cys[k]), radQ = AlignmentGeometry.Azimuth(qx - cxs[k], qy - cys[k]);
+                double turn = AlignmentGeometry.Wrap((radQ - radT) * side);
+                if (turn < bestTurn) { bestTurn = turn; best = k; }
+            }
+            var L = new Locus { Px = cxs[best], Py = cys[best], R = R, Side = side };
+            loci[i] = L;
+            // clotoide de salida contra la recta siguiente: A2 sale del cálculo
+            if (i + 1 < al.Count && al[i + 1].Kind == AlignmentKind.Fixed)
+            {
+                var next = AlignmentGeometry.FixedLocus(al[i + 1]);
+                if (next.IsLine)
+                {
+                    double dn = Math.Abs(Cross(Math.Sin(next.Az), Math.Cos(next.Az), L.Px - next.Px, L.Py - next.Py));
+                    double need = dn - R;
+                    if (need < -1e-6) throw Fail(i, "giratoria sin solución: la circunferencia cruza la recta siguiente (el radio es demasiado pequeño)");
+                    a.A2 = need <= 1e-9 ? 0 : SolveA(R, need, i);
+                    if (Math.Abs(a.A2 - input[i].A2) > 0.01)
+                        issues.Add(new AxisIssue { Message = "Alineación " + (i + 1) + ": parámetro A2 calculado " + F(a.A2) + " (dato " + F(input[i].A2) + ")" });
+                }
+                else a.A2 = 0;
+            }
+        }
+
+        /// <summary>A tal que el desplazamiento p de la clotoide de radio R vale <paramref name="need"/> (crece con A): bisección.</summary>
+        static double SolveA(double R, double need, int i)
+        {
+            double lo = 0, hi = R * Math.Sqrt(Math.PI); // τ ≤ π/2
+            double l, tau, m, p, lx, ly;
+            AlignmentGeometry.ClothoidJoin(hi, R, out l, out tau, out m, out p, out lx, out ly);
+            if (p < need) throw Fail(i, "la clotoide no existe (intersectan las dos curvas circulares)");
+            for (int it = 0; it < 100; it++)
+            {
+                double mid = (lo + hi) / 2;
+                AlignmentGeometry.ClothoidJoin(mid, R, out l, out tau, out m, out p, out lx, out ly);
+                if (p < need) lo = mid; else hi = mid;
+            }
+            return (lo + hi) / 2;
         }
 
         // ------------------------------------------------------------------ cadena de elementos
