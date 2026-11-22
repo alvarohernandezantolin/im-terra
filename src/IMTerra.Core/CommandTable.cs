@@ -124,7 +124,9 @@ namespace IMTerra.Core
                 B("Información de eje", "ITEJEINFO", 0xEA76, "PK, desplazamiento, azimut y radio de un punto respecto del eje, o el punto de un PK"),
                 B("Listar eje", "ITEJELISTAR", 0xEA59, "Elementos del eje y puntos por intervalo de PK"),
                 B("Exportar a .EJE", "ITEJEEXPORTAR", 0xEB30, "Escribir el eje en un fichero .EJE de el programa de referencia"),
-                B("Importar .EJE", "ITEJEIMPORTAR", 0xEB13, "Dibujar como eje un .EJE de el programa de referencia de rectas y arcos")),
+                B("Importar .EJE", "ITEJEIMPORTAR", 0xEB13, "Dibujar como eje un .EJE de el programa de referencia de rectas, arcos y clotoides"),
+                B("Adaptar a clotoide", "ITEJECLOTOIDE", 0xEA76, "Encajar clotoide de entrada, arco y clotoide de salida en un vértice entre dos rectas del eje"),
+                B("Adaptar a recta", "ITEJERECTA", 0xEA59, "Sustituir una curva o clotoide por las dos rectas que se cortan en su vértice")),
 
             P("Rasantes", 3,
                 B("Definir rasante", "ITRASDEFINIR", 0xEB6F, "Convertir una polilínea dibujada sobre un perfil en una rasante con acuerdos verticales; la guarda en el dibujo y, si se pide, en un .RAS"),
