@@ -96,7 +96,7 @@ namespace IMTerra.Cad
                     Check(sb, ref bad, "Clotoides A 40 (L 16) y A 30 (L 9) con radio −100/+100 según el giro y arco de ángulo > 0",
                         a.Elements[1].Kind == AxisKind.Clothoid && Near(a.Elements[1].ClothoidA, 40) && Near(a.Elements[1].Length, 16, 1e-9) && a.Elements[3].Kind == AxisKind.Clothoid && Near(a.Elements[3].Length, 9, 1e-9) && a.Elements[2].Radius > 0,
                         "R " + a.Elements[2].Radius);
-                    Check(sb, ref bad, "Polilínea con las clotoides discretizadas cada metro (más vértices que elementos) y arco con bulge", pl.NumberOfVertices > 30 && pl.GetBulgeAt(1 + 16) != 0, pl.NumberOfVertices + " vértices");
+                    Check(sb, ref bad, "Polilínea con 29 vértices (recta, 16 de la clotoide de entrada, arco con bulge, 9 de la salida, recta y final)", pl.NumberOfVertices == 29 && pl.GetBulgeAt(1 + 16) != 0, pl.NumberOfVertices + " vértices");
                     Check(sb, ref bad, "El eje conserva el PK inicial 1000 y es más corto que el de partida", Near(a.StartPk, 1000) && a.Length < len0, a.Length.ToString("0.###") + " m");
                     Check(sb, ref bad, "El .EJE asociado se actualizó con las clotoides", File.ReadAllText(eje).Contains("40.00000000"), "");
                     tr.Commit();
@@ -143,7 +143,7 @@ namespace IMTerra.Cad
                 {
                     string w; var a = AxisService.Load(tr, imp, out w);
                     var pl = (Polyline)tr.GetObject(imp, OpenMode.ForRead);
-                    Check(sb, ref bad, "Importar el .EJE con clotoides: 5 elementos, sin aviso y polilínea discretizada", w == null && a.Elements.Count == 5 && pl.NumberOfVertices > 30, mi.Split('\n')[0]);
+                    Check(sb, ref bad, "Importar el .EJE con clotoides: 5 elementos, sin aviso y polilínea discretizada", w == null && a.Elements.Count == 5 && pl.NumberOfVertices == 29, mi.Split('\n')[0]);
                     tr.Commit();
                 }
 
