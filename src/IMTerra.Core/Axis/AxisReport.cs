@@ -20,21 +20,22 @@ namespace IMTerra.Core
             var sb = new StringBuilder();
             sb.Append("Eje ").Append(axis.Name).Append(" · categoría ").Append(axis.Category).Append(" · velocidad ").Append(F(axis.Speed, 0))
               .Append(" km/h · PK ").Append(F(axis.StartPk, 3)).Append(" a ").Append(F(axis.EndPk, 3)).Append(" · longitud ").Append(F(axis.Length, 3)).Append(" m\r\n");
-            sb.Append("  Nº  Tipo    PK inicial     PK final   Longitud  Azimut ini  Azimut fin        Radio           X ini           Y ini\r\n");
+            sb.Append("  Nº  Tipo    PK inicial     PK final   Longitud  Azimut ini  Azimut fin        Radio           X ini           Y ini           Parámetro A\r\n");
             for (int i = 0; i < axis.Elements.Count; i++)
             {
                 var e = axis.Elements[i];
-                sb.Append(Pad((i + 1).ToString(CultureInfo.InvariantCulture), 4)).Append("  ").Append(e.Kind == AxisKind.Line ? "Recta" : "Arco ").Append(' ')
+                sb.Append(Pad((i + 1).ToString(CultureInfo.InvariantCulture), 4)).Append("  ").Append(e.Kind == AxisKind.Line ? "Recta" : e.Kind == AxisKind.Arc ? "Arco " : "Clot.").Append(' ')
                   .Append(Pad(F(e.Pk, 3), 11)).Append(Pad(F(e.EndPk, 3), 13)).Append(Pad(F(e.Length, 3), 11))
                   .Append(Pad(F(e.Azimuth, 4), 12)).Append(Pad(F(e.EndAzimuth, 4), 12))
-                  .Append(Pad(e.Kind == AxisKind.Line ? "-" : F(e.Radius, 3), 13)).Append(Pad(F(e.X, 3), 16)).Append(Pad(F(e.Y, 3), 16)).Append("\r\n");
+                  .Append(Pad(e.Kind == AxisKind.Line ? "-" : F(e.Radius, 3), 13)).Append(Pad(F(e.X, 3), 16)).Append(Pad(F(e.Y, 3), 16))
+                  .Append(Pad(e.Kind == AxisKind.Clothoid ? F(e.ClothoidA, 3) + (e.Entering ? " (entrada)" : " (salida)") : "-", 22)).Append("\r\n");
             }
             return sb.ToString();
         }
 
         /// <summary>
         /// Puntos del eje entre dos PK: el inicial, uno cada <paramref name="step"/> m, los inicios de elemento intermedios y el final.
-        /// Columnas PK, X, Y, azimut (gon) y radio.
+        /// Columnas PK, X, Y, azimut (gon), radio y, en los inicios de elemento, el punto singular (TS: recta → clotoide; SC: clotoide → arco; CS: arco → clotoide; ST: clotoide → recta).
         /// </summary>
         public static string Points(PlanAxis axis, double pk1, double pk2, double step)
         {
@@ -51,14 +52,30 @@ namespace IMTerra.Core
             pks.Add(pk1); pks.Add(pk2);
             foreach (var e in axis.Elements) if (e.Pk > pk1 + 1e-9 && e.Pk < pk2 - 1e-9) pks.Add(e.Pk);
             var sb = new StringBuilder();
-            sb.Append("          PK              X              Y   Azimut (gon)          Radio\r\n");
+            sb.Append("          PK              X              Y   Azimut (gon)          Radio  Punto\r\n");
             foreach (double pk in pks)
             {
                 var p = AxisQuery.PointAt(axis, Math.Min(Math.Max(pk, axis.StartPk), axis.EndPk));
                 sb.Append(Pad(F(pk, 3), 12)).Append(Pad(F(p.X, 3), 15)).Append(Pad(F(p.Y, 3), 15)).Append(Pad(F(p.Azimuth, 4), 15))
-                  .Append(Pad(p.Radius == 0 ? "-" : F(p.Radius, 3), 15)).Append("\r\n");
+                  .Append(Pad(p.Radius == 0 ? "-" : F(p.Radius, 3), 15)).Append("  ").Append(SingularLabel(axis, pk)).Append("\r\n");
             }
             return sb.ToString();
+        }
+
+        /// <summary>Punto singular en el PK si es el inicio de un elemento entre una recta, una clotoide o un arco ("" si no).</summary>
+        static string SingularLabel(PlanAxis axis, double pk)
+        {
+            for (int i = 1; i < axis.Elements.Count; i++)
+            {
+                var a = axis.Elements[i - 1]; var b = axis.Elements[i];
+                if (Math.Abs(b.Pk - pk) > 1e-9) continue;
+                if (a.Kind == AxisKind.Line && b.Kind == AxisKind.Clothoid && b.Entering) return "TS";
+                if (a.Kind == AxisKind.Clothoid && a.Entering && b.Kind == AxisKind.Arc) return "SC";
+                if (a.Kind == AxisKind.Arc && b.Kind == AxisKind.Clothoid && !b.Entering) return "CS";
+                if (a.Kind == AxisKind.Clothoid && a.Entering && b.Kind == AxisKind.Clothoid && !b.Entering) return "SC=CS";
+                if (a.Kind == AxisKind.Clothoid && !a.Entering && b.Kind == AxisKind.Line) return "ST";
+            }
+            return "";
         }
 
         static string Pad(string s, int w) { return s.Length >= w ? s : new string(' ', w - s.Length) + s; }
