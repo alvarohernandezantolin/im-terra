@@ -1294,6 +1294,7 @@ namespace IMTerra.UI
         public GridSettings Grids { get; set; } = new GridSettings();
         public CurveSettings Curves { get; set; } = new CurveSettings();
         public TransformSettings Transforms { get; set; } = new TransformSettings();
+        public AxisSettings Axis { get; set; } = new AxisSettings();
 
         static AppSettings _current;
 

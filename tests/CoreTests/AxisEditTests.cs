@@ -108,3 +108,21 @@ namespace CoreTests
         }
     }
 }
+
+namespace CoreTests
+{
+    static partial class Program
+    {
+        /// <summary>T5 (RF-10): suma de control de los vértices.</summary>
+        static void TestAxisChecksum()
+        {
+            var x = new[] { 0.0, 100, 150, 150 }; var y = new[] { 0.0, 0, 50, 150 }; var b = new[] { 0.0, 0.41421356, 0, 0 };
+            string s = AxisChecksum.Compute(x, y, b);
+            Check(s.Length == 16 && s == AxisChecksum.Compute(x, y, b), "suma de control estable (16 hex)");
+            Check(s == AxisChecksum.Compute(new[] { 0.0, 100, 150, 150.0000000001 }, y, b), "insensible a ruido por debajo de 1e-6");
+            Check(s != AxisChecksum.Compute(new[] { 0.0, 100, 150, 150.001 }, y, b), "cambia al mover un vértice 1 mm");
+            Check(s != AxisChecksum.Compute(x, y, new[] { 0.0, 0.4, 0, 0 }), "cambia al cambiar un bulge");
+            Check(AxisChecksum.Compute(new[] { -0.0000001, 1 }, new[] { 0.0, 1 }, null) == AxisChecksum.Compute(new[] { 0.0, 1 }, new[] { 0.0, 1 }, null), "el cero negativo no cambia la suma");
+        }
+    }
+}
