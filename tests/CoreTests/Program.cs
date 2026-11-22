@@ -255,6 +255,8 @@ namespace CoreTests
             Run("Transformaciones: métodos 2D (spec 024, RF-1)", TestTransform2D);
             Run("Eje: construcción, tangencias y curvas con los oráculos de tcpMDT (spec 006a, RF-1 a RF-3)", TestAxisBuild);
             Run("Eje: PK, punto, proyección, desplazamiento y listados (spec 006a, RF-4 y RF-6)", TestAxisQuery);
+            Run("Eje: invertir, desplazar el PK y recortar (spec 006a, RF-5)", TestAxisEdit);
+            Run("Eje: exportar e importar .EJE (spec 006a, RF-7)", TestAxisEje);
             Run("Transformaciones: 3D y 2D+1D (spec 024, RF-2)", TestTransform3D);
             Run("Transformaciones: estadísticos, inversa y aplicar (spec 024, RF-3, RF-4)", TestTransformStats);
             Run("Transformaciones: ángulos sexagesimales (spec 024, RF-4)", TestTransformAngles);

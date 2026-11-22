@@ -65,7 +65,7 @@ namespace IMTerra.Core
         static bool Finite(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
 
         /// <summary>Avisa de cada unión cuya diferencia de azimut supera la tolerancia (D-C: es un quiebro; el eje se mantiene).</summary>
-        static void CheckTangents(PlanAxis axis)
+        public static void CheckTangents(PlanAxis axis)
         {
             for (int i = 0; i + 1 < axis.Elements.Count; i++)
             {
