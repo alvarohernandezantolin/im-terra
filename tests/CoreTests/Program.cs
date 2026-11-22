@@ -264,6 +264,7 @@ namespace CoreTests
             Run("Rasante: validaciones, solapes y pendiente máxima (spec 006c, RF-4)", TestGradeCheck);
             Run("Rasante: listado, tangencias, intervalo y cota roja (spec 006c, RF-6)", TestGradeReport);
             Run("Rasante: casos límite y rendimiento (spec 006c, RF-3 y RNF-2)", TestGradeLimits);
+            Run("Rasante: insertar, borrar, mover, acuerdo, punto de paso, desplazar e invertir (spec 006c, RF-5)", TestGradeEdit);
             Run("Transformaciones: 3D y 2D+1D (spec 024, RF-2)", TestTransform3D);
             Run("Transformaciones: estadísticos, inversa y aplicar (spec 024, RF-3, RF-4)", TestTransformStats);
             Run("Transformaciones: ángulos sexagesimales (spec 024, RF-4)", TestTransformAngles);
