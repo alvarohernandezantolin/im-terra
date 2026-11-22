@@ -268,6 +268,7 @@ namespace CoreTests
             Run("Alineaciones: análisis del oráculo de tcpMDT (spec 006d, RF-2 a RF-4)", TestAlignmentOracleModel);
             Run("Alineaciones: bloque del .EJE leído y reescrito (spec 006d, RF-1 y RF-7)", TestAlignmentBlock);
             Run("Alineaciones: circunferencia por dos puntos y fijas con el oráculo (spec 006d, RF-2)", TestAlignmentFixed);
+            Run("Alineaciones: giratorias del oráculo (spec 006d, RF-3)", TestAlignmentRotating);
             Run("Alineaciones: recalcular las 9 alineaciones de Ejemplo13 (spec 006d, RF-5)", TestAlignmentRecalc);
             Run("Rasante: evaluación con el listado de tcpMDT, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
