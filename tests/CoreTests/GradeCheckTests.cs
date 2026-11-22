@@ -90,5 +90,19 @@ namespace CoreTests
             for (int i = 0; i < 100000; i++) sum += GradeQuery.ElevationAt(big, i * 0.999);
             Check(sw.ElapsedMilliseconds < 2000 && !double.IsNaN(sum), "100 000 evaluaciones en 1 000 vértices: " + sw.ElapsedMilliseconds + " ms");
         }
+
+        /// <summary>T6.1 (RF-10): muestreo para dibujar la rasante.</summary>
+        static void TestGradeSample()
+        {
+            var g = GradeCircAsym();
+            System.Collections.Generic.List<double> pk, z;
+            GradeQuery.Sample(g, 2, out pk, out z);
+            Check(pk.Count == z.Count && pk.Count > 20 && Near(pk[0], 0, 0) && Near(pk[pk.Count - 1], 300, 0), "muestreo: " + pk.Count + " puntos de 0 a 300");
+            Check(Enumerable.Range(1, pk.Count - 1).All(i => pk[i] > pk[i - 1]), "PK estrictamente crecientes");
+            Check(pk.Any(p => Near(p, 100, 1e-9)) && pk.Any(p => Near(p, 100 - 24.999, 1e-9)) && pk.Any(p => Near(p, 237.5, 1e-9)), "incluye vértices y tangencias");
+            Check(Enumerable.Range(0, pk.Count).All(i => Near(z[i], GradeQuery.ElevationAt(g, pk[i]), 1e-12)), "cotas = evaluación");
+            GradeQuery.Sample(new GradeLine(), 2, out pk, out z);
+            Check(pk.Count == 0, "rasante vacía: sin puntos");
+        }
     }
 }

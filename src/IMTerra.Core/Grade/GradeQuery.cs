@@ -58,6 +58,36 @@ namespace IMTerra.Core
             return true;
         }
 
+        /// <summary>Puntos para dibujar la rasante: los vértices, los puntos de tangencia y, dentro de cada acuerdo, puntos cada
+        /// <paramref name="step"/> m (entre 8 y 200 tramos por acuerdo). PK crecientes sin repetir.</summary>
+        public static void Sample(GradeLine line, double step, out System.Collections.Generic.List<double> pks, out System.Collections.Generic.List<double> zs)
+        {
+            pks = new System.Collections.Generic.List<double>(); zs = new System.Collections.Generic.List<double>();
+            var vs = line.Vertices;
+            int n = vs.Count;
+            if (n < 2) return;
+            if (!(step > 0)) step = 1;
+            var list = new System.Collections.Generic.List<double>();
+            for (int i = 0; i < n; i++)
+            {
+                if (HasCurve(vs, i, n))
+                {
+                    double a = vs[i].Pk - vs[i].Tangent, b = vs[i].Pk + vs[i].Tangent;
+                    int m = (int)Math.Max(8, Math.Min(200, Math.Ceiling((b - a) / step)));
+                    for (int k = 0; k <= m; k++) list.Add(a + (b - a) * k / m);
+                }
+                list.Add(vs[i].Pk);
+            }
+            list.Sort();
+            foreach (double pk in list)
+            {
+                if (pk < vs[0].Pk - 1e-9 || pk > vs[n - 1].Pk + 1e-9) continue;
+                if (pks.Count > 0 && pk - pks[pks.Count - 1] < 1e-9) continue;
+                double p = Math.Min(Math.Max(pk, vs[0].Pk), vs[n - 1].Pk);
+                pks.Add(p); zs.Add(ElevationAt(line, p));
+            }
+        }
+
         static bool HasCurve(System.Collections.Generic.List<GradeVertex> vs, int i, int n)
         {
             return i > 0 && i < n - 1 && vs[i].Curve != GradeCurve.None && vs[i].Parameter != 0;
