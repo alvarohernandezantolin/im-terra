@@ -1293,6 +1293,7 @@ namespace IMTerra.UI
         public TerrainMapSettings TerrainMaps { get; set; } = new TerrainMapSettings();
         public GridSettings Grids { get; set; } = new GridSettings();
         public CurveSettings Curves { get; set; } = new CurveSettings();
+        public TransformSettings Transforms { get; set; } = new TransformSettings();
 
         static AppSettings _current;
 

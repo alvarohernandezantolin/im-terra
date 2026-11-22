@@ -156,5 +156,24 @@ namespace CoreTests
             long ap = sw.ElapsedMilliseconds;
             Check(acc != 0 && ap < 2000, "1 000 000 de puntos transformados en " + ap + " ms");
         }
+
+        /// <summary>T6.2 (RF-9): puntos transformados en su sitio o creados con prefijo.</summary>
+        static void TestTransformPoints()
+        {
+            var pts = new List<EditPoint> {
+                new EditPoint { Name = "1", X = 100, Y = 200, Z = 10, Code = "ALB", Level = 1 },
+                new EditPoint { Name = "2", X = 150, Y = 250, Z = double.NaN, Code = "" } };
+            var t = Truth(TransformMethod.Helmert2D, 1000, 2000, 1, 0);
+            var inPlace = PointTransforms.Apply(pts, t, false);
+            Check(inPlace.Modified.Count == 2 && inPlace.Added.Count == 0 && Near(inPlace.Modified[0].X, 1100, 1e-9) && Near(inPlace.Modified[0].Y, 2200, 1e-9) && inPlace.Modified[0].Z == 10 && double.IsNaN(inPlace.Modified[1].Z), "en su sitio: X, Y cambian y la cota no");
+            Check(pts[0].X == 100, "los puntos de entrada no se modifican");
+            var keep = PointTransforms.Apply(pts, t, true, "T.", 3, "TR");
+            Check(keep.Added.Count == 2 && keep.Modified.Count == 0 && keep.Added[0].Name == "T.1" && keep.Added[0].Level == 3 && keep.Added[0].Code == "TR" && keep.Added[0].Tag == null, "con originales: prefijo, nivel y código");
+            var keep2 = PointTransforms.Apply(pts, t, true, "T.", 0, "");
+            Check(keep2.Added[0].Code == "ALB", "sin código nuevo se conserva el original");
+            var t3 = Truth(TransformMethod.Translation3D, 1, 1, 1);
+            var w = PointTransforms.Apply(pts, t3, false);
+            Check(w.Modified.Count == 1 && w.Warnings.Count == 1 && Near(w.Modified[0].Z, 11, 1e-12), "método 3D: el punto sin cota se avisa y no se transforma");
+        }
     }
 }
