@@ -46,7 +46,7 @@ namespace IMTerra.Core
         public PlanAxis Clone()
         {
             var c = new PlanAxis { Name = Name, Category = Category, Speed = Speed };
-            foreach (var e in Elements) c.Elements.Add(new AxisElement { Kind = e.Kind, Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Length = e.Length, Radius = e.Radius });
+            foreach (var e in Elements) c.Elements.Add(new AxisElement { Kind = e.Kind, Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Length = e.Length, Radius = e.Radius, ClothoidA = e.ClothoidA, Entering = e.Entering });
             foreach (var i in Issues) c.Issues.Add(new AxisIssue { Vertex = i.Vertex, Pk = i.Pk, X = i.X, Y = i.Y, Message = i.Message });
             return c;
         }

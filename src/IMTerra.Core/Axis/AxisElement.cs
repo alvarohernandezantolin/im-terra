@@ -2,8 +2,8 @@ using System;
 
 namespace IMTerra.Core
 {
-    /// <summary>Tipo de elemento de un eje en planta (la 006a solo trata rectas y arcos).</summary>
-    public enum AxisKind { Line, Arc }
+    /// <summary>Tipo de elemento de un eje en planta: recta, arco o clotoide (006b).</summary>
+    public enum AxisKind { Line, Arc, Clothoid }
 
     /// <summary>
     /// Un elemento recta o arco del eje en planta (spec 006a). Azimut en gon (grados centesimales) desde el Norte en sentido horario,
@@ -21,6 +21,10 @@ namespace IMTerra.Core
         public double Length;
         /// <summary>Radio con signo (m); 0 en las rectas.</summary>
         public double Radius;
+        /// <summary>Parámetro A de la clotoide (m; 0 si el elemento no es una clotoide). La longitud es A²/|Radius|.</summary>
+        public double ClothoidA;
+        /// <summary>Clotoide de entrada (curvatura 0 → 1/Radius) si true; de salida (1/Radius → 0) si false. Solo para las clotoides.</summary>
+        public bool Entering;
 
         public double EndPk { get { return Pk + Length; } }
         /// <summary>Azimut al final (gon, en [0, 400)).</summary>
@@ -61,6 +65,12 @@ namespace IMTerra.Core
         public static AxisElement NewLine(double pk, double x, double y, double azimuthGon, double length)
         {
             return new AxisElement { Kind = AxisKind.Line, Pk = pk, X = x, Y = y, Azimuth = AxisMath.NormGon(azimuthGon), Length = length };
+        }
+
+        /// <summary>Clotoide con el radio con signo del extremo curvo: de entrada (curvatura 0 al inicio) o de salida (curvatura 0 al final).</summary>
+        public static AxisElement NewClothoid(double pk, double x, double y, double azimuthGon, double length, double a, double signedRadius, bool entering)
+        {
+            return new AxisElement { Kind = AxisKind.Clothoid, Pk = pk, X = x, Y = y, Azimuth = AxisMath.NormGon(azimuthGon), Length = length, Radius = signedRadius, ClothoidA = a, Entering = entering };
         }
 
         public static AxisElement NewArc(double pk, double x, double y, double azimuthGon, double length, double signedRadius)

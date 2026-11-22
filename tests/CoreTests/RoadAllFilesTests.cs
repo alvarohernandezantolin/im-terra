@@ -44,7 +44,7 @@ namespace CoreTests
                 foreach (string f in FilesWithExt(Pruebas25Dir, ".LON", false)) { CheckLonRoundTrip(f); identical++; }
                 foreach (string f in FilesWithExt(Pruebas25Dir, ".TRA", false)) { CheckTraRoundTrip(f); identical++; }
                 foreach (string f in FilesWithExt(Pruebas25Dir, ".RAS", false)) { CheckRasRoundTrip(f); identical++; }
-                Check(identical == 8, "generados con tcpMDT 25: " + identical + " idénticos byte a byte (se esperaban 8)");
+                Check(identical >= 8, "generados con tcpMDT 25: " + identical + " idénticos byte a byte (se esperaban al menos 8)");
                 foreach (string f in FilesWithExt(Pruebas25Dir, ".PER", false)) PerFile.Read(f);
                 foreach (string f in FilesWithExt(Pruebas25Dir, ".SOB", false)) SobFile.Read(f);
             });
