@@ -231,7 +231,7 @@ namespace IMTerra.Commands
             var axis = AxisEje.Read(o.File.Trim());
             using (var tr = db.TransactionManager.StartTransaction())
             {
-                created = AxisService.Create(tr, db, axis, o.Layer, 0, o.File.Trim());
+                created = AxisService.Create(tr, db, axis, o.Layer, 0, o.File.Trim(), o.ClothoidInterval);
                 int marks = AxisService.MarkIssues(tr, db, axis.Issues, Math.Max(1.0, axis.Length / 200.0));
                 tr.Commit();
                 var sb = new StringBuilder("Eje «" + axis.Name + "» importado: " + axis.Elements.Count + " elementos, longitud " + F(axis.Length) + " m (PK " + F(axis.StartPk) + " a " + F(axis.EndPk) + ").");
@@ -241,6 +241,120 @@ namespace IMTerra.Commands
             }
         }
 
+        // ------------------------------------------------------------------ Adaptar a clotoide y a recta (006b)
+
+        /// <summary>Sustituye el eje por uno nuevo (misma capa, cota, nombre y ruta del .EJE) y, si se pide, reescribe el .EJE asociado. Devuelve el identificador del eje nuevo.</summary>
+        static ObjectId Redraw(Transaction tr, Database db, ObjectId oldId, PlanAxis axis, double interval, bool updateFile, StringBuilder sb)
+        {
+            var old = (Polyline)tr.GetObject(oldId, OpenMode.ForWrite);
+            string layer = old.Layer; double elevation = old.Elevation;
+            string path = AxisService.EjePath(tr, oldId);
+            old.Erase();
+            var id = AxisService.Create(tr, db, axis, layer, elevation, path, interval);
+            if (updateFile && !string.IsNullOrWhiteSpace(path))
+            {
+                AxisEje.Write(axis, path, true);
+                sb.Append(" Actualizado ").Append(path).Append(".");
+            }
+            return id;
+        }
+
+        /// <summary>Adaptar a clotoide: encaja clotoide de entrada, arco y clotoide de salida en el vértice entre dos rectas más cercano al punto (rutina del comando y de la sonda).</summary>
+        internal static string RunClothoid(Database db, ObjectId axisId, Point3d near, AxisClothoidOptions o, out ObjectId created)
+        {
+            if (!(o.Radius > 0)) throw new FormatException("El radio debe ser positivo.");
+            if (!(o.EntryValue > 0) || (!o.SameAsEntry && !(o.ExitValue > 0))) throw new FormatException("Los parámetros de las clotoides deben ser positivos.");
+            var sb = new StringBuilder();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                string warn;
+                var axis = AxisService.Load(tr, axisId, out warn);
+                if (warn != null) sb.Append("** ").Append(warn).Append("\n");
+                int line = AxisClothoid.NearestVertex(axis, near.X, near.Y);
+                if (line < 0) throw new InvalidOperationException("No hay ningún vértice entre dos rectas en el eje.");
+                double ev = o.EntryValue, xv = o.SameAsEntry ? o.EntryValue : o.ExitValue;
+                double a1 = o.Input == ClotoideDato.Longitud ? AxisClothoid.ParameterFromLength(ev, o.Radius) : ev;
+                double a2 = o.Input == ClotoideDato.Longitud ? AxisClothoid.ParameterFromLength(xv, o.Radius) : xv;
+                double vx, vy; axis.Elements[line].EndPoint(out vx, out vy);
+                var res = AxisClothoid.Insert(axis, line, o.Radius, a1, a2);
+                created = Redraw(tr, db, axisId, res, o.ClothoidInterval, o.UpdateFile, sb);
+                tr.Commit();
+                AxisElement c1 = null, c2 = null; double best = double.MaxValue;
+                for (int i = 0; i + 1 < res.Elements.Count; i++)
+                    if (res.Elements[i].Kind == AxisKind.Clothoid && res.Elements[i].Entering)
+                    {
+                        double d = (res.Elements[i].X - vx) * (res.Elements[i].X - vx) + (res.Elements[i].Y - vy) * (res.Elements[i].Y - vy);
+                        if (d < best) { best = d; c1 = res.Elements[i]; c2 = null; for (int k = i + 1; k < res.Elements.Count && c2 == null; k++) if (res.Elements[k].Kind == AxisKind.Clothoid && !res.Elements[k].Entering) c2 = res.Elements[k]; }
+                    }
+                sb.Insert(0, "Adaptado a clotoide el vértice (" + F(vx) + ", " + F(vy) + "): clotoide de entrada A " + F(a1) + " (L " + F(a1 * a1 / o.Radius) + " m), arco R " + F(o.Radius)
+                    + ", clotoide de salida A " + F(a2) + " (L " + F(a2 * a2 / o.Radius) + " m)."
+                    + (c1 != null && c2 != null ? " TS en el PK " + F(c1.Pk) + " y ST en el PK " + F(c2.EndPk) + "." : "")
+                    + " El eje queda con " + res.Elements.Count + " elementos y " + F(res.Length) + " m (antes " + F(axis.Length) + " m).");
+            }
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITEJECLOTOIDE", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ClothoidCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.Clothoid;
+                if (!OptionsForm.Edit("Adaptar a clotoide", ref o, "Encaja una clotoide de entrada, un arco y una clotoide de salida en un vértice entre dos rectas de un eje, con el radio y el parámetro A (o la longitud) de cada clotoide; la de salida puede ser distinta. El eje se redibuja con las clotoides discretizadas.")) return;
+                Cfg.Clothoid = o;
+                ObjectId id;
+                var axis = PickAxis(db, "Designe el eje: ", out id);
+                if (axis == null) return;
+                Point3d p;
+                if (!Prompts.Point("Designe un punto cerca del vértice: ", out p)) return;
+                ObjectId created;
+                CadUtil.Msg(RunClothoid(db, id, p, o, out created));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        /// <summary>Adaptar a recta: sustituye la curva o clotoide más cercana al punto por las dos rectas que se cortan en su vértice.</summary>
+        internal static string RunToLine(Database db, ObjectId axisId, Point3d near, AxisToLineOptions o, out ObjectId created)
+        {
+            var sb = new StringBuilder();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                string warn;
+                var axis = AxisService.Load(tr, axisId, out warn);
+                if (warn != null) sb.Append("** ").Append(warn).Append("\n");
+                var q = AxisQuery.Project(axis, near.X, near.Y);
+                if (q.Element < 0) throw new InvalidOperationException("El punto no está sobre ningún elemento del eje.");
+                var res = AxisClothoid.ToLine(axis, q.Element);
+                created = Redraw(tr, db, axisId, res, o.ClothoidInterval, o.UpdateFile, sb);
+                tr.Commit();
+                sb.Insert(0, "Curva adaptada a recta en el PK " + F(q.Pk) + ". El eje queda con " + res.Elements.Count + " elementos y " + F(res.Length) + " m (antes " + F(axis.Length) + " m).");
+            }
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITEJERECTA", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ToLineCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.ToLine;
+                if (!OptionsForm.Edit("Adaptar a recta", ref o, "Sustituye una curva o una clotoide (con su arco y su otra clotoide) por las dos rectas que se cortan en su vértice. Se designa un punto sobre la curva.")) return;
+                Cfg.ToLine = o;
+                ObjectId id;
+                var axis = PickAxis(db, "Designe el eje: ", out id);
+                if (axis == null) return;
+                Point3d p;
+                if (!Prompts.Point("Designe un punto sobre la curva o clotoide: ", out p)) return;
+                ObjectId created;
+                CadUtil.Msg(RunToLine(db, id, p, o, out created));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         [CommandMethod("ITCP", "ITEJEIMPORTAR", CommandFlags.Modal)]
         public void ImportCmd()
         {
@@ -248,7 +362,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Import;
-                if (!OptionsForm.Edit("Importar eje desde .EJE", ref o, "Dibuja como eje un fichero .EJE de tcpMDT de rectas y arcos (polilínea con un vértice por elemento y datos propios de IM-Terra). Los ejes con clotoides se rechazan.")) return;
+                if (!OptionsForm.Edit("Importar eje desde .EJE", ref o, "Dibuja como eje un fichero .EJE de tcpMDT de rectas, arcos y clotoides (polilínea con un vértice por recta o arco, las clotoides discretizadas, y datos propios de IM-Terra). Una clotoide entre dos curvas se rechaza.")) return;
                 Cfg.Import = o;
                 ObjectId created;
                 CadUtil.Msg(RunImport(db, o, out created));
