@@ -126,6 +126,15 @@ namespace IMTerra.Core
                 B("Exportar a .EJE", "ITEJEEXPORTAR", 0xEB30, "Escribir el eje en un fichero .EJE de el programa de referencia"),
                 B("Importar .EJE", "ITEJEIMPORTAR", 0xEB13, "Dibujar como eje un .EJE de el programa de referencia de rectas y arcos")),
 
+            P("Rasantes", 3,
+                B("Definir rasante", "ITRASDEFINIR", 0xEB6F, "Convertir una polilínea dibujada sobre un perfil en una rasante con acuerdos verticales; la guarda en el dibujo y, si se pide, en un .RAS"),
+                B("Editar rasante", "ITRASEDITAR", 0xEA76, "Insertar, borrar o mover vértices, cambiar el acuerdo (Kv, radio, tangente, flecha), punto de paso, desplazar o invertir"),
+                B("Listar rasante", "ITRASLISTAR", 0xEA59, "Vértices, tangentes e intervalo con cota y pendiente; con el terreno del perfil, cota roja"),
+                B("Importar .RAS", "ITRASIMPORTAR", 0xEB13, "Dibujar sobre un perfil la rasante de un .RAS de el programa de referencia"),
+                B("Exportar a .RAS", "ITRASEXPORTAR", 0xEB30, "Escribir la rasante en un fichero .RAS de el programa de referencia"),
+                B("Copiar terreno a rasante", "ITRASTERRENO", 0xEA5A, "Crear una rasante con un vértice por punto del terreno del perfil, con desplazamiento de cota"),
+                B("Rasante en planta", "ITRASPLANTA", 0xEA66, "Rotular en planta, a lo largo de un eje, la cota de la rasante por PK")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),
