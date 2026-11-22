@@ -271,6 +271,7 @@ namespace CoreTests
             Run("Alineaciones: giratorias del oráculo (spec 006d, RF-3)", TestAlignmentRotating);
             Run("Alineaciones: recalcular las 9 alineaciones de Ejemplo13 (spec 006d, RF-5)", TestAlignmentRecalc);
             Run("Alineaciones: móvil, errores y recálculo idempotente (spec 006d, RF-4 y RF-5)", TestAlignmentMobile);
+            Run("Alineaciones: errores de el programa de referencia, edición que elimina alineaciones y rendimiento (spec 006d, RF-6 y RF-8)", TestAlignmentErrorsAndLimits);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
             Run("Rasante: relaciones Kv/T/F y continuidad en las tangencias (spec 006c, RF-2 y RF-3)", TestGradeProperties);

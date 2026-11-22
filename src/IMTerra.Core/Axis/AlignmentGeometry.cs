@@ -39,7 +39,7 @@ namespace IMTerra.Core
             double r = Math.Abs(radius);
             double dx = x2 - x1, dy = y2 - y1, c = Math.Sqrt(dx * dx + dy * dy);
             if (c < 1e-9) throw new ArgumentException("los dos puntos coinciden");
-            if (c / 2 > r + 1e-9) throw new ArgumentException("la cuerda (" + c.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " m) es mayor que el diámetro");
+            if (c / 2 > r + 1e-9) throw new ArgumentException("El radio es demasiado pequeño. Valor minimo " + (c / 2).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
             double h = Math.Sqrt(Math.Max(0, r * r - c * c / 4));
             double mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
             double rx = dy / c, ry = -dx / c; // normal a la derecha del sentido P1→P2
