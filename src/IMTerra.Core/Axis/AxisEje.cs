@@ -22,6 +22,7 @@ namespace IMTerra.Core
             if (cat.Length == 0) cat = DefaultCategory;
             doc.Norm = string.Join("_", cat.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
             doc.Elements.AddRange(axis.ToNodes());
+            doc.Alignments.AddRange(AlignmentLines.ToLines(axis.Alignments));
             return doc;
         }
 
@@ -60,8 +61,11 @@ namespace IMTerra.Core
             }
             if (axis.Elements.Count == 0) throw new ArgumentException("el fichero no contiene ningún elemento con longitud");
             AxisBuilder.CheckTangents(axis);
-            if (doc.Alignments.Count > 0)
-                axis.Issues.Add(new AxisIssue { Message = "se ignoran " + doc.Alignments.Count + " alineaciones del fichero (alineaciones tipadas: spec 006d)" });
+            axis.Alignments.AddRange(AlignmentLines.Parse(doc.Alignments));
+            int unknown = 0;
+            foreach (var a in axis.Alignments) if (a.Kind == AlignmentKind.Unknown) unknown++;
+            if (unknown > 0)
+                axis.Issues.Add(new AxisIssue { Message = unknown + " alineaciones del fichero son de un tipo no soportado (se conservan sin interpretar y no se pueden recalcular)" });
             return axis;
         }
 

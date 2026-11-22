@@ -84,5 +84,40 @@ namespace CoreTests
             if (Pruebas25Dir != null)
                 ClotNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de tcpMDT", 5e-3, 1e-4);
         }
+
+        /// <summary>T1 (RF-1, RF-7): el bloque de alineaciones se lee y se reescribe idéntico; un eje leído conserva sus alineaciones.</summary>
+        static void TestAlignmentBlock()
+        {
+            // sintético: tres tipos, un código desconocido y valores límite
+            string txt = "* Generica   80.000 0\r\n\r\n     0.00000000          0.00000000          0.00000000    100.00000000      0.00000000      0.00000000\r\n   100.00000000        100.00000000          0.00000000    100.00000000      0.00000000      0.00000000\r\n\r\n\r\n"
+                + "10\t0.000000\t0.000000\t100.000000\t0.000000\t-0.000000\t0.000000\t0.000000\t0.000000\r\n30\t50.000000\t10.000000\t45.000000\t0.000000\t48.319572\t0.000000\r\n20\t400.000000\t0.000000\t0.000000\r\n77\tabc\tdef\r\n";
+            var doc = EjeFile.Parse(txt, "a.EJE");
+            var al = AlignmentLines.Parse(doc.Alignments);
+            Check(al.Count == 4 && al[0].Kind == AlignmentKind.Fixed && al[1].Kind == AlignmentKind.Rotating && al[2].Kind == AlignmentKind.Mobile && al[3].Kind == AlignmentKind.Unknown, "cuatro alineaciones: fija, giratoria, móvil y desconocida");
+            Check(Near(al[1].X1, 50, 0) && Near(al[1].Y1, 10, 0) && Near(al[1].Radius, 45, 0) && Near(al[1].A2, 48.319572, 0) && al[2].Radius == 400 && al[3].RawLine.StartsWith("77"), "campos de la giratoria, la móvil y la línea desconocida conservada");
+            var back = new EjeDocument { HasHeader = doc.HasHeader, Norm = doc.Norm, Speed = doc.Speed, Extra = doc.Extra };
+            back.Elements.AddRange(doc.Elements); back.Alignments.AddRange(AlignmentLines.ToLines(al));
+            Check(EjeFile.ToText(back) == EjeFile.ToText(doc), "el bloque se reescribe igual (incluida la línea desconocida)");
+            var ax = AxisEje.FromDocument(doc);
+            Check(ax.Alignments.Count == 4 && ax.Issues.Any(i => i.Message.Contains("tipo no soportado")) && !ax.Issues.Any(i => i.Message.Contains("se ignoran")), "un eje leído conserva las alineaciones y avisa de la desconocida");
+            string again = AxisEje.ToText(ax);
+            Check(again.Substring(again.IndexOf("10\t")) == txt.Substring(txt.IndexOf("10\t")), "al escribir el eje, el bloque sale igual");
+            Check(ax.Clone().Alignments.Count == 4 && !ReferenceEquals(ax.Clone().Alignments[0], ax.Alignments[0]), "Clone copia las alineaciones");
+
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (oráculo omitido: faltan los ejemplos de tcpMDT 25)"); return; }
+            string orig = File.ReadAllText(AlignOraclePath, System.Text.Encoding.GetEncoding(28591));
+            var axo = AxisEje.Read(AlignOraclePath);
+            Check(axo.Alignments.Count == 9 && axo.Alignments.Count(a => a.Kind == AlignmentKind.Fixed) == 6 && axo.Alignments.Count(a => a.Kind == AlignmentKind.Rotating) == 2 && axo.Alignments.Count(a => a.Kind == AlignmentKind.Mobile) == 1, "Ejemplo13: 6 fijas, 2 giratorias y 1 móvil");
+            string o2 = AxisEje.ToText(axo);
+            string b1 = orig.Substring(orig.IndexOf("10\t")).Replace("\r\n", "\n"), b2 = o2.Substring(o2.IndexOf("10\t")).Replace("\r\n", "\n");
+            Check(b1 == b2, "el bloque de Ejemplo13/Eje1.EJE se reescribe idéntico");
+            if (Pruebas25Dir != null)
+            {
+                string rec = File.ReadAllText(Pruebas25("Eje1_recalculado.EJE"), System.Text.Encoding.GetEncoding(28591));
+                var axr = AxisEje.Read(Pruebas25("Eje1_recalculado.EJE"));
+                string r2 = AxisEje.ToText(axr);
+                Check(rec.Substring(rec.IndexOf("10\t")).Replace("\r\n", "\n") == r2.Substring(r2.IndexOf("10\t")).Replace("\r\n", "\n"), "el bloque de Eje1_recalculado.EJE se reescribe idéntico");
+            }
+        }
     }
 }
