@@ -197,5 +197,84 @@ namespace CoreTests
             var w = AxisEje.FromDocument(doc);
             Check(w.Issues.Any(i => i.Message.Contains("A²/R")), "longitud distinta de A²/R: aviso");
         }
+
+        static PlanAxis ClotTwoLines(double deltaGon, double len1 = 300, double len2 = 300)
+        {
+            var ax = new PlanAxis { Name = "v" };
+            var l1 = AxisElement.NewLine(0, 0, 0, 50, len1);
+            double x, y; l1.EndPoint(out x, out y);
+            var l2 = AxisElement.NewLine(len1, x, y, 50 + deltaGon, len2);
+            ax.Elements.Add(l1); ax.Elements.Add(l2);
+            return ax;
+        }
+
+        /// <summary>T4 (RF-3 a RF-5): casos construidos de adaptar a clotoide y a recta.</summary>
+        static void TestClothoidInsertCases()
+        {
+            foreach (double delta in new[] { 60.0, -60.0 })
+            {
+                var ax = ClotTwoLines(delta);
+                var r = AxisClothoid.Insert(ax, 0, 150, 60, 50);
+                double side = Math.Sign(delta);
+                Check(r.Elements.Count == 5 && r.Elements[1].Kind == AxisKind.Clothoid && r.Elements[1].Entering && r.Elements[2].Kind == AxisKind.Arc && r.Elements[3].Kind == AxisKind.Clothoid && !r.Elements[3].Entering
+                    && Math.Sign(r.Elements[2].Radius) == side, "giro " + delta + " gon: recta, clotoide, arco, clotoide, recta con el signo del radio");
+                double ex, ey; r.Elements[3].EndPoint(out ex, out ey);
+                Check(Near(r.Elements[3].EndAzimuth, AxisMath.NormGon(50 + delta), 1e-9) && Near(r.Elements[4].X, ex, 1e-9) && Near(r.Elements[4].Y, ey, 1e-9), "la salida acaba tangente a la recta posterior");
+                Check(Near(r.Elements[1].Length, 60.0 * 60 / 150, 1e-12) && Near(r.Elements[3].Length, 50.0 * 50 / 150, 1e-12), "L = A²/R");
+                Check(Near(r.StartPk, 0, 0) && Near(r.Elements[4].Pk, r.Elements[3].EndPk, 1e-9) && r.Length < ax.Length, "PK encadenados y eje más corto");
+                // propiedades: continuidad de la tangente en las uniones y PK(punto) = PK
+                bool cont = true;
+                for (int i = 0; i + 1 < r.Elements.Count; i++)
+                {
+                    double bx, by; r.Elements[i].EndPoint(out bx, out by);
+                    cont &= Near(bx, r.Elements[i + 1].X, 1e-9) && Near(by, r.Elements[i + 1].Y, 1e-9) && Near(AxisMath.DiffGon(r.Elements[i].EndAzimuth, r.Elements[i + 1].Azimuth), 0, 1e-9);
+                }
+                Check(cont, "elementos contiguos y tangentes (posición 1e-9 y azimut 1e-9 gon)");
+                var back = AxisClothoid.ToLine(r, 2);
+                Check(back.Elements.Count == 2 && Near(back.Length, ax.Length, 1e-6) && Near(back.Elements[0].Length, 300, 1e-6) && Near(back.Elements[1].Length, 300, 1e-6), "adaptar a recta (desde el arco) devuelve las rectas originales");
+                Check(AxisClothoid.ToLine(r, 1).Elements.Count == 2 && AxisClothoid.ToLine(r, 3).Elements.Count == 2, "desde cualquier elemento del grupo");
+            }
+            // longitud en vez de parámetro: A = √(L·R)
+            Check(Near(AxisClothoid.ParameterFromLength(24, 150), 60, 1e-12), "A = √(L·R)");
+            // arco de longitud 0: dos clotoides seguidas (τ1 + τ2 = giro)
+            double dAbs = 60.0; double R = 150;
+            double A = Math.Sqrt(R * R * AxisMath.GonToRad(dAbs)); // τ1 = τ2 = Δ/2: L = R·Δ
+            var zero = AxisClothoid.Insert(ClotTwoLines(60), 0, R, A, A);
+            Check(zero.Elements.Count == 4 && zero.Elements[1].Entering && !zero.Elements[2].Entering, "arco de longitud 0: recta, clotoide, clotoide, recta");
+            // no cabe: ángulo negativo y tangente mayor que la recta
+            bool bad = false; string msg = "";
+            try { AxisClothoid.Insert(ClotTwoLines(10), 0, 100, 60, 60); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.StartsWith("No puede adaptarse a clotoide") && msg.Contains("ángulo del arco"), "ángulo negativo: " + msg);
+            bad = false; msg = "";
+            try { AxisClothoid.Insert(ClotTwoLines(60, 20, 300), 0, 100, 40, 40); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("recta anterior"), "tangente mayor que la recta anterior: " + msg);
+            bad = false; msg = "";
+            try { AxisClothoid.Insert(ClotTwoLines(60, 300, 20), 0, 100, 40, 40); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("recta posterior"), "tangente mayor que la recta posterior: " + msg);
+            var keep = ClotTwoLines(10);
+            try { AxisClothoid.Insert(keep, 0, 100, 60, 60); } catch (ArgumentException) { }
+            Check(keep.Elements.Count == 2 && Near(keep.Length, 600, 1e-9), "el eje no cambia si no cabe");
+            // datos no válidos y vértice que no une dos rectas
+            foreach (var t in new[] { new[] { 0.0, 40, 40 }, new[] { 100.0, 0, 40 }, new[] { 100.0, 40, -1 }, new[] { double.NaN, 40, 40 } })
+            {
+                bad = false; try { AxisClothoid.Insert(ClotTwoLines(60), 0, t[0], t[1], t[2]); } catch (ArgumentException) { bad = true; }
+                Check(bad, "datos no válidos (" + t[0] + ", " + t[1] + ", " + t[2] + "): error");
+            }
+            var ins = AxisClothoid.Insert(ClotTwoLines(60), 0, 150, 60, 50);
+            bad = false; try { AxisClothoid.Insert(ins, 1, 150, 60, 50); } catch (ArgumentException) { bad = true; }
+            Check(bad, "un vértice que no une dos rectas: error");
+            bad = false; try { AxisClothoid.ToLine(ClotTwoLines(60), 0); } catch (ArgumentException) { bad = true; }
+            Check(bad, "adaptar a recta sobre una recta: error");
+            Check(AxisClothoid.NearestVertex(ClotTwoLines(60), 3, 3) == 0 && AxisClothoid.NearestVertex(ins, 0, 0) == -1, "vértice más cercano entre dos rectas");
+            // dos vértices encadenados: la segunda curva no toca la primera
+            var three = new PlanAxis(); double qx = 0, qy = 0, qaz = 50, qpk = 0;
+            foreach (double d in new[] { 0.0, 60, -60 })
+            {
+                var l = AxisElement.NewLine(qpk, qx, qy, qaz + d, 300); three.Elements.Add(l); l.EndPoint(out qx, out qy); qpk = l.EndPk; qaz = l.Azimuth;
+            }
+            var two = AxisClothoid.Insert(AxisClothoid.Insert(three, 0, 150, 60, 50), 4, 150, 60, 50);
+            Check(two.Elements.Count == 9 && two.Elements.Count(e => e.Kind == AxisKind.Clothoid) == 4, "dos curvas con clotoides en un eje de tres rectas: " + two.Elements.Count + " elementos");
+            Check(AxisClothoid.ToLine(AxisClothoid.ToLine(two, 2), 3).Elements.Count == 3 && Near(AxisClothoid.ToLine(AxisClothoid.ToLine(two, 2), 3).Length, three.Length, 1e-6), "adaptar a recta las dos curvas devuelve las tres rectas");
+        }
     }
 }
