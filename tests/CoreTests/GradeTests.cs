@@ -51,7 +51,7 @@ namespace CoreTests
             Check(g.Vertices.Count == 7, "Solera: 7 vértices");
             GradeNear(g, 50, 1233.809, double.NaN, "Solera"); GradeNear(g, 100, 1233.331, double.NaN, "Solera"); GradeNear(g, 300, 1234.893, double.NaN, "Solera");
             GradeNear(g, 13.739, 1234.047 + 0.008238 * 13.739, 0.008238, "Solera tangencia");
-            GradeNear(g, 315.143060, 1235.000, -0.00297406, "Solera vértice 315,143");
+            GradeNear(g, 315.143060, 1235.000, double.NaN, "Solera vértice 315,143"); GradeNear(g, 21.027291, 1234.220228 - 0.041, -0.00297406, "Solera vértice 21,027 (pendiente media)");
             // reconstruir desde PK, cota y Kv: tangente y flecha como las del fichero (1 mm)
             var b = new GradeLine();
             foreach (var v in doc.Vertices)
@@ -62,6 +62,35 @@ namespace CoreTests
                     "Solera vértice " + (i + 1) + ": T " + b.Vertices[i].Tangent + " F " + b.Vertices[i].Sag);
             string text = RasFile.ToText(GradeRas.ToDocument(b));
             Check(text == File.ReadAllText(Ex25(@"Ejemplo11\Solera.RAS"), System.Text.Encoding.GetEncoding(28591)).Replace("\r\n", "\n").Replace("\n", "\r\n"), "Solera.RAS escrito idéntico byte a byte");
+        }
+
+        /// <summary>T1.4 (RF-2, RF-3): relaciones Kv/T/F en los dos sentidos y continuidad de cota y pendiente en las tangencias.</summary>
+        static void TestGradeProperties()
+        {
+            double g1 = 0.03, g2 = -0.045;
+            double t = GradeCurves.TangentFromKv(800, g1, g2);
+            Check(Near(GradeCurves.KvFromTangent(t, g1, g2), 800, 1e-9) && Near(GradeCurves.TangentFromSag(GradeCurves.SagFromTangent(t, 800), 800), t, 1e-9), "Kv ↔ T ↔ F en los dos sentidos");
+            double tr = GradeCurves.TangentFromRadius(1200, g1, g2);
+            Check(Near(GradeCurves.RadiusFromTangent(tr, g1, g2), 1200, 1e-8), "R ↔ T en los dos sentidos");
+            Check(GradeCurves.KvFromTangent(5, 0.01, 0.01) == 0 && GradeCurves.RadiusFromTangent(5, 0.01, 0.01) == 0, "Δi = 0: sin acuerdo");
+
+            foreach (var kind in new[] { GradeCurve.Parabolic, GradeCurve.Circular })
+            {
+                var g = new GradeLine();
+                g.Vertices.Add(new GradeVertex(0, 100));
+                g.Vertices.Add(new GradeVertex(200, 106) { Curve = kind, Parameter = 1000 });
+                g.Vertices.Add(new GradeVertex(400, 97));
+                for (int i = 0; i < 3; i++) GradeCurves.Refresh(g, i);
+                double ts = g.CurveStart(1), te = g.CurveEnd(1);
+                double e = 1e-6;
+                double zA = GradeQuery.ElevationAt(g, ts - e), zB = GradeQuery.ElevationAt(g, ts + e);
+                Check(Math.Abs(zA - zB) < 1e-4, kind + ": cota continua en la tangencia de entrada");
+                double sA = GradeQuery.SlopeAt(g, ts - e), sB = GradeQuery.SlopeAt(g, ts + e);
+                Check(Math.Abs(sA - sB) < 1e-5, kind + ": pendiente continua en la entrada");
+                double zC = GradeQuery.ElevationAt(g, te - e), zD = GradeQuery.ElevationAt(g, te + e);
+                Check(Math.Abs(zC - zD) < (kind == GradeCurve.Circular ? 1e-3 : 1e-4), kind + ": cota continua en la salida");
+                Check(Math.Abs(GradeQuery.SlopeAt(g, te - e) - GradeQuery.SlopeAt(g, te + e)) < 1e-4, kind + ": pendiente continua en la salida (1e-4)");
+            }
         }
     }
 }
