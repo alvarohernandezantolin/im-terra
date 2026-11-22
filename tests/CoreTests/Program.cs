@@ -267,6 +267,7 @@ namespace CoreTests
             Run("Clotoide: invertir, recortar y listar (spec 006b, RF-1 y RF-8)", TestClothoidEditReport);
             Run("Alineaciones: análisis del oráculo de el programa de referencia (spec 006d, RF-2 a RF-4)", TestAlignmentOracleModel);
             Run("Alineaciones: bloque del .EJE leído y reescrito (spec 006d, RF-1 y RF-7)", TestAlignmentBlock);
+            Run("Alineaciones: circunferencia por dos puntos y fijas con el oráculo (spec 006d, RF-2)", TestAlignmentFixed);
             Run("Alineaciones: recalcular las 9 alineaciones de Ejemplo13 (spec 006d, RF-5)", TestAlignmentRecalc);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);

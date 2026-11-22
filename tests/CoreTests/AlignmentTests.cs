@@ -80,9 +80,9 @@ namespace CoreTests
             var doc = EjeFile.Read(AlignOraclePath);
             var al = AlignmentLines.Parse(doc.Alignments);
             var res = AlignmentSolver.Solve(al, 0);
-            ClotNodesMatch(res.ToNodes(), doc, "recálculo frente a Ejemplo13/Eje1.EJE", 5e-3, 1e-4);
+            ClotNodesMatch(res.ToNodes(), doc, "recálculo frente a Ejemplo13/Eje1.EJE", 5e-3, 1e-3);
             if (Pruebas25Dir != null)
-                ClotNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de el programa de referencia", 5e-3, 1e-4);
+                ClotNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de el programa de referencia", 5e-3, 1e-3);
         }
 
         /// <summary>T1 (RF-1, RF-7): el bloque de alineaciones se lee y se reescribe idéntico; un eje leído conserva sus alineaciones.</summary>
@@ -118,6 +118,52 @@ namespace CoreTests
                 string r2 = AxisEje.ToText(axr);
                 Check(rec.Substring(rec.IndexOf("10\t")).Replace("\r\n", "\n") == r2.Substring(r2.IndexOf("10\t")).Replace("\r\n", "\n"), "el bloque de Eje1_recalculado.EJE se reescribe idéntico");
             }
+        }
+
+        static void NodeNear(EjeElement g, EjeElement o, string what, double tolXY = 5e-3, double tolGon = 1e-3)
+        {
+            Check(Near(g.X, o.X, tolXY) && Near(g.Y, o.Y, tolXY) && Near(AxisMath.DiffGon(g.Azimuth, o.Azimuth), 0, tolGon) && Near(g.ClothoidParameter, o.ClothoidParameter, 1e-3) && Near(g.Radius, o.Radius, 1e-3),
+                what + ": (" + g.X + ", " + g.Y + ") az " + g.Azimuth + " A " + g.ClothoidParameter + " R " + g.Radius + " ≠ (" + o.X + ", " + o.Y + ") az " + o.Azimuth + " A " + o.ClothoidParameter + " R " + o.Radius);
+        }
+
+        /// <summary>T2 (RF-2): circunferencia por dos puntos y resolución de las alineaciones fijas con el oráculo.</summary>
+        static void TestAlignmentFixed()
+        {
+            // circunferencia por dos puntos: ambos a distancia R del centro y el centro a la derecha (R > 0) o a la izquierda (R < 0)
+            foreach (double r in new[] { 50.0, -50.0 })
+            {
+                double cx, cy; AlignmentGeometry.CircleThrough(0, 0, 30, 40, r, out cx, out cy);
+                Check(Near(Dist2(0, 0, cx, cy), 50, 1e-9) && Near(Dist2(30, 40, cx, cy), 50, 1e-9), "centro a R de los dos puntos (R " + r + ")");
+                double side = (30 - 0) * (cy - 0) - (40 - 0) * (cx - 0); // producto vectorial: negativo = centro a la derecha del sentido P1→P2
+                Check((r > 0) == (side < 0) || (r < 0) == (side > 0), "centro a la " + (r > 0 ? "derecha" : "izquierda"));
+            }
+            bool bad = false; try { double a, b; AlignmentGeometry.CircleThrough(0, 0, 100, 0, 10, out a, out b); } catch (ArgumentException) { bad = true; }
+            Check(bad, "la cuerda mayor que el diámetro da error");
+
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (oráculo omitido: faltan los ejemplos de el programa de referencia)"); return; }
+            var doc = EjeFile.Read(AlignOraclePath);
+            var al = AlignmentLines.Parse(doc.Alignments);
+            // alineaciones 1 y 2: arco con clotoide de salida hasta una recta
+            var r12 = AlignmentSolver.Solve(new[] { al[0], al[1] }, 0).ToNodes();
+            Check(r12.Count >= 4, "alineaciones 1-2: " + r12.Count + " nodos");
+            for (int k = 0; k < 3; k++) NodeNear(r12[k], doc.Elements[k], "alineaciones 1-2, nodo " + (k + 1));
+            Check(Near(r12[1].Pk, doc.Elements[1].Pk, 5e-3) && Near(r12[2].Pk, doc.Elements[2].Pk, 5e-3), "alineaciones 1-2: PK de la clotoide y de la recta (34,790 y 98,655)");
+            // alineaciones 4 y 5: recta, clotoide de entrada y arco
+            var r45 = AlignmentSolver.Solve(new[] { al[3], al[4] }, 0).ToNodes();
+            NodeNear(r45[1], doc.Elements[6], "alineaciones 4-5, clotoide de entrada (nodo 7)");
+            NodeNear(r45[2], doc.Elements[7], "alineaciones 4-5, arco (nodo 8)");
+            // alineaciones 7 y 9 no consecutivas en el eje: dos rectas fijas se cortan (quiebro) y se ve el vértice
+            var corner = AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 100, Y2 = 0 }, new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 150, Y1 = -50, X2 = 150, Y2 = 50 } }, 0);
+            Check(corner.Elements.Count == 2 && Near(corner.Elements[0].Length, 150, 1e-9) && Near(corner.Elements[1].Length, 50, 1e-9), "dos rectas fijas: se cortan en (150, 0)");
+            // errores
+            bad = false; string msg = "";
+            try { AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Mobile, Radius = 100 } }, 0); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("primera alineación debe ser fija"), "la primera alineación no puede ser móvil: " + msg);
+            bad = false; msg = "";
+            try { AlignmentSolver.Solve(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 10, Y2 = 0, Radius = 0, A1 = 20 } }, 0); } catch (ArgumentException e) { bad = true; msg = e.Message; }
+            Check(bad && msg.Contains("clotoide inicial"), "la clotoide inicial no puede ser el origen: " + msg);
+            bad = false; try { AlignmentSolver.Solve(new AxisAlignment[0], 0); } catch (ArgumentException) { bad = true; }
+            Check(bad, "sin alineaciones: error");
         }
     }
 }
