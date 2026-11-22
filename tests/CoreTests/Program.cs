@@ -261,6 +261,7 @@ namespace CoreTests
             Run("Clotoide: adaptar a clotoide y a recta con el oráculo de tcpMDT (spec 006b, RF-3 y RF-5)", TestClothoidInsertOracle);
             Run("Clotoide: Ejemplo03/Eje1.EJE leído, coherente y reescrito (spec 006b, RF-2 y RF-7)", TestClothoidEjemplo03);
             Run("Clotoide: serie, entrada y salida frente a una integración de referencia (spec 006b, RF-1)", TestClothoidMath);
+            Run("Clotoide: PK, punto, radio y proyección con desplazamiento (spec 006b, RF-6)", TestClothoidQuery);
             Run("Rasante: evaluación con el listado de tcpMDT, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
             Run("Rasante: relaciones Kv/T/F y continuidad en las tangencias (spec 006c, RF-2 y RF-3)", TestGradeProperties);

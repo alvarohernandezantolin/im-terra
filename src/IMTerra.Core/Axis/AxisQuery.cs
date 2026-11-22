@@ -63,7 +63,7 @@ namespace IMTerra.Core
             int k = FindElement(axis, pk);
             var e = axis.Elements[k];
             e.PointAt(Math.Min(Math.Max(pk - e.Pk, 0), e.Length), out x, out y, out az);
-            return new AxisPoint { Pk = pk, X = x, Y = y, Azimuth = az, Radius = e.Radius, Excess = 0, Element = k };
+            return new AxisPoint { Pk = pk, X = x, Y = y, Azimuth = az, Radius = e.RadiusAt(Math.Min(Math.Max(pk - e.Pk, 0), e.Length)), Excess = 0, Element = k };
         }
 
         /// <summary>
@@ -78,6 +78,12 @@ namespace IMTerra.Core
             int best = 0; double bestS = 0, bestD2 = double.MaxValue;
             for (int i = 0; i < els.Count; i++)
             {
+                if (els[i].Kind == AxisKind.Clothoid)
+                {
+                    // poda: la distancia a la clotoide es al menos la del punto a su inicio menos su longitud
+                    double ds = Math.Sqrt((x - els[i].X) * (x - els[i].X) + (y - els[i].Y) * (y - els[i].Y)) - els[i].Length;
+                    if (ds > 0 && ds * ds > bestD2) continue;
+                }
                 double s, d2 = Distance2(els[i], x, y, out s);
                 if (d2 < bestD2 - 1e-12 * (1 + bestD2)) { bestD2 = d2; best = i; bestS = s; }
             }
@@ -97,7 +103,7 @@ namespace IMTerra.Core
                 if (t > 0) return Extension(e.EndPk + t, ex + t * Math.Sin(a1), ey + t * Math.Cos(a1), e.EndAzimuth, x, y, t);
             }
             e.PointAt(bestS, out fx, out fy, out az);
-            return new AxisPoint { Pk = e.Pk + bestS, X = fx, Y = fy, Azimuth = az, Radius = e.Radius, Offset = SignedOffset(x, y, fx, fy, az), Excess = 0, Element = best };
+            return new AxisPoint { Pk = e.Pk + bestS, X = fx, Y = fy, Azimuth = az, Radius = e.RadiusAt(bestS), Offset = SignedOffset(x, y, fx, fy, az), Excess = 0, Element = best };
         }
 
         static AxisPoint Extension(double pk, double fx, double fy, double az, double x, double y, double excess)
@@ -115,6 +121,7 @@ namespace IMTerra.Core
         /// <summary>Distancia² del punto al elemento y abscisa s (0…Length) del pie más cercano.</summary>
         static double Distance2(AxisElement e, double x, double y, out double s)
         {
+            if (e.Kind == AxisKind.Clothoid) return ClothoidDistance2(e, x, y, out s);
             if (e.Kind == AxisKind.Line)
             {
                 double a = AxisMath.GonToRad(e.Azimuth);
@@ -144,6 +151,40 @@ namespace IMTerra.Core
             s = swept > total + (2 * Math.PI - total) / 2 ? 0 : e.Length;
             double ex, ey, az; e.PointAt(s, out ex, out ey, out az);
             return (x - ex) * (x - ex) + (y - ey) * (y - ey);
+        }
+
+        /// <summary>Distancia² a una clotoide y abscisa del pie: muestreo en 16 intervalos y bisección sobre (P(s) − Q)·T(s) en el intervalo del mínimo.</summary>
+        static double ClothoidDistance2(AxisElement e, double x, double y, out double s)
+        {
+            const int n = 16;
+            double best = double.MaxValue; int bi = 0;
+            for (int i = 0; i <= n; i++)
+            {
+                double px, py, pa; e.PointAt(e.Length * i / n, out px, out py, out pa);
+                double d = (px - x) * (px - x) + (py - y) * (py - y);
+                if (d < best) { best = d; bi = i; }
+            }
+            double lo = e.Length * Math.Max(bi - 1, 0) / n, hi = e.Length * Math.Min(bi + 1, n) / n;
+            Func<double, double> f = t =>
+            {
+                double px, py, pa; e.PointAt(t, out px, out py, out pa);
+                double ar = AxisMath.GonToRad(pa);
+                return (px - x) * Math.Sin(ar) + (py - y) * Math.Cos(ar);
+            };
+            double flo = f(lo), fhi = f(hi);
+            if (flo >= 0) s = lo;
+            else if (fhi <= 0) s = hi;
+            else
+            {
+                for (int it = 0; it < 80; it++)
+                {
+                    double mid = (lo + hi) / 2;
+                    if (f(mid) < 0) lo = mid; else hi = mid;
+                }
+                s = (lo + hi) / 2;
+            }
+            double qx, qy, qa; e.PointAt(s, out qx, out qy, out qa);
+            return (qx - x) * (qx - x) + (qy - y) * (qy - y);
         }
 
         static void Require(PlanAxis axis)
