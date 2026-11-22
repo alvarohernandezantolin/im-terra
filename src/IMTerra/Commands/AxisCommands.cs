@@ -279,6 +279,7 @@ namespace IMTerra.Commands
                 var res = AxisClothoid.Insert(axis, line, o.Radius, a1, a2);
                 created = Redraw(tr, db, axisId, res, o.ClothoidInterval, o.UpdateFile, sb);
                 tr.Commit();
+                foreach (var iss in res.Issues) sb.Append("\n  · ").Append(iss.Message);
                 AxisElement c1 = null, c2 = null; double best = double.MaxValue;
                 for (int i = 0; i + 1 < res.Elements.Count; i++)
                     if (res.Elements[i].Kind == AxisKind.Clothoid && res.Elements[i].Entering)
@@ -329,6 +330,7 @@ namespace IMTerra.Commands
                 var res = AxisClothoid.ToLine(axis, q.Element);
                 created = Redraw(tr, db, axisId, res, o.ClothoidInterval, o.UpdateFile, sb);
                 tr.Commit();
+                foreach (var iss in res.Issues) sb.Append("\n  · ").Append(iss.Message);
                 sb.Insert(0, "Curva adaptada a recta en el PK " + F(q.Pk) + ". El eje queda con " + res.Elements.Count + " elementos y " + F(res.Length) + " m (antes " + F(axis.Length) + " m).");
             }
             return sb.ToString();
@@ -350,6 +352,225 @@ namespace IMTerra.Commands
                 if (!Prompts.Point("Designe un punto sobre la curva o clotoide: ", out p)) return;
                 ObjectId created;
                 CadUtil.Msg(RunToLine(db, id, p, o, out created));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        // ------------------------------------------------------------------ Alineaciones tipadas (006d)
+
+        static string AlignIssues(PlanAxis res, StringBuilder sb)
+        {
+            foreach (var i in res.Issues.Take(8)) sb.Append("\n  · ").Append(i.Message);
+            if (res.Issues.Count > 8) sb.Append("\n  · … y ").Append(res.Issues.Count - 8).Append(" avisos más");
+            return sb.ToString();
+        }
+
+        /// <summary>Recalcula un eje con alineaciones (del dibujo o de un .EJE) con el solucionador y lo dibuja (rutina del comando y de la sonda).</summary>
+        internal static string RunAlignCalc(Database db, ObjectId axisId, AlignCalcOptions o, out ObjectId created)
+        {
+            var sb = new StringBuilder();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                PlanAxis axis; string path = "";
+                if (o.FromFile)
+                {
+                    if (string.IsNullOrWhiteSpace(o.File)) throw new FormatException("Indique el fichero .EJE.");
+                    path = o.File.Trim(); axis = AxisEje.Read(path);
+                }
+                else
+                {
+                    string warn; axis = AxisService.Load(tr, axisId, out warn);
+                    if (warn != null) sb.Append("** ").Append(warn).Append("\n");
+                }
+                if (axis.Alignments.Count == 0) throw new InvalidOperationException("El eje no tiene alineaciones tipadas: no hay nada que recalcular.");
+                var res = AlignmentSolver.Solve(axis.Alignments, axis.StartPk);
+                res.Name = axis.Name; res.Speed = axis.Speed; res.Category = axis.Category;
+                double before = axis.Length;
+                if (o.FromFile)
+                {
+                    created = AxisService.Create(tr, db, res, o.Layer, 0, o.UpdateFile ? path : path, o.ClothoidInterval);
+                    if (o.UpdateFile) { AxisEje.Write(res, path, true); sb.Append(" Actualizado ").Append(path).Append("."); }
+                }
+                else created = Redraw(tr, db, axisId, res, o.ClothoidInterval, o.UpdateFile, sb);
+                tr.Commit();
+                sb.Insert(0, "Eje «" + res.Name + "» recalculado: " + res.Alignments.Count + " alineaciones, " + res.Elements.Count + " elementos, " + F(res.Length) + " m (antes " + F(before) + " m).");
+                AlignIssues(res, sb);
+            }
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITALINCALCULAR", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void AlignCalcCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.AlignCalc;
+                if (!OptionsForm.Edit("Calcular alineaciones", ref o, "Recalcula un eje con alineaciones tipadas (fija 2P1R, giratoria y móvil): cada alineación es un lugar geométrico y el eje une rectas, arcos y clotoides entre ellos; la giratoria calcula su A2. Del eje designado en el dibujo o de un .EJE.")) return;
+                Cfg.AlignCalc = o;
+                ObjectId id = ObjectId.Null;
+                if (!o.FromFile) { if (PickAxis(db, "Designe el eje: ", out id) == null) return; }
+                ObjectId created;
+                CadUtil.Msg(RunAlignCalc(db, id, o, out created));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunAlignList(PlanAxis axis)
+        {
+            return AxisReport.Alignments(axis) + "\r\n" + AxisReport.Elements(axis);
+        }
+
+        [CommandMethod("ITCP", "ITALINLISTAR", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void AlignListCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.AlignList;
+                if (!OptionsForm.Edit("Listar alineaciones", ref o, "Lista las alineaciones tipadas del eje (tipo, radio, A1, A2, puntos y retranqueo) y los elementos que resultan; por la línea de comandos y, si se indica, a un fichero de texto.")) return;
+                Cfg.AlignList = o;
+                ObjectId id;
+                var axis = PickAxis(db, "Designe el eje: ", out id);
+                if (axis == null) return;
+                string text = RunAlignList(axis);
+                CadUtil.Msg("\n" + text.Replace("\r\n", "\n"));
+                if (o.ToFile && !string.IsNullOrWhiteSpace(o.File))
+                {
+                    File.WriteAllText(o.File.Trim(), text, new UTF8Encoding(false));
+                    CadUtil.Msg("Listado guardado en " + o.File.Trim() + ".");
+                }
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        /// <summary>Cambia un dato de una alineación (por número) y devuelve las alineaciones nuevas.</summary>
+        internal static List<AxisAlignment> ApplyAlignEdit(IList<AxisAlignment> alignments, AlignEditOptions o)
+        {
+            if (o.Number < 1 || o.Number > alignments.Count) throw new ArgumentException("No hay alineación " + o.Number + " (el eje tiene " + alignments.Count + ").");
+            var res = alignments.Select(a => a.Clone()).ToList();
+            var a2 = res[o.Number - 1];
+            if (a2.Kind == AlignmentKind.Unknown) throw new InvalidOperationException("La alineación " + o.Number + " es de un tipo que no se puede editar.");
+            bool fixedOnly = o.Field == AlineacionCampo.X2 || o.Field == AlineacionCampo.Y2 || o.Field == AlineacionCampo.Retranqueo;
+            if (fixedOnly && a2.Kind != AlignmentKind.Fixed) throw new InvalidOperationException("Ese dato solo existe en las alineaciones fijas.");
+            if (a2.Kind == AlignmentKind.Mobile && (o.Field == AlineacionCampo.X1 || o.Field == AlineacionCampo.Y1)) throw new InvalidOperationException("La móvil no tiene puntos.");
+            switch (o.Field)
+            {
+                case AlineacionCampo.Radio: a2.Radius = o.Value; break;
+                case AlineacionCampo.A1: a2.A1 = o.Value; break;
+                case AlineacionCampo.A2: a2.A2 = o.Value; break;
+                case AlineacionCampo.X1: a2.X1 = o.Value; break;
+                case AlineacionCampo.Y1: a2.Y1 = o.Value; break;
+                case AlineacionCampo.X2: a2.X2 = o.Value; break;
+                case AlineacionCampo.Y2: a2.Y2 = o.Value; break;
+                default: a2.Offset = o.Value; break;
+            }
+            return res;
+        }
+
+        internal static string RunAlignEdit(Database db, ObjectId axisId, AlignEditOptions o, out ObjectId created)
+        {
+            var sb = new StringBuilder();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                string warn; var axis = AxisService.Load(tr, axisId, out warn);
+                if (warn != null) sb.Append("** ").Append(warn).Append("\n");
+                if (axis.Alignments.Count == 0) throw new InvalidOperationException("El eje no tiene alineaciones tipadas.");
+                var edited = ApplyAlignEdit(axis.Alignments, o);
+                var res = AlignmentSolver.Solve(edited, axis.StartPk);
+                res.Name = axis.Name; res.Speed = axis.Speed; res.Category = axis.Category;
+                double before = axis.Length;
+                created = Redraw(tr, db, axisId, res, o.ClothoidInterval, o.UpdateFile, sb);
+                tr.Commit();
+                sb.Insert(0, "Alineación " + o.Number + " editada (" + o.Field + " = " + F(o.Value) + "); eje recalculado: " + res.Elements.Count + " elementos, " + F(res.Length) + " m (antes " + F(before) + " m).");
+                AlignIssues(res, sb);
+            }
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITALINEDITAR", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void AlignEditCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.AlignEdit;
+                if (!OptionsForm.Edit("Editar alineación", ref o, "Cambia un dato de una alineación (radio, A1, A2, puntos o retranqueo) y recalcula el eje con el solucionador. Si no se puede calcular, el eje no cambia y se indica la alineación.")) return;
+                Cfg.AlignEdit = o;
+                ObjectId id;
+                var axis = PickAxis(db, "Designe el eje: ", out id);
+                if (axis == null) return;
+                ObjectId created;
+                CadUtil.Msg(RunAlignEdit(db, id, o, out created));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunAlignExport(PlanAxis axis, AlignExportOptions o)
+        {
+            if (string.IsNullOrWhiteSpace(o.File)) throw new FormatException("Indique el fichero .EJE de salida.");
+            if (axis.Alignments.Count == 0) throw new InvalidOperationException("El eje no tiene alineaciones tipadas: use «Exportar a .EJE» de los ejes.");
+            AxisEje.Write(axis, o.File.Trim(), o.Overwrite);
+            return "Eje «" + axis.Name + "» exportado a " + o.File.Trim() + " con " + axis.Alignments.Count + " alineaciones (" + (axis.Elements.Count + 1) + " nodos, longitud " + F(axis.Length) + " m).";
+        }
+
+        [CommandMethod("ITCP", "ITALINEXPORTAR", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void AlignExportCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.AlignExport;
+                if (!OptionsForm.Edit("Exportar alineaciones a .EJE", ref o, "Escribe el eje en un .EJE de tcpMDT con los nodos y, tras dos líneas en blanco, el bloque de alineaciones (códigos 10, 30 y 20).")) return;
+                Cfg.AlignExport = o;
+                ObjectId id;
+                var axis = PickAxis(db, "Designe el eje: ", out id);
+                if (axis == null) return;
+                CadUtil.Msg(RunAlignExport(axis, o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunAlignImport(Database db, AlignImportOptions o, out ObjectId created)
+        {
+            if (string.IsNullOrWhiteSpace(o.File)) throw new FormatException("Indique el fichero .EJE.");
+            var axis = AxisEje.Read(o.File.Trim());
+            if (axis.Alignments.Count == 0) throw new InvalidOperationException("El .EJE no tiene alineaciones tipadas: use «Importar .EJE» de los ejes.");
+            var sb = new StringBuilder();
+            if (o.Recalculate)
+            {
+                var res = AlignmentSolver.Solve(axis.Alignments, axis.StartPk);
+                res.Name = axis.Name; res.Speed = axis.Speed; res.Category = axis.Category;
+                axis = res;
+            }
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                created = AxisService.Create(tr, db, axis, o.Layer, 0, o.File.Trim(), o.ClothoidInterval);
+                int marks = AxisService.MarkIssues(tr, db, axis.Issues, Math.Max(1.0, axis.Length / 200.0));
+                tr.Commit();
+                sb.Append("Eje «" + axis.Name + "» importado con " + axis.Alignments.Count + " alineaciones: " + axis.Elements.Count + " elementos, longitud " + F(axis.Length) + " m (PK " + F(axis.StartPk) + " a " + F(axis.EndPk) + ")" + (o.Recalculate ? ", recalculado." : "."));
+                if (marks > 0) sb.Append(" ").Append(marks).Append(" avisos marcados en la capa ").Append(AxisService.ErrorLayer).Append(".");
+                AlignIssues(axis, sb);
+            }
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITALINIMPORTAR", CommandFlags.Modal)]
+        public void AlignImportCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.AlignImport;
+                if (!OptionsForm.Edit("Importar alineaciones desde .EJE", ref o, "Dibuja un eje de tcpMDT con su bloque de alineaciones (fija, giratoria y móvil) y las guarda en el dibujo; opcionalmente recalcula los elementos.")) return;
+                Cfg.AlignImport = o;
+                ObjectId created;
+                CadUtil.Msg(RunAlignImport(db, o, out created));
                 AppSettings.Save();
             }
             catch (System.Exception ex) { Fail(ex); }

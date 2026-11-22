@@ -78,6 +78,27 @@ namespace IMTerra.Core
             return "";
         }
 
+        /// <summary>Listado de las alineaciones tipadas del eje: número, tipo, radio, A1, A2, puntos y retranqueo (o punto de paso y distancia).</summary>
+        public static string Alignments(PlanAxis axis)
+        {
+            if (axis == null || axis.Alignments.Count == 0) throw new ArgumentException("el eje no tiene alineaciones");
+            var sb = new StringBuilder();
+            sb.Append("Alineaciones del eje ").Append(axis.Name).Append(": ").Append(axis.Alignments.Count).Append("\r\n");
+            sb.Append("  Nº  Tipo         Radio         A1         A2          X1            Y1            X2            Y2   Retranqueo/Distancia\r\n");
+            for (int i = 0; i < axis.Alignments.Count; i++)
+            {
+                var a = axis.Alignments[i];
+                string tipo = a.Kind == AlignmentKind.Fixed ? (a.Radius == 0 ? "Fija recta" : "Fija 2P1R") : a.Kind == AlignmentKind.Rotating ? "Giratoria" : a.Kind == AlignmentKind.Mobile ? "Móvil" : "Desconocida";
+                sb.Append(Pad((i + 1).ToString(CultureInfo.InvariantCulture), 4)).Append("  ").Append(tipo.PadRight(12));
+                if (a.Kind == AlignmentKind.Unknown) { sb.Append(" ").Append(a.RawLine).Append("\r\n"); continue; }
+                bool pt = a.Kind != AlignmentKind.Mobile, two = a.Kind == AlignmentKind.Fixed;
+                sb.Append(Pad(a.Radius == 0 ? "-" : F(a.Radius, 3), 10)).Append(Pad(F(a.A1, 3), 11)).Append(Pad(F(a.A2, 3), 11))
+                  .Append(Pad(pt ? F(a.X1, 3) : "-", 14)).Append(Pad(pt ? F(a.Y1, 3) : "-", 14)).Append(Pad(two ? F(a.X2, 3) : "-", 14)).Append(Pad(two ? F(a.Y2, 3) : "-", 14))
+                  .Append(Pad(a.Kind == AlignmentKind.Mobile ? "-" : F(a.Offset, 3), 12)).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
         static string Pad(string s, int w) { return s.Length >= w ? s : new string(' ', w - s.Length) + s; }
     }
 }
