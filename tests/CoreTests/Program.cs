@@ -260,6 +260,7 @@ namespace CoreTests
             Run("Eje: suma de control de vértices (spec 006a, RF-10)", TestAxisChecksum);
             Run("Rasante: evaluación con el listado de tcpMDT, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
+            Run("Rasante: relaciones Kv/T/F y continuidad en las tangencias (spec 006c, RF-2 y RF-3)", TestGradeProperties);
             Run("Transformaciones: 3D y 2D+1D (spec 024, RF-2)", TestTransform3D);
             Run("Transformaciones: estadísticos, inversa y aplicar (spec 024, RF-3, RF-4)", TestTransformStats);
             Run("Transformaciones: ángulos sexagesimales (spec 024, RF-4)", TestTransformAngles);
