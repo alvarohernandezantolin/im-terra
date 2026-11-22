@@ -257,6 +257,7 @@ namespace CoreTests
             Run("Eje: PK, punto, proyección, desplazamiento y listados (spec 006a, RF-4 y RF-6)", TestAxisQuery);
             Run("Eje: invertir, desplazar el PK y recortar (spec 006a, RF-5)", TestAxisEdit);
             Run("Eje: exportar e importar .EJE (spec 006a, RF-7)", TestAxisEje);
+            Run("Eje: suma de control de vértices (spec 006a, RF-10)", TestAxisChecksum);
             Run("Transformaciones: 3D y 2D+1D (spec 024, RF-2)", TestTransform3D);
             Run("Transformaciones: estadísticos, inversa y aplicar (spec 024, RF-3, RF-4)", TestTransformStats);
             Run("Transformaciones: ángulos sexagesimales (spec 024, RF-4)", TestTransformAngles);

@@ -1,0 +1,161 @@
+using System;
+using System.ComponentModel;
+using System.Drawing.Design;
+using System.Windows.Forms;
+using IMTerra.Core;
+
+namespace IMTerra.UI
+{
+    // Opciones del eje en planta (spec 006a). Cada comando tiene su clase de opciones, que se muestra en un diálogo con vista previa (Previews.For)
+    // y se guarda en %APPDATA%\IMTerra\config.xml dentro de AppSettings.Axis (sección opcional).
+
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum ModoConsultaEje
+    {
+        [Description("Designar puntos: PK, dirección, radio y desplazamiento")] Punto,
+        [Description("Dar un PK: punto, dirección y radio")] Pk
+    }
+
+    /// <summary>Selector de un fichero .EJE existente.</summary>
+    public class EjeOpenEditor : UITypeEditor
+    {
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var dlg = new OpenFileDialog { Filter = "Eje en planta (*.eje)|*.eje|Todos los ficheros|*.*", Title = "Fichero de eje" })
+                return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
+        }
+    }
+
+    /// <summary>Selector de un fichero .EJE de salida.</summary>
+    public class EjeSaveEditor : UITypeEditor
+    {
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var dlg = new SaveFileDialog { Filter = "Eje en planta (*.eje)|*.eje", Title = "Guardar el eje", DefaultExt = "eje", OverwritePrompt = false })
+                return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
+        }
+    }
+
+    /// <summary>Selector de un fichero de texto de salida.</summary>
+    public class TextSaveEditor : UITypeEditor
+    {
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var dlg = new SaveFileDialog { Filter = "Texto (*.txt)|*.txt", Title = "Guardar el listado", DefaultExt = "txt", OverwritePrompt = false })
+                return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
+        }
+    }
+
+    /// <summary>Convertir una polilínea de rectas y arcos en eje (ITEJE).</summary>
+    public class AxisConvertOptions
+    {
+        [Category("1. Eje"), DisplayName("Nombre"), Description("Nombre del eje (se guarda en el dibujo y es el nombre del fichero .EJE por defecto).")]
+        public string Name { get; set; } = "Eje1";
+
+        [Category("1. Eje"), DisplayName("P.K. inicial"), Description("PK del primer punto del eje (m).")]
+        public double StartPk { get; set; } = 0;
+
+        [Category("1. Eje"), DisplayName("Velocidad"), Description("Velocidad de proyecto (km/h); va a la cabecera del .EJE. No se interpreta la normativa.")]
+        [Limits(0, 400)]
+        public double Speed { get; set; } = 80;
+
+        [Category("1. Eje"), DisplayName("Categoría"), Description("Texto de la cabecera del .EJE. tcpMDT escribe «Generica» con «Carretera general»; los espacios se escriben como «_».")]
+        public string Category { get; set; } = "Generica";
+
+        [Category("2. Curvas"), DisplayName("Insertar tramos curvos entre rectas"), Description("Sustituye cada vértice interior entre dos rectas por un arco tangente del radio indicado (T = R·tan(Δ/2)). Si el radio no cabe en un vértice se avisa y no se inserta.")]
+        public bool InsertCurves { get; set; } = false;
+
+        [Category("2. Curvas"), DisplayName("Radio"), Description("Radio de las curvas insertadas (m).")]
+        [EnabledIf(nameof(InsertCurves), true), Limits(0.001, 1000000)]
+        public double Radius { get; set; } = 200;
+
+        [Category("3. Resultado"), DisplayName("Conservar la polilínea original"), Description("Por defecto se conserva (tcpMDT la sustituye por el eje). Desmarcada, se borra y queda solo el eje.")]
+        public bool KeepOriginal { get; set; } = true;
+
+        [Category("3. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje (un vértice por recta o curva). Los errores de tangencia van a ERROR_EJE.")]
+        public string Layer { get; set; } = "EJE";
+
+        [Category("4. Fichero"), DisplayName("Exportar a .EJE"), Description("Escribe también el eje en un fichero .EJE de tcpMDT.")]
+        public bool Export { get; set; } = false;
+
+        [Category("4. Fichero"), DisplayName("Fichero .EJE"), Description("Fichero de salida; si existe, se sobrescribe.")]
+        [EnabledIf(nameof(Export), true), Editor(typeof(EjeSaveEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+    }
+
+    /// <summary>Información de un eje (ITEJEINFO).</summary>
+    public class AxisInfoOptions
+    {
+        [Category("1. Consulta"), DisplayName("Qué consultar"), Description("Designar puntos (se da el PK, el azimut, el radio y el desplazamiento) o escribir un PK (se da el punto, el azimut y el radio).")]
+        public ModoConsultaEje Mode { get; set; } = ModoConsultaEje.Punto;
+
+        [Category("1. Consulta"), DisplayName("P.K."), Description("PK que se consulta cuando se elige «Dar un PK».")]
+        [EnabledIf(nameof(Mode), ModoConsultaEje.Pk)]
+        public double Pk { get; set; } = 0;
+    }
+
+    /// <summary>Listado de un eje (ITEJELISTAR).</summary>
+    public class AxisListOptions
+    {
+        [Category("1. Contenido"), DisplayName("Listar elementos"), Description("Una línea por recta o arco: PK inicial y final, longitud, azimuts, radio y coordenadas.")]
+        public bool Elements { get; set; } = true;
+
+        [Category("1. Contenido"), DisplayName("Listar puntos"), Description("Coordenadas, azimut y radio de puntos del eje a intervalos de PK.")]
+        public bool Points { get; set; } = false;
+
+        [Category("2. Intervalo"), DisplayName("Todo el eje"), Description("Lista de su PK inicial a su PK final.")]
+        [EnabledIf(nameof(Points), true)]
+        public bool WholeAxis { get; set; } = true;
+
+        [Category("2. Intervalo"), DisplayName("P.K. inicial"), Description("Primer PK del listado de puntos.")]
+        [EnabledIf(nameof(Points), true)]
+        public double FromPk { get; set; } = 0;
+
+        [Category("2. Intervalo"), DisplayName("P.K. final"), Description("Último PK del listado de puntos.")]
+        [EnabledIf(nameof(Points), true)]
+        public double ToPk { get; set; } = 100;
+
+        [Category("2. Intervalo"), DisplayName("Intervalo"), Description("Distancia entre puntos (m). Se añaden los inicios de recta y de curva.")]
+        [EnabledIf(nameof(Points), true), Limits(0.001, 100000)]
+        public double Step { get; set; } = 20;
+
+        [Category("3. Salida"), DisplayName("Guardar en fichero"), Description("Si se indica, el listado también se guarda en este fichero de texto (se sobrescribe).")]
+        [Editor(typeof(TextSaveEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+    }
+
+    /// <summary>Exportar un eje a .EJE (ITEJEEXPORTAR).</summary>
+    public class AxisExportOptions
+    {
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Fichero de salida con el formato de tcpMDT: cabecera «* categoría velocidad 0» y un nodo por elemento.")]
+        [Editor(typeof(EjeSaveEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+
+        [Category("1. Fichero"), DisplayName("Sobrescribir si existe"), Description("Si no, el comando se detiene cuando el fichero ya existe.")]
+        public bool Overwrite { get; set; } = true;
+    }
+
+    /// <summary>Importar un .EJE como eje (ITEJEIMPORTAR).</summary>
+    public class AxisImportOptions
+    {
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje en planta de tcpMDT de rectas y arcos. Los ejes con clotoides se rechazan (llegan con la spec 006b).")]
+        [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
+        public string File { get; set; } = "";
+
+        [Category("2. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje.")]
+        public string Layer { get; set; } = "EJE";
+    }
+
+    /// <summary>Opciones de los comandos de eje (sección opcional <c>Axis</c> de config.xml).</summary>
+    public class AxisSettings
+    {
+        public AxisConvertOptions Convert { get; set; } = new AxisConvertOptions();
+        public AxisInfoOptions Info { get; set; } = new AxisInfoOptions();
+        public AxisListOptions List { get; set; } = new AxisListOptions();
+        public AxisExportOptions Export { get; set; } = new AxisExportOptions();
+        public AxisImportOptions Import { get; set; } = new AxisImportOptions();
+    }
+}
