@@ -259,7 +259,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Drawing;
                 if (string.IsNullOrWhiteSpace(o.NtrFile)) o.NtrFile = Cfg.LastNtr;
-                if (!OptionsForm.Edit("Transformar dibujo", ref o, "Aplica un .NTR a las entidades del dibujo. Con una semejanza (traslación, Helmert, homotecia) se transforma todo; con afín, proyectiva o 2D+1D solo las líneas, polilíneas sin tramos curvos, puntos y caras 3D (vértice a vértice): el resto queda sin convertir y puede pasar a una capa con prefijo.")) return;
+                if (!OptionsForm.Edit("Transformar dibujo", ref o, "Aplica un .NTR a las entidades del dibujo. Líneas, polilíneas, puntos y caras 3D se mueven vértice a vértice (la cota no cambia en las transformaciones 2D). Con una semejanza (traslación, Helmert, homotecia) se transforma también el resto (círculos, arcos, textos, bloques); con afín, proyectiva o 2D+1D esas entidades, y las polilíneas con tramos curvos, quedan sin convertir y pueden pasar a una capa con prefijo.")) return;
                 Cfg.Drawing = o;
                 var t = OpenNtr(o.NtrFile);
                 ObjectId[] picked = null;

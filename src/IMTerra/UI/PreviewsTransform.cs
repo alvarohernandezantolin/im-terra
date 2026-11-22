@@ -80,7 +80,7 @@ namespace IMTerra.UI
                 var after = new CurveLine(); after.Closed = true;
                 foreach (var p in cen.Pts) after.Pts.Add(new XYZ(p.X * (1 + (k - 1) * 100), p.Y * (1 + (k - 1) * 100), 0));
                 CvPair(g, r, new[] { cen }, new[] { after }, new[] { CvBefore }, new[] { CvAfter }, true);
-                info = new[] { "Factor " + N(k) + (s.FactorSource == OrigenFactorEscala.UTM ? " (se recalcula con la X del origen)" : "") + ", origen: " + s.Origin,
+                info = new[] { "Factor " + k.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + (s.FactorSource == OrigenFactorEscala.UTM ? " (se recalcula con la X del origen)" : "") + ", origen: " + s.Origin,
                     "Efecto exagerado ×100 en la muestra" };
                 note = "Homotecia desde el origen: la distancia al origen se multiplica por el factor; la cota no cambia.";
             }

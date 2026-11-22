@@ -120,8 +120,18 @@ namespace IMTerra.Cad
                 string reason = null;
                 try
                 {
-                    if (t.IsSimilarity) e.TransformBy(SimilarityMatrix(t, ZReference(e)));
-                    else reason = VertexWise(tr, e, t);
+                    // Helmert 3D: la matriz sirve para todo (una polilínea plana puede quedar inclinada). En los demás métodos las entidades con vértices se
+                    // mueven vértice a vértice (la cota no cambia en las 2D) y solo las demás usan la matriz si el método es una semejanza.
+                    if (t.Method == TransformMethod.Helmert3D) e.TransformBy(SimilarityMatrix(t, 0));
+                    else
+                    {
+                        reason = VertexWise(tr, e, t);
+                        if (reason == NotVertexEntity)
+                        {
+                            if (t.IsSimilarity) { e.TransformBy(SimilarityMatrix(t, ZReference(e))); reason = null; }
+                            else reason = "solo se transforma con una semejanza (traslación, Helmert, homotecia)";
+                        }
+                    }
                 }
                 catch (System.Exception ex) { reason = "no se pudo transformar (" + ex.Message + ")"; }
                 if (reason == null) { rep.Converted++; continue; }
@@ -140,7 +150,9 @@ namespace IMTerra.Cad
             return rep;
         }
 
-        /// <summary>Devuelve null si se convierte, o el motivo si no.</summary>
+        const string NotVertexEntity = "#sin-vértices";
+
+        /// <summary>Devuelve null si se convierte, el motivo si no, o <see cref="NotVertexEntity"/> si la entidad no se transforma vértice a vértice.</summary>
         static string VertexWise(Transaction tr, Entity e, LocalTransform t)
         {
             Func<Point3d, Point3d> f = p =>
@@ -153,7 +165,7 @@ namespace IMTerra.Cad
             if (e is DBPoint dp) { dp.Position = f(dp.Position); return null; }
             if (e is Polyline pl)
             {
-                for (int i = 0; i < pl.NumberOfVertices; i++) if (Math.Abs(pl.GetBulgeAt(i)) > 1e-12) return "tiene tramos curvos y la transformación no es una semejanza";
+                for (int i = 0; i < pl.NumberOfVertices; i++) if (!t.IsSimilarity && Math.Abs(pl.GetBulgeAt(i)) > 1e-12) return "tiene tramos curvos y la transformación no es una semejanza";
                 double elev = pl.Elevation;
                 var pts = new List<Point2d>();
                 double z2 = elev;
@@ -182,7 +194,7 @@ namespace IMTerra.Cad
                 for (short i = 0; i < 4; i++) fc.SetVertexAt(i, f(fc.GetVertexAt(i)));
                 return null;
             }
-            return "solo se transforma con una semejanza (traslación, Helmert, homotecia)";
+            return NotVertexEntity;
         }
     }
 }
