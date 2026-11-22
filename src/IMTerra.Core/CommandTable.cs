@@ -128,6 +128,13 @@ namespace IMTerra.Core
                 B("Adaptar a clotoide", "ITEJECLOTOIDE", 0xEA76, "Encajar clotoide de entrada, arco y clotoide de salida en un vértice entre dos rectas del eje"),
                 B("Adaptar a recta", "ITEJERECTA", 0xEA59, "Sustituir una curva o clotoide por las dos rectas que se cortan en su vértice")),
 
+            P("Alineaciones", 3,
+                B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Recalcular un eje con alineaciones tipadas (fija 2P1R, giratoria y móvil), del dibujo o de un .EJE"),
+                B("Listar alineaciones", "ITALINLISTAR", 0xEA59, "Alineaciones del eje (tipo, radio, A1, A2, puntos) y elementos que resultan"),
+                B("Editar alineación", "ITALINEDITAR", 0xEA76, "Cambiar el radio, A1, A2, un punto o el retranqueo de una alineación y recalcular"),
+                B("Importar alineaciones", "ITALINIMPORTAR", 0xEB13, "Dibujar un .EJE de el programa de referencia con su bloque de alineaciones"),
+                B("Exportar alineaciones", "ITALINEXPORTAR", 0xEB30, "Escribir el eje en un .EJE con su bloque de alineaciones")),
+
             P("Rasantes", 3,
                 B("Definir rasante", "ITRASDEFINIR", 0xEB6F, "Convertir una polilínea dibujada sobre un perfil en una rasante con acuerdos verticales; la guarda en el dibujo y, si se pide, en un .RAS"),
                 B("Editar rasante", "ITRASEDITAR", 0xEA76, "Insertar, borrar o mover vértices, cambiar el acuerdo (Kv, radio, tangente, flecha), punto de paso, desplazar o invertir"),
