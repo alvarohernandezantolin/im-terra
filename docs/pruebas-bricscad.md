@@ -247,3 +247,10 @@ Los 7 comandos (`ITRASDEFINIR`, `ITRASEDITAR`, `ITRASLISTAR`, `ITRASIMPORTAR`, `
 - **Comando real con diálogo:** `ITEJECLOTOIDE` con su cuadro y su vista previa (recta, clotoide de entrada en azul, arco en verde, clotoide de salida en naranja, TS/SC/CS/ST); cancelado.
 - **Lo que no se hizo en vivo:** `ITEJERECTA` con su cuadro (sí con la sonda), el recuento de `U` por comando (cada comando es una transacción), un eje con clotoides abierto con una versión antigua de IM-Terra, y todo en AutoCAD.
 - **Aviso de tcpMDT:** *Adaptar a Clotoide* sobrescribe el `.EJE` asociado al eje importado; para observar sin tocar un oráculo hay que importar una copia.
+
+## Alineaciones tipadas en BricsCAD V25 (spec 006d)
+Los 5 comandos (`ITALINCALCULAR`, `ITALINLISTAR`, `ITALINEDITAR`, `ITALINIMPORTAR`, `ITALINEXPORTAR`) usan solo la API común; el cálculo está en `IMTerra.Core\Axis` (`AlignmentGeometry.cs`, `AlignmentSolver.cs`). Oráculo de tcpMDT 25: `Ejemplo13\resultados\Eje1.EJE` (14 nodos y 9 alineaciones) y su recálculo `_pruebas\Eje1_recalculado.EJE`.
+- **Cómo repetirlo:** `ITPRUEBAALIN` escribe un `.EJE` con una fija, una giratoria (R 45) y otra fija (alineaciones 2-4 del oráculo, trasladadas), lo importa, comprueba los datos versión 3, el listado, el aviso de inconsistencia, edita el radio de la giratoria (R 50; su A2 pasa de 48,32 a 38,72), recalcula el eje del dibujo y desde el `.EJE`, exporta con el bloque y prueba los errores (número inexistente, radio imposible, `.EJE` sin alineaciones, dato inexistente); borra lo creado y escribe `alineaciones_probe.txt` en `ITCP_PRUEBA_SALIDA`. En BricsCAD V25.2: **15 comprobaciones correctas**.
+- **Comando real con diálogo:** `ITALINEDITAR` con su cuadro y vista previa (fija, giratoria con su punto de paso y fija, y el A2 calculado); cancelado.
+- **Lo que no se hizo en vivo:** los otros cuatro comandos con su cuadro (sí con la sonda), el recuento de `U` por comando (cada comando es una transacción) y todo en AutoCAD.
+- **Tolerancias:** el recálculo del oráculo completo (14 nodos, incluida la móvil) queda a 6,4 mm del original; tcpMDT difiere de sí mismo hasta 11,4 mm entre el original y su recálculo.
