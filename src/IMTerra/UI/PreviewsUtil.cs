@@ -44,7 +44,7 @@ namespace IMTerra.UI
                 using (var pen = new Pen(Color.FromArgb(150, 160, 170), 1.5f))
                 using (var fnt = new Font("Segoe UI", 10f, FontStyle.Bold))
                 {
-                    foreach (var s in new[] { new[] { 0.0, 60.0, 10.0, 230.0, 20.0, 12.0 }, new[] { 230.0, 20.0, 12.0, 400.0, 90.0, 9.0 } })
+                    foreach (var s in new[] { new[] { 0.0, 60.0, 10.0, 230.0, 20.0, 28.0 }, new[] { 230.0, 20.0, 28.0, 400.0, 90.0, 4.0 } })
                     {
                         var mk = SlopeMark.Of(s[0], s[1], s[2], s[3], s[4], s[5], 14);
                         var a = new PointF(x0 + 10 + (float)s[0] * 0.72f, y1 - (float)s[1] * 0.9f - 20);
