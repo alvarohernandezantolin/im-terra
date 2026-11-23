@@ -50,10 +50,17 @@ namespace IMTerra.Cad
                             }
                             else
                             {
-                                var c = (Polyline)orig.Clone();
-                                while (c.NumberOfVertices > 0) c.RemoveVertexAt(0);
+                                // polilínea nueva con las propiedades de la original (BricsCAD no deja quitar todos los vértices de un clon)
+                                var src = (Polyline)orig;
+                                var c = new Polyline();
+                                c.SetPropertiesFrom(src);
                                 for (int i = 0; i < p.Vertices.Count; i++) c.AddVertexAt(i, new Point2d(p.Vertices[i].X, p.Vertices[i].Y), p.Vertices[i].Bulge, 0, 0);
                                 c.Closed = p.Closed;
+                                c.Elevation = src.Elevation;
+                                c.Normal = src.Normal;
+                                c.Thickness = src.Thickness;
+                                c.Plinegen = src.Plinegen;
+                                if (src.ConstantWidth > 0) c.ConstantWidth = src.ConstantWidth;
                                 news.Add(c);
                             }
                         }

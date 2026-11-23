@@ -28,18 +28,22 @@ namespace IMTerra.Cad
         }
 
         /// <summary>Papel más pequeño de la lista de medios del CAD que contiene el marco (mm de papel); devuelve su nombre y si hay que girarlo.</summary>
-        internal static string PickMedia(IEnumerable<string> media, double needW, double needH, out double paperW, out double paperH, out bool rotate)
+        internal static string PickMedia(IEnumerable<string> media, double needW, double needH, out double paperW, out double paperH, out bool rotate, bool largestIfNone = false)
         {
             string best = null; double bestArea = double.MaxValue; paperW = paperH = 0; rotate = false;
+            string biggest = null; double bigArea = 0, bw = 0, bh = 0; bool brot = false;
             foreach (var name in media)
             {
                 var m = MediaRx.Match(name ?? "");
                 if (!m.Success) continue;
                 double a = double.Parse(m.Groups["a"].Value, CultureInfo.InvariantCulture), b = double.Parse(m.Groups["b"].Value, CultureInfo.InvariantCulture);
                 double w = Math.Max(a, b), h = Math.Min(a, b); // horizontal
+                if (w * h > bigArea) { bigArea = w * h; biggest = name; bw = w; bh = h; brot = a < b; }
                 if (w + 1e-6 < needW || h + 1e-6 < needH) continue;
-                if (w * h < bestArea) { bestArea = w * h; best = name; paperW = w; paperH = h; rotate = a < b; }
+                // a igualdad de área se prefiere el papel ya horizontal (no hace falta girarlo)
+                if (w * h < bestArea - 1e-6 || (Math.Abs(w * h - bestArea) <= 1e-6 && rotate && a >= b)) { bestArea = w * h; best = name; paperW = w; paperH = h; rotate = a < b; }
             }
+            if (best == null && largestIfNone && biggest != null) { paperW = bw; paperH = bh; rotate = brot; return biggest; }
             return best;
         }
 
@@ -54,11 +58,28 @@ namespace IMTerra.Cad
                 bool rotate;
                 double pw, ph;
                 string media = PickMedia(list, needW, needH, out pw, out ph, out rotate);
-                if (media == null) { warnings.Add("No hay un papel estándar de al menos " + needW.ToString("0.#", CultureInfo.InvariantCulture) + " × " + needH.ToString("0.#", CultureInfo.InvariantCulture) + " mm; se deja el papel por defecto."); return; }
-                psv.SetCanonicalMediaName(lay, media);
-                psv.SetPlotRotation(lay, rotate ? PlotRotation.Degrees090 : PlotRotation.Degrees000);
-                psv.SetPlotType(lay, PlotType.Layout);
+                if (media == null)
+                {
+                    media = PickMedia(list, needW, needH, out pw, out ph, out rotate, true);
+                    if (media == null) { warnings.Add("El CAD no ofrece papeles en milímetros; se deja el papel por defecto."); return; }
+                    warnings.Add("No hay un papel estándar de al menos " + needW.ToString("0.#", CultureInfo.InvariantCulture) + " × " + needH.ToString("0.#", CultureInfo.InvariantCulture) + " mm; se usa el mayor (" + pw.ToString("0.#", CultureInfo.InvariantCulture) + " × " + ph.ToString("0.#", CultureInfo.InvariantCulture) + " mm).");
+                }
+                try { psv.SetCanonicalMediaName(lay, media); }
+                catch (System.Exception ex)
+                {
+                    // BricsCAD aplica el papel y aun así lanza eNullObjectId (sin dispositivo de trazado): se comprueba que se haya aplicado
+                    string now = null;
+                    try { now = lay.CanonicalMediaName; } catch { }
+                    if (!string.Equals(now, media, StringComparison.OrdinalIgnoreCase)) { warnings.Add("No se pudo fijar el papel " + media + " (" + ex.Message + "); se deja el papel por defecto."); return; }
+                }
                 paperW = pw; paperH = ph;
+                // el papel se elige horizontal siempre que existe; solo se gira si el CAD únicamente lo ofrece vertical
+                if (rotate)
+                {
+                    try { psv.SetPlotRotation(lay, PlotRotation.Degrees090); }
+                    catch (System.Exception ex) { warnings.Add("No se pudo girar el papel (" + ex.Message + "); la presentación puede salir en vertical."); }
+                }
+                try { psv.SetPlotType(lay, PlotType.Layout); } catch { /* sin dispositivo de trazado BricsCAD lanza eNullObjectId; no afecta a la presentación */ }
             }
             catch (System.Exception ex) { warnings.Add("No se pudo fijar el papel (" + ex.Message + "); se deja el papel por defecto."); }
         }
