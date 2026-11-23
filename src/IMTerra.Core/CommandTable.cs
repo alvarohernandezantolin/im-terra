@@ -165,6 +165,13 @@ namespace IMTerra.Core
                 B("Partir dibujo", "ITHOJASPARTIR", 0xEA59, "Partir líneas, polilíneas, arcos y círculos por los bordes de las hojas"),
                 B("Guardar hojas", "ITHOJASGUARDAR", 0xEB30, "Guardar cada hoja en un .dwg (nombre elegido + texto de la hoja) y quitarla del dibujo")),
 
+            P("Utilidades", 3,
+                B("Elevar a la superficie", "ITELEVSUP", 0xEA5A, "Asignar a líneas, polilíneas y arcos la cota de la superficie actual (las 2D pasan a polilínea 3D)"),
+                B("Rotular pendiente", "ITPENDIENTE", 0xEA66, "Rotular la pendiente en % de una línea o polilínea con cota o de dos puntos, con flecha hacia la cota menor"),
+                B("Longitud de polilíneas", "ITLONGPOL", 0xEA59, "Longitud 2D y 3D de polilíneas: listado y rótulo en el primer vértice"),
+                B("Aislar capas", "ITCAPASAISLAR", 0xEB6F, "Dejar visibles solo las capas elegidas (congela las demás); guardar y cargar listas .CAP"),
+                B("Limpiar capas", "ITCAPASLIMPIAR", 0xEA76, "Borrar las entidades de las capas elegidas sin borrar las capas")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),
