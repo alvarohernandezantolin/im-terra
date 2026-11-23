@@ -254,3 +254,9 @@ Los 5 comandos (`ITALINCALCULAR`, `ITALINLISTAR`, `ITALINEDITAR`, `ITALINIMPORTA
 - **Comando real con diálogo:** `ITALINEDITAR` con su cuadro y vista previa (fija, giratoria con su punto de paso y fija, y el A2 calculado); cancelado.
 - **Lo que no se hizo en vivo:** los otros cuatro comandos con su cuadro (sí con la sonda), el recuento de `U` por comando (cada comando es una transacción) y todo en AutoCAD.
 - **Tolerancias:** el recálculo del oráculo completo (14 nodos, incluida la móvil) queda a 6,4 mm del original; tcpMDT difiere de sí mismo hasta 11,4 mm entre el original y su recálculo.
+
+## Plataformas y taludes en BricsCAD V25 (spec 007)
+Los 4 comandos (`ITSECPLANTA`, `ITSECDIBUJAR`, `ITSECSUPERFICIE`, `ITSECEXPORTAR`) usan solo la API común (`Polyline3d`, `Face`, `Polyline`); el cálculo está en `IMTerra.Core\Section`. Oráculos de tcpMDT 25: `modif_firme_rasante.TRA` y `modif_tierra_rasante.TRA` de Solera (`Funciones_probadas.md` §34).
+- **Cómo repetirlo:** `ITPRUEBASEC` dibuja un perfil de muestra, define una rasante, convierte un eje de 300 m (PK 1000 a 1300) y fija una superficie inclinada en memoria; ejecuta la planta, las transversales, la superficie y la exportación del `.TRA` (nivel Firme y Tierra), dibuja la vista previa de los dos niveles a PNG y comprueba los errores; borra lo creado y escribe `secciones_probe.txt` y los PNG en `ITCP_PRUEBA_SALIDA`. En BricsCAD V25.2: **11 comprobaciones correctas**.
+- **Para cargar una DLL nueva** hay que cerrar BricsCAD y relanzarlo (la anterior queda bloqueada).
+- **Lo que no se hizo en vivo:** los cuadros de los comandos abiertos a mano, el recuento de `U` por comando y todo en AutoCAD.
