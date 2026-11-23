@@ -155,8 +155,31 @@ namespace IMTerra.UI
         public string TitleBlock { get; set; } = "";
     }
 
+    /// <summary>Selector del nombre base de los ficheros de las hojas.</summary>
+    public class DwgBaseEditor : System.Drawing.Design.UITypeEditor
+    {
+        public override System.Drawing.Design.UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return System.Drawing.Design.UITypeEditorEditStyle.Modal; }
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var dlg = new System.Windows.Forms.SaveFileDialog { Filter = "Dibujo (*.dwg)|*.dwg", Title = "Nombre de los ficheros de las hojas", OverwritePrompt = false })
+                return dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dlg.FileName : value;
+        }
+    }
+
+    /// <summary>Guardar cada hoja en un fichero (ITHOJASGUARDAR).</summary>
+    public class SheetSaveOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Nombre de los ficheros"), Description("Carpeta y nombre; a cada fichero se le añade el texto de su hoja (por ejemplo «plano_» + «h01» = plano_h01.dwg).")]
+        [Editor(typeof(DwgBaseEditor), typeof(System.Drawing.Design.UITypeEditor))]
+        public string FileBase { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Sobrescribir si existe"), Description("Si no se marca y el fichero existe, esa hoja no se guarda.")]
+        public bool Overwrite { get; set; } = false;
+    }
+
     public class SheetSettings
     {
+        public SheetSaveOptions Save { get; set; } = new SheetSaveOptions();
         public SheetLayoutOptions Layouts { get; set; } = new SheetLayoutOptions();
         public SheetDrawOptions Draw { get; set; } = new SheetDrawOptions();
         public SheetNumberOptions Number { get; set; } = new SheetNumberOptions();

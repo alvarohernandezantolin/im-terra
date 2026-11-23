@@ -64,7 +64,7 @@ namespace IMTerra.UI
             if (t == typeof(AlignCalcOptions) || t == typeof(AlignListOptions) || t == typeof(AlignEditOptions) || t == typeof(AlignExportOptions) || t == typeof(AlignImportOptions)) return Wrap((g, r, o) => AlignPreview(g, r, o));
             if (t == typeof(GradeDefineOptions) || t == typeof(GradeEditOptions) || t == typeof(GradeListOptions) || t == typeof(GradeImportOptions) || t == typeof(GradeExportOptions) || t == typeof(GradeTerrainOptions) || t == typeof(GradePlanOptions)) return Wrap((g, r, o) => GradePreview(g, r, o));
             if (t == typeof(PeralGenOptions) || t == typeof(SobGenOptions) || t == typeof(PeralEditOptions) || t == typeof(PeralInvertOptions) || t == typeof(SobEditOptions)) return Wrap((g, r, o) => SuperPreview(g, r, o));
-            if (t == typeof(SheetDrawOptions) || t == typeof(SheetNumberOptions) || t == typeof(SheetDeleteOptions) || t == typeof(SheetLayoutOptions)) return Wrap((g, r, o) => SheetPreview(g, r, o));
+            if (t == typeof(SheetDrawOptions) || t == typeof(SheetNumberOptions) || t == typeof(SheetDeleteOptions) || t == typeof(SheetLayoutOptions) || t == typeof(SheetSaveOptions)) return Wrap((g, r, o) => SheetPreview(g, r, o));
             if (typeof(SectionBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => SectionPreview(g, r, o));
             return null;
         }
