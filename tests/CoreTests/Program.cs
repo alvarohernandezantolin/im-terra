@@ -274,6 +274,10 @@ namespace CoreTests
             Run("Alineaciones: errores de el programa de referencia, edición que elimina alineaciones y rendimiento (spec 006d, RF-6 y RF-8)", TestAlignmentErrorsAndLimits);
             Run("Secciones: lectura del oráculo de el programa de referencia (spec 007, RF-7)", TestSectionOracleRead);
             Run("Secciones: lista de PK del oráculo (spec 007, RF-7)", TestSectionPks);
+            Run("Secciones: peralte y sobreancho por PK (spec 007, RF-2)", TestSectionParameters);
+            Run("Secciones: plataforma (spec 007, RF-3)", TestSectionPlatform);
+            Run("Secciones: subrasante y pie de firme (spec 007, RF-4)", TestSectionFirmFoot);
+            Run("Secciones: taludes y casos especiales (spec 007, RF-5 y RF-6)", TestSectionSlopes);
             Run("Secciones: terreno modificado de Solera frente a el programa de referencia (spec 007, RF-7)", TestSectionOracleSolve);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
