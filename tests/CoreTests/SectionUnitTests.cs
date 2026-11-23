@@ -83,3 +83,45 @@ namespace CoreTests
         }
     }
 }
+
+namespace CoreTests
+{
+    static partial class Program
+    {
+        /// <summary>T4 (RF-7): SolveAll sobre una superficie analítica (plano inclinado a lo largo del eje), transición terraplén–desmonte y rendimiento.</summary>
+        static void TestSectionSolveAll()
+        {
+            var axis = AxisFrom(new[] { 0.0, 5000 }, new[] { 0.0, 0 }, null);
+            var grade = new GradeLine();
+            grade.Vertices.Add(new GradeVertex { Pk = 0, Elevation = 100 });
+            grade.Vertices.Add(new GradeVertex { Pk = 5000, Elevation = 100 });
+            // plano z = 90 + 0,004·x (cruza la rasante en x = 2500)
+            double[] xs = { -10, 5010, 5010, -10 }, ys = { -100, -100, 100, 100 };
+            double[] zs = new double[4]; for (int i = 0; i < 4; i++) zs[i] = 90 + 0.004 * xs[i];
+            var mesh = new Tin(xs, ys, zs, new[] { 0, 1, 2, 0, 2, 3 });
+            var pks = SectionPks.Build(axis, 1);
+            Check(pks.Count == 5001, "5 001 PK a 1 m");
+            var warns = new List<string>();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var all = SectionProject.SolveAll(axis, grade, mesh, new SectionParameters(), TypicalSection.Solera(), pks, false, warns);
+            sw.Stop();
+            Check(all.Count == pks.Count, "una sección por PK");
+            Check(sw.Elapsed.TotalSeconds < 10, "rendimiento: 5 001 transversales en " + sw.Elapsed.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s");
+            Check(all[10].Points.Last().Code == "119" && all[10].Points.First().Code == "119", "terraplén al principio (terreno a 90)");
+            Check(all[4990].Points.Last().Code == "139" && all[4990].Points.First().Code == "139", "desmonte al final (terreno a 110)");
+            // cada talud acaba sobre el plano del terreno
+            double worst = 0;
+            foreach (var s in all)
+            {
+                var p = s.Points.Last();
+                if (p.Code != "139" && p.Code != "119") continue;
+                worst = Math.Max(worst, Math.Abs(p.Elevation - (90 + 0.004 * s.Pk)));
+            }
+            Check(worst < 1e-6, "los taludes acaban en el terreno (error " + worst.ToString("0.0e+0", System.Globalization.CultureInfo.InvariantCulture) + ")");
+            // transición: el código cambia una sola vez de 119 a 139 en el lado derecho
+            int changes = 0; string prev = null;
+            foreach (var s in all) { var c = s.Points.Last().Code; if (prev != null && c != prev) changes++; prev = c; }
+            Check(changes >= 1 && changes <= 3, "transición terraplén–desmonte (" + changes + " cambios de código)");
+        }
+    }
+}
