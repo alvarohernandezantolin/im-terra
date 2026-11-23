@@ -28,6 +28,7 @@ namespace IMTerra.Core
         {
             if (table == null) throw new ArgumentException("falta la tabla de peraltes");
             if (prm == null) prm = table.HasParameters ? table.Parameters : new PeralParameters();
+            if (!table.BySpeed.ContainsKey(speed)) table.Peralte(speed, 1e9); // lanza el error de velocidad que no está en la tabla
             if (!(prm.Bombeo > 0) || !(prm.IncL0 > 0)) throw new ArgumentException("el bombeo y el incremento L0 deben ser positivos");
             var segs = AxisSegments.Build(axis, warnings);
             double start = axis.StartPk, end = axis.EndPk;
@@ -150,6 +151,7 @@ namespace IMTerra.Core
         public static SobDocument Generate(PlanAxis axis, SobTable table, double speed, IList<string> warnings)
         {
             if (table == null) throw new ArgumentException("falta la tabla de sobreanchos");
+            if (!table.BySpeed.ContainsKey(speed)) table.Value(speed, 1e9); // lanza el error de velocidad que no está en la tabla
             var segs = AxisSegments.Build(axis, warnings);
             double start = axis.StartPk, end = axis.EndPk;
             var polys = new List<double[][]>();

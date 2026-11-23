@@ -56,7 +56,7 @@ namespace IMTerra.Cad
             try
             {
                 Clear(db);
-                // eje en L con una curva de R 300 insertada por ITEJE
+                // eje en L con una curva de R 100 insertada por ITEJE
                 ObjectId eid;
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
@@ -69,10 +69,10 @@ namespace IMTerra.Cad
                     tr.Commit();
                 }
                 ObjectId axId;
-                AxisCommands.RunConvert(db, eid, new AxisConvertOptions { Name = "EjePeral", StartPk = 0, InsertCurves = true, Radius = 300, KeepOriginal = false, Layer = ELayer }, out axId);
+                AxisCommands.RunConvert(db, eid, new AxisConvertOptions { Name = "EjePeral", StartPk = 0, InsertCurves = true, Radius = 100, KeepOriginal = false, Layer = ELayer }, out axId);
 
                 string per = Path.Combine(tmp, "Prueba.PER"), sob = Path.Combine(tmp, "Prueba.SOB");
-                string mp = SuperCommands.RunPeralGen(db, axId, new PeralGenOptions { Speed = 80, Bombeo = 2, OwnTable = "80 50 7; 80 300 7; 80 3000 2", OutputFile = per });
+                string mp = SuperCommands.RunPeralGen(db, axId, new PeralGenOptions { Speed = 80, Bombeo = 2, OwnTable = "80 50 7; 80 100 7; 80 3000 2", OutputFile = per });
                 var pd = PerFile.Read(per);
                 Check(sb, ref bad, "Generar peralte: vértices con bombeo al principio y pleno de 7 % en la curva", pd.Rows.Count >= 6 && pd.Rows[0].Mark == "B" && pd.Rows.Any(r => Math.Abs(Math.Abs(r.Left) - 7) < 1e-9), mp.Split('\n')[0]);
                 string ms = SuperCommands.RunSobGen(db, axId, new SobGenOptions { Speed = 80, OwnTable = "80 25 0.46; 80 100 0.12; 80 250 0.06", OutputFile = sob });
