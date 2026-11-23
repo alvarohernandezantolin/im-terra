@@ -55,6 +55,34 @@ namespace IMTerra.Core
             rows = Math.Max(1, (int)Math.Round(Math.Abs(yb - ya) / h, MidpointRounding.AwayFromZero));
         }
 
+        /// <summary>
+        /// Reconstruye la matriz a partir de los marcos de un esquema ya dibujado (todos del mismo tamaño y alineados). <paramref name="present"/> relaciona el índice de
+        /// cada celda de la matriz con la posición del marco en <paramref name="frames"/>; las celdas sin marco no aparecen.
+        /// </summary>
+        public static SheetGrid FromFrames(IList<Sheet> frames, out Dictionary<int, int> present)
+        {
+            if (frames == null || frames.Count == 0) throw new ArgumentException("No hay marcos de hojas.");
+            double w = frames.Select(f => f.X1 - f.X0).OrderBy(v => v).ElementAt(frames.Count / 2), h = frames.Select(f => f.Y1 - f.Y0).OrderBy(v => v).ElementAt(frames.Count / 2);
+            if (!(w > 0) || !(h > 0)) throw new ArgumentException("Los marcos de las hojas no tienen dimensión.");
+            var g = new SheetGrid { SheetWidth = w, SheetHeight = h, OriginX = frames.Min(f => f.X0), OriginY = frames.Min(f => f.Y0) };
+            g.Cols = Math.Max(1, (int)Math.Round((frames.Max(f => f.X1) - g.OriginX) / w));
+            g.Rows = Math.Max(1, (int)Math.Round((frames.Max(f => f.Y1) - g.OriginY) / h));
+            for (int r = 0; r < g.Rows; r++)
+                for (int c = 0; c < g.Cols; c++)
+                    g.Sheets.Add(new Sheet
+                    {
+                        Index = r * g.Cols + c, Col = c, Row = r,
+                        X0 = g.OriginX + c * w, Y0 = g.OriginY + r * h, X1 = g.OriginX + (c + 1) * w, Y1 = g.OriginY + (r + 1) * h,
+                    });
+            present = new Dictionary<int, int>();
+            for (int i = 0; i < frames.Count; i++)
+            {
+                int c = (int)Math.Round((frames[i].X0 - g.OriginX) / w), r = (int)Math.Round((frames[i].Y0 - g.OriginY) / h);
+                if (c >= 0 && r >= 0 && c < g.Cols && r < g.Rows) present[r * g.Cols + c] = i;
+            }
+            return g;
+        }
+
         public static SheetGrid Create(double xa, double ya, double xb, double yb, double width, double height, double scale, double rounding)
         {
             CheckArgs(width, height, scale);

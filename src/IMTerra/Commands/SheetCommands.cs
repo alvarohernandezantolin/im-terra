@@ -193,6 +193,40 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Fail(ex); }
         }
 
+        // ------------------------------------------------------------------ Partir y guardar
+
+        [CommandMethod("ITCP", "ITHOJASPARTIR", CommandFlags.Modal)]
+        public void SplitCmd()
+        {
+            try { CadUtil.Msg(SheetSaver.SplitDrawing(CadUtil.Doc.Database)); }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunSave(Database db, SheetSaveOptions o)
+        {
+            var warnings = new List<string>();
+            string msg = SheetSaver.Save(db, o.FileBase, o.Overwrite, warnings);
+            if (warnings.Count > 0) msg += "\n** " + warnings.Count + " avisos:" + string.Concat(warnings.Take(6).Select(x => "\n  · " + x)) + (warnings.Count > 6 ? "\n  · … y " + (warnings.Count - 6) + " más" : "");
+            return msg;
+        }
+
+        [CommandMethod("ITCP", "ITHOJASGUARDAR", CommandFlags.Modal)]
+        public void SaveCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.Save;
+                if (string.IsNullOrWhiteSpace(o.FileBase) && !string.IsNullOrEmpty(db.Filename))
+                    o.FileBase = Path.Combine(Path.GetDirectoryName(db.Filename) ?? "", Path.GetFileNameWithoutExtension(db.Filename) + "_");
+                if (!OptionsForm.Edit("Guardar hojas", ref o, "Parte el dibujo por los bordes de las hojas y guarda cada hoja en un .dwg (nombre elegido + texto de la hoja). Las entidades guardadas desaparecen del dibujo; así se ve si alguna no ha entrado en ninguna hoja.")) return;
+                Cfg.Save = o;
+                CadUtil.Msg(RunSave(db, o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         // ------------------------------------------------------------------ Borrar hojas
 
         /// <summary>Borra las hojas a las que pertenecen las entidades dadas (marco o texto); con <c>renumber</c>, renumera las que quedan.</summary>

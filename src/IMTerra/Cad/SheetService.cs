@@ -23,6 +23,8 @@ namespace IMTerra.Cad
         public enum Kinds { Poly, Arc, Circle, Point }
         public ObjectId Id;
         public Kinds Kind;
+        /// <summary>Se puede partir por los bordes (línea, polilínea, arco y círculo en planta); el resto va a la hoja de su centro y no se parte (D-E).</summary>
+        public bool Splittable;
         public List<PolyVertex> Poly;
         public bool Closed;
         public double CX, CY, R, A0, A1;
@@ -181,7 +183,7 @@ namespace IMTerra.Cad
         {
             var ln = e as Line;
             if (ln != null)
-                return new SheetItem { Kind = SheetItem.Kinds.Poly, Poly = new List<PolyVertex> { new PolyVertex(ln.StartPoint.X, ln.StartPoint.Y, 0), new PolyVertex(ln.EndPoint.X, ln.EndPoint.Y, 0) } };
+                return new SheetItem { Kind = SheetItem.Kinds.Poly, Splittable = true, Poly = new List<PolyVertex> { new PolyVertex(ln.StartPoint.X, ln.StartPoint.Y, 0), new PolyVertex(ln.EndPoint.X, ln.EndPoint.Y, 0) } };
             var pl = e as Polyline;
             if (pl != null)
             {
@@ -191,7 +193,7 @@ namespace IMTerra.Cad
                     var p = pl.GetPoint2dAt(i);
                     v.Add(new PolyVertex(p.X, p.Y, pl.GetBulgeAt(i)));
                 }
-                return new SheetItem { Kind = SheetItem.Kinds.Poly, Poly = v, Closed = pl.Closed };
+                return new SheetItem { Kind = SheetItem.Kinds.Poly, Splittable = pl.Normal.Z > 0.999999, Poly = v, Closed = pl.Closed };
             }
             var p3 = e as Polyline3d;
             if (p3 != null)
@@ -205,9 +207,9 @@ namespace IMTerra.Cad
                 if (v.Count > 1) return new SheetItem { Kind = SheetItem.Kinds.Poly, Poly = v, Closed = p3.Closed };
             }
             var ar = e as Arc;
-            if (ar != null) return new SheetItem { Kind = SheetItem.Kinds.Arc, CX = ar.Center.X, CY = ar.Center.Y, R = ar.Radius, A0 = ar.StartAngle, A1 = ar.EndAngle };
+            if (ar != null) return new SheetItem { Kind = SheetItem.Kinds.Arc, Splittable = ar.Normal.Z > 0.999999, CX = ar.Center.X, CY = ar.Center.Y, R = ar.Radius, A0 = ar.StartAngle, A1 = ar.EndAngle };
             var ci = e as Circle;
-            if (ci != null) return new SheetItem { Kind = SheetItem.Kinds.Circle, CX = ci.Center.X, CY = ci.Center.Y, R = ci.Radius };
+            if (ci != null) return new SheetItem { Kind = SheetItem.Kinds.Circle, Splittable = ci.Normal.Z > 0.999999, CX = ci.Center.X, CY = ci.Center.Y, R = ci.Radius };
             try
             {
                 var ex = e.GeometricExtents;

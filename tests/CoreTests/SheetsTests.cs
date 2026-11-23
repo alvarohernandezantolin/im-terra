@@ -65,6 +65,16 @@ namespace CoreTests
             Check(Order(g, NumberingSense.InfIzqArriba, "m") == "m01@0,0 m02@2376,0 m03@1188,840 m04@2376,840 m05@1188,1680 m06@2376,1680 m07@2376,2520 m08@3564,2520 m09@2376,3360 m10@2376,4200", "numeración Inf izq → arriba: " + Order(g, NumberingSense.InfIzqArriba, "m"));
             Check(SheetNumbering.Label("h", 7) == "h07" && SheetNumbering.Label("h", 123) == "h123" && SheetNumbering.Label("", 5) == "05", "etiqueta: al menos 2 cifras");
             Check(SheetNumbering.Number(new List<Sheet>(), NumberingSense.SupIzqDcha).Count == 0, "sin hojas: sin números");
+
+            // reconstruir la matriz desde los marcos de un esquema (T5): celdas presentes y vacías
+            var frames = OracleSheets(g);
+            Dictionary<int, int> present;
+            var rg = SheetGrid.FromFrames(frames, out present);
+            Check(Near(rg.SheetWidth, 1188, 1e-9) && Near(rg.SheetHeight, 840, 1e-9) && Near(rg.OriginX, 0, 1e-9) && Near(rg.OriginY, 0, 1e-9), "matriz reconstruida: tamaño y origen");
+            Check(rg.Cols == 4 && rg.Rows == 6 && rg.Sheets.Count == 24 && present.Count == 10, "matriz reconstruida: 6 × 4 con 10 hojas presentes");
+            var cell = rg.Sheets.First(s => Near(s.X0, 2376, 1e-9) && Near(s.Y0, 840, 1e-9));
+            Check(present.ContainsKey(cell.Index) && Near(frames[present[cell.Index]].Y0, 840, 1e-9), "la celda (2376, 840) corresponde a su marco");
+            Check(!present.ContainsKey(rg.Sheets.First(s => Near(s.X0, 0, 1e-9) && Near(s.Y0, 840, 1e-9)).Index), "la celda (0, 840) no tiene marco");
         }
     }
 }
