@@ -289,6 +289,8 @@ namespace CoreTests
             Run("Peraltes: tablas de peralte y sobreancho (spec 028, RF-4, RF-6 y RF-7)", TestSuperTables);
             Run("Peraltes: casos sintéticos y rendimiento (spec 028, RF-5 y RNF-2)", TestSuperSynthetic);
             Run("Hojas: matriz, estimación y numeración frente a el programa de referencia (spec 029a, RF-1 y RF-2)", TestSheetGrid);
+            Run("Hojas: asignación y partido frente a el programa de referencia (spec 029a, RF-3 y RF-4)", TestSheetSplit);
+            Run("Hojas: nombres y rendimiento (spec 029a, RF-8, RF-10 y RNF-2)", TestSheetNamesAndPerf);
             Run("Secciones: terreno modificado de Solera frente a el programa de referencia (spec 007, RF-7)", TestSectionOracleSolve);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
