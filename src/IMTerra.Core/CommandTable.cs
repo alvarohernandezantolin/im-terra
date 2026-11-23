@@ -157,6 +157,14 @@ namespace IMTerra.Core
                 B("Listar y editar sobreancho", "ITSOBLIST", 0xEA76, "Listar un .SOB (vértices o intervalo) e insertar, borrar, modificar o desplazar vértices"),
                 B("Invertir peralte", "ITPERALINV", 0xEA5A, "Intercambiar el peralte izquierdo y derecho de un .PER manteniendo el bombeo")),
 
+            P("Hojas", 3,
+                B("Esquema de hojas", "ITHOJAS", 0xEA66, "Dibujar una matriz de hojas (marco y número) sobre una zona o sobre entidades; solo las hojas con entidades"),
+                B("Renumerar hojas", "ITHOJASNUM", 0xEA76, "Renumerar las hojas del esquema en uno de los tres sentidos, con prefijo y altura de texto"),
+                B("Borrar hojas", "ITHOJASBORRAR", 0xEA5A, "Borrar hojas del esquema designando su marco o su número"),
+                B("Presentaciones por hoja", "ITHOJASPRES", 0xEB6F, "Crear una presentación por hoja con su papel, una ventana encuadrada a la escala del esquema y cajetín opcional"),
+                B("Partir dibujo", "ITHOJASPARTIR", 0xEA59, "Partir líneas, polilíneas, arcos y círculos por los bordes de las hojas"),
+                B("Guardar hojas", "ITHOJASGUARDAR", 0xEB30, "Guardar cada hoja en un .dwg (nombre elegido + texto de la hoja) y quitarla del dibujo")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),
