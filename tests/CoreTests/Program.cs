@@ -294,6 +294,7 @@ namespace CoreTests
             Run("Utilidades: elevar a la superficie frente a tcpMDT (spec 029b, RF-1)", TestUtilElevation);
             Run("Utilidades: longitudes 2D y 3D y pendiente (spec 029b, RF-2)", TestUtilMeasure);
             Run("Utilidades: listas de capas .CAP (spec 029b, RF-3)", TestUtilLayerList);
+            Run("Utilidades: rótulo de pendiente (spec 029b, RF-5)", TestUtilSlopeMark);
             Run("Utilidades: rendimiento de la elevación (spec 029b, RNF-2)", TestUtilPerformance);
             Run("Secciones: terreno modificado de Solera frente a tcpMDT (spec 007, RF-7)", TestSectionOracleSolve);
             Run("Rasante: evaluación con el listado de tcpMDT, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);

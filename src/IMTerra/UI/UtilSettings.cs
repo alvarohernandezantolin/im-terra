@@ -98,8 +98,28 @@ namespace IMTerra.UI
         public bool PickEntities { get; set; } = false;
     }
 
+    /// <summary>Rotular pendiente (ITPENDIENTE).</summary>
+    public class SlopeMarkOptions
+    {
+        [Category("1. Rótulo"), DisplayName("Altura del texto"), Description("Altura del texto de la pendiente, en unidades del dibujo; la flecha tiene el mismo tamaño.")]
+        [Limits(0.001, 100000)]
+        public double TextHeight { get; set; } = 1.5;
+
+        [Category("1. Rótulo"), DisplayName("Dibujar flecha"), Description("Dibuja una flecha triangular a mitad del tramo que apunta cuesta abajo.")]
+        public bool Arrow { get; set; } = true;
+
+        [Category("2. Capas"), DisplayName("Capa de pendientes positivas"), Description("Capa del texto y la flecha cuando el tramo sube (azul si se crea).")]
+        [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
+        public string LayerUp { get; set; } = "FLECHAS+";
+
+        [Category("2. Capas"), DisplayName("Capa de pendientes negativas"), Description("Capa del texto y la flecha cuando el tramo baja (roja si se crea).")]
+        [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
+        public string LayerDown { get; set; } = "FLECHAS-";
+    }
+
     public class UtilSettings
     {
+        public SlopeMarkOptions Slope { get; set; } = new SlopeMarkOptions();
         public ElevOptions Elev { get; set; } = new ElevOptions();
         public LengthOptions Length { get; set; } = new LengthOptions();
         public LayerPickOptions Isolate { get; set; } = new LayerPickOptions();

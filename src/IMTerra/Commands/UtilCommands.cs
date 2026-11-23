@@ -73,6 +73,49 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Fail(ex); }
         }
 
+        // ------------------------------------------------------------------ Rotular pendiente
+
+        internal static string RunSlopes(Database db, IList<double[]> segs, SlopeMarkOptions o)
+        {
+            if (segs.Count == 0) throw new InvalidOperationException("No hay ningún tramo: designe una línea o polilínea con cota o dos puntos con cota.");
+            int n, skipped;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                n = UtilService.DrawSlopes(tr, db, segs, o, out skipped);
+                tr.Commit();
+            }
+            return n + " pendientes rotuladas" + (skipped > 0 ? "; " + skipped + " tramos sin longitud en planta se han saltado" : "") + ".";
+        }
+
+        [CommandMethod("ITCP", "ITPENDIENTE", CommandFlags.Modal)]
+        public void SlopeCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.Slope;
+                if (!OptionsForm.Edit("Rotular pendiente", ref o, "Rotula la pendiente en % (un decimal) de cada tramo de una línea o polilínea con cota, o entre dos puntos con cota, con una flecha hacia la cota menor.")) return;
+                Cfg.Slope = o;
+                var ids = Prompts.Select("Designe una línea o polilínea con cota o pulse Intro para dos puntos: ", "LINE,LWPOLYLINE,POLYLINE", true);
+                if (ids == null) return;
+                List<double[]> segs;
+                if (ids.Length > 0)
+                {
+                    using (var tr = db.TransactionManager.StartTransaction()) { segs = UtilService.SlopeSegments(tr, ids); tr.Commit(); }
+                }
+                else
+                {
+                    Autodesk.AutoCAD.Geometry.Point3d p1, p2;
+                    if (!Prompts.Point("Punto inicial (con cota): ", out p1)) return;
+                    if (!Prompts.Point("Punto final (con cota): ", out p2, p1)) return;
+                    segs = new List<double[]> { new[] { p1.X, p1.Y, p1.Z, p2.X, p2.Y, p2.Z } };
+                }
+                CadUtil.Msg(RunSlopes(db, segs, o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         // ------------------------------------------------------------------ Longitud de polilíneas
 
         static string F3(double v) { return v.ToString("0.000", Inv).PadLeft(12); }
