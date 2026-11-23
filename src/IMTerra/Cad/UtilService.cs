@@ -182,6 +182,57 @@ namespace IMTerra.Cad
             return n;
         }
 
+        // ------------------------------------------------------------------ Rotular pendiente
+
+        /// <summary>Tramos (x0, y0, z0, x1, y1, z1) de las líneas y polilíneas dadas; en los tramos curvos se usa la cuerda.</summary>
+        public static List<double[]> SlopeSegments(Transaction tr, IEnumerable<ObjectId> ids)
+        {
+            var res = new List<double[]>();
+            foreach (ObjectId id in ids)
+            {
+                var e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                if (e == null || e.IsErased) continue;
+                var pts = new List<Point3d>(); bool closed = false;
+                var ln = e as Line; var pl = e as Polyline; var p3 = e as Polyline3d;
+                if (ln != null) { pts.Add(ln.StartPoint); pts.Add(ln.EndPoint); }
+                else if (pl != null) { for (int i = 0; i < pl.NumberOfVertices; i++) { var p = pl.GetPoint2dAt(i); pts.Add(new Point3d(p.X, p.Y, pl.Elevation)); } closed = pl.Closed; }
+                else if (p3 != null) { foreach (ObjectId vid in p3) { var vx = tr.GetObject(vid, OpenMode.ForRead) as PolylineVertex3d; if (vx != null) pts.Add(vx.Position); } closed = p3.Closed; }
+                else continue;
+                int n = pts.Count, segs = closed ? n : n - 1;
+                for (int i = 0; i < segs; i++) { var a = pts[i]; var b = pts[(i + 1) % n]; res.Add(new[] { a.X, a.Y, a.Z, b.X, b.Y, b.Z }); }
+            }
+            return res;
+        }
+
+        /// <summary>Dibuja el texto (y la flecha) de la pendiente de cada tramo en las capas de pendientes positivas y negativas; devuelve los rótulos y cuántos tramos se saltan.</summary>
+        public static int DrawSlopes(Transaction tr, Database db, IList<double[]> segs, SlopeMarkOptions o, out int skipped)
+        {
+            skipped = 0;
+            if (segs.Count == 0) return 0;
+            var space = ViewportService.CurrentSpace(tr, db, OpenMode.ForWrite);
+            string up = CadUtil.CleanSymbolName(string.IsNullOrWhiteSpace(o.LayerUp) ? "FLECHAS+" : o.LayerUp);
+            string down = CadUtil.CleanSymbolName(string.IsNullOrWhiteSpace(o.LayerDown) ? "FLECHAS-" : o.LayerDown);
+            CadUtil.EnsureLayer(tr, db, up, 5);
+            CadUtil.EnsureLayer(tr, db, down, 1);
+            int n = 0;
+            foreach (var s in segs)
+            {
+                var m = SlopeMark.Of(s[0], s[1], s[2], s[3], s[4], s[5], o.TextHeight);
+                if (m == null) { skipped++; continue; }
+                string lay = m.Up ? up : down;
+                double zm = (s[2] + s[5]) / 2;
+                var mt = new MText { Contents = m.Text, TextHeight = o.TextHeight, Location = new Point3d(m.Tx, m.Ty, zm), Rotation = m.TextAngle, Attachment = AttachmentPoint.MiddleCenter, Layer = lay };
+                CadUtil.Add(tr, space, mt);
+                if (o.Arrow)
+                {
+                    var pts = m.Arrow.Select(p => new Point2d(p.X, p.Y)).ToList();
+                    CadUtil.AddPolyline(tr, space, lay, pts, true, zm);
+                }
+                n++;
+            }
+            return n;
+        }
+
         // ------------------------------------------------------------------ Capas
 
         public static List<string> ExistingLayers(Transaction tr, Database db)

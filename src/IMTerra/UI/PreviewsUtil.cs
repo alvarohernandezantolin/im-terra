@@ -38,6 +38,34 @@ namespace IMTerra.UI
                 info.Add(chosen.Count + " capas elegidas");
                 note = "Aislar congela las demás capas (menos la 0); limpiar borra sus entidades y deja las capas.";
             }
+            else if (opt is SlopeMarkOptions)
+            {
+                var o = (SlopeMarkOptions)opt;
+                using (var pen = new Pen(Color.FromArgb(150, 160, 170), 1.5f))
+                using (var fnt = new Font("Segoe UI", 10f, FontStyle.Bold))
+                {
+                    foreach (var s in new[] { new[] { 0.0, 60.0, 10.0, 230.0, 20.0, 12.0 }, new[] { 230.0, 20.0, 12.0, 400.0, 90.0, 9.0 } })
+                    {
+                        var mk = SlopeMark.Of(s[0], s[1], s[2], s[3], s[4], s[5], 14);
+                        var a = new PointF(x0 + 10 + (float)s[0] * 0.72f, y1 - (float)s[1] * 0.9f - 20);
+                        var b = new PointF(x0 + 10 + (float)s[3] * 0.72f, y1 - (float)s[4] * 0.9f - 20);
+                        g.DrawLine(pen, a, b);
+                        var col = mk.Up ? Color.FromArgb(80, 130, 255) : Color.FromArgb(255, 80, 80);
+                        float mx = (a.X + b.X) / 2, my = (a.Y + b.Y) / 2;
+                        float ang = (float)Math.Atan2(b.Y - a.Y, b.X - a.X);
+                        if (o.Arrow)
+                        {
+                            float ux = (float)Math.Cos(ang), uy = (float)Math.Sin(ang);
+                            if (s[5] > s[2]) { ux = -ux; uy = -uy; }
+                            using (var br = new SolidBrush(col))
+                                g.FillPolygon(br, new[] { new PointF(mx + ux * 11, my + uy * 11), new PointF(mx - ux * 4 - uy * 6, my - uy * 4 + ux * 6), new PointF(mx - ux * 4 + uy * 6, my - uy * 4 - ux * 6) });
+                        }
+                        using (var br = new SolidBrush(col)) g.DrawString(mk.Text, fnt, br, mx - 20, my - 30);
+                    }
+                }
+                info.Add("Capas: " + o.LayerUp + " (sube) y " + o.LayerDown + " (baja)");
+                note = "Texto con un decimal y flecha hacia la cota menor, a mitad de cada tramo.";
+            }
             else if (opt is LengthOptions)
             {
                 var o = (LengthOptions)opt;

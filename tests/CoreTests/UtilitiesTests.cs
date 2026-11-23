@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -117,6 +117,26 @@ namespace CoreTests
             finally { try { File.Delete(tmp); } catch { } }
             bool noFile = false; try { LayerList.Read(Path.Combine(Path.GetTempPath(), "no_existe_" + Guid.NewGuid().ToString("N") + ".CAP")); } catch (IOException) { noFile = true; }
             Check(noFile, "leer un fichero que no existe: error");
+        }
+
+
+        /// <summary>Spec 029b, RF-5 y D-D: rótulo de pendiente (texto legible a mitad del tramo y flecha hacia la cota menor).</summary>
+        static void TestUtilSlopeMark()
+        {
+            var a = SlopeMark.Of(0, 0, 12, 20, 0, 10, 1.5);
+            Check(a != null && Near(a.Percent, -10, 1e-12) && !a.Up && a.Text == "-10.0%", "tramo que baja un 10 %: texto «-10.0%» y capa FLECHAS-");
+            Check(Near(a.Mx, 10, 1e-12) && Near(a.My, 0, 1e-12) && Near(a.TextAngle, 0, 1e-12), "texto a mitad del tramo y sin giro");
+            Check(a.Arrow.Length == 3 && a.Arrow[0].X > a.Mx && a.Arrow[1].X < a.Mx && Near(a.Arrow[1].X, a.Arrow[2].X, 1e-12) && Near(a.Arrow[1].Y, -a.Arrow[2].Y, 1e-12), "flecha triangular centrada en el tramo y apuntando cuesta abajo (+x)");
+            var b = SlopeMark.Of(20, 0, 10, 0, 0, 12, 1.5);
+            Check(Near(b.Percent, 10, 1e-12) && b.Up && Near(b.TextAngle, 0, 1e-9) && b.Arrow[0].X > b.Mx, "el mismo tramo recorrido al revés: +10 %, texto legible (sin giro de 180°) y la flecha sigue hacia la cota menor");
+            var c = SlopeMark.Of(0, 0, 0, 0, 10, 5, 1.5);
+            Check(Near(c.Percent, 50, 1e-12) && Near(c.TextAngle, Math.PI / 2, 1e-9), "tramo vertical: 50 % y texto girado 90°");
+            var d = SlopeMark.Of(0, 0, 0, 10, 10, 0, 1.5);
+            Check(d.Up && d.Text == "0.0%" && Near(d.TextAngle, Math.PI / 4, 1e-9), "tramo llano: 0.0 % en FLECHAS+");
+            var e = SlopeMark.Of(0, 0, 0, -10, 10, 0, 1.5);
+            Check(Near(e.TextAngle, -Math.PI / 4, 1e-9), "dirección hacia la izquierda y arriba: el texto se gira −45° para que se lea");
+            Check(SlopeMark.Of(1, 1, 5, 1, 1, 9, 1.5) == null, "puntos en el mismo punto en planta: sin rótulo");
+            Check(Near(Math.Abs(a.Ty - a.My), 1.8, 1e-9) && Near(a.Tx, a.Mx, 1e-9), "el texto va a 1,2 veces su altura del tramo");
         }
 
         /// <summary>Spec 029b, RNF-2: 100 000 vértices sobre una superficie de unos 100 000 triángulos en ≤ 2 s.</summary>
