@@ -20,9 +20,9 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum SentidoHojas
     {
-        [Description("Sup izq → derecha (por filas, de arriba abajo)")] SupIzqDcha,
-        [Description("Sup izq → abajo (por columnas, de izquierda a derecha)")] SupIzqAbajo,
-        [Description("Inf izq → arriba (por filas, de abajo arriba)")] InfIzqArriba
+        [Description("Sup izq → derecha")] SupIzqDcha,
+        [Description("Sup izq → abajo")] SupIzqAbajo,
+        [Description("Inf izq → arriba")] InfIzqArriba
     }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
@@ -82,7 +82,7 @@ namespace IMTerra.UI
         [Limits(0, 1000000)]
         public double Rounding { get; set; } = 100;
 
-        [Category("2. Numeración"), DisplayName("Sentido"), Description("Orden en que se numeran las hojas que existen.")]
+        [Category("2. Numeración"), DisplayName("Sentido"), Description("Orden en que se numeran las hojas que existen: «Sup izq → derecha» por filas de arriba abajo; «Sup izq → abajo» por columnas de izquierda a derecha; «Inf izq → arriba» por filas de abajo arriba.")]
         public SentidoHojas Sense { get; set; } = SentidoHojas.SupIzqDcha;
 
         [Category("2. Numeración"), DisplayName("Prefijo"), Description("Texto antes del número de hoja; no puede contener «:» ni «\\». También sirve de nombre de las presentaciones y de los ficheros.")]
@@ -103,7 +103,7 @@ namespace IMTerra.UI
     /// <summary>Renumerar las hojas (ITHOJASNUM).</summary>
     public class SheetNumberOptions
     {
-        [Category("1. Numeración"), DisplayName("Sentido"), Description("Orden en que se numeran las hojas que existen.")]
+        [Category("1. Numeración"), DisplayName("Sentido"), Description("Orden en que se numeran las hojas que existen: «Sup izq → derecha» por filas de arriba abajo; «Sup izq → abajo» por columnas de izquierda a derecha; «Inf izq → arriba» por filas de abajo arriba.")]
         public SentidoHojas Sense { get; set; } = SentidoHojas.SupIzqDcha;
 
         [Category("1. Numeración"), DisplayName("Prefijo"), Description("Texto antes del número de hoja; no puede contener «:» ni «\\».")]

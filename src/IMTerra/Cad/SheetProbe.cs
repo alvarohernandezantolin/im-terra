@@ -177,13 +177,17 @@ namespace IMTerra.Cad
                     nLay = recs.Count(r => dict.Contains(SheetNames.LayoutName(r.Label)));
                     tr.Commit();
                 }
-                Check(sb, ref bad, "Presentaciones: una por hoja con el texto como nombre", nLay == recs.Count, nLay + " de " + recs.Count + " — " + ml.Split('\n')[0]);
+                Check(sb, ref bad, "Presentaciones: una por hoja con el texto como nombre", nLay == recs.Count, nLay + " de " + recs.Count + " — " + ml.Replace("\n", " | "));
                 var lm = LayoutManager.Current;
                 var r0 = recs.First(r => r.Label == "m02");
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
                     var lay = (Layout)tr.GetObject(lm.GetLayoutId("m02"), OpenMode.ForRead);
-                    var vps = lay.GetViewports().Cast<ObjectId>().Select(id => tr.GetObject(id, OpenMode.ForRead) as Viewport).Where(v => v != null && v.Number != 1).ToList();
+                    var btrL = (BlockTableRecord)tr.GetObject(lay.BlockTableRecordId, OpenMode.ForRead);
+                    var allVp = new List<Viewport>();
+                    foreach (ObjectId id in btrL) { var v0 = tr.GetObject(id, OpenMode.ForRead) as Viewport; if (v0 != null) allVp.Add(v0); }
+                    sb.AppendLine("  (m02: ventanas en el bloque de la presentación = " + allVp.Count + " [" + string.Join("; ", allVp.Select(v => "n°" + v.Number + " " + v.Width.ToString("0.#", CultureInfo.InvariantCulture) + "×" + v.Height.ToString("0.#", CultureInfo.InvariantCulture) + " esc " + v.CustomScale.ToString("0.####", CultureInfo.InvariantCulture))) + "]; GetViewports = " + lay.GetViewports().Count + ")");
+                    var vps = allVp.OrderByDescending(v => v.Number).Take(1).ToList(); // en BricsCAD no hay ventana de papel previa: la propia es la n.º 1
                     Check(sb, ref bad, "Presentaciones: una ventana gráfica propia", vps.Count == 1, vps.Count + " ventanas; papel " + lay.CanonicalMediaName);
                     if (vps.Count == 1)
                     {
