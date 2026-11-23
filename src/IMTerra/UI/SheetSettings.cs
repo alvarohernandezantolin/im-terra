@@ -121,8 +121,43 @@ namespace IMTerra.UI
         public bool Renumber { get; set; } = false;
     }
 
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum RangoHojas
+    {
+        [Description("Todas las hojas")] Todas,
+        [Description("Intervalo de hojas (por número)")] Intervalo
+    }
+
+    /// <summary>Crear las presentaciones de las hojas (ITHOJASPRES).</summary>
+    public class SheetLayoutOptions
+    {
+        [Category("1. Hojas"), DisplayName("Hojas"), Description("Crear la presentación de todas las hojas o de un intervalo de números.")]
+        public RangoHojas Range { get; set; } = RangoHojas.Todas;
+
+        [Category("1. Hojas"), DisplayName("Hoja inicial"), Description("Número de la primera hoja del intervalo (las cifras finales del texto de la hoja).")]
+        [EnabledIf("Range", RangoHojas.Intervalo)]
+        [Limits(0, 100000)]
+        public double First { get; set; } = 1;
+
+        [Category("1. Hojas"), DisplayName("Hoja final"), Description("Número de la última hoja del intervalo.")]
+        [EnabledIf("Range", RangoHojas.Intervalo)]
+        [Limits(0, 100000)]
+        public double Last { get; set; } = 99;
+
+        [Category("1. Hojas"), DisplayName("Actualizar presentaciones existentes"), Description("Si la presentación ya existe y está marcado, se vuelve a crear; si no, se deja como está.")]
+        public bool Update { get; set; } = true;
+
+        [Category("2. Presentación"), DisplayName("Margen de la ventana (mm)"), Description("Margen entre el borde del papel y la ventana gráfica. El papel es el estándar más pequeño que contiene la hoja a la escala del esquema más el margen; si el marco no cabe a esa escala, la escala se reduce y se avisa.")]
+        [Limits(0, 1000)]
+        public double Margin { get; set; } = 0;
+
+        [Category("2. Presentación"), DisplayName("Bloque de cajetín"), Description("Nombre de un bloque del dibujo con atributos (HOJA, NHOJAS, ESCALAS, DESIGNACION, FECHA) que se inserta en cada presentación. Vacío = sin cajetín.")]
+        public string TitleBlock { get; set; } = "";
+    }
+
     public class SheetSettings
     {
+        public SheetLayoutOptions Layouts { get; set; } = new SheetLayoutOptions();
         public SheetDrawOptions Draw { get; set; } = new SheetDrawOptions();
         public SheetNumberOptions Number { get; set; } = new SheetNumberOptions();
         public SheetDeleteOptions Delete { get; set; } = new SheetDeleteOptions();

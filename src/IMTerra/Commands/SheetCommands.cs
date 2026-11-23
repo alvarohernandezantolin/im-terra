@@ -152,6 +152,47 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Fail(ex); }
         }
 
+        // ------------------------------------------------------------------ Presentaciones
+
+        internal static string RunLayouts(Database db, SheetLayoutOptions o)
+        {
+            List<SheetRec> recs;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                recs = SheetService.Read(tr, db);
+                tr.Commit();
+            }
+            if (recs.Count == 0) throw new InvalidOperationException("No existen hojas de cartografía en el dibujo.");
+            recs = recs.OrderBy(r => SheetLayouts.NumberOf(r.Label) < 0 ? int.MaxValue : SheetLayouts.NumberOf(r.Label)).ThenBy(r => r.Label, StringComparer.OrdinalIgnoreCase).ToList();
+            if (o.Range == RangoHojas.Intervalo)
+            {
+                if (o.Last < o.First) throw new ArgumentException("La hoja final no puede ser menor que la inicial.");
+                recs = recs.Where(r => { int n = SheetLayouts.NumberOf(r.Label); return n >= o.First && n <= o.Last; }).ToList();
+                if (recs.Count == 0) throw new InvalidOperationException("No hay hojas en el intervalo indicado.");
+            }
+            var warnings = new List<string>();
+            int skipped;
+            int made = SheetLayouts.Create(db, recs, o.Update, o.Margin, o.TitleBlock, warnings, out skipped);
+            string msg = made + " presentaciones creadas" + (skipped > 0 ? " (" + skipped + " ya existían y no se han actualizado)" : "") + ".";
+            if (warnings.Count > 0) msg += "\n** " + warnings.Count + " avisos:" + string.Concat(warnings.Take(6).Select(x => "\n  · " + x)) + (warnings.Count > 6 ? "\n  · … y " + (warnings.Count - 6) + " más" : "");
+            return msg;
+        }
+
+        [CommandMethod("ITCP", "ITHOJASPRES", CommandFlags.Modal)]
+        public void LayoutsCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var o = Cfg.Layouts;
+                if (!OptionsForm.Edit("Presentaciones en espacio papel", ref o, "Crea una presentación por hoja del esquema, con el texto de la hoja como nombre, el papel que le corresponde y una ventana encuadrada al marco a la escala del esquema.")) return;
+                Cfg.Layouts = o;
+                CadUtil.Msg(RunLayouts(db, o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         // ------------------------------------------------------------------ Borrar hojas
 
         /// <summary>Borra las hojas a las que pertenecen las entidades dadas (marco o texto); con <c>renumber</c>, renumera las que quedan.</summary>
