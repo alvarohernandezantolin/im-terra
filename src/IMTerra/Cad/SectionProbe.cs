@@ -150,6 +150,26 @@ namespace IMTerra.Cad
                 var doc2 = TraFile.Read(tra2);
                 Check(sb, ref bad, "Nivel Tierra: el eje queda 0,4 m bajo la rasante", doc2.Profiles[0].Points.Any(p => p.Layer == "0" && Math.Abs(p.Elevation - 99.6) < 1e-3), "");
 
+                // vista previa del cuadro: se dibuja a un PNG (Firme y Tierra) y no debe fallar
+                foreach (var lvl in new[] { NivelSeccion.Firme, NivelSeccion.Tierra })
+                {
+                    string png = Path.Combine(outDir, "secciones_preview_" + lvl + ".png");
+                    bool okp = false;
+                    try
+                    {
+                        var pv = Previews.For(typeof(SectionPlanOptions));
+                        using (var bmp = new System.Drawing.Bitmap(560, 420))
+                        using (var g = System.Drawing.Graphics.FromImage(bmp))
+                        {
+                            pv(g, new System.Drawing.Rectangle(0, 0, 560, 420), new SectionPlanOptions { Level = lvl });
+                            bmp.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+                        }
+                        okp = File.Exists(png);
+                    }
+                    catch (System.Exception ex) { sb.AppendLine("  " + ex.Message); }
+                    Check(sb, ref bad, "Vista previa " + lvl + " dibujada", okp, png);
+                }
+
                 // errores
                 bool noFile = false; try { SectionCommands.RunExport(db, axId, gid, new SectionExportOptions { File = "" }); } catch (FormatException) { noFile = true; }
                 Check(sb, ref bad, "Sin fichero de salida: error", noFile, "");

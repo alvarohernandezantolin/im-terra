@@ -41,12 +41,12 @@ namespace IMTerra.UI
             }
             bool tierra = o.Level == NivelSeccion.Tierra;
             var terrain = new List<TraPoint>();
-            for (double x = -30; x <= 30.01; x += 1)
+            for (double x = -15; x <= 15.01; x += 0.5)
                 terrain.Add(new TraPoint { Offset = x, Elevation = 99.2 + 0.09 * x + 0.5 * Math.Sin(x / 5.0), Layer = "REF" });
             var s = SectionSolver.Solve(sec, 0, 100, o.Bombeo, o.Bombeo, 0, 0, terrain, tierra);
             float w = r.Width - 30, h = r.Height - 140;
-            double kx = w / 60.0, ky = Math.Min(kx * 2, h / 12.0);
-            Func<double, double, PointF> map = (x, z) => new PointF(r.Left + 15 + (float)((x + 30) * kx), r.Top + 70 + (float)(h * 0.5 - (z - 100) * ky));
+            double kx = w / 30.0, ky = Math.Min(kx, h / 6.0);
+            Func<double, double, PointF> map = (x, z) => new PointF(r.Left + 15 + (float)((x + 15) * kx), r.Top + 70 + (float)(h * 0.5 - (z - 100) * ky));
             using (var pen = new Pen(Color.FromArgb(110, 120, 130), 1.5f))
                 g.DrawLines(pen, terrain.Select(t => map(t.Offset, t.Elevation)).ToArray());
             var pts = s.Points;
