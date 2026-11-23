@@ -150,6 +150,13 @@ namespace IMTerra.Core
                 B("Superficie de proyecto", "ITSECSUPERFICIE", 0xEA5A, "Unir las secciones consecutivas con caras 3D: plataforma, firme y taludes"),
                 B("Exportar terreno modificado", "ITSECEXPORTAR", 0xEB30, "Escribir un .TRA de el programa de referencia con las secciones de proyecto (PK, desplazamiento, cota y código)")),
 
+            P("Peraltes", 3,
+                B("Generar peraltes", "ITPERALGEN", 0xEB6F, "Generar el .PER de un eje con una tabla de peraltes, la velocidad y el bombeo"),
+                B("Generar sobreanchos", "ITSOBGEN", 0xEA66, "Generar el .SOB de un eje para un vehículo y una velocidad"),
+                B("Listar y editar peralte", "ITPERALLIST", 0xEA59, "Listar un .PER (vértices o intervalo) e insertar, borrar, modificar o desplazar vértices"),
+                B("Listar y editar sobreancho", "ITSOBLIST", 0xEA76, "Listar un .SOB (vértices o intervalo) e insertar, borrar, modificar o desplazar vértices"),
+                B("Invertir peralte", "ITPERALINV", 0xEA5A, "Intercambiar el peralte izquierdo y derecho de un .PER manteniendo el bombeo")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),
