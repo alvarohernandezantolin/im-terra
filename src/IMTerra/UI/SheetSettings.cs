@@ -1,0 +1,130 @@
+using System;
+using System.ComponentModel;
+using IMTerra.Core;
+
+namespace IMTerra.UI
+{
+    // Opciones de las hojas (spec 029a). Cada comando tiene su clase de opciones, que se muestra en un diálogo con vista previa (Previews.For)
+    // y se guarda en %APPDATA%\IMTerra\config.xml dentro de AppSettings.Sheets (sección opcional).
+
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum FormatoHoja
+    {
+        [Description("DIN-A0 (1188 × 840)")] DinA0,
+        [Description("DIN-A1 (840 × 594)")] DinA1,
+        [Description("DIN-A2 (594 × 420)")] DinA2,
+        [Description("DIN-A3 (420 × 297)")] DinA3,
+        [Description("Personalizado (anchura y altura)")] Personalizado
+    }
+
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum SentidoHojas
+    {
+        [Description("Sup izq → derecha (por filas, de arriba abajo)")] SupIzqDcha,
+        [Description("Sup izq → abajo (por columnas, de izquierda a derecha)")] SupIzqAbajo,
+        [Description("Inf izq → arriba (por filas, de abajo arriba)")] InfIzqArriba
+    }
+
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum VentanaHojas
+    {
+        [Description("Designar dos puntos")] Ventana,
+        [Description("A partir de entidades designadas")] Entidades
+    }
+
+    /// <summary>Dimensiones (mm de papel) de los formatos de hoja; valores de <c>Perfiles\Hojas.dat</c> de el programa de referencia [APP §36].</summary>
+    public static class SheetFormats
+    {
+        public static void Size(FormatoHoja f, double customW, double customH, out double w, out double h)
+        {
+            switch (f)
+            {
+                case FormatoHoja.DinA0: w = 1188; h = 840; break;
+                case FormatoHoja.DinA1: w = 840; h = 594; break;
+                case FormatoHoja.DinA2: w = 594; h = 420; break;
+                case FormatoHoja.DinA3: w = 420; h = 297; break;
+                default: w = customW; h = customH; break;
+            }
+        }
+
+        public static NumberingSense ToCore(SentidoHojas s)
+        {
+            switch (s)
+            {
+                case SentidoHojas.SupIzqAbajo: return NumberingSense.SupIzqAbajo;
+                case SentidoHojas.InfIzqArriba: return NumberingSense.InfIzqArriba;
+                default: return NumberingSense.SupIzqDcha;
+            }
+        }
+    }
+
+    /// <summary>Dibujar el esquema de hojas (ITHOJAS).</summary>
+    public class SheetDrawOptions
+    {
+        [Category("1. Hoja"), DisplayName("Formato"), Description("Formato de cada hoja (mm de papel). La dimensión real en el dibujo es la dimensión × escala / 1000.")]
+        public FormatoHoja Format { get; set; } = FormatoHoja.DinA0;
+
+        [Category("1. Hoja"), DisplayName("Anchura (mm)"), Description("Anchura del formato personalizado.")]
+        [EnabledIf("Format", FormatoHoja.Personalizado)]
+        [Limits(1, 100000)]
+        public double Width { get; set; } = 1188;
+
+        [Category("1. Hoja"), DisplayName("Altura (mm)"), Description("Altura del formato personalizado.")]
+        [EnabledIf("Format", FormatoHoja.Personalizado)]
+        [Limits(1, 100000)]
+        public double Height { get; set; } = 840;
+
+        [Category("1. Hoja"), DisplayName("Escala (1:n)"), Description("Denominador de la escala; multiplica las dimensiones de la hoja y la altura del texto (y las divide entre 1000).")]
+        [Limits(1, 1000000)]
+        public double Scale { get; set; } = 1000;
+
+        [Category("1. Hoja"), DisplayName("Redondeo"), Description("Las coordenadas del origen de la matriz se redondean hacia abajo a un múltiplo de este valor. 0 = sin redondeo.")]
+        [Limits(0, 1000000)]
+        public double Rounding { get; set; } = 100;
+
+        [Category("2. Numeración"), DisplayName("Sentido"), Description("Orden en que se numeran las hojas que existen.")]
+        public SentidoHojas Sense { get; set; } = SentidoHojas.SupIzqDcha;
+
+        [Category("2. Numeración"), DisplayName("Prefijo"), Description("Texto antes del número de hoja; no puede contener «:» ni «\\». También sirve de nombre de las presentaciones y de los ficheros.")]
+        public string Prefix { get; set; } = "h";
+
+        [Category("2. Numeración"), DisplayName("Altura del texto"), Description("Altura del texto del número de hoja (mm de papel, se multiplica por la escala y se divide entre 1000).")]
+        [Limits(0.01, 100000)]
+        public double TextHeight { get; set; } = 10;
+
+        [Category("3. Dibujo"), DisplayName("Capa"), Description("Capa de los marcos y de los números de hoja.")]
+        [Editor(typeof(LayerNameEditor), typeof(System.Drawing.Design.UITypeEditor))]
+        public string Layer { get; set; } = "ESQ_HOJAS";
+
+        [Category("3. Dibujo"), DisplayName("Zona de las hojas"), Description("Cómo se indica la zona que cubre el esquema: dos esquinas o las entidades designadas (el esquema las cubre).")]
+        public VentanaHojas Window { get; set; } = VentanaHojas.Ventana;
+    }
+
+    /// <summary>Renumerar las hojas (ITHOJASNUM).</summary>
+    public class SheetNumberOptions
+    {
+        [Category("1. Numeración"), DisplayName("Sentido"), Description("Orden en que se numeran las hojas que existen.")]
+        public SentidoHojas Sense { get; set; } = SentidoHojas.SupIzqDcha;
+
+        [Category("1. Numeración"), DisplayName("Prefijo"), Description("Texto antes del número de hoja; no puede contener «:» ni «\\».")]
+        public string Prefix { get; set; } = "h";
+
+        [Category("1. Numeración"), DisplayName("Altura del texto"), Description("Altura del texto del número de hoja (mm de papel × escala del esquema / 1000). 0 = mantener la actual.")]
+        [Limits(0, 100000)]
+        public double TextHeight { get; set; } = 0;
+    }
+
+    /// <summary>Borrar hojas (ITHOJASBORRAR).</summary>
+    public class SheetDeleteOptions
+    {
+        [Category("1. Borrado"), DisplayName("Renumerar después"), Description("Tras borrar las hojas designadas, renumera las que quedan con el sentido y el prefijo de «Renumerar hojas».")]
+        public bool Renumber { get; set; } = false;
+    }
+
+    public class SheetSettings
+    {
+        public SheetDrawOptions Draw { get; set; } = new SheetDrawOptions();
+        public SheetNumberOptions Number { get; set; } = new SheetNumberOptions();
+        public SheetDeleteOptions Delete { get; set; } = new SheetDeleteOptions();
+    }
+}
