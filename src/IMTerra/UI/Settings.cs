@@ -1299,6 +1299,7 @@ namespace IMTerra.UI
         public RoadSectionSettings Sections { get; set; } = new RoadSectionSettings();
         public SuperSettings Peraltes { get; set; } = new SuperSettings();
         public SheetSettings Sheets { get; set; } = new SheetSettings();
+        public UtilSettings Utils { get; set; } = new UtilSettings();
 
         static AppSettings _current;
 
