@@ -291,6 +291,10 @@ namespace CoreTests
             Run("Hojas: matriz, estimación y numeración frente a el programa de referencia (spec 029a, RF-1 y RF-2)", TestSheetGrid);
             Run("Hojas: asignación y partido frente a el programa de referencia (spec 029a, RF-3 y RF-4)", TestSheetSplit);
             Run("Hojas: nombres y rendimiento (spec 029a, RF-8, RF-10 y RNF-2)", TestSheetNamesAndPerf);
+            Run("Utilidades: elevar a la superficie frente a el programa de referencia (spec 029b, RF-1)", TestUtilElevation);
+            Run("Utilidades: longitudes 2D y 3D y pendiente (spec 029b, RF-2)", TestUtilMeasure);
+            Run("Utilidades: listas de capas .CAP (spec 029b, RF-3)", TestUtilLayerList);
+            Run("Utilidades: rendimiento de la elevación (spec 029b, RNF-2)", TestUtilPerformance);
             Run("Secciones: terreno modificado de Solera frente a el programa de referencia (spec 007, RF-7)", TestSectionOracleSolve);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
