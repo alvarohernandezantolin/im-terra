@@ -44,6 +44,33 @@ namespace IMTerra.Core
         /// <summary>Distancia horizontal máxima del talud al borde de la plataforma (m).</summary>
         public double MaxDistance = 60;
 
+        /// <summary>Comprueba la sección: vectores con anchura positiva, firme y taludes válidos y tablas ordenadas por altura.</summary>
+        /// <exception cref="ArgumentException">La sección no es coherente.</exception>
+        public void Validate()
+        {
+            if (Left.Count == 0 && Right.Count == 0) throw new ArgumentException("La sección no tiene ningún vector de plataforma.");
+            foreach (var side in new[] { Left, Right })
+                foreach (var v in side)
+                {
+                    if (!(v.Dx > 0)) throw new ArgumentException("La anchura de cada vector debe ser positiva.");
+                    if (double.IsNaN(v.SlopePercent) || Math.Abs(v.SlopePercent) >= 100) throw new ArgumentException("La pendiente de un vector debe estar entre −100 % y 100 %.");
+                }
+            if (!(FirmThickness >= 0)) throw new ArgumentException("El espesor del firme no puede ser negativo.");
+            if (!(FirmRatio > 0)) throw new ArgumentException("El talud del firme debe ser positivo.");
+            if (!(SubgradePercent >= 0 && SubgradePercent < 100)) throw new ArgumentException("La pendiente de la subrasante debe estar entre 0 % y 100 %.");
+            if (!(MaxDistance > 0)) throw new ArgumentException("La distancia máxima del talud debe ser positiva.");
+            foreach (var table in new[] { Cut, Fill })
+            {
+                if (table.Count == 0) throw new ArgumentException("Falta la tabla de taludes de desmonte o terraplén.");
+                for (int i = 0; i < table.Count; i++)
+                {
+                    if (!(table[i].Ratio > 0)) throw new ArgumentException("Cada talud debe ser positivo (x/y).");
+                    if (i > 0 && !(table[i].Height > table[i - 1].Height)) throw new ArgumentException("Las alturas de la tabla de taludes deben crecer.");
+                }
+                if (table[0].Height > 0) throw new ArgumentException("La tabla de taludes debe empezar en la altura 0.");
+            }
+        }
+
         /// <summary>La sección de Solera (§34): berma 0,25, arcén 0,5 y carril 2 a cada lado.</summary>
         public static TypicalSection Solera()
         {
