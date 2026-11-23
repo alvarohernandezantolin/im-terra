@@ -144,6 +144,12 @@ namespace IMTerra.Core
                 B("Copiar terreno a rasante", "ITRASTERRENO", 0xEA5A, "Crear una rasante con un vértice por punto del terreno del perfil, con desplazamiento de cota"),
                 B("Rasante en planta", "ITRASPLANTA", 0xEA66, "Rotular en planta, a lo largo de un eje, la cota de la rasante por PK")),
 
+            P("Secciones", 3,
+                B("Plataforma y taludes en planta", "ITSECPLANTA", 0xEA66, "Calcular la sección de proyecto de cada PK (plataforma, firme y taludes hasta el terreno) y dibujar una línea 3D por código a lo largo del eje"),
+                B("Secciones transversales", "ITSECDIBUJAR", 0xEB6F, "Dibujar el terreno y la sección de proyecto de cada PK en una hoja de columnas"),
+                B("Superficie de proyecto", "ITSECSUPERFICIE", 0xEA5A, "Unir las secciones consecutivas con caras 3D: plataforma, firme y taludes"),
+                B("Exportar terreno modificado", "ITSECEXPORTAR", 0xEB30, "Escribir un .TRA de el programa de referencia con las secciones de proyecto (PK, desplazamiento, cota y código)")),
+
             P("Viales", 3,
                 B("Seguir pista", "ITPISTA", 0xEA7B, "Marque puntos sobre la pista: traza el recorrido y dibuja ambos bordes"),
                 B("Bordes de eje", "ITPISTABORDES", 0xEB6F, "Bordes a partir de ejes dibujados"),

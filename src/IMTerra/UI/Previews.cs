@@ -63,6 +63,7 @@ namespace IMTerra.UI
             if (t == typeof(AxisClothoidOptions) || t == typeof(AxisToLineOptions)) return Wrap((g, r, o) => ClothoidPreview(g, r, o));
             if (t == typeof(AlignCalcOptions) || t == typeof(AlignListOptions) || t == typeof(AlignEditOptions) || t == typeof(AlignExportOptions) || t == typeof(AlignImportOptions)) return Wrap((g, r, o) => AlignPreview(g, r, o));
             if (t == typeof(GradeDefineOptions) || t == typeof(GradeEditOptions) || t == typeof(GradeListOptions) || t == typeof(GradeImportOptions) || t == typeof(GradeExportOptions) || t == typeof(GradeTerrainOptions) || t == typeof(GradePlanOptions)) return Wrap((g, r, o) => GradePreview(g, r, o));
+            if (typeof(SectionBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => SectionPreview(g, r, o));
             return null;
         }
 

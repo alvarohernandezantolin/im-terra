@@ -1296,6 +1296,7 @@ namespace IMTerra.UI
         public TransformSettings Transforms { get; set; } = new TransformSettings();
         public AxisSettings Axis { get; set; } = new AxisSettings();
         public GradeSettings Grade { get; set; } = new GradeSettings();
+        public RoadSectionSettings Sections { get; set; } = new RoadSectionSettings();
 
         static AppSettings _current;
 

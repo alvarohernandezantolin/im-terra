@@ -280,6 +280,7 @@ namespace CoreTests
             Run("Secciones: taludes y casos especiales (spec 007, RF-5 y RF-6)", TestSectionSlopes);
             Run("Secciones: sección de todos los PK sobre una superficie (spec 007, RF-7)", TestSectionSolveAll);
             Run("Secciones: .TRA, líneas por código y superficie (spec 007, RF-8)", TestSectionOutput);
+            Run("Secciones: sección tipo como texto y tabla de taludes (spec 007, RF-1 y RF-10)", TestSectionText);
             Run("Secciones: terreno modificado de Solera frente a el programa de referencia (spec 007, RF-7)", TestSectionOracleSolve);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
