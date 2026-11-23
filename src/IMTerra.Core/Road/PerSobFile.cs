@@ -46,7 +46,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>Lectura de ficheros de peraltes .PER.</summary>
-    public static class PerFile
+    public static partial class PerFile
     {
         public static PerDocument Read(string path) { return Parse(RoadText.ReadAllText(path), path); }
 
@@ -86,7 +86,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>Lectura de ficheros de sobreanchos .SOB.</summary>
-    public static class SobFile
+    public static partial class SobFile
     {
         public static SobDocument Read(string path) { return Parse(RoadText.ReadAllText(path), path); }
 

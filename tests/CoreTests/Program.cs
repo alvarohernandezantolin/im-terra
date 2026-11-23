@@ -281,6 +281,13 @@ namespace CoreTests
             Run("Secciones: sección de todos los PK sobre una superficie (spec 007, RF-7)", TestSectionSolveAll);
             Run("Secciones: .TRA, líneas por código y superficie (spec 007, RF-8)", TestSectionOutput);
             Run("Secciones: sección tipo como texto y tabla de taludes (spec 007, RF-1 y RF-10)", TestSectionText);
+            Run("Peraltes: leer y reescribir .PER y .SOB (spec 028, RF-1)", TestPerSobRoundTrip);
+            Run("Peraltes: generación frente a los oráculos de el programa de referencia (spec 028, RF-5)", TestPeralGenerateOracles);
+            Run("Sobreanchos: generación frente a los oráculos de el programa de referencia (spec 028, RF-7 y RF-8)", TestSobGenerateOracles);
+            Run("Peraltes: edición de .PER y .SOB (spec 028, RF-3)", TestPerSobEdit);
+            Run("Peraltes: listado con interpolación (spec 028, RF-2)", TestPerSobListing);
+            Run("Peraltes: tablas de peralte y sobreancho (spec 028, RF-4, RF-6 y RF-7)", TestSuperTables);
+            Run("Peraltes: casos sintéticos y rendimiento (spec 028, RF-5 y RNF-2)", TestSuperSynthetic);
             Run("Secciones: terreno modificado de Solera frente a el programa de referencia (spec 007, RF-7)", TestSectionOracleSolve);
             Run("Rasante: evaluación con el listado de el programa de referencia, circular y asimétrico (spec 006c, RF-1 a RF-3)", TestGradeEvalOracles);
             Run("Rasante: Solera.RAS reconstruido y cotas del listado (spec 006c, RF-1 a RF-3)", TestGradeSolera);
