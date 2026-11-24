@@ -83,6 +83,8 @@ namespace IMTerra.Core
     public sealed class DrawPlan
     {
         public List<DrawPrim> Items = new List<DrawPrim>();
+        /// <summary>Definiciones de los bloques que usan las inserciones del plan (coordenadas locales), por nombre.</summary>
+        public Dictionary<string, List<DrawPrim>> Blocks = new Dictionary<string, List<DrawPrim>>(StringComparer.OrdinalIgnoreCase);
 
         public int Count { get { return Items.Count; } }
 
