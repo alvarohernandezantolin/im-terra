@@ -280,6 +280,94 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T5.1 y T5.2 (RF-7): segmento → polilínea 3D (oráculo de Solera, §38 y §40) y polilínea 3D → segmento.</summary>
+        static void TestSegmentPolyline()
+        {
+            RunRoadData(() =>
+            {
+                string folder = Ex25("Ejemplo11");
+                var seg = SegmentAuto.Build(folder, "Solera");
+                var v = SegmentPolyline.ToVertices(seg, folder, 0.5);
+                // §38: longitud 358,331 m, extremos y número de vértices (el programa de referencia: 533; la regla exacta no se dedujo, §40)
+                double len = 0;
+                for (int i = 1; i < v.Count; i++) len += Math.Sqrt((v[i][0] - v[i - 1][0]) * (v[i][0] - v[i - 1][0]) + (v[i][1] - v[i - 1][1]) * (v[i][1] - v[i - 1][1]));
+                Check(Math.Abs(len - 358.331) < 0.002, "longitud en planta 358,331 m: " + len);
+                Check(Math.Abs(v[0][0] - 468415.701) < 0.001 && Math.Abs(v[0][1] - 4169237.551) < 0.001 && Math.Abs(v[0][2] - 1234.047) < 0.001, "extremo inicial");
+                var e = v[v.Count - 1];
+                Check(Math.Abs(e[0] - 468588.321) < 0.001 && Math.Abs(e[1] - 4169534.538) < 0.001 && Math.Abs(e[2] - 1234.651) < 0.001, "extremo final: " + e[0] + " " + e[1] + " " + e[2]);
+                Check(v.Count >= 400 && v.Count <= 700, "número de vértices próximo a los 533 de el programa de referencia: " + v.Count);
+                for (int i = 1; i < v.Count; i++) Check(v[i][0] != v[i - 1][0] || v[i][1] != v[i - 1][1], "sin vértices repetidos");
+
+                // Pendientes rotuladas por el programa de referencia en Solera (§38): las seis, en orden inverso al del listado
+                var sl = SegmentPolyline.Slopes(SegmentFiles.Load(seg, folder).Grade);
+                var oracle = new[] { 0.824, -1.419, 3.304, -0.633, 1.497, -1.101 }; // en §38 van de la última a la primera
+                Check(sl.Count == 6, "seis pendientes");
+                for (int i = 0; i < 6; i++) Check(Math.Abs(sl[i] - oracle[i]) < 0.0006, "pendiente " + (i + 1) + ": " + sl[i].ToString("0.0000") + " frente a " + oracle[i]);
+
+                // Con un intervalo mayor hay menos vértices; con uno menor, más
+                Check(SegmentPolyline.ToVertices(seg, folder, 2).Count < v.Count && SegmentPolyline.ToVertices(seg, folder, 0.25).Count > v.Count, "el intervalo cambia el número de vértices");
+                try { SegmentPolyline.ToVertices(seg, folder, 0); throw new Exception("Comprobación fallida: intervalo cero"); } catch (ArgumentException) { }
+
+                // Polilínea → segmento → vértices (ida y vuelta)
+                string dir = Path.Combine(Path.GetTempPath(), "itseg_" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    var s2 = SegmentPolyline.FromVertices(v, "Polilinea", dir, 0);
+                    string why;
+                    Check(s2.IsValid(out why) && s2.Find(SegmentComponentKind.Eje) != null && s2.Find(SegmentComponentKind.Longitudinal) != null, "segmento con eje y longitudinal: " + why);
+                    var d2 = SegmentFiles.Load(s2, dir);
+                    Check(Math.Abs(d2.Axis.Length - len) < 0.002, "longitud del eje igual a la de la polilínea: " + d2.Axis.Length);
+                    Check(d2.Lon.Points.Count == v.Count && Math.Abs(d2.Lon.Points[d2.Lon.Points.Count - 1].Elevation - e[2]) < 0.001, "la longitudinal tiene la Z de cada vértice");
+                    for (int i = 0; i < v.Count; i += 37)
+                    {
+                        var p = AxisQuery.PointAt(d2.Axis, d2.Lon.Points[i].Pk);
+                        Check(Math.Abs(p.X - v[i][0]) < 0.002 && Math.Abs(p.Y - v[i][1]) < 0.002, "el eje pasa por el vértice " + i);
+                    }
+                    // Vértices duplicados se unen; menos de dos vértices distintos es un error
+                    var dup = new System.Collections.Generic.List<double[]> { new[] { 0.0, 0, 5 }, new[] { 0.0, 0, 6 }, new[] { 10.0, 0, 7 } };
+                    var s3 = SegmentPolyline.FromVertices(dup, "Dup", dir, 100);
+                    var d3 = SegmentFiles.Load(s3, dir);
+                    Check(d3.Lon.Points.Count == 2 && d3.Lon.Points[0].Pk == 100 && Math.Abs(d3.Lon.Points[1].Pk - 110) < 1e-9 && d3.Lon.Points[0].Elevation == 5, "duplicado unido y PK inicial 100");
+                    try { SegmentPolyline.FromVertices(new System.Collections.Generic.List<double[]> { new[] { 1.0, 1, 1 }, new[] { 1.0, 1, 2 } }, "Mal", dir, 0); throw new Exception("Comprobación fallida: vértices coincidentes"); } catch (ArgumentException) { }
+                    try { SegmentPolyline.FromVertices(new System.Collections.Generic.List<double[]> { new[] { 1.0, 1, 1 } }, "Mal", dir, 0); throw new Exception("Comprobación fallida: un vértice"); } catch (ArgumentException) { }
+                    try { SegmentPolyline.FromVertices(dup, "a/b", dir, 0); throw new Exception("Comprobación fallida: nombre no válido"); } catch (ArgumentException) { }
+                }
+                finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+            });
+        }
+
+        /// <summary>T5.3 (RF-8): segmento a partir de un eje y puntos, con resultado analítico sobre un eje recto.</summary>
+        static void TestSegmentFromPoints()
+        {
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 100.0 }, new[] { 0.0, 0.0 }, null, 0, false); // eje hacia el Este, PK = x
+            var pts = new System.Collections.Generic.List<double[]>();
+            for (int x = 0; x <= 100; x += 10) { pts.Add(new[] { (double)x, 0.5, 10 + 0.02 * x }); pts.Add(new[] { (double)x, -0.5, 10 + 0.02 * x }); }
+            pts.Add(new[] { 55.0, 20.0, 999.0 });   // fuera de la franja
+            pts.Add(new[] { 150.0, 0.0, 999.0 });   // más allá del final del eje
+            int used;
+            var g = SegmentFromPoints.Grade(axis, pts, 2, 1, out used);
+            Check(used == 22 && g.Vertices.Count == 11, "22 puntos en la franja y 11 vértices (los pares se promedian): " + used + "/" + g.Vertices.Count);
+            for (int i = 0; i < g.Vertices.Count; i++) Check(Math.Abs(g.Vertices[i].Pk - 10 * i) < 1e-9 && Math.Abs(g.Vertices[i].Elevation - (10 + 0.02 * 10 * i)) < 1e-9, "vértice " + i);
+            Check(Math.Abs(GradeQuery.SlopeAt(g, 50) - 0.02) < 1e-9, "pendiente del 2 %");
+            // Sin separación mínima cada punto es un vértice (los pares con el mismo PK se unen igualmente)
+            var g0 = SegmentFromPoints.Grade(axis, pts, 2, 0, out used);
+            Check(g0.Vertices.Count == 11, "mismo número con separación 0: " + g0.Vertices.Count);
+            // Una franja más estrecha deja fuera todos
+            try { SegmentFromPoints.Grade(axis, pts, 0.1, 1, out used); throw new Exception("Comprobación fallida: franja estrecha"); } catch (ArgumentException e) { Check(e.Message.Contains("menos de dos"), e.Message); }
+            try { SegmentFromPoints.Grade(axis, pts, 0, 1, out used); throw new Exception("Comprobación fallida: franja cero"); } catch (ArgumentException) { }
+
+            string dir = Path.Combine(Path.GetTempPath(), "itseg_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var seg = SegmentFromPoints.Write(axis, g, "Puntos", dir);
+                string why;
+                Check(seg.IsValid(out why) && seg.Find(SegmentComponentKind.Rasante) != null, "segmento válido con rasante: " + why);
+                var d = SegmentFiles.Load(seg, dir);
+                Check(Math.Abs(GradeQuery.ElevationAt(d.Grade, 55) - 11.1) < 0.001 && d.Lon.Points.Count == 11, "se escribe y se lee");
+            }
+            finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+        }
+
         /// <summary>T3.2 (RNF-2): un segmento de 5 km con 5 000 transversales se carga y verifica en ≤ 2 s.</summary>
         static void TestSegmentPerformance()
         {
