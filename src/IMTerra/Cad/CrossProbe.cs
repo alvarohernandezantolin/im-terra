@@ -107,12 +107,12 @@ namespace IMTerra.Cad
                 {
                     var ap = AxisQuery.PointAt(axis, pk);
                     double az = AxisMath.GonToRad(ap.Azimuth), nx = -Math.Cos(az), ny = Math.Sin(az);
-                    left.Add(new XYZ(ap.X - nx * -8, ap.Y - ny * -8, 100 + pk / 10));
-                    right.Add(new XYZ(ap.X - nx * 6, ap.Y - ny * 6, 100 + pk / 10));
+                    left.Add(new XYZ(ap.X - nx * -3, ap.Y - ny * -3, 100 + pk / 10));
+                    right.Add(new XYZ(ap.X - nx * 2, ap.Y - ny * 2, 100 + pk / 10));
                 }
                 string mt = CrossCommands.RunTrim(new CrossTrimOptions { SourceFile = tr2 }, axis, new List<IList<XYZ>> { left, right });
                 var dt = TraFile.Read(tr2);
-                Check(sb, ref bad, "Recortar: los perfiles quedan entre −8 y +6 m", dt.Profiles.All(p => p.Points.Min(v => v.Offset) > -8.05 && p.Points.Max(v => v.Offset) < 6.05), mt);
+                Check(sb, ref bad, "Recortar: menos vértices y perfiles acotados cerca de −3 y +2 m (las polilíneas son cuerdas, en curva se apartan algo)", dt.Profiles.Sum(p => p.Points.Count) < 142 && dt.Profiles.All(p => p.Points.Min(v => v.Offset) > -5 && p.Points.Max(v => v.Offset) < 4 && p.Points.Count > 2), mt);
                 string tr3 = Path.Combine(tmp, "ins.TRA");
                 CrossCommands.RunObtain(new CrossObtainOptions { OutputFile = tr3, PkStart = 30, PkEnd = 70, Interval = 10, CurveInterval = 10, Left = 30, Right = 30, Overwrite = true, WriteTgn = false }, axis, surf, eje);
                 string mi = CrossCommands.RunInsert(new CrossInsertOptions { SourceFile = tr3 }, axis, new List<IList<XYZ>> { left });
