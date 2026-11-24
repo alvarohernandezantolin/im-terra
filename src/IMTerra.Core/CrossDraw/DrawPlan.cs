@@ -27,6 +27,8 @@ namespace IMTerra.Core
         public string Style = "";
         public string BlockName = "";
         public List<KeyValuePair<string, string>> Attributes = new List<KeyValuePair<string, string>>();
+        /// <summary>Número del perfil de la matriz al que pertenece (0 = general: título, escala…); sirve para vincular el dibujo y borrarlo por perfiles.</summary>
+        public int ProfileNumber;
 
         public static DrawPrim Line(string layer, XYZ a, XYZ b, int color = 256)
         {
