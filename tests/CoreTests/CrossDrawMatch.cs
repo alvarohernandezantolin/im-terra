@@ -63,7 +63,7 @@ namespace CoreTests
                 if (hit != null) { used.Add(hit); continue; }
                 unmatchedWant++;
                 int n; report.TryGetValue(key, out n); report[key] = n + 1;
-                if (!sample.ContainsKey(key)) sample[key] = w.Kind + " «" + w.Text + "» " + string.Join(" ", w.Points.Take(2).Select(q => q.ToString()));
+                if (!sample.ContainsKey(key)) sample[key] = ""; if (n < 8) { string near = ""; if (byKey.TryGetValue(key, out cand) && cand.Count > 0 && w.Kind == DrawKind.Text) { var kp = KeyPoint(w); var nn = cand.OrderBy(g => Math.Abs(KeyPoint(g).X - kp.X) + Math.Abs(KeyPoint(g).Y - kp.Y)).First(); near = " → «" + nn.Text + "» " + KeyPoint(nn) + " rot " + nn.Rotation.ToString("0.0000") + " j" + nn.HJust + "/" + nn.VJust + " (esperado rot " + w.Rotation.ToString("0.0000") + " j" + w.HJust + "/" + w.VJust + ")"; } sample[key] += (n > 0 ? "; " : "") + "«" + w.Text + "» " + KeyPoint(w) + near; }
             }
             extraGot = got.Items.Count(g => !used.Contains(g));
             return report.OrderBy(k => k.Key).Select(k => k.Key + " sin pareja: " + k.Value + " (p. ej. " + sample[k.Key] + ")").ToList();
@@ -93,6 +93,69 @@ namespace CoreTests
             var plan = BuildSolera8(new CrossDrawOptions { Rows = 4, Columns = 2 });
             string rep = CompareToOracle(plan, T034b("d05b_proyectar_pol.csv"), p => p.Layer == "PERTRAN-TEXTO" || p.Layer == "PERTRAN-TERRENO" || p.Layer == "PERTRAN-EJE", 0.01);
             Check(rep == null, "título, PK, terreno y eje: " + rep);
+        }
+
+        /// <summary>T3.1 (RF-4): cotas, distancias y pendientes sobre el perfil, con círculos, frente a d02b.</summary>
+        static void TestDrawOnProfile()
+        {
+            if (Pruebas25Dir == null || !File.Exists(T034b("d02b_perfil_marcas.csv"))) return;
+            var o = new CrossDrawOptions { Rows = 4, Columns = 2, ElevationsOnProfile = true, DistancesOnProfile = true, SlopesOnProfile = true, VerticalProfileTexts = true, CircleMarks = true, GuitarReferenceLines = true };
+            string rep = CompareToOracle(BuildSolera8(o), T034b("d02b_perfil_marcas.csv"), p => p.Layer.StartsWith("PERTRAN-", StringComparison.Ordinal), 0.01);
+            Check(rep == null, "elementos sobre el perfil (d02b): " + rep);
+        }
+
+        static TraDocument DrawDoc3()
+        {
+            var d = new TraDocument();
+            for (int i = 0; i < 3; i++)
+            {
+                var p = new TraProfile { Pk = 10 * i };
+                foreach (var q in new[] { new[] { -6.0, 100.0 }, new[] { -2.0, 101 }, new[] { 0.0, 100.5 }, new[] { 3.0, 102 }, new[] { 6.0, 101.5 } })
+                    p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1] + i * 0.1, Layer = "MDT" });
+                d.Profiles.Add(p);
+            }
+            return d;
+        }
+
+        /// <summary>T2.2 (RF-3): textos y guitarra configurables con casos construidos.</summary>
+        static void TestDrawOptionsConfigurable()
+        {
+            var doc = DrawDoc3(); var org = new XYZ(0, 0, 0);
+            var basic = CrossDrawer.Build(doc, new CrossDrawOptions(), org, "T");
+            var cb = basic.CountsByKindLayer();
+            Check(cb["POLYLINE;PERTRAN-TERRENO"] == 3 && cb["LINE;PERTRAN-EJE"] == 3 && cb["TEXT;PERTRAN-GUITARRA_N"] == 3, "3 perfiles: terreno, eje y Zt");
+            Check(basic.OnLayer("PERTRAN-TEXTO").Any(p => p.Text == "P.K.=  10.000 - Perfil nº 2"), "texto del PK y del número");
+            var noPk = CrossDrawer.Build(doc, new CrossDrawOptions { ShowPk = false }, org, "T");
+            Check(noPk.OnLayer("PERTRAN-TEXTO").Any(p => p.Text == "Perfil nº 2") && !noPk.OnLayer("PERTRAN-TEXTO").Any(p => p.Text.StartsWith("P.K.")), "sin PK solo el número");
+            var noG = CrossDrawer.Build(doc, new CrossDrawOptions { Guitar = false }, org, "T");
+            Check(!noG.OnLayer("PERTRAN-GUITARRA").Any() && noG.OnLayer("PERTRAN-TERRENO").Count() == 3, "sin guitarra no hay capa de guitarra");
+            var oneRow = CrossDrawer.Build(doc, new CrossDrawOptions { GuitarElevations = false, GuitarCodes = false }, org, "T");
+            Check(oneRow.OnLayer("PERTRAN-GUITARRA").Count(p => p.Kind == DrawKind.Text && p.Text == "Distancias") == 3 && !oneRow.OnLayer("PERTRAN-GUITARRA").Any(p => p.Text == "Cota Terreno"), "una sola fila de guitarra");
+            var pref = CrossDrawer.Build(doc, new CrossDrawOptions { LayerPrefix = "MIO" }, org, "T");
+            Check(pref.Items.Where(p => p.Kind != DrawKind.Point || true).All(p => p.Layer.StartsWith("MIO-")), "prefijo de capa configurable");
+            var hor = CrossDrawer.Build(doc, new CrossDrawOptions { GuitarVertical = false }, org, "T");
+            Check(hor.OnLayer("PERTRAN-GUITARRA").Where(p => p.Kind == DrawKind.Text && p.Text.Length > 0 && p.Text != "Distancias" && p.Text != "Cota Terreno" && p.Text != "Códigos").All(p => p.Rotation == 0 && p.HJust == 1), "texto horizontal de la guitarra");
+            var ov = CrossDrawer.Build(doc, new CrossDrawOptions { OverlapControl = 5 }, org, "T");
+            Check(ov.OnLayer("PERTRAN-GUITARRA").Count(p => p.Kind == DrawKind.Text && p.Rotation > 1) < basic.OnLayer("PERTRAN-GUITARRA").Count(p => p.Kind == DrawKind.Text && p.Rotation > 1), "el control de solapes quita marcas cercanas");
+            var dp = CrossDrawer.Build(doc, new CrossDrawOptions { ShowPartialDistance = true }, org, "T");
+            Check(dp.OnLayer("PERTRAN-TEXTO").Count(p => p.Text.StartsWith("DP=")) == 3 && dp.OnLayer("PERTRAN-TEXTO").Any(p => p.Text == "DP=10.000"), "distancia parcial");
+            var dec = CrossDrawer.Build(doc, new CrossDrawOptions { TextDecimals = 1 }, org, "T");
+            Check(dec.OnLayer("PERTRAN-TEXTO").Any(p => p.Text == "P.K.=  10.0 - Perfil nº 2"), "decimales de los textos");
+            var iv = CrossDrawer.Build(doc, new CrossDrawOptions { Marks = GuitarMarks.Interval, MarkInterval = 4 }, org, "T");
+            var dists = iv.OnLayer("PERTRAN-GUITARRA").Where(p => p.Kind == DrawKind.Text && p.Rotation > 1).Select(p => p.Text).Distinct().ToList();
+            Check(dists.Contains("-6.000") && dists.Contains("0.000") && dists.Contains("6.000") && dists.Contains("4.000") && dists.Contains("-4.000"), "marcas a intervalo 4: extremos, eje y múltiplos");
+        }
+
+        /// <summary>Formato de números de tcpMDT (C «%.nf» exacto, empates al par, sin «-0.00»).</summary>
+        static void TestDrawNumberFormat()
+        {
+            Check(CrossDrawer.F(1234.125, 2) == "1234.12", "1234.125 → 1234.12 (empate exacto al par)");
+            Check(CrossDrawer.F(1234.105, 2) == "1234.11", "1234.105 → 1234.11 (el binario está por encima)");
+            Check(CrossDrawer.F(-0.001, 2) == "0.00", "-0.001 con 2 decimales → 0.00");
+            Check(CrossDrawer.F(-0.001, 3) == "-0.001", "-0.001 con 3 decimales");
+            Check(CrossDrawer.F(-0.0, 3) == "-0.000", "el cero negativo del fichero conserva el signo");
+            Check(CrossDrawer.F(0.5, 0) == "0" && CrossDrawer.F(1.5, 0) == "2" && CrossDrawer.F(2.5, 0) == "2", "empates a 0 decimales al par");
+            Check(CrossDrawer.F(1234567.891, 3) == "1234567.891" && CrossDrawer.F(0.0004, 3) == "0.000", "valores corrientes");
         }
 
         /// <summary>T2.1 (RF-2): guitarra por defecto frente a d05b (capas GUITARRA y GUITARRA_N).</summary>

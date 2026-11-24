@@ -22,13 +22,46 @@ namespace IMTerra.Core
         public const double GuitarTop = 43.819;
         /// <summary>Del borde superior al texto «P.K.= … - Perfil nº …» [APP §44.1].</summary>
         public const double PkTextBelowTop = 27.681;
+        /// <summary>Del borde superior al «plano de comparación» al que llegan las líneas de referencia [APP §44.2, d02b].</summary>
+        public const double RefPlaneBelowTop = 31.069;
 
-        /// <summary>«%.nf» de C: conserva el signo de los valores negativos que redondean a cero («-0.000») [APP §44.1].</summary>
+        /// <summary>
+        /// Formato de tcpMDT [APP §44.1, §44.2]: como «%.nf» de C (los empates exactos van al par: 1234.125 → «1234.12»), sin signo si un valor negativo
+        /// redondea a cero («0.00»), pero con él si es el cero negativo del fichero («-0.000»).
+        /// </summary>
         public static string F(double v, int d)
         {
-            bool neg = v < 0 || (v == 0 && double.IsNegativeInfinity(1.0 / v));
-            string s = Math.Abs(v).ToString("F" + d, Inv);
+            string s = ExactFixed(Math.Abs(v), d);
+            bool nonZero = s.Any(ch => ch >= '1' && ch <= '9');
+            bool neg = (v < 0 && nonZero) || (v == 0 && double.IsNegativeInfinity(1.0 / v));
             return neg ? "-" + s : s;
+        }
+
+        /// <summary>«%.nf» exacto de C para un valor no negativo: se redondea el valor binario exacto y los empates van al par.</summary>
+        static string ExactFixed(double a, int d)
+        {
+            if (double.IsNaN(a) || double.IsInfinity(a)) return a.ToString(Inv);
+            long bits = BitConverter.DoubleToInt64Bits(a);
+            int exp = (int)((bits >> 52) & 0x7FF);
+            long frac = bits & 0xFFFFFFFFFFFFFL;
+            System.Numerics.BigInteger m = exp == 0 ? frac : frac | (1L << 52);
+            int e = (exp == 0 ? 1 : exp) - 1075;
+            var scaled = m * System.Numerics.BigInteger.Pow(10, d);
+            System.Numerics.BigInteger q;
+            if (e >= 0) q = scaled << e;
+            else
+            {
+                var den = System.Numerics.BigInteger.One << (-e);
+                System.Numerics.BigInteger rem;
+                q = System.Numerics.BigInteger.DivRem(scaled, den, out rem);
+                var twice = rem * 2;
+                int cmp = twice.CompareTo(den);
+                if (cmp > 0 || (cmp == 0 && !q.IsEven)) q += 1;
+            }
+            string digits = q.ToString(Inv);
+            if (d == 0) return digits;
+            if (digits.Length <= d) digits = new string('0', d - digits.Length + 1) + digits;
+            return digits.Substring(0, digits.Length - d) + "." + digits.Substring(digits.Length - d);
         }
 
         /// <summary>Capa con prefijo: <c>PERTRAN-TERRENO</c>.</summary>
@@ -100,6 +133,11 @@ namespace IMTerra.Core
                 if (head.Length > 0)
                     plan.Add(DrawPrim.TextAt(lTxt, head, new XYZ(c.AxisX, c.Top - PkTextBelowTop, 0), new XYZ(c.AxisX, c.Top - PkTextBelowTop, 0), 2 * h, 0, 1, 0, style, 7));
 
+                if (o.ShowPartialDistance)
+                {
+                    double prev = c.Number > 1 ? L.Cells[c.Number - 2].Profile.Pk : p.Pk;
+                    plan.Add(DrawPrim.TextAt(lTxt, o.PartialPrefix + F(p.Pk - prev, o.TextDecimals), new XYZ(c.AxisX, c.Top - PkTextBelowTop - 3 * h, 0), new XYZ(c.AxisX, c.Top - PkTextBelowTop - 3 * h, 0), h, 0, 1, 0, style, 7));
+                }
                 // Cota del eje («Zt=»), como elemento de la guitarra [APP §44.7]
                 if (o.ShowTerrainElevation)
                     plan.Add(DrawPrim.TextAt(lGuiN, o.TerrainPrefix + F(zE, o.TextDecimals), new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), h, 0, 2, 1, style, 7));
@@ -109,18 +147,67 @@ namespace IMTerra.Core
                 foreach (double m in marks)
                 {
                     double yz = Y(ElevationAt(pts, m));
-                    plan.Add(DrawPrim.Line(lGuiN, new XYZ(c.AxisX + m, yz + h / 2, 0), new XYZ(c.AxisX + m, yz - h / 2, 0)));
+                    plan.Add(DrawPrim.Line(lGuiN, new XYZ(c.AxisX + m, yz + h / 2, 0), new XYZ(c.AxisX + m, o.GuitarReferenceLines ? c.Top - RefPlaneBelowTop : yz - h / 2, 0)));
                 }
-                // Tres marcas más: eje, último y primero (llevan la cota Zt) [APP §44.7]
+                // Tres marcas más: eje, último y primero (llevan la cota Zt); no se prolongan con las líneas de referencia [APP §44.7]
                 double yAx = Y(zE);
                 plan.Add(DrawPrim.Line(lGuiN, new XYZ(c.AxisX, yAx + h / 2, 0), new XYZ(c.AxisX, yAx - h / 2, 0)));
                 var last = pts[pts.Count - 1]; var first = pts[0];
                 plan.Add(DrawPrim.Line(lGuiN, new XYZ(c.AxisX + last.Offset, Y(last.Elevation) - h / 2, 0), new XYZ(c.AxisX + last.Offset, Y(last.Elevation) + h / 2, 0)));
                 plan.Add(DrawPrim.Line(lGuiN, new XYZ(c.AxisX + first.Offset, Y(first.Elevation) - h / 2, 0), new XYZ(c.AxisX + first.Offset, Y(first.Elevation) + h / 2, 0)));
 
+                if (o.ElevationsOnProfile || o.DistancesOnProfile || o.SlopesOnProfile || o.CircleMarks) AddOnProfile(plan, o, c, pts, Y, lTxt, Layer(o, "TEXTO_L"), style, h);
                 if (o.Guitar) AddGuitar(plan, o, c, pts, marks, lGui, style, h);
             }
             return plan;
+        }
+
+        /// <summary>
+        /// Elementos sobre el perfil (RF-4) [APP §44.2]: por vértice una marca (círculo de radio h/18,75 con una línea hasta h/2 por encima del terreno, o solo la línea),
+        /// la cota (izquierda) y la distancia (derecha) verticales, y por tramo la pendiente en el punto medio, girada con el tramo; textos de altura h/4.
+        /// </summary>
+        static void AddOnProfile(DrawPlan plan, CrossDrawOptions o, CrossCell c, List<TraPoint> pts, Func<double, double> Y, string lTxt, string lTxtL, string style, double h)
+        {
+            double he = h / 4, up = h / 2, side = he / 4, r = 0.08 * h;
+            bool vert = o.VerticalProfileTexts;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                double x = c.AxisX + pts[i].Offset, yz = Y(pts[i].Elevation);
+                if (o.CircleMarks)
+                {
+                    plan.Add(DrawPrim.CircleAt(lTxt, new XYZ(x, yz, 0), r, 7));
+                    plan.Add(DrawPrim.Line(lTxtL, new XYZ(x, yz + r, 0), new XYZ(x, yz + up, 0), 7));
+                }
+                else if (o.ElevationsOnProfile || o.DistancesOnProfile)
+                    plan.Add(DrawPrim.Line(lTxtL, new XYZ(x, yz, 0), new XYZ(x, yz + up, 0), 7));
+                if (o.ElevationsOnProfile)
+                {
+                    if (vert) plan.Add(DrawPrim.TextAt(lTxt, F(pts[i].Elevation, o.ProfileDecimals), new XYZ(x - side, yz + up, 0), new XYZ(0, 0, 0), he, Math.PI / 2, 0, 0, style, 7));
+                    else plan.Add(DrawPrim.TextAt(lTxt, F(pts[i].Elevation, o.ProfileDecimals), new XYZ(x, yz + up + he, 0), new XYZ(0, 0, 0), he, 0, 0, 0, style, 7));
+                }
+                if (o.DistancesOnProfile)
+                {
+                    if (vert) plan.Add(DrawPrim.TextAt(lTxt, F(Math.Abs(pts[i].Offset), o.ProfileDecimals), new XYZ(x - side, yz + up, 0), new XYZ(x + side, yz + up, 0), he, Math.PI / 2, 0, 3, style, 7));
+                    else plan.Add(DrawPrim.TextAt(lTxt, F(Math.Abs(pts[i].Offset), o.ProfileDecimals), new XYZ(x, yz + up, 0), new XYZ(x, yz + up, 0), he, 0, 1, 3, style, 7));
+                }
+            }
+            if (!o.SlopesOnProfile) return;
+            for (int i = 0; i + 1 < pts.Count; i++)
+            {
+                double dx = pts[i + 1].Offset - pts[i].Offset, dz = pts[i + 1].Elevation - pts[i].Elevation;
+                double x0 = c.AxisX + pts[i].Offset, y0 = Y(pts[i].Elevation), x1 = c.AxisX + pts[i + 1].Offset, y1 = Y(pts[i + 1].Elevation);
+                double mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+                double ang = Math.Atan2(y1 - y0, x1 - x0); if (ang < 0) ang += 2 * Math.PI;
+                // Pendiente hacia fuera del eje (a la izquierda se invierte); con un desnivel dibujado de 1 mm o menos, «0%» sin justificar [APP §44.2]
+                if (Math.Abs(y1 - y0) < 0.0015 && Math.Abs(dx) >= 1e-9)
+                {
+                    plan.Add(DrawPrim.TextAt(lTxt, "0%", new XYZ(mx, my, 0), new XYZ(0, 0, 0), he, ang, 0, 0, style, 7));
+                    continue;
+                }
+                double outward = (pts[i].Offset + pts[i + 1].Offset) / 2 < 0 ? -1 : 1;
+                string s = Math.Abs(dx) < 1e-9 ? "V." : F(outward * dz / dx * 100, 2) + "%";
+                plan.Add(DrawPrim.TextAt(lTxt, s, new XYZ(mx, my, 0), new XYZ(mx, my, 0), he, ang, 1, 0, style, 7));
+            }
         }
 
         /// <summary>Distancias de las marcas: una por vértice o, a intervalo, extremos, eje y múltiplos del intervalo [APP §44.1, §44.7].</summary>
@@ -149,15 +236,19 @@ namespace IMTerra.Core
                 double y = c.Top - GuitarTop - r * pitch;
                 double x0 = c.AxisX + pts[0].Offset, x1 = c.AxisX + pts[pts.Count - 1].Offset;
                 plan.Add(DrawPrim.Line(lGui, new XYZ(x0, y, 0), new XYZ(x1, y, 0)));
+                double lastX = double.NegativeInfinity;
                 foreach (double m in marks)
                 {
                     double x = c.AxisX + m;
+                    if (o.OverlapControl > 0 && x - lastX < o.OverlapControl) continue;
+                    lastX = x;
                     plan.Add(DrawPrim.Line(lGui, new XYZ(x, y - tick, 0), new XYZ(x, y + tick, 0)));
                     string s;
                     if (rows[r] == "Distancias") s = F(m, o.TextDecimals);
                     else if (rows[r] == "Cota Terreno") s = F(ElevationAt(pts, m), o.TextDecimals);
                     else s = CodeAt(pts, m);
-                    plan.Add(DrawPrim.TextAt(lGui, s, new XYZ(x + h / 2, y + textUp, 0), new XYZ(x, y + textUp, 0), h, Math.PI / 2, 0, 2, style, 7));
+                    if (o.GuitarVertical) plan.Add(DrawPrim.TextAt(lGui, s, new XYZ(x + h / 2, y + textUp, 0), new XYZ(x, y + textUp, 0), h, Math.PI / 2, 0, 2, style, 7));
+                    else plan.Add(DrawPrim.TextAt(lGui, s, new XYZ(x, y + textUp, 0), new XYZ(x, y + textUp, 0), h, 0, 1, 0, style, 7));
                 }
                 plan.Add(DrawPrim.TextAt(lGui, rows[r], new XYZ(x0 - 15 - 7, y + 2 * h, 0), new XYZ(x0 - 15, y + 2 * h, 0), h, 0, 2, 2, style, 7));
             }
