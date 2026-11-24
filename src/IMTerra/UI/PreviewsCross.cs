@@ -53,6 +53,27 @@ namespace IMTerra.UI
                     default: note = "Desplazar PK cambia el PK inicial; el perfil no cambia."; break;
                 }
             }
+            var oj = opt as CrossJoinOptions;
+            if (oj != null)
+            {
+                var second = new TraDocument();
+                var sp = new TraProfile { Pk = 100 };
+                foreach (var q in new[] { new[] { -4.0, 98.9 }, new[] { 0.0, 98.8 }, new[] { 4.0, 98.9 } }) sp.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "MDT" });
+                second.Profiles.Add(sp);
+                shown = CrossMerge.Join(doc, second, oj.VerticalSlopes);
+                note = oj.VerticalSlopes ? "Unir con taludes verticales: vértices del primero a la distancia de cada extremo del segundo." : "Unir: el segundo sustituye al primero en su anchura y el primero completa los lados.";
+            }
+            var ol = opt as CrossLonOptions;
+            if (ol != null)
+            {
+                shown = CrossEdit.ShiftElevation(doc, 1.0);
+                note = ol.MoveWholeSection ? "Cotas de longitudinal (toda la sección): todos los vértices suben lo que sube el eje." : "Cotas de longitudinal (vértices de eje): solo cambia la cota del eje.";
+                if (!ol.MoveWholeSection) { shown = CrossEdit.Clone(doc); var ax = shown.Profiles[0].Points.OrderBy(t => Math.Abs(t.Offset)).First(); ax.Elevation += 1.0; }
+            }
+            if (opt is CrossTrimOptions) note = "Recortar: el corte se limita a la polilínea más cercana a cada lado y se añade un vértice en el cruce.";
+            if (opt is CrossInsertOptions) note = "Insertar polilíneas: vértice «POL» donde la polilínea 3D cruza cada corte, con su cota.";
+            if (opt is CrossConcatOptions) note = "Concatenar: los perfiles de varios .TRA ordenados por PK; en un PK común se mezclan los vértices.";
+            if (opt is CrossCompareOptions) note = "Comparar: Dif.Cota = Cota Tra.1 − Cota Tra.2 en cada vértice de los PK comunes.";
             var pts = shown.Profiles[0].Points;
             double x0 = pts.Min(t => t.Offset), x1 = pts.Max(t => t.Offset);
             double z0 = pts.Min(t => t.Elevation), z1 = pts.Max(t => t.Elevation);

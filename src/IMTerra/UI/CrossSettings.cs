@@ -171,6 +171,106 @@ namespace IMTerra.UI
         public double Interval { get; set; } = 0;
     }
 
+    /// <summary>Unir dos .TRA (ITTRAUNIR): completa el primero con el segundo.</summary>
+    public class CrossJoinOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Primer .TRA"), Description("Transversales base.")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string FirstFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Segundo .TRA"), Description("Transversales con los que se completa el primero (por ejemplo la solera).")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string SecondFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de salida"), Description("Vacío: se modifica el primero y se deja una copia .BAK.")]
+        [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
+        public string TargetFile { get; set; } = "";
+
+        [Category("2. Unión"), DisplayName("Taludes verticales"), Description("Añade, a la distancia de cada extremo del segundo, un vértice del primero con la cota del primero, de modo que el empalme sea un talud vertical.")]
+        public bool VerticalSlopes { get; set; } = false;
+    }
+
+    /// <summary>Concatenar los .TRA de una carpeta (ITTRACONCATENAR).</summary>
+    public class CrossConcatOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Ficheros .TRA"), Description("Rutas separadas por «;». Vacío: todos los .TRA de la carpeta indicada.")]
+        public string Files { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Carpeta"), Description("Carpeta de la que se toman los .TRA si no se indican ficheros.")]
+        public string Folder { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de salida"), Description("Resultado: perfiles ordenados por PK; en un PK común se mezclan los vértices.")]
+        [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
+        public string TargetFile { get; set; } = "";
+    }
+
+    /// <summary>Recortar un .TRA con polilíneas en planta (ITTRARECORTAR).</summary>
+    public class CrossTrimOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de origen"), Description("Transversales que se recortan.")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string SourceFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero de eje (.EJE)"), Description("Eje con el que se obtuvieron. Vacío: se designa una polilínea de eje de IM-Terra.")]
+        [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
+        public string AxisFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de destino"), Description("Vacío: se modifica el de origen y se deja una copia .BAK.")]
+        [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
+        public string TargetFile { get; set; } = "";
+    }
+
+    /// <summary>Comparar dos .TRA (ITTRACOMPARAR).</summary>
+    public class CrossCompareOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Primer .TRA"), Description("Cota Tra.1.")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string FirstFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Segundo .TRA"), Description("Cota Tra.2.")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string SecondFile { get; set; } = "";
+
+        [Category("2. Resultado"), DisplayName("Fichero de salida"), Description("Si se indica, escribe el listado: CSV (separado por «;») si termina en .csv, texto si no.")]
+        [Editor(typeof(TextSaveEditor), typeof(UITypeEditor))]
+        public string OutputFile { get; set; } = "";
+    }
+
+    /// <summary>Ajustar las cotas de un .TRA a un longitudinal (ITTRACOTASLON).</summary>
+    public class CrossLonOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de origen"), Description("Transversales que se ajustan.")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string SourceFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Longitudinal (.LON)"), Description("Perfil longitudinal cuyas cotas se toman.")]
+        [Editor(typeof(LonOpenEditor), typeof(UITypeEditor))]
+        public string LonFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de destino"), Description("Vacío: se modifica el de origen y se deja una copia .BAK.")]
+        [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
+        public string TargetFile { get; set; } = "";
+
+        [Category("2. Ajuste"), DisplayName("Mover toda la sección"), Description("Marcado: todos los vértices se desplazan lo que sube el eje (a la posición del eje). Desmarcado: solo cambia la cota del vértice del eje.")]
+        public bool MoveWholeSection { get; set; } = true;
+    }
+
+    /// <summary>Insertar polilíneas 3D en un .TRA (ITTRAINSERTARPOL).</summary>
+    public class CrossInsertOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de origen"), Description("Transversales en los que se insertan vértices.")]
+        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        public string SourceFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero de eje (.EJE)"), Description("Eje con el que se obtuvieron. Vacío: se designa una polilínea de eje de IM-Terra.")]
+        [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
+        public string AxisFile { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de destino"), Description("Vacío: se modifica el de origen y se deja una copia .BAK.")]
+        [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
+        public string TargetFile { get; set; } = "";
+    }
+
     /// <summary>Opciones de los comandos de transversales (sección opcional «Transversales» de config.xml).</summary>
     public class CrossSettings
     {
@@ -179,5 +279,11 @@ namespace IMTerra.UI
         public CrossMultiAxesOptions MultiAxes { get; set; } = new CrossMultiAxesOptions();
         public CrossListOptions List { get; set; } = new CrossListOptions();
         public CrossEditOptions Edit { get; set; } = new CrossEditOptions();
+        public CrossJoinOptions Join { get; set; } = new CrossJoinOptions();
+        public CrossConcatOptions Concat { get; set; } = new CrossConcatOptions();
+        public CrossTrimOptions Trim { get; set; } = new CrossTrimOptions();
+        public CrossCompareOptions Compare { get; set; } = new CrossCompareOptions();
+        public CrossLonOptions Lon { get; set; } = new CrossLonOptions();
+        public CrossInsertOptions Insert { get; set; } = new CrossInsertOptions();
     }
 }
