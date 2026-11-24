@@ -360,6 +360,7 @@ namespace CoreTests
             Run("Crear transversales: Sección Sencilla (spec 034c, RF-3)", TestConvSimpleSection);
             Run("Crear transversales: Sección Sencilla, casos y errores (spec 034c, RF-3)", TestConvSimpleSectionCases);
             Run("Crear transversales: Convertir Puntos (spec 034c, RF-2)", TestConvPoints);
+            Run("Crear transversales: Puntos, casos y rendimiento (spec 034c, RF-2)", TestConvPointsCases);
             Run("Crear transversales: Convertir Perfiles en Planta (spec 034c, RF-5)", TestConvPlan);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
