@@ -217,7 +217,7 @@ namespace IMTerra.Commands
 
         // ------------------------------------------------------------------ Segmento → polilínea 3D
 
-        [CommandMethod("ITCP", "ITSEGAPOLI3D", CommandFlags.Modal)]
+        [CommandMethod("ITCP", "ITSEGAPOLILINEA", CommandFlags.Modal)]
         public void ToPolylineCmd()
         {
             try
@@ -261,7 +261,7 @@ namespace IMTerra.Commands
             return "Segmento «" + name + "» guardado en " + file + ": " + Describe(seg) + ".\nEstado: " + StateText(state) + "." + IssuesText(issues);
         }
 
-        [CommandMethod("ITCP", "ITSEGDEPOLI3D", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        [CommandMethod("ITCP", "ITSEGDEPOLILINEA", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void FromPolylineCmd()
         {
             try

@@ -157,6 +157,17 @@ namespace IMTerra.Core
                 B("Listar y editar sobreancho", "ITSOBLIST", 0xEA76, "Listar un .SOB (vértices o intervalo) e insertar, borrar, modificar o desplazar vértices"),
                 B("Invertir peralte", "ITPERALINV", 0xEA5A, "Intercambiar el peralte izquierdo y derecho de un .PER manteniendo el bombeo")),
 
+            P("Segmentos", 3,
+                B("Definir segmento", "ITSEGDEFINIR", 0xEB6F, "Reunir el eje, la longitudinal, las transversales, la rasante, los peraltes, los sobreanchos y la sección tipo de un vial en un fichero .ITSEG con rutas relativas"),
+                B("Informe del segmento", "ITSEGINFORME", 0xEA59, "Posición, cota, peralte y sobreancho de cada PK de un rango, por intervalo o en los puntos singulares"),
+                B("Verificar segmento", "ITSEGVERIFICAR", 0xEB41, "Comprobar que los componentes existen, se leen, no están obsoletos y cubren el eje"),
+                B("Extraer tramo", "ITSEGEXTRAER", 0xEB30, "Extraer del segmento el tramo entre dos PK, conservando el PK original, como un segmento nuevo"),
+                B("Segmento a polilínea 3D", "ITSEGAPOLILINEA", 0xEA66, "Dibujar el eje del segmento como una polilínea 3D con la cota de la rasante"),
+                B("Polilínea 3D a segmento", "ITSEGDEPOLILINEA", 0xEB13, "Crear un segmento (eje y longitudinal) desde una polilínea 3D"),
+                B("Segmento desde puntos", "ITSEGDEPUNTOS", 0xEA5A, "Crear un segmento con la rasante de unos puntos proyectados sobre un eje"),
+                B("Perfiles del segmento", "ITSEGPERFILES", 0xEA76, "Dibujar la longitudinal (terreno y rasante) y los transversales del segmento"),
+                B("Revisar segmento", "ITSEGREVISAR", 0xEB25, "Ver en un PK la posición, la cota, el peralte, el sobreancho y el transversal más próximo")),
+
             P("Hojas", 3,
                 B("Esquema de hojas", "ITHOJAS", 0xEA66, "Dibujar una matriz de hojas (marco y número) sobre una zona o sobre entidades; solo las hojas con entidades"),
                 B("Renumerar hojas", "ITHOJASNUM", 0xEA76, "Renumerar las hojas del esquema en uno de los tres sentidos, con prefijo y altura de texto"),
