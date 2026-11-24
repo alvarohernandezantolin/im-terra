@@ -89,13 +89,14 @@ namespace IMTerra.Cad
         public static DrawnLayers ReadLayers(Transaction tr, Database db, string terrain, string texts, string axes)
         {
             var d = new DrawnLayers();
+            var textSet = LayerSet(texts);
             foreach (ObjectId id in CadUtil.ModelSpace(tr, db, OpenMode.ForRead))
             {
                 var e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                 if (e == null) continue;
                 if (string.Equals(e.Layer, terrain, StringComparison.OrdinalIgnoreCase) && e is Curve)
                     d.Terrain.Add(CadUtil.CurveVertices((Curve)e, 0.5));
-                else if (string.Equals(e.Layer, texts, StringComparison.OrdinalIgnoreCase))
+                else if (textSet.Contains(e.Layer))
                 {
                     var t = e as DBText; var m = e as MText;
                     string s = t != null ? t.TextString : m != null ? m.Text : null;

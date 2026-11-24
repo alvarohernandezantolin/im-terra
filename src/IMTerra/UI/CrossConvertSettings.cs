@@ -264,9 +264,9 @@ namespace IMTerra.UI
         [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
         public string TerrainLayer { get; set; } = "PERTRAN-TERRENO";
 
-        [Category("2. Capas (otro software)"), DisplayName("Capa de los textos"), Description("Textos del P.K. y de la cota.")]
-        [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
-        public string TextLayer { get; set; } = "PERTRAN-TEXTO";
+        [Category("2. Capas (otro software)"), DisplayName("Capas de los textos"), Description("Capas con los textos del P.K. y de la cota, separadas por «;» (ITTRADIBUJAR pone la cota en la capa de la guitarra).")]
+        [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
+        public string TextLayer { get; set; } = "PERTRAN-TEXTO;PERTRAN-GUITARRA_N";
 
         [Category("2. Capas (otro software)"), DisplayName("Capa del eje"), Description("Líneas verticales de eje de cada perfil.")]
         [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
