@@ -41,6 +41,37 @@ namespace IMTerra.Core
             return Path.GetFullPath(Path.Combine(folder, (c.RelativePath ?? "").Replace('/', Path.DirectorySeparatorChar)));
         }
 
+        /// <summary>Ruta de <paramref name="fullPath"/> relativa a <paramref name="folder"/>, con «/» como separador (puede llevar «../»).</summary>
+        public static string Relative(string folder, string fullPath)
+        {
+            string f = Path.GetFullPath(folder);
+            if (!f.EndsWith(Path.DirectorySeparatorChar.ToString())) f += Path.DirectorySeparatorChar;
+            var rel = new Uri(f).MakeRelativeUri(new Uri(Path.GetFullPath(fullPath)));
+            return Uri.UnescapeDataString(rel.ToString());
+        }
+
+        /// <summary>
+        /// Segmento con los ficheros indicados (tipo → ruta completa; los que falten se omiten), con rutas relativas a <paramref name="folder"/>,
+        /// el rango de PK y la fecha de cada fichero (spec 032a, RF-2, RF-11).
+        /// </summary>
+        /// <exception cref="FileNotFoundException">Un fichero indicado no existe.</exception>
+        public static RoadSegment FromFiles(string name, string folder, IDictionary<SegmentComponentKind, string> files)
+        {
+            var seg = new RoadSegment { Name = name };
+            foreach (SegmentComponentKind kind in Enum.GetValues(typeof(SegmentComponentKind)))
+            {
+                string p;
+                if (!files.TryGetValue(kind, out p) || string.IsNullOrWhiteSpace(p)) continue;
+                p = Path.GetFullPath(p.Trim());
+                if (!File.Exists(p)) throw new FileNotFoundException("No existe el fichero del componente " + kind + ": " + p, p);
+                var c = new SegmentComponent { Kind = kind, RelativePath = Relative(folder, p), SavedUtc = File.GetLastWriteTimeUtc(p) };
+                double p0, p1;
+                if (PkRange(kind, p, out p0, out p1)) { c.PkStart = p0; c.PkEnd = p1; }
+                seg.Components.Add(c);
+            }
+            return seg;
+        }
+
         /// <summary>Rango de PK que cubre un fichero componente; false si no tiene (sección) o está vacío.</summary>
         public static bool PkRange(SegmentComponentKind kind, string path, out double pk0, out double pk1)
         {

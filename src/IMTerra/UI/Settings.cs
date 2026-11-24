@@ -1298,6 +1298,7 @@ namespace IMTerra.UI
         public GradeSettings Grade { get; set; } = new GradeSettings();
         public RoadSectionSettings Sections { get; set; } = new RoadSectionSettings();
         public SuperSettings Peraltes { get; set; } = new SuperSettings();
+        public SegmentSettings Segmentos { get; set; } = new SegmentSettings();
         public SheetSettings Sheets { get; set; } = new SheetSettings();
         public UtilSettings Utils { get; set; } = new UtilSettings();
 
