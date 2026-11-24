@@ -82,5 +82,44 @@ namespace CoreTests
             Check(Throws(() => CrossInterpolate.Apply(new TraDocument(), new CutInterpolateOptions())), "documento vacío");
             Check(Throws(() => CrossInterpolate.Apply(doc, new CutInterpolateOptions { Interval = -1 })), "intervalo negativo");
         }
+
+        /// <summary>T3.2 (RF-3): rasante, peralte de fichero, plataforma designada, errores y simetría.</summary>
+        static void TestConvSimpleSectionCases()
+        {
+            var ter = new TraDocument();
+            ter.Profiles.Add(MakeProf(0, -10, 0, 10, 0));
+            ter.Profiles.Add(MakeProf(100, -10, 0, 10, 0));
+            // simetría con peralte 0 y terreno plano bajo la plataforma (terraplén)
+            var sym = CrossSimpleSection.Build(ter, new SimpleSectionOptions { AxisElevation = 3, LeftPlatform = 4, RightPlatform = 4, FillSlope = 1.5 });
+            var p0 = sym.Profiles[0].Points;
+            Check(p0.Count == 5 && Math.Abs(p0[0].Offset + p0[4].Offset) < 1e-9 && Math.Abs(p0[0].Elevation - p0[4].Elevation) < 1e-9 && p0[0].Layer == "119", "simetría con peralte 0");
+            Check(Math.Abs(p0[0].Offset + 4 + 3 * 1.5) < 1e-9 && Math.Abs(p0[0].Elevation) < 1e-9, "talud de terraplén hasta el terreno: " + p0[0].Offset);
+            // desmonte: plataforma bajo el terreno
+            var cut = CrossSimpleSection.Build(ter, new SimpleSectionOptions { AxisElevation = -2, LeftPlatform = 4, RightPlatform = 4, CutSlope = 0.5 });
+            Check(cut.Profiles[0].Points[4].Layer == "139" && Math.Abs(cut.Profiles[0].Points[4].Offset - (4 + 2 * 0.5)) < 1e-9, "talud de desmonte");
+            // rasante con incremento: cota 100 en PK 0 y 110 en PK 100 (+1)
+            var ras = new RasDocument(); ras.Vertices.Add(new RasVertex { Pk = 0, Elevation = 100 }); ras.Vertices.Add(new RasVertex { Pk = 100, Elevation = 110 });
+            var g = CrossSimpleSection.Build(ter, new SimpleSectionOptions { Grade = ras, GradeIncrement = 1 });
+            Check(Math.Abs(g.Profiles[1].Points.First(t => t.Layer == "0").Elevation - 111) < 1e-6 && Math.Abs(g.Profiles[0].Points.First(t => t.Layer == "0").Elevation - 101) < 1e-6, "cota del eje de la rasante + incremento");
+            var out2 = new TraDocument(); out2.Profiles.Add(MakeProf(500, -1, 0, 1, 0));
+            Check(Throws(() => CrossSimpleSection.Build(out2, new SimpleSectionOptions { Grade = ras })), "PK fuera de la rasante");
+            // peralte de fichero: -2/-2 en PK 0 y 4/-4 en PK 100, interpolado en 50
+            var per = new PerDocument(); per.Rows.Add(new PerRow { Pk = 0, Left = -2, Right = -2 }); per.Rows.Add(new PerRow { Pk = 100, Left = 4, Right = -4 });
+            double l, r; CrossSimpleSection.CantAt(per, 50, out l, out r);
+            Check(Math.Abs(l - 1) < 1e-9 && Math.Abs(r + 3) < 1e-9, "peralte interpolado: " + l + "; " + r);
+            var pc = CrossSimpleSection.Build(ter, new SimpleSectionOptions { AxisElevation = 10, Cant = per, LeftPlatform = 5, RightPlatform = 5 });
+            Check(Math.Abs(pc.Profiles[0].Points[1].Elevation - 9.9) < 1e-9 && Math.Abs(pc.Profiles[1].Points[1].Elevation - 10.2) < 1e-9, "peralte de fichero en los bordes");
+            // plataforma designada: dos vértices a cada lado respecto del eje
+            var shape = new List<KeyValuePair<double, double>>
+            {
+                new KeyValuePair<double, double>(-6, -0.3), new KeyValuePair<double, double>(-3, 0), new KeyValuePair<double, double>(5, -0.2)
+            };
+            var ps = CrossSimpleSection.Build(ter, new SimpleSectionOptions { AxisElevation = 3, PlatformShape = shape }).Profiles[0].Points;
+            Check(ps.Count == 6 && ps.Count(t => t.Layer == "0") == 1 && Math.Abs(ps[1].Offset + 6) < 1e-9 && Math.Abs(ps[4].Offset - 5) < 1e-9, "plataforma designada: " + ps.Count);
+            // errores
+            Check(Throws(() => CrossSimpleSection.Build(ter, new SimpleSectionOptions { CutSlope = 0 })), "talud mayor que cero");
+            Check(Throws(() => CrossSimpleSection.Build(ter, new SimpleSectionOptions { LeftPlatform = 0, RightPlatform = 0 })), "plataforma incorrecta");
+            Check(Throws(() => CrossSimpleSection.Build(new TraDocument(), new SimpleSectionOptions())), "terreno vacío");
+        }
     }
 }
