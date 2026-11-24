@@ -1299,6 +1299,7 @@ namespace IMTerra.UI
         public RoadSectionSettings Sections { get; set; } = new RoadSectionSettings();
         public SuperSettings Peraltes { get; set; } = new SuperSettings();
         public SegmentSettings Segmentos { get; set; } = new SegmentSettings();
+        public CrossSettings Transversales { get; set; } = new CrossSettings();
         public SheetSettings Sheets { get; set; } = new SheetSettings();
         public UtilSettings Utils { get; set; } = new UtilSettings();
 
