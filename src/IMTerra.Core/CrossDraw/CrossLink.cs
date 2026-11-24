@@ -28,6 +28,8 @@ namespace IMTerra.Core
         public int Rows, Columns;
         public bool Inverted;
         public List<CrossLinkProfile> Profiles = new List<CrossLinkProfile>();
+        /// <summary>Manejadores de las entidades generales de la matriz (título y escala), que no son de ningún perfil.</summary>
+        public List<string> General = new List<string>();
 
         /// <summary>Vínculo de una matriz recién calculada; los manejadores se rellenan al crear las entidades.</summary>
         public static CrossLink From(string title, string traPath, string axisPath, CrossLayoutInfo L, CrossDrawOptions o, XYZ origin)
@@ -82,6 +84,7 @@ namespace IMTerra.Core
             sb.Append("Origin=").Append(D(OriginX)).Append(';').Append(D(OriginY)).Append('\n');
             sb.Append("Cell=").Append(D(CellLength)).Append(';').Append(D(CellHeight)).Append(';').Append(D(Scale)).Append('\n');
             sb.Append("Grid=").Append(Rows).Append(';').Append(Columns).Append(';').Append(Inverted ? 1 : 0).Append('\n');
+            if (General.Count > 0) sb.Append("G=").Append(string.Join(",", General)).Append('\n');
             foreach (var p in Profiles)
                 sb.Append("P=").Append(p.Number).Append(';').Append(D(p.Pk)).Append(';').Append(D(p.AxisX)).Append(';').Append(D(p.AxisY)).Append(';').Append(D(p.AxisZ)).Append(';')
                   .Append(D(p.MinOffset)).Append(';').Append(D(p.MaxOffset)).Append(';').Append(string.Join(",", p.Handles)).Append('\n');
@@ -101,6 +104,7 @@ namespace IMTerra.Core
                 var f = v.Split(';');
                 switch (k)
                 {
+                    case "G": l.General.AddRange(v.Split(new[] { (char)44 }, StringSplitOptions.RemoveEmptyEntries)); break;
                     case "Title": l.Title = v; break;
                     case "Tra": l.TraPath = v; break;
                     case "Axis": l.AxisPath = v; break;
