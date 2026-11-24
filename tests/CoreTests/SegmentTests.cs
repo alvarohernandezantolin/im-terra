@@ -137,6 +137,95 @@ namespace CoreTests
             var s = new RoadSegment { Name = "X" };
             var issues = new System.Collections.Generic.List<SegmentIssue>();
             Check(SegmentVerify.Check(s, ".", issues) == SegmentState.NoGenerado && issues.Count > 0, "segmento vacío: no generado con errores");
+            Check(issues.Exists(i => i.Code == "SEG001" && i.IsError) && issues.Exists(i => i.Code == "SEG002" && i.IsError), "vacío: sin eje (SEG001) y sin longitudinal (SEG002)");
+
+            RunRoadData(() =>
+            {
+                string dir = Path.Combine(Path.GetTempPath(), "itseg_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string ext in new[] { ".EJE", ".LON", ".TRA", ".RAS", ".PER", ".SOB" })
+                        File.Copy(Ex25(@"Ejemplo11\Solera" + ext), Path.Combine(dir, "Solera" + ext));
+                    var seg = SegmentAuto.Build(dir, "Solera");
+
+                    // Solera tal cual: sin errores; solo el aviso de que no tiene sección tipo propia
+                    var ok = new System.Collections.Generic.List<SegmentIssue>();
+                    var st = SegmentVerify.Check(seg, dir, ok);
+                    Check(st == SegmentState.GeneradoConAvisos && ok.Count == 1 && ok[0].Code == "SEG026" && !ok[0].IsError, "Solera: solo SEG026: " + string.Join("; ", ok));
+
+                    // Con una sección .ITSEC: sin ningún aviso
+                    SectionFile.Write(Path.Combine(dir, "Solera.ITSEC"), TypicalSection.Solera());
+                    var seg2 = SegmentAuto.Build(dir, "Solera");
+                    var ok2 = new System.Collections.Generic.List<SegmentIssue>();
+                    Check(SegmentVerify.Check(seg2, dir, ok2) == SegmentState.GeneradoSinErrores && ok2.Count == 0, "Solera con sección: generado sin errores: " + string.Join("; ", ok2));
+
+                    // Sin rasante: aviso SEG020
+                    var noRas = SegmentAuto.Build(dir, "Solera");
+                    noRas.Components.RemoveAll(c => c.Kind == SegmentComponentKind.Rasante);
+                    var i1 = new System.Collections.Generic.List<SegmentIssue>();
+                    Check(SegmentVerify.Check(noRas, dir, i1) == SegmentState.GeneradoConAvisos && i1.Exists(i => i.Code == "SEG020" && !i.IsError), "sin rasante: SEG020");
+
+                    // Rasante que termina antes del eje (PK 200): error SEG021 con el rango que falta
+                    File.WriteAllText(Path.Combine(dir, "Solera.RAS"), "     0.000000 1234.047000     0.000    0.000    0.000 P\r\n   200.000000 1234.500000     0.000    0.000    0.000 P\r\n");
+                    var i2 = new System.Collections.Generic.List<SegmentIssue>();
+                    Check(SegmentVerify.Check(SegmentAuto.Build(dir, "Solera"), dir, i2) == SegmentState.NoGenerado, "rasante corta: no generado");
+                    var e21 = i2.Find(i => i.Code == "SEG021");
+                    Check(e21 != null && e21.IsError && Math.Abs(e21.PkStart - 200) < 1e-9 && Math.Abs(e21.PkEnd - 358.332) < 0.001, "SEG021 de 200 a 358.332");
+
+                    // Fichero que falta tras guardar el segmento: error SEG010; y más nuevo que la fecha guardada: aviso SEG011
+                    File.WriteAllText(Path.Combine(dir, "Solera.RAS"), File.ReadAllText(Ex25(@"Ejemplo11\Solera.RAS")));
+                    var seg3 = SegmentAuto.Build(dir, "Solera");
+                    File.SetLastWriteTimeUtc(Path.Combine(dir, "Solera.PER"), DateTime.UtcNow.AddMinutes(5));
+                    File.Delete(Path.Combine(dir, "Solera.SOB"));
+                    var i3 = new System.Collections.Generic.List<SegmentIssue>();
+                    Check(SegmentVerify.Check(seg3, dir, i3) == SegmentState.NoGenerado, "falta un fichero: no generado");
+                    Check(i3.Exists(i => i.Code == "SEG010" && i.IsError) && i3.Exists(i => i.Code == "SEG011" && !i.IsError), "SEG010 y SEG011");
+
+                    // Fichero ilegible: SEG012
+                    File.WriteAllText(Path.Combine(dir, "Solera.EJE"), "");
+                    var i4 = new System.Collections.Generic.List<SegmentIssue>();
+                    Check(SegmentVerify.Check(seg3, dir, i4) == SegmentState.NoGenerado && i4.Exists(i => i.Code == "SEG012" && i.IsError), "eje vacío: SEG012");
+                }
+                finally { Directory.Delete(dir, true); }
+            });
+        }
+
+        /// <summary>T3.2 (RNF-2): un segmento de 5 km con 5 000 transversales se carga y verifica en ≤ 2 s.</summary>
+        static void TestSegmentPerformance()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "itseg_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                File.WriteAllText(Path.Combine(dir, "Largo.EJE"),
+                    string.Format(inv, "{0,16:0.00000000} {1,16:0.00000000} {2,16:0.00000000} {3,16:0.00000000} {4,16:0.00000000} {5,16:0.00000000}\r\n", 0.0, 1000.0, 2000.0, 100.0, 0.0, 0.0)
+                    + string.Format(inv, "{0,16:0.00000000} {1,16:0.00000000} {2,16:0.00000000} {3,16:0.00000000} {4,16:0.00000000} {5,16:0.00000000}\r\n", 5000.0, 6000.0, 2000.0, 100.0, 0.0, 0.0));
+                var lon = new System.Text.StringBuilder();
+                var ras = new System.Text.StringBuilder();
+                var tra = new System.Text.StringBuilder();
+                for (int i = 0; i <= 5000; i++)
+                {
+                    lon.AppendFormat(inv, "{0,9:0.000} {1,9:0.000} REF\r\n", (double)i, 100 + i * 0.01);
+                    tra.AppendFormat(inv, "{0,8:0.000} {1,8:0.000} {2,8:0.000} REF\r\n", (double)i, -3.0, 100 + i * 0.01);
+                    tra.AppendFormat(inv, "{0,8:0.000} {1,8:0.000} {2,8:0.000} REF\r\n", (double)i, 3.0, 100 + i * 0.01);
+                }
+                for (int i = 0; i <= 5000; i += 500) ras.AppendFormat(inv, "{0,12:0.000000} {1,12:0.000000} {2,9:0.000} {3,9:0.000} {4,9:0.000} P\r\n", (double)i, 100 + i * 0.01, 0.0, 0.0, 0.0);
+                File.WriteAllText(Path.Combine(dir, "Largo.LON"), lon.ToString());
+                File.WriteAllText(Path.Combine(dir, "Largo.RAS"), ras.ToString());
+                File.WriteAllText(Path.Combine(dir, "Largo.TRA"), tra.ToString());
+                var seg = SegmentAuto.Build(dir, "Largo");
+                var issues = new System.Collections.Generic.List<SegmentIssue>();
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var seg2 = SegmentText.Parse(SegmentText.ToText(SegmentAuto.Build(dir, "Largo")), "Largo.ITSEG");
+                var st = SegmentVerify.Check(seg2, dir, issues);
+                sw.Stop();
+                Check(Math.Abs(seg.Find(SegmentComponentKind.Transversales).PkEnd - 5000) < 1e-9, "5 000 transversales leídas");
+                Check(st != SegmentState.NoGenerado, "el segmento largo no tiene errores: " + string.Join("; ", issues));
+                Check(sw.ElapsedMilliseconds <= 2000, "RNF-2: " + sw.ElapsedMilliseconds + " ms");
+            }
+            finally { Directory.Delete(dir, true); }
         }
     }
 }
