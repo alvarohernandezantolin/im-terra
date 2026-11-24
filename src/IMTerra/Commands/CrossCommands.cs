@@ -314,5 +314,197 @@ namespace IMTerra.Commands
             }
             catch (System.Exception ex) { Fail(ex); }
         }
+
+        // ------------------------------------------------------------------ Utilidades de P2 (unir, concatenar, recortar, comparar, cotas, polilíneas)
+
+        static string SaveResult(TraDocument orig, TraDocument res, string src, string targetFile, string what)
+        {
+            string target = string.IsNullOrWhiteSpace(targetFile) ? src : Path.GetFullPath(targetFile.Trim());
+            string bak = CrossEdit.Save(res, target, true);
+            return what + ": " + orig.Profiles.Count + " → " + res.Profiles.Count + " perfiles y " + orig.Profiles.Sum(p => p.Points.Count) + " → " + res.Profiles.Sum(p => p.Points.Count) + " vértices en " + target + "." + (bak != null ? " Copia en " + bak + "." : "");
+        }
+
+        static string WriteTable(ListingTable table, string outFile)
+        {
+            if (string.IsNullOrWhiteSpace(outFile)) return "";
+            string path = outFile.Trim();
+            if (path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) ListingCsv.Write(path, table, FieldSeparator.PuntoYComa, false, true);
+            else ListingText.Write(path, table, false);
+            return " Escrito en " + path + ".";
+        }
+
+        /// <summary>Polilíneas designadas, con su cota, como listas de vértices.</summary>
+        static IList<IList<XYZ>> PickPolylines(string msg)
+        {
+            var ids = Prompts.Select(msg, "LWPOLYLINE,POLYLINE");
+            if (ids == null || ids.Length == 0) return null;
+            var res = new List<IList<XYZ>>();
+            var db = CadUtil.Doc.Database;
+            using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                foreach (var id in ids)
+                {
+                    var c = tr.GetObject(id, OpenMode.ForRead) as Curve;
+                    if (c != null) res.Add(CadUtil.CurveVertices(c, 0.5));
+                }
+                tr.Commit();
+            }
+            return res;
+        }
+
+        internal static string RunJoin(CrossJoinOptions o)
+        {
+            string a = Path.GetFullPath(RequireFile(o.FirstFile, "primer fichero .TRA"));
+            string b = Path.GetFullPath(RequireFile(o.SecondFile, "segundo fichero .TRA"));
+            var d1 = TraFile.Read(a);
+            var res = CrossMerge.Join(d1, TraFile.Read(b), o.VerticalSlopes);
+            return SaveResult(d1, res, a, o.TargetFile, "Unidos");
+        }
+
+        [CommandMethod("ITCP", "ITTRAUNIR", CommandFlags.Modal)]
+        public void JoinCmd()
+        {
+            try
+            {
+                var o = Cfg.Join;
+                if (!OptionsForm.Edit("Unir transversales", ref o, "Completa los perfiles del primer .TRA con los del segundo en los PK comunes: dentro de la anchura del segundo manda el segundo. Con taludes verticales se añade un vértice del primero en cada extremo del segundo.")) return;
+                Cfg.Join = o;
+                CadUtil.Msg(RunJoin(o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunConcat(CrossConcatOptions o)
+        {
+            var files = SplitList(o.Files);
+            if (files.Count == 0)
+            {
+                string folder = RequireFile(o.Folder, "carpeta o la lista de ficheros .TRA");
+                if (!Directory.Exists(folder)) throw new DirectoryNotFoundException("No existe la carpeta: " + folder);
+                files = Directory.GetFiles(folder, "*.TRA").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+            }
+            if (files.Count == 0) throw new InvalidOperationException("No hay ficheros .TRA que concatenar.");
+            string target = Path.GetFullPath(RequireFile(o.TargetFile, "fichero .TRA de salida"));
+            // Si el destino está entre los de origen, no se concatena consigo mismo
+            files = files.Where(f => !string.Equals(Path.GetFullPath(f), target, StringComparison.OrdinalIgnoreCase)).ToList();
+            var docs = files.Select(f => TraFile.Read(Path.GetFullPath(f))).ToList();
+            var res = CrossMerge.Concatenate(docs);
+            string bak = CrossEdit.Save(res, target, true);
+            return files.Count + " ficheros concatenados: " + Summary(res) + " en " + target + "." + (bak != null ? " Copia en " + bak + "." : "");
+        }
+
+        [CommandMethod("ITCP", "ITTRACONCATENAR", CommandFlags.Modal)]
+        public void ConcatCmd()
+        {
+            try
+            {
+                var o = Cfg.Concat;
+                if (!OptionsForm.Edit("Concatenar transversales", ref o, "Reúne varios .TRA en uno, con los perfiles ordenados por PK. En un PK que está en varios ficheros se mezclan los vértices.")) return;
+                Cfg.Concat = o;
+                CadUtil.Msg(RunConcat(o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunTrim(CrossTrimOptions o, PlanAxis axis, IList<IList<XYZ>> polylines)
+        {
+            string src = Path.GetFullPath(RequireFile(o.SourceFile, "fichero .TRA de origen"));
+            var doc = TraFile.Read(src);
+            return SaveResult(doc, CrossMerge.TrimByPolylines(doc, axis, polylines), src, o.TargetFile, "Recortado");
+        }
+
+        [CommandMethod("ITCP", "ITTRARECORTAR", CommandFlags.Modal)]
+        public void TrimCmd()
+        {
+            try
+            {
+                var o = Cfg.Trim;
+                if (!OptionsForm.Edit("Recortar transversales con polilíneas", ref o, "Limita cada corte a la polilínea (en planta) más cercana a cada lado del eje y añade un vértice con la cota interpolada en el cruce. Sin cruce a un lado, ese lado no se recorta.")) return;
+                Cfg.Trim = o;
+                PlanAxis axis;
+                if (string.IsNullOrWhiteSpace(o.AxisFile)) { string p; axis = PickAxis(out p); if (axis == null) return; }
+                else axis = LoadAxisFile(o.AxisFile);
+                var pols = PickPolylines("Designe las polilíneas de recorte: ");
+                if (pols == null) return;
+                CadUtil.Msg(RunTrim(o, axis, pols));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunCompare(CrossCompareOptions o, out ListingTable table)
+        {
+            var a = TraFile.Read(Path.GetFullPath(RequireFile(o.FirstFile, "primer fichero .TRA")));
+            var b = TraFile.Read(Path.GetFullPath(RequireFile(o.SecondFile, "segundo fichero .TRA")));
+            table = CrossMerge.Compare(a, b);
+            return table.Rows.Count + " filas comparadas." + WriteTable(table, o.OutputFile);
+        }
+
+        [CommandMethod("ITCP", "ITTRACOMPARAR", CommandFlags.Modal)]
+        public void CompareCmd()
+        {
+            try
+            {
+                var o = Cfg.Compare;
+                if (!OptionsForm.Edit("Comparar transversales", ref o, "Compara dos .TRA en los PK comunes: P.K., distancia, cota de cada uno y diferencia (Tra.1 − Tra.2).")) return;
+                Cfg.Compare = o;
+                ListingTable t;
+                string msg = RunCompare(o, out t);
+                var lines = ListingText.Render(t, false).Replace("\r\n", "\n").Split('\n');
+                CadUtil.Msg(msg + "\n" + string.Join("\n", lines.Take(16)) + (lines.Length > 16 ? "\n… (use un fichero de salida para ver todo el listado)" : ""));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunLon(CrossLonOptions o)
+        {
+            string src = Path.GetFullPath(RequireFile(o.SourceFile, "fichero .TRA de origen"));
+            var lon = LonFile.Read(Path.GetFullPath(RequireFile(o.LonFile, "longitudinal (.LON)")));
+            var doc = TraFile.Read(src);
+            return SaveResult(doc, CrossMerge.AdjustToProfile(doc, lon, o.MoveWholeSection), src, o.TargetFile, "Cotas ajustadas al longitudinal");
+        }
+
+        [CommandMethod("ITCP", "ITTRACOTASLON", CommandFlags.Modal)]
+        public void LonCmd()
+        {
+            try
+            {
+                var o = Cfg.Lon;
+                if (!OptionsForm.Edit("Cotas de longitudinal en transversales", ref o, "Lleva la cota del eje de cada corte a la del longitudinal en su PK. Con «mover toda la sección» los demás vértices suben lo mismo; si no, solo cambia el vértice del eje.")) return;
+                Cfg.Lon = o;
+                CadUtil.Msg(RunLon(o));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        internal static string RunInsert(CrossInsertOptions o, PlanAxis axis, IList<IList<XYZ>> polylines)
+        {
+            string src = Path.GetFullPath(RequireFile(o.SourceFile, "fichero .TRA de origen"));
+            var doc = TraFile.Read(src);
+            return SaveResult(doc, CrossMerge.InsertPolylines(doc, axis, polylines), src, o.TargetFile, "Polilíneas insertadas");
+        }
+
+        [CommandMethod("ITCP", "ITTRAINSERTARPOL", CommandFlags.Modal)]
+        public void InsertCmd()
+        {
+            try
+            {
+                var o = Cfg.Insert;
+                if (!OptionsForm.Edit("Insertar polilíneas en transversales", ref o, "Añade a cada corte un vértice con código «POL» donde lo cruza cada polilínea 3D designada, con la cota de la polilínea.")) return;
+                Cfg.Insert = o;
+                PlanAxis axis;
+                if (string.IsNullOrWhiteSpace(o.AxisFile)) { string p; axis = PickAxis(out p); if (axis == null) return; }
+                else axis = LoadAxisFile(o.AxisFile);
+                var pols = PickPolylines("Designe las polilíneas 3D: ");
+                if (pols == null) return;
+                CadUtil.Msg(RunInsert(o, axis, pols));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
     }
 }
