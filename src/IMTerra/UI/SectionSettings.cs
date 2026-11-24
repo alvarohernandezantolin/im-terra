@@ -52,6 +52,10 @@ namespace IMTerra.UI
     /// <summary>Datos comunes de todos los comandos de secciones: sección tipo, peralte y sobreancho, intervalo y nivel.</summary>
     public class SectionBaseOptions
     {
+        [Category("0. Segmento"), DisplayName("Segmento (.ITSEG)"), Description("Opcional (spec 032a). Si se indica, la sección tipo, el peralte y el sobreancho se toman de los componentes del segmento que los tengan (.ITSEC, .PER y .SOB) en lugar de los datos de abajo; los que el segmento no tenga se siguen tomando de abajo.")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string SegmentFile { get; set; } = "";
+
         [Category("1. Sección tipo"), DisplayName("Vectores a la izquierda"), Description("Del eje hacia fuera, separados por «;»: «tipo anchura pendiente [P]». Tipo C carril, A arcén, B berma; pendiente en % (−2 baja un 2 % hacia fuera); P si toma el peralte del .PER. Ejemplo de Solera: «C 2 -2 P; A 0.5 -2 P; B 0.25 -4».")]
         public string LeftVectors { get; set; } = "C 2 -2 P; A 0.5 -2 P; B 0.25 -4";
 

@@ -40,10 +40,23 @@ namespace IMTerra.Cad
             if (gw != null) inp.Warnings.Add(gw);
             inp.Surface = Prompts.CurrentSurface(db);
             if (inp.Surface == null) throw new InvalidOperationException("No hay superficie actual: cargue o defina el terreno antes (ITSUP).");
-            inp.Section = o.BuildSection();
+            // Segmento (spec 032a, RF-12): sus componentes sustituyen a los datos de las opciones; lo que no tenga se toma de las opciones
+            SegmentData seg = null;
+            string segName = null;
+            if (!string.IsNullOrWhiteSpace(o.SegmentFile))
+            {
+                string segFolder;
+                var rs = IMTerra.Commands.SegmentCommands.LoadSegment(o.SegmentFile, out segFolder);
+                seg = SegmentFiles.Load(rs, segFolder);
+                segName = rs.Name;
+                if (seg.Section == null && seg.Per == null && seg.Sob == null) inp.Warnings.Add("El segmento «" + rs.Name + "» no tiene sección, peralte ni sobreancho: se usan los datos de las opciones.");
+            }
+            inp.Section = seg != null && seg.Section != null ? seg.Section : o.BuildSection();
             inp.Parameters = new SectionParameters { Bombeo = o.Bombeo };
-            if (!string.IsNullOrWhiteSpace(o.PerFile)) inp.Parameters.Per = PerFile.Read(o.PerFile.Trim());
-            if (!string.IsNullOrWhiteSpace(o.SobFile)) inp.Parameters.Sob = SobFile.Read(o.SobFile.Trim());
+            if (seg != null && seg.Per != null) inp.Parameters.Per = seg.Per;
+            else if (!string.IsNullOrWhiteSpace(o.PerFile)) inp.Parameters.Per = PerFile.Read(o.PerFile.Trim());
+            if (seg != null && seg.Sob != null) inp.Parameters.Sob = seg.Sob;
+            else if (!string.IsNullOrWhiteSpace(o.SobFile)) inp.Parameters.Sob = SobFile.Read(o.SobFile.Trim());
             if (!(o.Interval > 0)) throw new FormatException("El intervalo debe ser positivo.");
             double a = Math.Max(inp.Axis.StartPk, inp.Grade.StartPk), b = Math.Min(inp.Axis.EndPk, inp.Grade.EndPk);
             if (b <= a) throw new InvalidOperationException("El eje y la rasante no comparten ningún tramo de PK.");

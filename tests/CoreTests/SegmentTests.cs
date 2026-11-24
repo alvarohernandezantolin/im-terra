@@ -368,6 +368,43 @@ namespace CoreTests
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
 
+        /// <summary>T6.1 (RF-2, RF-11): segmento desde ficheros sueltos con rutas relativas (incluso a otra carpeta).</summary>
+        static void TestSegmentFromFiles()
+        {
+            Check(SegmentFiles.Relative(@"C:\a\b", @"C:\a\b\x.EJE") == "x.EJE", "mismo nivel");
+            Check(SegmentFiles.Relative(@"C:\a\b", @"C:\a\b\sub\x.EJE") == "sub/x.EJE", "subcarpeta");
+            Check(SegmentFiles.Relative(@"C:\a\b", @"C:\a\c\x.EJE") == "../c/x.EJE", "carpeta hermana");
+            Check(SegmentFiles.Relative(@"C:\a\b", @"C:\a\c con espacio\ñ.EJE") == "../c con espacio/ñ.EJE", "espacios y eñe");
+            RunRoadData(() =>
+            {
+                string src = Ex25("Ejemplo11");
+                string dir = Path.Combine(Path.GetTempPath(), "itseg_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    var files = new System.Collections.Generic.Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(src, "Solera.EJE") }, { SegmentComponentKind.Longitudinal, Path.Combine(src, "Solera.LON") },
+                        { SegmentComponentKind.Rasante, Path.Combine(src, "Solera.RAS") }, { SegmentComponentKind.Peraltes, "" }
+                    };
+                    var seg = SegmentFiles.FromFiles("Mio", dir, files);
+                    string why;
+                    Check(seg.IsValid(out why) && seg.Components.Count == 3, "tres componentes (el vacío se omite)");
+                    Check(seg.Find(SegmentComponentKind.Eje).RelativePath.StartsWith("../") && seg.Find(SegmentComponentKind.Eje).RelativePath.EndsWith("Solera.EJE"), "ruta relativa hacia el origen: " + seg.Find(SegmentComponentKind.Eje).RelativePath);
+                    Check(Math.Abs(seg.Find(SegmentComponentKind.Eje).PkEnd - 358.332) < 0.001, "rango del eje");
+                    // Se puede guardar y verificar desde esa carpeta
+                    string f = Path.Combine(dir, "Mio.ITSEG");
+                    SegmentText.Write(f, seg);
+                    var back = SegmentText.Read(f);
+                    var issues = new System.Collections.Generic.List<SegmentIssue>();
+                    Check(SegmentVerify.Check(back, dir, issues) != SegmentState.NoGenerado, "verifica sin errores: " + string.Join("; ", issues));
+                    files[SegmentComponentKind.Peraltes] = Path.Combine(src, "no_existe.PER");
+                    try { SegmentFiles.FromFiles("Mio", dir, files); throw new Exception("Comprobación fallida: fichero inexistente"); } catch (FileNotFoundException) { }
+                }
+                finally { Directory.Delete(dir, true); }
+            });
+        }
+
         /// <summary>T3.2 (RNF-2): un segmento de 5 km con 5 000 transversales se carga y verifica en ≤ 2 s.</summary>
         static void TestSegmentPerformance()
         {
