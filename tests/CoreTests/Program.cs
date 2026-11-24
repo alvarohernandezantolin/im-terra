@@ -325,6 +325,9 @@ namespace CoreTests
             Run("Segmento: desde eje y puntos (spec 032a, RF-8)", TestSegmentFromPoints);
             Run("Segmento: desde ficheros con rutas relativas (spec 032a, RF-2 y RF-11)", TestSegmentFromFiles);
             Run("Transversales: muestreo de PK (spec 034a, RF-1)", TestCrossSampler);
+            Run("Transversales: generar (spec 034a, RF-1)", TestCrossGenerate);
+            Run("Transversales: extremos Repetir e Interpolar (spec 034a, RF-1)", TestCrossGenerateEnds);
+            Run("Transversales: generar todo Solera (spec 034a, RF-1)", TestCrossGenerateSolera);
             Run("Transversales: desplazar PK (spec 034a, RF-5)", TestCrossShiftPk);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
