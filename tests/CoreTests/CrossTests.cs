@@ -321,6 +321,96 @@ namespace CoreTests
             try { CrossListing.Vertices(new TraDocument(), 5); throw new Exception("Comprobación fallida: PK no definido"); } catch (InvalidOperationException e) { Check(e.Message.Contains("no está definido"), e.Message); }
         }
 
+        static TraProfile Prof(double pk, params double[][] pts)
+        {
+            var p = new TraProfile { Pk = pk };
+            foreach (var q in pts) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" });
+            return p;
+        }
+
+        static TraDocument Doc(params TraProfile[] profiles)
+        {
+            var d = new TraDocument();
+            d.Profiles.AddRange(profiles);
+            return d;
+        }
+
+        /// <summary>T7.1 (RF-8): unir dos .TRA, completando y con taludes verticales.</summary>
+        static void TestCrossJoin()
+        {
+            var first = Doc(Prof(0, new[] { -10.0, 10 }, new[] { -5.0, 10 }, new[] { 0.0, 10 }, new[] { 5.0, 10 }, new[] { 10.0, 10 }), Prof(10, new[] { -4.0, 9 }, new[] { 4.0, 9 }));
+            var second = Doc(Prof(0, new[] { -3.0, 12 }, new[] { 0.0, 12 }, new[] { 3.0, 12 }), Prof(99, new[] { 0.0, 1 }));
+            var j = CrossEdit.Clone(CrossMerge.Join(first, second, false));
+            var offs = j.Profiles[0].Points.Select(t => t.Offset).ToList();
+            Check(offs.SequenceEqual(new[] { -10.0, -5.0, -3.0, 0.0, 3.0, 5.0, 10.0 }), "completar: se quitan del primero los vértices dentro del segundo: " + string.Join(" ", offs));
+            Check(j.Profiles[0].Points.Where(t => Math.Abs(t.Offset) <= 3).All(t => t.Elevation == 12) && j.Profiles[0].Points[0].Elevation == 10, "las cotas dentro del segundo son las del segundo");
+            Check(j.Profiles.Count == 2 && j.Profiles[1].Pk == 10 && j.Profiles[1].Points.Count == 2, "los PK solo del primero no cambian y los solo del segundo se ignoran");
+            var v = CrossMerge.Join(first, second, true).Profiles[0].Points;
+            Check(v.Count == 9 && v[2].Offset == -3 && v[2].Elevation == 10 && v[3].Offset == -3 && v[3].Elevation == 12 && v[6].Offset == 3 && v[6].Elevation == 10, "talud vertical: vértice del primero a la misma distancia en cada extremo del segundo");
+            Check(first.Profiles[0].Points.Count == 5, "el primero no se modifica");
+            try { CrossMerge.Join(new TraDocument(), second, false); throw new Exception("Comprobación fallida: primero vacío"); } catch (ArgumentException) { }
+        }
+
+        /// <summary>T7.2 (RF-8): concatenar y comparar.</summary>
+        static void TestCrossConcatCompare()
+        {
+            var a = Doc(Prof(0, new[] { -5.0, 10 }, new[] { 5.0, 12 }), Prof(10, new[] { -5.0, 10 }, new[] { 5.0, 10 }));
+            var b = Doc(Prof(10, new[] { -2.0, 11 }, new[] { 2.0, 11 }), Prof(20, new[] { -5.0, 8 }, new[] { 5.0, 8 }));
+            var c = CrossMerge.Concatenate(new[] { b, a });
+            Check(c.Profiles.Select(p => p.Pk).SequenceEqual(new[] { 0.0, 10, 20 }), "concatenar: PK 0, 10 y 20 ordenados");
+            Check(c.Profiles[1].Points.Select(t => t.Offset).SequenceEqual(new[] { -5.0, -2.0, 2.0, 5.0 }), "PK común: mezcla de vértices ordenados por distancia");
+            try { CrossMerge.Concatenate(new TraDocument[0]); throw new Exception("Comprobación fallida: lista vacía"); } catch (ArgumentException) { }
+            // Comparar: consigo mismo, diferencias nulas; desplazado 0,5 m en cota, diferencia constante
+            var self = CrossMerge.Compare(a, a);
+            Check(self.Rows.Count == 4 && self.Rows.All(r => Math.Abs(Convert.ToDouble(r[4])) < 1e-9), "comparar un fichero consigo mismo: diferencias nulas");
+            var up = CrossEdit.ShiftElevation(a, 0.5);
+            var cmp = CrossMerge.Compare(up, a);
+            Check(cmp.Rows.All(r => Math.Abs(Convert.ToDouble(r[4]) - 0.5) < 1e-9) && cmp.Columns.Count == 5 && cmp.Columns[4].Header == "Dif.Cota", "comparar con +0,5: diferencia 0,5 (Cota Tra.1 − Cota Tra.2)");
+            var partial = CrossMerge.Compare(a, b);
+            Check(partial.Rows.Count == 2 && Convert.ToDouble(partial.Rows[0][0]) == 10, "comparar: solo los PK comunes (PK 10) y el tramo común de distancias");
+        }
+
+        /// <summary>T7.3 (RF-8): recortar con polilíneas en planta.</summary>
+        static void TestCrossTrim()
+        {
+            // Eje hacia el Este de (0,0) a (100,0): la izquierda es el Norte (+Y) y el desplazamiento es negativo a la izquierda
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 100.0 }, new[] { 0.0, 0.0 }, null, 0, false);
+            var d = Doc(Prof(50, new[] { -15.0, 10 }, new[] { -8.0, 11 }, new[] { 0.0, 12 }, new[] { 6.0, 13 }, new[] { 15.0, 14 }));
+            var n = new List<XYZ> { new XYZ(40, 8, 0), new XYZ(60, 8, 0) };        // Norte (izquierda): desplazamiento −8
+            var s = new List<XYZ> { new XYZ(40, -6, 0), new XYZ(60, -6, 0) };       // Sur (derecha): desplazamiento +6
+            var t = CrossMerge.TrimByPolylines(d, axis, new IList<XYZ>[] { n, s }).Profiles[0].Points;
+            Check(t.Count == 3 && Math.Abs(t[0].Offset + 8) < 1e-9 && Math.Abs(t[2].Offset - 6) < 1e-9 && t[1].Offset == 0, "recortado a [−8, +6] con vértices en los cortes: " + string.Join(" ", t.Select(x => x.Offset.ToString("0.###"))));
+            Check(Math.Abs(t[0].Elevation - 11) < 1e-9 && Math.Abs(t[2].Elevation - 13) < 1e-9, "cota interpolada en los cortes");
+            var onlyLeft = CrossMerge.TrimByPolylines(d, axis, new IList<XYZ>[] { n }).Profiles[0].Points;
+            Check(Math.Abs(onlyLeft[0].Offset + 8) < 1e-9 && onlyLeft[onlyLeft.Count - 1].Offset == 15, "sin intersección a la derecha no se recorta ese lado");
+            var none = CrossMerge.TrimByPolylines(d, axis, new IList<XYZ>[] { new List<XYZ> { new XYZ(40, 50, 0), new XYZ(60, 50, 0) } }).Profiles[0].Points;
+            Check(none.Count == 5, "polilínea que no cruza: sin cambios");
+            try { CrossMerge.TrimByPolylines(d, axis, new IList<XYZ>[0]); throw new Exception("Comprobación fallida: sin polilíneas"); } catch (ArgumentException) { }
+        }
+
+        /// <summary>T7.4 (RF-9): cotas de longitudinal (ejemplo del manual) e insertar polilíneas.</summary>
+        static void TestCrossLonPolylines()
+        {
+            // Ejemplo del manual [REF §3.38]: eje 134,200 → 135,265 (Δ = +1,065); 134,568 → 135,633; 133,954 → 135,019
+            var d = Doc(Prof(10, new[] { -5.0, 133.954 }, new[] { 0.0, 134.2 }, new[] { 5.0, 134.568 }));
+            var lon = new LonDocument();
+            lon.Points.Add(new LonPoint { Pk = 0, Elevation = 135.0 }); lon.Points.Add(new LonPoint { Pk = 20, Elevation = 135.53 });
+            // En PK 10 la cota del longitudinal es 135,265
+            var whole = CrossMerge.AdjustToProfile(d, lon, true).Profiles[0].Points;
+            Check(Math.Abs(whole[1].Elevation - 135.265) < 1e-9 && Math.Abs(whole[2].Elevation - 135.633) < 1e-9 && Math.Abs(whole[0].Elevation - 135.019) < 1e-9, "a la posición de eje: todos los vértices se desplazan +1,065");
+            var axisOnly = CrossMerge.AdjustToProfile(d, lon, false).Profiles[0].Points;
+            Check(Math.Abs(axisOnly[1].Elevation - 135.265) < 1e-9 && axisOnly[0].Elevation == 133.954 && axisOnly[2].Elevation == 134.568, "a los vértices de eje: solo el vértice del eje");
+            var outside = CrossMerge.AdjustToProfile(Doc(Prof(50, new[] { 0.0, 1 })), lon, true).Profiles[0].Points;
+            Check(outside[0].Elevation == 1, "un PK fuera del longitudinal no cambia");
+            try { CrossMerge.AdjustToProfile(d, new LonDocument(), true); throw new Exception("Comprobación fallida: longitudinal vacío"); } catch (ArgumentException) { }
+            // Insertar polilíneas 3D: vértice POL en el cruce con su cota
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 100.0 }, new[] { 0.0, 0.0 }, null, 0, false);
+            var e = Doc(Prof(50, new[] { -10.0, 10 }, new[] { 0.0, 11 }, new[] { 10.0, 12 }));
+            var pol = new List<XYZ> { new XYZ(40, -3, 100), new XYZ(60, -3, 110) };    // al Sur: desplazamiento +3; cota 105 en x = 50
+            var ins = CrossMerge.InsertPolylines(e, axis, new IList<XYZ>[] { pol }).Profiles[0].Points;
+            Check(ins.Count == 4 && ins[2].Layer == "POL" && Math.Abs(ins[2].Offset - 3) < 1e-9 && Math.Abs(ins[2].Elevation - 105) < 1e-9, "insertar polilínea: vértice POL en +3 con cota 105");
+        }
+
         /// <summary>T3.1 (RF-5): desplazar PK +250 frente a out_despk_250b.TRA (ignorando la cabecera).</summary>
         static void TestCrossShiftPk()
         {
