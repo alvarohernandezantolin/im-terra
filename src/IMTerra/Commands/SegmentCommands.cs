@@ -217,6 +217,21 @@ namespace IMTerra.Commands
 
         // ------------------------------------------------------------------ Segmento → polilínea 3D
 
+        /// <summary>Dibuja una polilínea 3D con los vértices dados en una sola transacción (un solo deshacer); devuelve su identificador.</summary>
+        internal static Autodesk.AutoCAD.DatabaseServices.ObjectId DrawPolyline(Autodesk.AutoCAD.DatabaseServices.Database db, IList<double[]> v, string layer)
+        {
+            using (CadUtil.Doc.LockDocument())
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                CadUtil.EnsureLayer(tr, db, layer, 4);
+                var pts = new Autodesk.AutoCAD.Geometry.Point3dCollection(v.Select(p => new Autodesk.AutoCAD.Geometry.Point3d(p[0], p[1], p[2])).ToArray());
+                var pl = new Autodesk.AutoCAD.DatabaseServices.Polyline3d(Autodesk.AutoCAD.DatabaseServices.Poly3dType.SimplePoly, pts, false) { Layer = layer };
+                var id = CadUtil.Add(tr, CadUtil.ModelSpace(tr, db), pl);
+                tr.Commit();
+                return id;
+            }
+        }
+
         [CommandMethod("ITCP", "ITSEGAPOLILINEA", CommandFlags.Modal)]
         public void ToPolylineCmd()
         {
@@ -229,16 +244,8 @@ namespace IMTerra.Commands
                 var seg = LoadSegment(o.SegmentFile, out folder);
                 var v = SegmentPolyline.ToVertices(seg, folder, o.Interval);
                 var db = CadUtil.Doc.Database;
-                using (CadUtil.Doc.LockDocument())
-                using (var tr = db.TransactionManager.StartTransaction())
-                {
-                    string layer = string.IsNullOrWhiteSpace(o.Layer) ? "ITSEG-POLI3D" : o.Layer.Trim();
-                    CadUtil.EnsureLayer(tr, db, layer, 4);
-                    var pts = new Autodesk.AutoCAD.Geometry.Point3dCollection(v.Select(p => new Autodesk.AutoCAD.Geometry.Point3d(p[0], p[1], p[2])).ToArray());
-                    var pl = new Autodesk.AutoCAD.DatabaseServices.Polyline3d(Autodesk.AutoCAD.DatabaseServices.Poly3dType.SimplePoly, pts, false) { Layer = layer };
-                    CadUtil.Add(tr, CadUtil.ModelSpace(tr, db), pl);
-                    tr.Commit();
-                }
+                string layer = string.IsNullOrWhiteSpace(o.Layer) ? "ITSEG-POLI3D" : o.Layer.Trim();
+                DrawPolyline(db, v, layer);
                 CadUtil.Msg("Polilínea 3D del segmento «" + seg.Name + "»: " + v.Count + " vértices, de la cota " + F(v[0][2]) + " a " + F(v[v.Count - 1][2]) + ".");
                 AppSettings.Save();
             }
@@ -386,7 +393,7 @@ namespace IMTerra.Commands
             var eje = seg.Find(SegmentComponentKind.Eje);
             if (eje == null) throw new InvalidOperationException(SegmentReport.NoAxis);
             if (o.Pk < eje.PkStart - 1e-6 || o.Pk > eje.PkEnd + 1e-6) throw new ArgumentException("El PK " + F(o.Pk) + " está fuera del eje (" + F(eje.PkStart) + " a " + F(eje.PkEnd) + ").");
-            var t = SegmentReport.Build(seg, folder, new SegmentReportOptions { PkStart = o.Pk, PkEnd = o.Pk + 0.001, Interval = 0, Singular = false });
+            var t = SegmentReport.Build(seg, folder, new SegmentReportOptions { PkStart = o.Pk, PkEnd = o.Pk + 0.001, Interval = 1000000, Singular = false });
             var r = t.Rows[0];
             Func<int, string> c = i => ListingTable.Cell(r[i], 3, false);
             var sb = new StringBuilder();
