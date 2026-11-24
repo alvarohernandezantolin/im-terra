@@ -73,6 +73,45 @@ namespace CoreTests
             Check(e.MinX == 10 && e.MaxX == 12 && e.MinY == -2 && e.MaxY == 1, "envolvente");
         }
 
+        /// <summary>T0.3/T1.1 (RF-1): propuesta de filas × columnas y longitud de celda (reglas propias, calibradas con los dos oráculos de el programa de referencia).</summary>
+        static void TestDrawLayoutRules()
+        {
+            int r, c;
+            CrossLayout.ProposeGrid(194, out r, out c);
+            Check(r == 15 && c == 13, "194 perfiles: 15 × 13 como el programa de referencia (" + r + " × " + c + ")");
+            CrossLayout.ProposeGrid(1, out r, out c);
+            Check(r == 1 && c == 1, "1 perfil: 1 × 1");
+            for (int n = 1; n <= 400; n++)
+            {
+                CrossLayout.ProposeGrid(n, out r, out c);
+                Check(r * c >= n && (r - 1) * c < n + c, "caben los " + n + " perfiles y sin filas vacías (" + r + " × " + c + ")");
+            }
+            if (Pruebas25Dir == null || !File.Exists(T034b("Solera8.TRA"))) return;
+            var s8 = TraFile.Read(T034b("Solera8.TRA"));
+            Check(Math.Abs(CrossLayout.CellLengthFor(s8, 0, 0) - 22) < 1e-9, "celda de Solera8.TRA: 22 (" + CrossLayout.CellLengthFor(s8, 0, 0) + ")");
+            string multi = Pruebas25(Path.Combine("transversales_varias_sup", "Solera2_Solera.TRA"));
+            if (File.Exists(multi)) Check(Math.Abs(CrossLayout.CellLengthFor(TraFile.Read(multi), 0, 0) - 66) < 1e-9, "celda de Solera2_Solera.TRA: 66");
+        }
+
+        /// <summary>T0.3/T1.1 (RF-1): disposición de Solera8 (4 × 2): celda 22 × 70, paso 26 × 84, orden por columnas, normal e invertido [APP §44.1, §44.3].</summary>
+        static void TestDrawLayoutBuild()
+        {
+            if (Pruebas25Dir == null || !File.Exists(T034b("Solera8.TRA"))) return;
+            var doc = TraFile.Read(T034b("Solera8.TRA"));
+            var o = new CrossDrawOptions { Rows = 4, Columns = 2 };
+            var origin = new XYZ(434.8444, 144, 0);
+            var L = CrossLayout.Build(doc, o, origin);
+            Check(L.Rows == 4 && L.Columns == 2 && L.Cells.Count == 7, "4 × 2 con 7 perfiles");
+            Check(Math.Abs(L.CellLength - 22) < 1e-9 && L.CellHeight == 70 && Math.Abs(L.PitchX - 26) < 1e-9 && L.PitchY == 84, "celda 22 × 70 y paso 26 × 84");
+            Check(L.Cells[0].Row == 0 && L.Cells[0].Column == 0 && L.Cells[3].Row == 3 && L.Cells[3].Column == 0 && L.Cells[4].Row == 0 && L.Cells[4].Column == 1, "orden por columnas, de arriba abajo");
+            Check(Math.Abs(L.Cells[0].AxisX - 445.8444) < 1e-6 && Math.Abs(L.Cells[4].AxisX - 471.8444) < 1e-6, "ejes en x = 445,8444 y 471,8444 (d05b)");
+            Check(Math.Abs(L.Cells[0].Top - L.Cells[1].Top - 84) < 1e-9 && Math.Abs(L.Cells[0].Top - L.Cells[4].Top) < 1e-9, "84 entre filas y la misma altura entre columnas");
+            var inv = CrossLayout.Build(doc, new CrossDrawOptions { Rows = 4, Columns = 2, Order = DrawOrder.Inverted }, origin);
+            Check(inv.Cells[0].Row == 3 && inv.Cells[3].Row == 0 && inv.Cells[4].Row == 3 && Math.Abs(inv.Cells[3].Top - L.Cells[0].Top) < 1e-9, "invertido: el perfil 1 abajo de su columna (d03b)");
+            var auto = CrossLayout.Build(doc, new CrossDrawOptions(), origin);
+            Check(auto.Rows * auto.Columns >= 7, "sin filas ni columnas se propone una matriz que cabe");
+        }
+
         /// <summary>T0.2: los volcados de el programa de referencia se cargan con el recuento observado.</summary>
         static void TestDrawOracleLoad()
         {
