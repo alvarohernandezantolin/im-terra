@@ -317,6 +317,7 @@ namespace CoreTests
             Run("Segmento: modelo y .ITSEG (spec 032a, RF-1 y RF-2)", TestSegmentModel);
             Run("Segmento: sección tipo .ITSEC (spec 032a, RF-1 y RF-2)", TestSegmentSectionFile);
             Run("Segmento: Automático (spec 032a, RF-3)", TestSegmentAuto);
+            Run("Segmento: informe por PK (spec 032a, RF-4)", TestSegmentReport);
             Run("Segmento: verificación (spec 032a, RF-5)", TestSegmentVerify);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
