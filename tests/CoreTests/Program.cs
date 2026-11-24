@@ -328,7 +328,12 @@ namespace CoreTests
             Run("Transversales: generar (spec 034a, RF-1)", TestCrossGenerate);
             Run("Transversales: extremos Repetir e Interpolar (spec 034a, RF-1)", TestCrossGenerateEnds);
             Run("Transversales: generar todo Solera (spec 034a, RF-1)", TestCrossGenerateSolera);
-            Run("Transversales: desplazar PK (spec 034a, RF-5)", TestCrossShiftPk);
+            Run("Transversales: cabecera y .tgn (spec 034a, RF-2)", TestCrossHeaderTgn);
+            Run("Transversales: varias superficies y varios ejes (spec 034a, RF-3 y RF-4)", TestCrossMulti);
+            Run("Transversales: desplazar, invertir y prolongar frente a tcpMDT (spec 034a, RF-5)", TestCrossEditOracles);
+            Run("Transversales: desplazar eje y cotas (spec 034a, RF-5)", TestCrossShiftAxisElevation);
+            Run("Transversales: copia .BAK (spec 034a, RF-6)", TestCrossSaveBackup);
+            Run("Transversales: filtros (spec 034a, RF-5)", TestCrossFilters);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
