@@ -115,6 +115,7 @@ namespace IMTerra.Core
 
             foreach (var c in L.Cells)
             {
+                int startIdx = plan.Items.Count;
                 var p = c.Profile;
                 var pts = p.Points.OrderBy(t => t.Offset).ToList();
                 if (pts.Count == 0) continue;
@@ -164,6 +165,7 @@ namespace IMTerra.Core
 
                 if (o.ElevationsOnProfile || o.DistancesOnProfile || o.SlopesOnProfile || o.CircleMarks) AddOnProfile(plan, o, c, pts, Y, lTxt, Layer(o, "TEXTO_L"), style, h);
                 if (o.Guitar) AddGuitar(plan, o, c, pts, marks, lGui, style, h);
+                for (int q = startIdx; q < plan.Items.Count; q++) plan.Items[q].ProfileNumber = c.Number;
             }
             return plan;
         }

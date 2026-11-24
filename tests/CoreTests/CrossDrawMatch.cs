@@ -219,6 +219,91 @@ namespace CoreTests
             Check(first.Count > 0, "los cortes quedan sobre el eje");
         }
 
+        /// <summary>T7.1 (RF-8): proyectar una polilínea 3D frente a d05b (7 bloques en X = eje + desplazamiento, Y = cota).</summary>
+        static void TestProjectPolyline()
+        {
+            if (Pruebas25Dir == null || !File.Exists(T034b("d05b_proyectar_pol.csv"))) return;
+            var axis = AxisEje.Read(T034b("Solera.EJE"));
+            var doc = TraFile.Read(T034b("Solera8.TRA"));
+            var o = new CrossDrawOptions { Rows = 4, Columns = 2 };
+            var L = CrossLayout.Build(doc, o, new XYZ(434.8444, 144, 0));
+            var drawn = CrossProject.Drawn(L, o);
+            double a = AxisMath.GonToRad(13.08109329);
+            Func<double, double, double, XYZ> fpt = (s, d, z) => new XYZ(468415.70081285 + s * Math.Sin(a) + d * Math.Cos(a), 4169237.55121388 + s * Math.Cos(a) - d * Math.Sin(a), z);
+            var poly = new List<XYZ> { fpt(-2, 3, 1229), fpt(6, 3, 1231), fpt(14, 3, 1233), fpt(22, 3, 1235), fpt(27, 3, 1236) };
+            var hits = CrossProject.Polylines(axis, drawn, new List<IList<XYZ>> { poly });
+            Check(hits.Count == 7, "7 cruces (uno por perfil): " + hits.Count);
+            var want = LoadDrawCsv(T034b("d05b_proyectar_pol.csv")).OfKind(DrawKind.Insert).Where(p => p.Layer == "PRB-POL").ToList();
+            int ok = 0;
+            foreach (var w in want) if (hits.Any(h => Math.Abs(h.X - w.Points[0].X) < 0.02 && Math.Abs(h.Y - w.Points[0].Y) < 0.02)) ok++;
+            Check(ok == 7, "posiciones de los 7 bloques de el programa de referencia (≤ 0,02): " + ok + " de 7");
+            Check(hits.All(h => Math.Abs(h.Offset - 3) < 0.05), "desplazamiento +3 en todos");
+            bool none = false; try { CrossProject.Polylines(axis, drawn, new List<IList<XYZ>>()); } catch (ArgumentException) { none = true; }
+            Check(none, "sin polilíneas: error");
+            var plan = CrossProject.PointMarks(hits, new ProjectPointsOptions { Layer = "PRB-POL" });
+            Check(plan.OfKind(DrawKind.Circle).Count() == 7, "marcas de los cruces");
+            var blk = CrossProject.PointMarks(hits, new ProjectPointsOptions { Layer = "PRB-POL", Block = "Alz-Arbol1" });
+            Check(blk.OfKind(DrawKind.Insert).Count() == 7 && blk.OfKind(DrawKind.Insert).All(p => p.BlockName == "Alz-Arbol1"), "bloque de alzado en cada cruce");
+        }
+
+        /// <summary>T7.2 y T7.3 (RF-9, RF-10): proyectar puntos y rotular distancia y cota con casos construidos.</summary>
+        static void TestProjectPointsAndAnnotate()
+        {
+            if (Pruebas25Dir == null || !File.Exists(T034b("Solera8.TRA"))) return;
+            var axis = AxisEje.Read(T034b("Solera.EJE"));
+            var doc = TraFile.Read(T034b("Solera8.TRA"));
+            var o = new CrossDrawOptions { Rows = 4, Columns = 2 };
+            var drawn = CrossProject.Drawn(CrossLayout.Build(doc, o, new XYZ(434.8444, 144, 0)), o);
+            Func<double, double, XYZ> at = (pk, d) => CrossPlanDraw.At(AxisQuery.PointAt(axis, pk), d);
+            var pts = new List<ProjectablePoint>();
+            var p1 = at(10, 2); pts.Add(new ProjectablePoint { Number = "A", X = p1.X, Y = p1.Y, Z = 1235 });
+            var p2 = at(10.2, 2); pts.Add(new ProjectablePoint { Number = "B", X = p2.X, Y = p2.Y, Z = 1235 });
+            var p3 = at(10, 25); pts.Add(new ProjectablePoint { Number = "C", X = p3.X, Y = p3.Y, Z = 1235 });
+            var p4 = at(10, -3); pts.Add(new ProjectablePoint { Number = "D", X = p4.X, Y = p4.Y, HasZ = false });
+            var p5 = at(10.03, -3); pts.Add(new ProjectablePoint { Number = "E", X = p5.X, Y = p5.Y, Z = 1234, Code = "TN" });
+            List<string> warn;
+            var po = new ProjectPointsOptions { Label = true, ShowCode = true };
+            var hits = CrossProject.Points(axis, drawn, pts, po, out warn);
+            Check(hits.Count == 2 && hits[0].Number == "A" && hits[1].Number == "E", "proyectan A (en el PK) y E (dentro de la tolerancia): " + hits.Count);
+            Check(Math.Abs(hits[0].Offset - 2) < 0.01 && Math.Abs(hits[1].Offset + 3) < 0.01, "desplazamientos +2 y −3");
+            var prof = drawn.First(d => Math.Abs(d.Pk - 10) < 1e-6);
+            Check(Math.Abs(hits[0].X - (prof.AxisX + 2)) < 0.01 && Math.Abs(hits[0].Y - prof.YOf(1235)) < 1e-6, "posición en el dibujo");
+            Check(warn.Count == 3 && warn.Any(w => w.Contains("«B»") && w.Contains("no proyecta")) && warn.Any(w => w.Contains("«C»") && w.Contains("máximo")) && warn.Any(w => w.Contains("«D»") && w.Contains("cota")), "avisos de los que no proyectan: " + string.Join(" | ", warn));
+            var marks = CrossProject.PointMarks(hits, po);
+            Check(marks.OfKind(DrawKind.Circle).Count() == 2 && marks.OfKind(DrawKind.Text).Count() == 3 + 4, "marcas y rótulos (número, desplazamiento y cota; con código en E)");
+            // Rotular distancia y cota
+            var pick = new XYZ(prof.AxisX + 3, prof.YOf(prof.AxisZ + 2), 0);
+            var an = CrossProject.Annotate(prof, pick, new AnnotateOptions());
+            var tx = an.OfKind(DrawKind.Text).ToList();
+            Check(tx.Count == 2 && tx[0].Text == "D:3.000" && tx[1].Text == "Cota:" + CrossDrawer.F(prof.AxisZ + 2, 3), "rótulos de distancia y cota: " + string.Join(" | ", tx.Select(t => t.Text)));
+            var vert = CrossProject.Annotate(prof, pick, new AnnotateOptions { Vertical = true, Elevation = false, DistancePrefix = "" });
+            Check(vert.Count == 1 && vert.Items[0].Rotation > 1.5 && vert.Items[0].Text == "3.000", "vertical, solo distancia, sin prefijo");
+        }
+
+        /// <summary>T8.1 (RF-11): vínculo de la matriz: ida y vuelta, búsqueda por título y PK y borrado por manejadores.</summary>
+        static void TestCrossLinkModel()
+        {
+            var doc = DrawDoc3(); var o = new CrossDrawOptions { Rows = 3, Columns = 1 };
+            var org = new XYZ(100, 200, 0);
+            var L = CrossLayout.Build(doc, o, org);
+            var link = CrossLink.From("Mi matriz", @"C:\a\b.TRA", @"C:\a\b.EJE", L, o, org);
+            Check(link.Profiles.Count == 3 && link.Rows == 3 && Math.Abs(link.OriginX - 100) < 1e-12, "vínculo de 3 perfiles");
+            var plan = CrossDrawer.Build(doc, o, org, "Mi matriz");
+            Check(plan.Items.Where(p => p.ProfileNumber == 2).All(p => p.Layer != null) && plan.Items.Count(p => p.ProfileNumber == 0) >= 3, "las primitivas llevan su número de perfil (0 = general)");
+            int n = 0; foreach (var pr in link.Profiles) { pr.Handles.AddRange(new[] { "A" + n, "B" + n }); n++; }
+            var back = CrossLink.Parse(link.ToText());
+            Check(back.Title == "Mi matriz" && back.TraPath == link.TraPath && back.Profiles.Count == 3 && back.Profiles[1].Handles.SequenceEqual(new[] { "A1", "B1" }) && Math.Abs(back.Profiles[2].AxisX - link.Profiles[2].AxisX) < 1e-12, "ida y vuelta del texto");
+            Check(back.ToText() == link.ToText(), "escribir de nuevo da el mismo texto");
+            var links = new List<CrossLink> { back, new CrossLink { Title = "Otra" } };
+            Check(CrossLink.Find(links, "mi MATRIZ").Count == 1 && CrossLink.Find(links, "").Count == 2 && CrossLink.Find(links, "nada").Count == 0, "buscar por título (sin distinguir mayúsculas)");
+            Check(back.ByPk(new[] { 10.0 }, 0.01).Count == 1 && back.ByPk(new double[0], 0.01).Count == 3 && back.ByPk(new[] { 11.0 }, 0.01).Count == 0, "buscar por PK");
+            var h = back.Remove(new[] { 10.0 }, 0.01);
+            Check(h.SequenceEqual(new[] { "A1", "B1" }) && back.Profiles.Count == 2, "borrar devuelve los manejadores del perfil");
+            Check(back.ToDrawn().Count == 2 && back.ToDrawn()[0].AxisX == link.Profiles[0].AxisX, "perfiles dibujados desde el vínculo");
+            bool bad = false; try { CrossLink.Parse("nada"); } catch (FormatException) { bad = true; }
+            Check(bad, "texto no válido: error");
+        }
+
         /// <summary>T2.1 (RF-2): guitarra por defecto frente a d05b (capas GUITARRA y GUITARRA_N).</summary>
         static void TestDrawGuitar()
         {
