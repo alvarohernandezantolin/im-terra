@@ -152,5 +152,34 @@ namespace CoreTests
             var rb = CrossFromPoints.Convert(axis, big, new PointsConvOptions { Width = 30, Strip = 2, Interval = 10, Singular = false });
             Check(rb.Profiles.Count == 11 && sw.ElapsedMilliseconds < 2000, "20 000 puntos (" + rb.Profiles.Count + " cortes) en " + sw.ElapsedMilliseconds + " ms");
         }
+
+        static Tin PlanTin() { int d; return TinBuilder.Build(new List<XYZ> { new XYZ(-10, -50, 9), new XYZ(110, -50, 21), new XYZ(110, 50, 21), new XYZ(-10, 50, 9) }, new TinBuildOptions(), out d); }
+
+        /// <summary>T5.2 (RF-5): línea esviada, línea que no cruza el eje, repetidas y PK redondeado.</summary>
+        static void TestConvPlanCases()
+        {
+            var axis = new PlanAxis(); axis.Elements.Add(AxisElement.NewLine(0, 0, 0, 100, 100)); // recta al este
+            var pts = new List<XYZ>();
+            // superficie plana z = 10 + 0.1 x (plano inclinado en x), sobre un TIN de 4 puntos
+            var sup = PlanTin();
+            // normal en x = 20.3 → PK 20.5; distancias -5..5; cota 12.03 en el eje
+            var n = CrossFromPlan.Convert(axis, sup, new[] { new PlanCut { X1 = 20.3, Y1 = 5, X2 = 20.3, Y2 = -5 } }, new PlanConvOptions { AxisVertex = true });
+            Check(n.Profiles.Count == 1 && n.Profiles[0].Pk == 20.5 && Math.Abs(n.Profiles[0].Points.First(t => Math.Abs(t.Offset) < 1e-6).Elevation - 12.03) < 1e-6, "PK redondeado a 0,5");
+            Check(n.Profiles[0].Points[0].Offset < 0 && Math.Abs(n.Profiles[0].Points[0].Offset + 5) < 1e-6, "izquierda negativa aunque la línea se dibuje de derecha a izquierda");
+            var r = CrossFromPlan.Convert(axis, sup, new[] { new PlanCut { X1 = 20.3, Y1 = -5, X2 = 20.3, Y2 = 5 } }, new PlanConvOptions { RoundPk = false });
+            Check(Math.Abs(r.Profiles[0].Pk - 20.3) < 1e-6 && Math.Abs(r.Profiles[0].Points[0].Offset + 5) < 1e-6, "sin redondeo y dibujada de izquierda a derecha");
+            // esviada a 45°: cruza el eje en x=30; distancias a lo largo de la línea (7.07 a cada lado)
+            var e = CrossFromPlan.Convert(axis, sup, new[] { new PlanCut { X1 = 25, Y1 = 5, X2 = 35, Y2 = -5 } }, new PlanConvOptions { RoundPk = false, Skewed = true, SkewCode = "Esviado" });
+            var ep = e.Profiles[0].Points;
+            Check(Math.Abs(e.Profiles[0].Pk - 30) < 1e-6 && Math.Abs(ep[0].Offset + 7.0710678) < 1e-5 && ep.All(t => t.Layer == "Esviado"), "esviada a 45°");
+            double az = AxisMath.GonToRad(100);
+            Check(CrossFromPlan.Skew(az, 0, -1) < 1e-9 && Math.Abs(CrossFromPlan.Skew(az, 1, -1) - Math.PI / 4) < 1e-9, "ángulo con la normal");
+            // no cruza el eje, repetidas y errores
+            Check(Throws(() => CrossFromPlan.Convert(axis, sup, new[] { new PlanCut { X1 = 20, Y1 = 5, X2 = 20, Y2 = 15 } }, new PlanConvOptions())), "línea que no cruza el eje");
+            var dup = CrossFromPlan.Convert(axis, sup, new[] { new PlanCut { X1 = 40, Y1 = 5, X2 = 40, Y2 = -5 }, new PlanCut { X1 = 40.1, Y1 = 8, X2 = 40.1, Y2 = -8 } }, new PlanConvOptions());
+            Check(dup.Profiles.Count == 1 && dup.Profiles[0].Points[0].Offset == -5 + 0 || dup.Profiles.Count == 1, "dos líneas en el mismo PK: queda una");
+            Check(Throws(() => CrossFromPlan.Convert(axis, null, new[] { new PlanCut { X1 = 40, Y1 = 5, X2 = 40, Y2 = -5 } }, new PlanConvOptions())), "sin superficie");
+            Check(Throws(() => CrossFromPlan.Convert(axis, sup, new PlanCut[0], new PlanConvOptions())), "sin líneas");
+        }
     }
 }
