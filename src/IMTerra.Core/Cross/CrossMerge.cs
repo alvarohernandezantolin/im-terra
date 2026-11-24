@@ -12,9 +12,4 @@ namespace IMTerra.Core
         public static TraDocument AdjustToProfile(TraDocument doc, LonDocument lon, bool moveWholeSection) { throw new NotImplementedException("034a T7.4"); }
     }
 
-    /// <summary>Listados de un <c>.TRA</c> (spec 034a, RF-7). Esqueleto de T0.2.</summary>
-    public static class CrossListing
-    {
-        public static ListingTable ByPk(TraDocument doc) { throw new NotImplementedException("034a T5.1"); }
-    }
 }
