@@ -83,3 +83,33 @@ namespace IMTerra.Core
         public double X1, Y1, X2, Y2;
     }
 }
+
+namespace IMTerra.Core
+{
+    /// <summary>Un texto del dibujo (su punto de inserción y su contenido).</summary>
+    public sealed class DrawnTextItem
+    {
+        public string Text = "";
+        public double X, Y;
+    }
+
+    /// <summary>Entidades de otro software leídas por capas: polilíneas de terreno, textos de PK y de cota y líneas de eje (RF-6).</summary>
+    public sealed class DrawnLayers
+    {
+        public List<IList<XYZ>> Terrain = new List<IList<XYZ>>();
+        public List<DrawnTextItem> PkTexts = new List<DrawnTextItem>(), ZTexts = new List<DrawnTextItem>();
+        /// <summary>Líneas de eje (se usa la X del primer extremo; verticales).</summary>
+        public List<XYZ[]> Axes = new List<XYZ[]>();
+    }
+
+    /// <summary>Opciones de «Convertir Perfiles Dibujados» por capas (RF-6; manual §3.6).</summary>
+    public sealed class DrawingConvOptions
+    {
+        public string PkPrefix = "P.K.=", ZPrefix = "Zt=";
+        /// <summary>true: la cota del texto de cota es la del terreno en la intersección con el eje; false: la del punto fijo del eje a la altura <see cref="FixedY"/>.</summary>
+        public bool ReferenceAtAxis = true;
+        public double FixedY;
+        /// <summary>Exageración vertical del dibujo (escala horizontal / vertical).</summary>
+        public double VerticalFactor = 1;
+    }
+}

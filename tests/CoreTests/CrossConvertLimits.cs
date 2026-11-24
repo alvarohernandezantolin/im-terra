@@ -181,5 +181,93 @@ namespace CoreTests
             Check(Throws(() => CrossFromPlan.Convert(axis, null, new[] { new PlanCut { X1 = 40, Y1 = 5, X2 = 40, Y2 = -5 } }, new PlanConvOptions())), "sin superficie");
             Check(Throws(() => CrossFromPlan.Convert(axis, sup, new PlanCut[0], new PlanConvOptions())), "sin líneas");
         }
+
+        /// <summary>Dibuja Solera8 con ITTRADIBUJAR (núcleo) y devuelve el plan y los perfiles dibujados.</summary>
+        static void DrawnSolera8(CrossDrawOptions o, out TraDocument doc, out DrawPlan plan, out List<DrawnProfile> drawn)
+        {
+            doc = TraFile.Read(T034c("Solera8.TRA"));
+            var origin = new XYZ(1000, 500, 0);
+            var L = CrossLayout.Build(doc, o, origin);
+            plan = CrossDrawer.Build(doc, o, origin, "");
+            drawn = CrossProject.Drawn(L, o);
+        }
+
+        /// <summary>T6.1 (RF-6): dibujar y convertir devuelve el original (ida y vuelta por el vínculo), también con la matriz retocada.</summary>
+        static void TestConvDrawingLink()
+        {
+            RunRoadData(() =>
+            {
+                if (!Has034c("Solera8.TRA")) return;
+                var o = new CrossDrawOptions { Rows = 4, Columns = 2, HScale = 1000, VScale = 500 };
+                TraDocument doc; DrawPlan plan; List<DrawnProfile> drawn;
+                DrawnSolera8(o, out doc, out plan, out drawn);
+                var terr = new Dictionary<int, IList<XYZ>>();
+                foreach (var pr in plan.OnLayer("PERTRAN-TERRENO").Where(p => p.Kind == DrawKind.Polyline)) terr[pr.ProfileNumber] = pr.Points;
+                var w = new List<string>();
+                var back = CrossFromDrawing.FromLink(drawn, terr, doc, w);
+                var diff = DiffTra034c(back, doc, 1e-6, 1e-6, 1e-6);
+                Check(diff.Count == 0 && w.Count == 0, "ida y vuelta: " + string.Join(" | ", diff) + string.Join("|", w));
+                // retocado: se mueve un vértice 1 m a la derecha y 0,5 m arriba en el perfil 2
+                var terr2 = terr.ToDictionary(k => k.Key, k => (IList<XYZ>)k.Value.Select(p => new XYZ(p.X, p.Y, 0)).ToList());
+                var pl = terr2[2]; var v0 = pl[0]; pl[0] = new XYZ(v0.X - 0.2, v0.Y + 0.5, 0);
+                var mod = CrossFromDrawing.FromLink(drawn, terr2, doc, null);
+                var pm = mod.Profiles[1].Points; var po = doc.Profiles[1].Points;
+                Check(Math.Abs(pm[0].Offset - po[0].Offset + 0.2) < 1e-6 && Math.Abs(pm[0].Elevation - po[0].Elevation - 0.25) < 1e-6 && pm[0].Layer == po[0].Layer, "vértice retocado: -0,2 m en distancia y +0,25 en cota (exageración 2)");
+                // sin terreno de un perfil: aviso
+                terr2.Remove(3); w.Clear();
+                var fewer = CrossFromDrawing.FromLink(drawn, terr2, doc, w);
+                Check(fewer.Profiles.Count == 6 && w.Count == 1, "perfil sin terreno: aviso");
+                // vértice añadido: sin código y con aviso
+                var terr3 = terr.ToDictionary(k => k.Key, k => (IList<XYZ>)k.Value.ToList());
+                var l5 = terr3[1].ToList(); l5.Insert(2, new XYZ((l5[1].X + l5[2].X) / 2, (l5[1].Y + l5[2].Y) / 2, 0)); terr3[1] = l5; w.Clear();
+                var added = CrossFromDrawing.FromLink(drawn, terr3, doc, w);
+                Check(added.Profiles[0].Points.Count == doc.Profiles[0].Points.Count + 1 && added.Profiles[0].Points.All(t => t.Layer == null) && w.Count == 1, "vértice añadido: sin códigos y con aviso");
+                Check(Throws(() => CrossFromDrawing.FromLink(new List<DrawnProfile>(), terr, doc, null)), "matriz sin perfiles");
+            });
+        }
+
+        /// <summary>T6.2 (RF-6): perfiles por capas (otro software): PK y cota por texto, eje por línea, referencia y factor vertical.</summary>
+        static void TestConvDrawingLayers()
+        {
+            RunRoadData(() =>
+            {
+                if (!Has034c("Solera8.TRA")) return;
+                var o = new CrossDrawOptions { Rows = 4, Columns = 2, HScale = 1000, VScale = 500 };
+                TraDocument doc; DrawPlan plan; List<DrawnProfile> drawn;
+                DrawnSolera8(o, out doc, out plan, out drawn);
+                var lay = new DrawnLayers();
+                foreach (var pr in plan.OnLayer("PERTRAN-TERRENO").Where(p => p.Kind == DrawKind.Polyline)) lay.Terrain.Add(pr.Points);
+                foreach (var t in plan.Items.Where(p => p.Kind == DrawKind.Text))
+                {
+                    var pos = t.Points.Count > 1 && (t.Points[1].X != 0 || t.Points[1].Y != 0) ? t.Points[1] : t.Points[0];
+                    var it = new DrawnTextItem { Text = t.Text, X = pos.X, Y = pos.Y };
+                    if (t.Text.StartsWith("P.K.=")) lay.PkTexts.Add(it); else if (t.Text.StartsWith("Zt=")) lay.ZTexts.Add(it);
+                }
+                foreach (var l in plan.OnLayer("PERTRAN-EJE").Where(p => p.Kind == DrawKind.Line)) lay.Axes.Add(new[] { l.Points[0], l.Points[1] });
+                Check(lay.Terrain.Count == 7 && lay.PkTexts.Count == 7 && lay.ZTexts.Count == 7 && lay.Axes.Count == 7, "entidades del dibujo: " + lay.Terrain.Count + "/" + lay.PkTexts.Count + "/" + lay.ZTexts.Count + "/" + lay.Axes.Count);
+                var w = new List<string>();
+                var back = CrossFromDrawing.FromLayers(lay, new DrawingConvOptions { VerticalFactor = 2 }, w);
+                foreach (var p in doc.Profiles) foreach (var t in p.Points) t.Layer = null;
+                var diff = DiffTra034c(back, doc, 0.0015, 0.0015, 0.0015);
+                Check(diff.Count == 0, "capas: " + string.Join(" | ", diff) + string.Join("|", w));
+                // referencia en un punto fijo del eje: la Y del eje del primer perfil
+                var one = new DrawnLayers(); one.Axes.Add(lay.Axes[0]); one.Terrain.Add(lay.Terrain[0]); one.PkTexts.Add(lay.PkTexts[0]); one.ZTexts.Add(lay.ZTexts[0]);
+                var f = CrossFromDrawing.FromLayers(one, new DrawingConvOptions { VerticalFactor = 2, ReferenceAtAxis = false, FixedY = drawn[0].AxisY }, null);
+                Check(Math.Abs(f.Profiles[0].Points.Min(t => Math.Abs(t.Offset)) - doc.Profiles[0].Points.Min(t => Math.Abs(t.Offset))) < 1e-3, "punto fijo: mismas distancias");
+                // factor vertical distinto escala las diferencias de cota
+                var half = CrossFromDrawing.FromLayers(one, new DrawingConvOptions { VerticalFactor = 4 }, null).Profiles[0].Points;
+                var full = CrossFromDrawing.FromLayers(one, new DrawingConvOptions { VerticalFactor = 2 }, null).Profiles[0].Points;
+                double zE = full.OrderBy(t => Math.Abs(t.Offset)).First().Elevation;
+                Check(Math.Abs((half[0].Elevation - zE) * 2 - (full[0].Elevation - zE)) < 0.01, "factor vertical");
+                // avisos: sin texto de PK, sin eje
+                w.Clear();
+                var noPk = new DrawnLayers(); noPk.Axes.Add(lay.Axes[0]); noPk.Terrain.Add(lay.Terrain[0]); noPk.ZTexts.Add(lay.ZTexts[0]);
+                Check(Throws(() => CrossFromDrawing.FromLayers(noPk, new DrawingConvOptions { VerticalFactor = 2 }, w)) && w.Count == 1, "perfil sin PK: aviso y ningún perfil");
+                var noAx = new DrawnLayers(); noAx.Terrain.Add(lay.Terrain[0]); noAx.PkTexts.Add(lay.PkTexts[0]); noAx.ZTexts.Add(lay.ZTexts[0]);
+                Check(Throws(() => CrossFromDrawing.FromLayers(noAx, new DrawingConvOptions { VerticalFactor = 2 }, null)), "perfil sin eje");
+                Check(Throws(() => CrossFromDrawing.FromLayers(new DrawnLayers(), new DrawingConvOptions(), null)), "sin terreno");
+                Check(Throws(() => CrossFromDrawing.FromLayers(lay, new DrawingConvOptions { VerticalFactor = 0 }, null)), "factor vertical cero");
+            });
+        }
     }
 }
