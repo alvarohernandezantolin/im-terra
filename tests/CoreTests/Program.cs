@@ -314,6 +314,9 @@ namespace CoreTests
             Run("Transformaciones: planas-proyectadas y ficheros (spec 024, RF-6, RF-7)", TestTransformHomothety);
             Run("Transformaciones: rendimiento (spec 024, RNF-2)", TestTransformPerformance);
             Run("Transformaciones: puntos (spec 024, RF-9)", TestTransformPoints);
+            Run("Segmento: modelo y .ITSEG (spec 032a, RF-1 y RF-2)", TestSegmentModel);
+            Run("Segmento: Automático (spec 032a, RF-3)", TestSegmentAuto);
+            Run("Segmento: verificación (spec 032a, RF-5)", TestSegmentVerify);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
