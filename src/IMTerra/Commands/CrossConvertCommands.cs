@@ -70,9 +70,28 @@ namespace IMTerra.Commands
         {
             path = Path.GetFullPath(Require(path, "fichero .TRA de salida"));
             if (doc.Profiles.Count == 0) throw new InvalidOperationException("No se ha obtenido ningún perfil: no se escribe el fichero.");
+            doc = SortedForFile(doc);
             if (File.Exists(path) && !overwrite) throw new IOException("El fichero ya existe: " + path + ". Marque «Sobrescribir si existe».");
             CrossEdit.Save(doc, path, true);
             return path;
+        }
+
+        /// <summary>
+        /// El núcleo reproduce el orden de «Convertir Puntos» de el programa de referencia (intervalo y después singulares, con el final repetido); el fichero se escribe
+        /// ordenado por P.K. y sin cortes repetidos, porque IM-Terra exige P.K. crecientes (spec 020) y un corte repetido se leería como uno solo.
+        /// </summary>
+        internal static TraDocument SortedForFile(TraDocument doc)
+        {
+            var res = new TraDocument { FileName = doc.FileName };
+            res.HeaderLines.AddRange(doc.HeaderLines);
+            foreach (var p in doc.Profiles.Select((q, i) => new { q, i }).OrderBy(x => x.q.Pk).ThenBy(x => x.i).Select(x => x.q))
+            {
+                var last = res.Profiles.LastOrDefault();
+                if (last != null && Math.Abs(last.Pk - p.Pk) < 1e-9 && last.Points.Count == p.Points.Count
+                    && last.Points.Zip(p.Points, (a, b) => a.Offset == b.Offset && a.Elevation == b.Elevation && a.Layer == b.Layer).All(z => z)) continue;
+                res.Profiles.Add(p);
+            }
+            return res;
         }
 
         static string Summary(TraDocument doc, string path)
