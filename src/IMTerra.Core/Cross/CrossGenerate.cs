@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace IMTerra.Core
 {
@@ -14,12 +15,99 @@ namespace IMTerra.Core
         public CrossEnds Ends = CrossEnds.Cut;
         /// <summary>Código de los vértices de la superficie (el programa de referencia escribe «REF»).</summary>
         public string Code = "REF";
+        /// <summary>Código de los vértices que añaden Repetir e Interpolar (el programa de referencia escribe «Interpolado», §43).</summary>
+        public string ExtendCode = "Interpolado";
         public double? MinElevation, MaxElevation;
+        /// <summary>Garantiza un vértice en el eje de cada corte (opción «Interpolar Cota de Eje», activa en el programa de referencia).</summary>
+        public bool AxisVertex = true;
     }
 
-    /// <summary>Eje + superficie → <see cref="TraDocument"/> (spec 034a, RF-1). Esqueleto de T0.2.</summary>
+    /// <summary>
+    /// Eje + superficie → <see cref="TraDocument"/> (spec 034a, RF-1). Cada corte es la perpendicular al eje en cada PK de
+    /// <see cref="CrossSampler"/>, de <c>Left</c> m a la izquierda a <c>Right</c> m a la derecha, muestreada sobre la superficie en
+    /// todos los cruces con las aristas del TIN (los vértices de el programa de referencia, §7 y §43). Fuera de la superficie no hay vértices (Cortar);
+    /// Repetir e Interpolar añaden un vértice a la distancia pedida con la cota del último vértice o extrapolada con la pendiente de los dos últimos.
+    /// </summary>
     public static class CrossGenerate
     {
-        public static TraDocument Generate(PlanAxis axis, ISurface surface, CrossGenOptions o) { throw new NotImplementedException("034a T1.2"); }
+        const double Eps = 1e-6;
+        /// <summary>Distancia mínima entre vértices consecutivos de un corte (m).</summary>
+        public const double MergeTolerance = 0.0006;
+        /// <summary>Un vértice a menos de 1 mm del eje cuenta como vértice del eje (§43.2).</summary>
+        public const double AxisTolerance = 0.001;
+
+        public static TraDocument Generate(PlanAxis axis, ISurface surface, CrossGenOptions o)
+        {
+            if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("El eje no tiene elementos.");
+            if (surface == null) throw new ArgumentException("Falta la superficie.");
+            if (!(o.Left >= 0) || !(o.Right >= 0) || o.Left + o.Right <= 0) throw new ArgumentException("La longitud del perfil debe ser positiva.");
+            var doc = new TraDocument();
+            foreach (double pk in CrossSampler.Stations(axis, o.Sampling))
+            {
+                var prof = Profile(axis, surface, pk, o);
+                if (prof.Points.Count > 0) doc.Profiles.Add(prof);
+            }
+            return doc;
+        }
+
+        /// <summary>El corte de un PK (sin vértices si la superficie no lo cubre).</summary>
+        public static TraProfile Profile(PlanAxis axis, ISurface surface, double pk, CrossGenOptions o)
+        {
+            AxisPoint ap = AxisQuery.PointAt(axis, pk);
+            double az = AxisMath.GonToRad(ap.Azimuth);
+            double dx = Math.Sin(az), dy = Math.Cos(az);
+            double nx = -dy, ny = dx; // normal a la izquierda del sentido de avance
+            var line = new Alignment(new[]
+            {
+                new XYZ(ap.X + nx * o.Left, ap.Y + ny * o.Left, 0),
+                new XYZ(ap.X - nx * o.Right, ap.Y - ny * o.Right, 0)
+            });
+            var pts = line.Sample(surface, 0, true);
+            var list = new List<TraPoint>();
+            foreach (var p in pts)
+            {
+                if (double.IsNaN(p.Z) || double.IsInfinity(p.Z)) continue;
+                if (o.MinElevation.HasValue && p.Z < o.MinElevation.Value) continue;
+                if (o.MaxElevation.HasValue && p.Z > o.MaxElevation.Value) continue;
+                list.Add(new TraPoint { Offset = p.Dist - o.Left, Elevation = p.Z, Layer = o.Code });
+            }
+            // el programa de referencia funde los vértices a menos de ~0,6 mm del anterior y se queda con el primero (§43.2)
+            for (int i = 1; i < list.Count; ) { if (list[i].Offset - list[i - 1].Offset < MergeTolerance) list.RemoveAt(i); else i++; }
+            if (o.AxisVertex && list.Count > 0 && !list.Any(t => Math.Abs(t.Offset) < AxisTolerance))
+            {
+                double z;
+                if (surface.TryGetZ(ap.X, ap.Y, out z) && !double.IsNaN(z))
+                {
+                    list.Add(new TraPoint { Offset = 0, Elevation = z, Layer = o.Code });
+                    list.Sort((a, b) => a.Offset.CompareTo(b.Offset));
+                }
+            }
+            if (o.Ends != CrossEnds.Cut && list.Count >= 2) Extend(list, o);
+            var prof = new TraProfile { Pk = pk };
+            prof.Points.AddRange(list);
+            return prof;
+        }
+
+        static void Extend(List<TraPoint> list, CrossGenOptions o)
+        {
+            var first = list[0]; var second = list[1];
+            var last = list[list.Count - 1]; var prev = list[list.Count - 2];
+            if (first.Offset > -o.Left + Eps && o.Left > 0)
+                list.Insert(0, new TraPoint { Offset = -o.Left, Elevation = Value(first, second, -o.Left, o.Ends), Layer = o.ExtendCode });
+            if (last.Offset < o.Right - Eps && o.Right > 0)
+                list.Add(new TraPoint { Offset = o.Right, Elevation = Value(prev, last, o.Right, o.Ends), Layer = o.ExtendCode });
+        }
+
+        /// <summary>Cota del vértice añadido: la del extremo (Repetir) o extrapolada con la pendiente de los dos vértices del extremo (Interpolar).</summary>
+        static double Value(TraPoint inner, TraPoint edge, double at, CrossEnds mode)
+        {
+            // «inner» es el vértice más cercano al extremo cuando se extiende a la izquierda y «edge» el más lejano; se resuelve por distancia
+            TraPoint a = Math.Abs(inner.Offset - at) < Math.Abs(edge.Offset - at) ? inner : edge; // el más cercano al extremo
+            TraPoint b = ReferenceEquals(a, inner) ? edge : inner;
+            if (mode == CrossEnds.Repeat) return a.Elevation;
+            double dx = a.Offset - b.Offset;
+            if (Math.Abs(dx) < 1e-12) return a.Elevation;
+            return a.Elevation + (a.Elevation - b.Elevation) / dx * (at - a.Offset);
+        }
     }
 }
