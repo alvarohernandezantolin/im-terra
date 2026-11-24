@@ -356,6 +356,7 @@ namespace CoreTests
             Run("Crear transversales: Convertir Longitudinal (spec 034c, RF-1)", TestConvLon);
             Run("Crear transversales: Longitudinal, límites y propiedades (spec 034c, RF-1)", TestConvLonLimits);
             Run("Crear transversales: Interpolar cortes (spec 034c, RF-4)", TestConvInterpolate);
+            Run("Crear transversales: Interpolar, límites y propiedades (spec 034c, RF-4)", TestConvInterpolateLimits);
             Run("Crear transversales: Sección Sencilla (spec 034c, RF-3)", TestConvSimpleSection);
             Run("Crear transversales: Convertir Puntos (spec 034c, RF-2)", TestConvPoints);
             Run("Crear transversales: Convertir Perfiles en Planta (spec 034c, RF-5)", TestConvPlan);
