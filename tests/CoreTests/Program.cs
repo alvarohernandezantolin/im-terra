@@ -348,6 +348,7 @@ namespace CoreTests
             Run("Dibujo: opciones configurables (spec 034b, RF-3)", TestDrawOptionsConfigurable);
             Run("Dibujo: formato de números de tcpMDT (spec 034b)", TestDrawNumberFormat);
             Run("Dibujo: avanzadas y estilo .ITTDB (spec 034b, RF-5 y RF-6)", TestDrawAdvancedAndStyle);
+            Run("Dibujo: cortes en planta (spec 034b, RF-7)", TestDrawPlanta);
             Run("Dibujo: elementos sobre el perfil (spec 034b, RF-4)", TestDrawOnProfile);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 

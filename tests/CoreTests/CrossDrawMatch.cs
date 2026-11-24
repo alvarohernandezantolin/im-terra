@@ -198,6 +198,27 @@ namespace CoreTests
             finally { try { File.Delete(tmp); } catch { } }
         }
 
+        /// <summary>T5.1 (RF-7): cortes en planta frente a d04b (262 entidades en PERTRAN-TRANS).</summary>
+        static void TestDrawPlanta()
+        {
+            if (Pruebas25Dir == null || !File.Exists(T034b("d04b_planta.csv"))) return;
+            var axis = AxisEje.Read(T034b("Solera.EJE"));
+            var doc = TraFile.Read(T034b("Solera8.TRA"));
+            var plan = CrossPlanDraw.Build(doc, axis, new CrossPlanOptions { ShowPk = true, ShowNumber = true, ShowSlopes = true });
+            string rep = CompareToOracle(plan, T034b("d04b_planta.csv"), p => true, 0.02);
+            Check(rep == null, "planta con PK, numeración y pendientes: " + rep);
+            // sin pendientes ni numeración: solo líneas y PK
+            var simple = CrossPlanDraw.Build(doc, axis, new CrossPlanOptions());
+            Check(simple.OfKind(DrawKind.Line).Count() == 124 && simple.OfKind(DrawKind.Text).Count() == 7, "solo PK: 124 líneas y 7 textos");
+            // anchura definida por el usuario: ±3 m
+            var user = CrossPlanDraw.Build(doc, axis, new CrossPlanOptions { Width = PlanWidthMode.UserDefined, Left = 3, Right = 3 });
+            var lines = user.OfKind(DrawKind.Line).ToList();
+            Check(lines.Count > 0 && lines.Count < 124, "anchura de usuario: menos tramos (" + lines.Count + ")");
+            var ap = AxisQuery.PointAt(axis, doc.Profiles[0].Pk);
+            var first = lines.Where(l => Math.Abs(l.Points[0].X - ap.X) < 4).ToList();
+            Check(first.Count > 0, "los cortes quedan sobre el eje");
+        }
+
         /// <summary>T2.1 (RF-2): guitarra por defecto frente a d05b (capas GUITARRA y GUITARRA_N).</summary>
         static void TestDrawGuitar()
         {
