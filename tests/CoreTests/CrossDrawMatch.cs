@@ -158,6 +158,46 @@ namespace CoreTests
             Check(CrossDrawer.F(1234567.891, 3) == "1234567.891" && CrossDrawer.F(0.0004, 3) == "0.000", "valores corrientes");
         }
 
+        /// <summary>T4 (RF-5, RF-6): rejilla, regla, textos agrupados e invertido; ida y vuelta del estilo .ITTDB.</summary>
+        static void TestDrawAdvancedAndStyle()
+        {
+            var doc = DrawDoc3(); var org = new XYZ(0, 0, 0);
+            var normal = CrossDrawer.Build(doc, new CrossDrawOptions(), org, "T");
+            var grid = CrossDrawer.Build(doc, new CrossDrawOptions { Grid = DrawGrid.Grid }, org, "T");
+            var cg = grid.CountsByKindLayer();
+            Check(cg["INSERT;CAJETIN"] == 3 && cg["TEXT;CAJETIN_TEXTO"] == 6 && grid.Blocks.ContainsKey(CrossDrawer.GridBlock), "rejilla: 3 inserciones, 6 cotas enteras y un solo bloque (como d03b: 7 y 14 con 7 perfiles)");
+            var t0 = normal.OnLayer("PERTRAN-TERRENO").Select(p => p.Points.ToList()).ToList();
+            var t1 = grid.OnLayer("PERTRAN-TERRENO").Select(p => p.Points.ToList()).ToList();
+            Check(t0.Count == t1.Count && Enumerable.Range(0, t0.Count).All(i => t0[i].SequenceEqual(t1[i])), "la rejilla no cambia el terreno");
+            Check(grid.OnLayer("PERTRAN-EJE").All(p => Math.Abs(Math.Abs(p.Points[1].Y - p.Points[0].Y) - 35) < 1e-9) && normal.OnLayer("PERTRAN-EJE").All(p => Math.Abs(Math.Abs(p.Points[1].Y - p.Points[0].Y) - 17.5) < 1e-9), "línea de eje de 35 con rejilla y de 17,5 sin ella");
+            var ins = grid.OfKind(DrawKind.Insert).First();
+            Check(ins.Points[0].Y < normal.OnLayer("PERTRAN-EJE").First().Points[1].Y, "la inserción está en la cota entera inferior");
+            var ruler = CrossDrawer.Build(doc, new CrossDrawOptions { Grid = DrawGrid.Ruler }, org, "T");
+            Check(ruler.OfKind(DrawKind.Insert).Count() == 3 && ruler.Blocks.ContainsKey(CrossDrawer.RulerBlock), "regla vertical: un bloque");
+            var grp = CrossDrawer.Build(doc, new CrossDrawOptions { TextPlacement = TextMode.Grouped }, org, "T");
+            Check(grp.OnLayer("PERTRAN-TEXTO").Count(p => p.Text.StartsWith("Zt=")) == 3 && !grp.OnLayer("PERTRAN-GUITARRA_N").Any(p => p.Kind == DrawKind.Text), "textos agrupados: Zt= en la capa de textos (como d03b)");
+            // Invertido: el reflejo vertical del orden dentro de cada columna
+            var o = new CrossDrawOptions { Rows = 3, Columns = 1 };
+            var a = CrossDrawer.Build(doc, o, org, "T"); o.Order = DrawOrder.Inverted; var b = CrossDrawer.Build(doc, o, org, "T");
+            var ya = a.OnLayer("PERTRAN-EJE").Select(p => p.Points[0].Y).ToList(); var yb = b.OnLayer("PERTRAN-EJE").Select(p => p.Points[0].Y).ToList();
+            Check(ya[0] > ya[1] && ya[1] > ya[2] && yb[0] < yb[1] && yb[1] < yb[2], "invertido: el perfil 1 abajo");
+            // Estilo .ITTDB
+            var st = new CrossDrawOptions { Rows = 5, Columns = 7, Title = "Mi título; con = y ñ", Order = DrawOrder.Inverted, Grid = DrawGrid.Ruler, TextHeight = 2.25, ElevationsOnProfile = true, Marks = GuitarMarks.Interval, MarkInterval = 12.5, LayerPrefix = "XYZ", PkPrefix = "PK:" };
+            string txt = CrossStyleFile.ToText(st);
+            Check(txt.StartsWith("ITTDB 1\r\n") && txt.Contains("Rows=5\r\n") && txt.Contains("Order=Inverted\r\n"), "formato del estilo");
+            var back = CrossStyleFile.Parse(txt);
+            Check(back.Rows == 5 && back.Columns == 7 && back.Title == st.Title && back.Order == DrawOrder.Inverted && back.Grid == DrawGrid.Ruler && back.TextHeight == 2.25 && back.ElevationsOnProfile && back.Marks == GuitarMarks.Interval && back.MarkInterval == 12.5 && back.LayerPrefix == "XYZ" && back.PkPrefix == "PK:", "ida y vuelta del estilo");
+            Check(CrossStyleFile.ToText(back) == txt, "escribir de nuevo da el mismo texto");
+            var def = new CrossDrawOptions();
+            Check(CrossStyleFile.ToText(CrossStyleFile.Parse("ITTDB 1\r\nRows=2\r\nClaveDesconocida=9\r\n")).Contains("Rows=2") && CrossStyleFile.Parse("ITTDB 1\r\n").TextHeight == def.TextHeight, "claves desconocidas ignoradas y ausentes por defecto");
+            bool bad = false; try { CrossStyleFile.Parse("no es un estilo"); } catch (FormatException) { bad = true; }
+            bool bad2 = false; try { CrossStyleFile.Parse("ITTDB 1\r\nRows=abc\r\n"); } catch (FormatException) { bad2 = true; }
+            Check(bad && bad2, "cabecera y valores no válidos dan error de formato");
+            string tmp = Path.Combine(Path.GetTempPath(), "itt_style_" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".ittdb");
+            try { CrossStyleFile.Write(tmp, st); var raw = File.ReadAllBytes(tmp); Check(raw.Length > 3 && !(raw[0] == 0xEF && raw[1] == 0xBB), "UTF-8 sin BOM"); Check(CrossStyleFile.Read(tmp).Title == st.Title, "leer el fichero escrito"); }
+            finally { try { File.Delete(tmp); } catch { } }
+        }
+
         /// <summary>T2.1 (RF-2): guitarra por defecto frente a d05b (capas GUITARRA y GUITARRA_N).</summary>
         static void TestDrawGuitar()
         {

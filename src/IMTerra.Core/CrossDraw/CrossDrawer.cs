@@ -124,7 +124,8 @@ namespace IMTerra.Core
 
                 // Terreno y eje
                 plan.Add(DrawPrim.Polyline(lTer, pts.Select(t => new XYZ(c.AxisX + t.Offset, Y(t.Elevation), 0))));
-                plan.Add(DrawPrim.Line(lEje, new XYZ(c.AxisX, yE - AxisHalf, 0), new XYZ(c.AxisX, yE + AxisHalf, 0)));
+                double ah = o.Grid != DrawGrid.None ? 2 * AxisHalf : AxisHalf;   // con rejilla la línea de eje mide 35 en lugar de 17,5 [APP §44.3]
+                plan.Add(DrawPrim.Line(lEje, new XYZ(c.AxisX, yE - ah, 0), new XYZ(c.AxisX, yE + ah, 0)));
 
                 // Texto del perfil: P.K. y número
                 string head = "";
@@ -140,7 +141,12 @@ namespace IMTerra.Core
                 }
                 // Cota del eje («Zt=»), como elemento de la guitarra [APP §44.7]
                 if (o.ShowTerrainElevation)
-                    plan.Add(DrawPrim.TextAt(lGuiN, o.TerrainPrefix + F(zE, o.TextDecimals), new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), h, 0, 2, 1, style, 7));
+                {
+                    string zt = o.TerrainPrefix + F(zE, o.TextDecimals);
+                    if (o.TextPlacement == TextMode.Grouped) plan.Add(DrawPrim.TextAt(lTxt, zt, new XYZ(c.AxisX - 7.9166, yE + 2.0, 0), new XYZ(0, 0, 0), h, 0, 0, 0, style, 7));
+                    else plan.Add(DrawPrim.TextAt(lGuiN, zt, new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), h, 0, 2, 1, style, 7));
+                }
+                if (o.Grid != DrawGrid.None) AddGrid(plan, o, L, c, pts, zE, yE, k, style, h);
 
                 // Marcas de los vértices
                 var marks = MarkOffsets(pts, o);
@@ -160,6 +166,44 @@ namespace IMTerra.Core
                 if (o.Guitar) AddGuitar(plan, o, c, pts, marks, lGui, style, h);
             }
             return plan;
+        }
+
+        /// <summary>Nombres de los bloques de rejilla y regla.</summary>
+        public const string GridBlock = "ITCP_REJILLA", RulerBlock = "ITCP_REGLA";
+
+        /// <summary>
+        /// Rejilla o regla vertical (RF-5) [APP §44.3]: una inserción del bloque por perfil en la cota entera inferior (Zt redondeada hacia abajo), con la capa
+        /// <c>CAJETIN</c>, y dos textos <c>CAJETIN_TEXTO</c> con las cotas enteras de los extremos; el bloque se define una vez en el plan. Geometría propia
+        /// (el programa de referencia no la expone en el volcado): marco de la longitud de la celda y de <c>DivisionsV</c> unidades de alto, con rayas horizontales cada unidad de
+        /// cota (<c>CAJETIN_ORDENADAS</c>) y verticales en <c>DivisionsH</c> partes (<c>CAJETIN_ABSCISAS</c>).
+        /// </summary>
+        static void AddGrid(DrawPlan plan, CrossDrawOptions o, CrossLayoutInfo L, CrossCell c, List<TraPoint> pts, double zE, double yE, double k, string style, double h)
+        {
+            string name = o.Grid == DrawGrid.Grid ? GridBlock : RulerBlock;
+            int divV = Math.Max(1, o.GridDivisionsV), divH = Math.Max(1, o.GridDivisionsH);
+            double zLo = Math.Floor(zE), zHi = zLo + divV;
+            double half = L.CellLength / 2;
+            if (!plan.Blocks.ContainsKey(name))
+            {
+                var def = new List<DrawPrim>();
+                string lAbs = "CAJETIN_ABSCISAS", lOrd = "CAJETIN_ORDENADAS";
+                if (o.Grid == DrawGrid.Grid)
+                {
+                    def.Add(DrawPrim.Polyline(lOrd, new[] { new XYZ(-half, 0, 0), new XYZ(half, 0, 0), new XYZ(half, divV * k, 0), new XYZ(-half, divV * k, 0) }, true));
+                    for (int i = 1; i < divV; i++) def.Add(DrawPrim.Line(lOrd, new XYZ(-half, i * k, 0), new XYZ(half, i * k, 0)));
+                    for (int j = 1; j < divH; j++) def.Add(DrawPrim.Line(lAbs, new XYZ(-half + j * L.CellLength / divH, 0, 0), new XYZ(-half + j * L.CellLength / divH, divV * k, 0)));
+                }
+                else
+                {
+                    def.Add(DrawPrim.Line(lOrd, new XYZ(-half, 0, 0), new XYZ(-half, divV * k, 0)));
+                    for (int i = 0; i <= divV; i++) def.Add(DrawPrim.Line(lOrd, new XYZ(-half, i * k, 0), new XYZ(-half + 1, i * k, 0)));
+                }
+                plan.Blocks[name] = def;
+            }
+            double y0 = yE + (zLo - zE) * k, y1 = yE + (zHi - zE) * k;
+            plan.Add(DrawPrim.InsertAt("CAJETIN", name, new XYZ(c.AxisX, y0, 0)));
+            plan.Add(DrawPrim.TextAt("CAJETIN_TEXTO", F(zHi, 0), new XYZ(c.AxisX + half + 2, y1, 0), new XYZ(c.AxisX + half + 2, y1, 0), h, 0, 0, 2, style, 7));
+            plan.Add(DrawPrim.TextAt("CAJETIN_TEXTO", F(zLo, 0), new XYZ(c.AxisX + half + 2, y0, 0), new XYZ(c.AxisX + half + 2, y0, 0), h, 0, 0, 2, style, 7));
         }
 
         /// <summary>
