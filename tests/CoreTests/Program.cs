@@ -339,6 +339,8 @@ namespace CoreTests
             Run("Transversales: concatenar y comparar (spec 034a, RF-8)", TestCrossConcatCompare);
             Run("Transversales: recortar con polilíneas (spec 034a, RF-8)", TestCrossTrim);
             Run("Transversales: cotas de longitudinal e insertar polilíneas (spec 034a, RF-9)", TestCrossLonPolylines);
+            Run("Dibujo: plan de primitivas (spec 034b, T0.2)", TestDrawPlan);
+            Run("Dibujo: carga de los volcados de tcpMDT (spec 034b, T0.2)", TestDrawOracleLoad);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
