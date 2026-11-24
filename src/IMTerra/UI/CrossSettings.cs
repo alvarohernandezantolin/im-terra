@@ -293,5 +293,13 @@ namespace IMTerra.UI
         public CrossAnnotateCadOptions Annotate { get; set; } = new CrossAnnotateCadOptions();
         public CrossFindOptions Find { get; set; } = new CrossFindOptions();
         public CrossDeleteOptions Delete { get; set; } = new CrossDeleteOptions();
+        // Crear transversales (spec 034c)
+        public CrossConvLonOptions ConvLon { get; set; } = new CrossConvLonOptions();
+        public CrossConvPointsOptions ConvPoints { get; set; } = new CrossConvPointsOptions();
+        public CrossConvSectionOptions ConvSection { get; set; } = new CrossConvSectionOptions();
+        public CrossInterpolateCadOptions Interpolate { get; set; } = new CrossInterpolateCadOptions();
+        public CrossConvPlanOptions ConvPlan { get; set; } = new CrossConvPlanOptions();
+        public CrossConvDrawingOptions ConvDrawing { get; set; } = new CrossConvDrawingOptions();
+        public CrossManualOptions Manual { get; set; } = new CrossManualOptions();
     }
 }
