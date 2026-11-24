@@ -191,6 +191,95 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T4 (RF-6): extraer un tramo conserva PK y cotas; extraer dos tramos y unirlos reproduce el original.</summary>
+        static void TestSegmentExtract()
+        {
+            // Rasante sintética con acuerdos: V0 0/100, V1 100/102 con Kv 1000, V2 200/99 con Kv 800, V3 300/101
+            var g = new GradeLine();
+            g.Vertices.Add(new GradeVertex(0, 100));
+            g.Vertices.Add(new GradeVertex(100, 102) { Curve = GradeCurve.Parabolic, Parameter = 1000 });
+            g.Vertices.Add(new GradeVertex(200, 99) { Curve = GradeCurve.Parabolic, Parameter = 800 });
+            g.Vertices.Add(new GradeVertex(300, 101));
+            GradeCurves.Refresh(g, 1); GradeCurves.Refresh(g, 2);
+            Check(g.Vertices[1].Tangent > 0 && g.Vertices[2].Tangent > 0, "los acuerdos tienen tangente");
+            // Cortes: sobre recta, dentro de un acuerdo, en ambos extremos dentro del mismo acuerdo y partiendo dos acuerdos
+            var cuts = new[] { new[] { 20.0, 80.0 }, new[] { 50.0, 105.0 }, new[] { 98.0, 103.0 }, new[] { 105.0, 195.0 }, new[] { 90.0, 215.0 }, new[] { 0.0, 300.0 }, new[] { 150.0, 300.0 } };
+            foreach (var c in cuts)
+            {
+                var cut = SegmentExtract.CutGrade(g, c[0], c[1]);
+                Check(Math.Abs(cut.StartPk - c[0]) < 1e-9 && Math.Abs(cut.EndPk - c[1]) < 1e-9, "PK originales conservados en [" + c[0] + ", " + c[1] + "]");
+                for (double pk = c[0]; pk <= c[1] + 1e-9; pk += (c[1] - c[0]) / 200)
+                {
+                    double p = Math.Min(pk, c[1]);
+                    double z0 = GradeQuery.ElevationAt(g, p), z1 = GradeQuery.ElevationAt(cut, p);
+                    Check(Math.Abs(z0 - z1) < 1e-9, "cota igual en el PK " + p.ToString("0.###") + " del tramo [" + c[0] + ", " + c[1] + "]: " + z0 + " frente a " + z1);
+                }
+            }
+            // Extraer y unir: [0, 150] y [150, 300] reproducen la rasante original
+            var a = SegmentExtract.CutGrade(g, 0, 150); var b = SegmentExtract.CutGrade(g, 150, 300);
+            for (double pk = 0; pk <= 300; pk += 0.5)
+            {
+                double z = GradeQuery.ElevationAt(pk <= 150 ? a : b, pk);
+                Check(Math.Abs(z - GradeQuery.ElevationAt(g, pk)) < 0.001, "unión a 1 mm en el PK " + pk);
+            }
+            try { SegmentExtract.CutGrade(g, 100, 100); throw new Exception("Comprobación fallida: PK iguales"); } catch (ArgumentException) { }
+            try { SegmentExtract.CutGrade(g, -5, 100); throw new Exception("Comprobación fallida: fuera de rango"); } catch (ArgumentException) { }
+
+            // Longitudinal: extremos interpolados
+            var pts = new System.Collections.Generic.List<LonPoint> { new LonPoint { Pk = 0, Elevation = 10 }, new LonPoint { Pk = 10, Elevation = 20 }, new LonPoint { Pk = 20, Elevation = 20 } };
+            var lc = SegmentExtract.CutLon(pts, 5, 15);
+            Check(lc.Count == 3 && lc[0].Pk == 5 && Math.Abs(lc[0].Elevation - 15) < 1e-9 && lc[1].Pk == 10 && lc[2].Pk == 15 && Math.Abs(lc[2].Elevation - 20) < 1e-9, "longitudinal 5-15");
+
+            RunRoadData(() =>
+            {
+                string folder = Ex25("Ejemplo11");
+                string dir = Path.Combine(Path.GetTempPath(), "itseg_" + Guid.NewGuid().ToString("N"));
+                string src = Path.Combine(dir, "origen"), outDir = Path.Combine(dir, "salida");
+                Directory.CreateDirectory(src); Directory.CreateDirectory(outDir);
+                try
+                {
+                    foreach (string ext in new[] { ".EJE", ".LON", ".TRA", ".RAS", ".PER", ".SOB" }) File.Copy(Ex25(@"Ejemplo11\Solera" + ext), Path.Combine(src, "Solera" + ext));
+                    SectionFile.Write(Path.Combine(src, "Solera.ITSEC"), TypicalSection.Solera());
+                    var seg = SegmentAuto.Build(src, "Solera");
+                    var ext1 = SegmentExtract.Extract(seg, src, 100, 200, outDir, "Solera_100_200");
+
+                    Check(File.Exists(Path.Combine(outDir, "Solera_100_200.ITSEG")) && File.Exists(Path.Combine(outDir, "Solera_100_200", "Solera_100_200.RAS")), "ficheros en la subcarpeta");
+                    Check(ext1.Find(SegmentComponentKind.Eje).RelativePath == "Solera_100_200/Solera_100_200.EJE", "ruta relativa con subcarpeta");
+                    string itseg = File.ReadAllText(Path.Combine(outDir, "Solera_100_200.ITSEG"));
+                    Check(itseg.IndexOf(':') < 0 && itseg.IndexOf('\\') < 0, "el .ITSEG extraído no tiene rutas absolutas (tcpMDT sí, §38)");
+                    var back = SegmentText.Read(Path.Combine(outDir, "Solera_100_200.ITSEG"));
+                    Check(Math.Abs(back.Find(SegmentComponentKind.Eje).PkStart - 100) < 1e-6 && Math.Abs(back.Find(SegmentComponentKind.Eje).PkEnd - 200) < 1e-6, "PK 100-200 conservados (D-3)");
+
+                    // Mismo resultado que el original en el tramo: eje, rasante y peralte
+                    var dOr = SegmentFiles.Load(seg, src);
+                    var dEx = SegmentFiles.Load(back, outDir);
+                    for (double pk = 100; pk <= 200; pk += 2.5)
+                    {
+                        var p0 = AxisQuery.PointAt(dOr.Axis, pk); var p1 = AxisQuery.PointAt(dEx.Axis, pk);
+                        Check(Math.Abs(p0.X - p1.X) < 1e-6 && Math.Abs(p0.Y - p1.Y) < 1e-6, "eje igual en el PK " + pk);
+                        Check(Math.Abs(GradeQuery.ElevationAt(dOr.Grade, pk) - GradeQuery.ElevationAt(dEx.Grade, pk)) < 0.001, "rasante igual a 1 mm en el PK " + pk + ": " + GradeQuery.ElevationAt(dOr.Grade, pk) + " frente a " + GradeQuery.ElevationAt(dEx.Grade, pk));
+                        var s0 = new SectionParameters { Per = dOr.Per, Sob = dOr.Sob }; var s1 = new SectionParameters { Per = dEx.Per, Sob = dEx.Sob };
+                        Check(Math.Abs(s0.LeftPercent(pk) - s1.LeftPercent(pk)) < 0.002 && Math.Abs(s0.RightWidening(pk) - s1.RightWidening(pk)) < 0.002 /* .PER y .SOB guardan 3 decimales */, "peralte y sobreancho iguales en el PK " + pk + ": " + s0.LeftPercent(pk) + "/" + s1.LeftPercent(pk) + " " + s0.RightWidening(pk) + "/" + s1.RightWidening(pk));
+                    }
+                    foreach (var p in dEx.Tra.Profiles) Check(p.Pk >= 100 - 1e-9 && p.Pk <= 200 + 1e-9, "transversal dentro del tramo: " + p.Pk);
+                    Check(dEx.Tra.Profiles.Count > 10, "transversales conservadas");
+                    Check(dEx.Lon.Points[0].Pk == 100 && dEx.Lon.Points[dEx.Lon.Points.Count - 1].Pk == 200, "la longitudinal empieza y acaba en 100 y 200");
+                    Check(dEx.Section != null, "la sección se copia");
+
+                    // El segmento extraído verifica sin errores
+                    var issues = new System.Collections.Generic.List<SegmentIssue>();
+                    var st = SegmentVerify.Check(back, outDir, issues);
+                    Check(st != SegmentState.NoGenerado, "el extraído verifica: " + string.Join("; ", issues));
+
+                    // Errores
+                    try { SegmentExtract.Extract(seg, src, 200, 100, outDir, "x"); throw new Exception("Comprobación fallida: PK invertidos"); } catch (ArgumentException e) { Check(e.Message.Contains("inicial"), e.Message); }
+                    try { SegmentExtract.Extract(seg, src, 100, 400, outDir, "x"); throw new Exception("Comprobación fallida: fuera del eje"); } catch (ArgumentException e) { Check(e.Message.Contains("sale del eje"), e.Message); }
+                    try { SegmentExtract.Extract(seg, src, 100, 200, outDir, ""); throw new Exception("Comprobación fallida: sin nombre"); } catch (ArgumentException) { }
+                }
+                finally { Directory.Delete(dir, true); }
+            });
+        }
+
         /// <summary>T3.2 (RNF-2): un segmento de 5 km con 5 000 transversales se carga y verifica en ≤ 2 s.</summary>
         static void TestSegmentPerformance()
         {
