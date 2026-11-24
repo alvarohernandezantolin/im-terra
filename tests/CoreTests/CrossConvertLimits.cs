@@ -46,5 +46,41 @@ namespace CoreTests
             var r = CrossFromLon.Convert(big, new LonConvOptions { PkInterval = 0, VertexInterval = 1, LeftWidth = 30, RightWidth = 30 });
             Check(r.Profiles.Count == 5001 && sw.ElapsedMilliseconds < 2000, "5 000 PK en " + sw.ElapsedMilliseconds + " ms");
         }
+
+        static TraProfile MakeProf(double pk, params double[] dz)
+        {
+            var p = new TraProfile { Pk = pk };
+            for (int i = 0; i < dz.Length; i += 2) p.Points.Add(new TraPoint { Offset = dz[i], Elevation = dz[i + 1], Layer = "REF" });
+            return p;
+        }
+
+        /// <summary>T2.2 (RF-4): propiedades y límites de Interpolar cortes.</summary>
+        static void TestConvInterpolateLimits()
+        {
+            var doc = new TraDocument();
+            doc.Profiles.Add(MakeProf(0, -2, 10, 0, 10, 2, 10));
+            doc.Profiles.Add(MakeProf(10, -2, 12, 0, 12, 2, 12));
+            // un PK que ya existe no cambia el corte; los originales quedan intactos
+            var same = CrossInterpolate.Apply(doc, new CutInterpolateOptions { PkStart = 0, PkEnd = 10, Interval = 10 });
+            Check(same.Profiles.Count == 2 && same.Profiles[0].Points.Count == 3 && same.Profiles[1].Points[0].Elevation == 12, "PK existentes no cambian");
+            // dos perfiles paralelos: sin cruces, 6 vértices − 1 (el último) y cota a la mitad
+            var mid = CrossInterpolate.Apply(doc, new CutInterpolateOptions { Distances = new List<double> { 5 } });
+            var m = mid.Profiles[1];
+            Check(mid.Profiles.Count == 3 && m.Pk == 5 && m.Points.Count == 5 && m.Points.All(t => Math.Abs(t.Elevation - 11) < 1e-9 && t.Layer == "Interpolado"), "corte entre dos paralelos");
+            // los originales no se tocan
+            Check(doc.Profiles.Count == 2 && doc.Profiles[0].Points.Count == 3, "el documento de entrada no cambia");
+            // PK fuera de rango: se ignora
+            var outr = CrossInterpolate.Apply(doc, new CutInterpolateOptions { Distances = new List<double> { 20, -5 } });
+            Check(outr.Profiles.Count == 2, "PK fuera de rango");
+            // un solo corte: no hay vecinos
+            var one = new TraDocument(); one.Profiles.Add(MakeProf(0, 0, 1, 1, 1));
+            Check(CrossInterpolate.Apply(one, new CutInterpolateOptions { Interval = 1 }).Profiles.Count == 1, "un solo corte");
+            // cruce: dos perfiles que se cortan añaden el cruce dos veces
+            var x = new TraDocument(); x.Profiles.Add(MakeProf(0, -2, 0, 2, 4)); x.Profiles.Add(MakeProf(10, -2, 4, 2, 0));
+            var xr = CrossInterpolate.Apply(x, new CutInterpolateOptions { Distances = new List<double> { 5 } }).Profiles[1];
+            Check(xr.Points.Count == 5 && xr.Points.Count(t => Math.Abs(t.Offset) < 1e-9) == 2, "el cruce se añade dos veces: " + xr.Points.Count);
+            Check(Throws(() => CrossInterpolate.Apply(new TraDocument(), new CutInterpolateOptions())), "documento vacío");
+            Check(Throws(() => CrossInterpolate.Apply(doc, new CutInterpolateOptions { Interval = -1 })), "intervalo negativo");
+        }
     }
 }
