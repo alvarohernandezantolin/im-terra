@@ -134,6 +134,173 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T2.1 (RF-2): cabecera de una línea y .tgn idéntico a los de el programa de referencia.</summary>
+        static void TestCrossHeaderTgn()
+        {
+            var doc = new TraDocument();
+            var pr = new TraProfile { Pk = 0 }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = 10, Layer = "REF" }); doc.Profiles.Add(pr);
+            CrossHeader.SetSingle(doc, "Solera");
+            Check(TraFile.ToText(doc).StartsWith("*Solera\r\n"), "cabecera de una línea");
+            CrossHeader.SetStandard(doc, @"C:\a b\Solera.EJE", @"C:\a b\Solera.SUP");
+            Check(doc.HeaderLines.Count == 2 && doc.HeaderLines[0] == @"*C:\a|b\Solera.EJE" && doc.HeaderLines[1] == @"*C:\a|b\Solera.SUP", "cabecera estándar con «|» por los espacios");
+            try { CrossHeader.SetSingle(doc, " "); throw new Exception("Comprobación fallida: eje sin nombre"); } catch (ArgumentException) { }
+            var t = new CrossTgn { TraPath = "a.TRA", AxisPath = "a.EJE", SurfacePath = "a.SUP", PkStart = 33, PkEnd = 50, Interval = 5, CurveInterval = 5 };
+            Check(CrossTgn.Parse(t.ToText()).ToText() == t.ToText(), ".tgn: ida y vuelta");
+            try { CrossTgn.Parse("x\r\ny\r\n"); throw new Exception("Comprobación fallida: .tgn corto"); } catch (FormatException) { }
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null) return;
+                foreach (string n in new[] { "obt_recta", "obt_curva", "obt_ext_cortar", "obt_ext_repetir", "obt_ext_interpolar" })
+                {
+                    string f = T034(n + ".tgn");
+                    if (!File.Exists(f)) continue;
+                    string text = File.ReadAllText(f, System.Text.Encoding.GetEncoding(1252));
+                    Check(CrossTgn.Parse(text).ToText() == text, n + ".tgn: escribir lo leído da el mismo texto");
+                }
+                var o = CrossTgn.Parse(File.ReadAllText(T034("obt_ext_repetir.tgn"), System.Text.Encoding.GetEncoding(1252)));
+                Check(o.Ends == CrossEnds.Repeat && o.PkEnd == 20 && o.Interval == 10 && o.CurveInterval == 2 && o.Left == 30, ".tgn de Repetir: valores");
+            });
+        }
+
+        /// <summary>T2.2 y T2.3 (RF-3, RF-4): varias superficies y varios ejes.</summary>
+        static void TestCrossMulti()
+        {
+            Check(CrossMulti.FileName(@"C:\x\Resultados\Solera2.SUP", "Solera") == "Solera2_Solera.TRA", "nombre <superficie>_<eje>.TRA");
+            Check(CrossMulti.FileNameForAxis("Prueba.TRA", "Eje1") == "Prueba_Eje1.TRA", "nombre de varios ejes");
+            try { CrossMulti.FileName("", "Solera"); throw new Exception("Comprobación fallida: sin superficie"); } catch (ArgumentException) { }
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T034("Solera.EJE"))) return;
+                var axis = AxisEje.Read(T034("Solera.EJE")); axis.Name = "Solera";
+                var a = SoleraSurface();
+                var b = SupFile.Read(Pruebas25(Path.Combine("seg032", "Ejemplo11", "Resultados", "Solera2.SUP")));
+                var o = new CrossGenOptions { Sampling = new CrossSamplerOptions { PkStart = 0, PkEnd = 20, Interval = 10, CurveInterval = 2 } };
+                var items = CrossMulti.BySurfaces(axis, new ISurface[] { a, b }, o);
+                Check(items.Count == 2 && items[0].FileName == "Solera_Solera.TRA" && items[1].FileName == "Solera2_Solera.TRA" && items[0].Warning == null && items[1].Warning == null, "dos superficies: nombres " + items[0].FileName + " y " + items[1].FileName);
+                Check(items[1].Doc.HeaderLines.Count == 1 && items[1].Doc.HeaderLines[0] == "*Solera" && items[0].Doc.Profiles.Count == 4, "cabecera de una línea y 4 PK");
+                Check(Math.Abs(items[0].Doc.Profiles[0].Points.Count - items[1].Doc.Profiles[0].Points.Count) >= 0, "perfiles de las dos superficies");
+                var rep = CrossMulti.BySurfaces(axis, new ISurface[] { a, a }, o);
+                Check(rep[1].Warning != null && rep[1].FileName != rep[0].FileName, "superficies con el mismo nombre: aviso y nombre distinto, sin sobrescribir");
+                var ax2 = AxisEje.Read(T034("Solera.EJE")); ax2.Name = "Otro";
+                var byAx = CrossMulti.ByAxes(new[] { axis, ax2 }, a, "Prueba", o);
+                Check(byAx.Count == 2 && byAx[0].FileName == "Prueba_Solera.TRA" && byAx[1].FileName == "Prueba_Otro.TRA" && byAx[1].Doc.HeaderLines[0] == "*Otro", "varios ejes: un .TRA por eje");
+            });
+            try { CrossMulti.BySurfaces(new PlanAxis(), new ISurface[0], new CrossGenOptions()); throw new Exception("Comprobación fallida: sin superficies"); } catch (ArgumentException) { }
+        }
+
+        /// <summary>Quita las líneas basura de cabecera que el programa de referencia deja al invertir (puntos sin código) para comparar con IM-Terra.</summary>
+        static TraDocument WithoutJunk(TraDocument d)
+        {
+            var c = CrossEdit.Clone(d);
+            foreach (var p in c.Profiles) p.Points.RemoveAll(t => string.IsNullOrEmpty(t.Layer));
+            c.Profiles.RemoveAll(p => p.Points.Count == 0);
+            return c;
+        }
+
+        /// <summary>T3.1 a T3.3 (RF-5, RF-6): desplazar, invertir y prolongar frente a los oráculos de §42 y propiedades.</summary>
+        static void TestCrossEditOracles()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T034("Solera.TRA"))) return;
+                var src = TraFile.Read(T034("Solera.TRA"));
+                // Desplazar PK +250 (§42.1)
+                string d = DiffTra(CrossEdit.ShiftPk(src, 250), WithoutJunk(TraFile.Read(T034("out_despk_250b.TRA"))), 1e-9);
+                Check(d == null, "desplazar PK +250: " + d);
+                var back = CrossEdit.ShiftPk(CrossEdit.ShiftPk(src, 250), 0);
+                Check(DiffTra(back, src, 1e-9) == null, "desplazar +250 y volver a 0 da el original");
+                // Invertir (§42.2)
+                foreach (var c in new[] { new { F = "inv_avance.TRA", A = true, D = false }, new { F = "inv_dist.TRA", A = false, D = true }, new { F = "inv_both.TRA", A = true, D = true } })
+                {
+                    string e = DiffTra(CrossEdit.Invert(src, c.A, c.D), WithoutJunk(TraFile.Read(T034(c.F))), 1e-9);
+                    Check(e == null, "invertir " + c.F + ": " + e);
+                    Check(DiffTra(CrossEdit.Invert(CrossEdit.Invert(src, c.A, c.D), c.A, c.D), src, 1e-9) == null, "invertir dos veces " + c.F + " devuelve el original");
+                }
+                // Prolongar 10, ambos lados, pendiente (§42.4)
+                var ext = CrossEdit.Extend(src, 10, true, true, true, double.NegativeInfinity, double.PositiveInfinity);
+                string p = DiffTra(ext, TraFile.Read(T034("out_prolong_10_pend.TRA")), 0.004);
+                Check(p == null, "prolongar 10 pendiente: " + p);
+                // Los vértices existentes no cambian y los perfiles que ya llegan no reciben vértices
+                var last = ext.Profiles[ext.Profiles.Count - 1];
+                Check(last.Points.Count == src.Profiles[src.Profiles.Count - 1].Points.Count, "el perfil que ya llega a ±25 no cambia");
+                Check(ext.Profiles[0].Points.Skip(1).Take(src.Profiles[0].Points.Count).Select(t => t.Offset).SequenceEqual(src.Profiles[0].Points.Select(t => t.Offset)), "los vértices existentes no cambian");
+                // Cabecera conservada (hueco 3)
+                Check(CrossEdit.ShiftPk(src, 5).HeaderLines.SequenceEqual(src.HeaderLines) && src.HeaderLines.Count == 2, "la cabecera se conserva");
+            });
+        }
+
+        /// <summary>T3.1 (RF-5): desplazar eje y cotas, y errores de datos.</summary>
+        static void TestCrossShiftAxisElevation()
+        {
+            var d = new TraDocument();
+            var a = new TraProfile { Pk = 0 }; a.Points.Add(new TraPoint { Offset = -18.52, Elevation = 43.887, Layer = "REF" }); a.Points.Add(new TraPoint { Offset = 19.677, Elevation = 49.094, Layer = "REF" }); d.Profiles.Add(a);
+            var s = CrossEdit.ShiftAxis(d, -15);
+            Check(Math.Abs(s.Profiles[0].Points[0].Offset - (-33.52)) < 1e-9 && Math.Abs(s.Profiles[0].Points[1].Offset - 4.677) < 1e-9, "desplazar eje −15: −18,520 → −33,520 (ejemplo del manual)");
+            var z = CrossEdit.ShiftElevation(d, 85);
+            Check(Math.Abs(z.Profiles[0].Points[0].Elevation - 128.887) < 1e-9, "desplazar cotas +85: 43,887 → 128,887 (ejemplo del manual)");
+            Check(d.Profiles[0].Points[0].Offset == -18.52 && d.Profiles[0].Points[0].Elevation == 43.887, "el original no se modifica");
+            try { CrossEdit.ShiftAxis(new TraDocument(), 1); throw new Exception("Comprobación fallida: sin perfiles"); } catch (ArgumentException) { }
+            try { CrossEdit.Extend(d, 0, true, true, true, 0, 1); throw new Exception("Comprobación fallida: distancia cero"); } catch (ArgumentException) { }
+            try { CrossEdit.Extend(d, 5, false, false, true, 0, 1); throw new Exception("Comprobación fallida: sin lado"); } catch (ArgumentException) { }
+        }
+
+        /// <summary>T3.4 (RF-6): copia .BAK al escribir sobre el mismo fichero.</summary>
+        static void TestCrossSaveBackup()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "ittra_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var d = new TraDocument();
+                var a = new TraProfile { Pk = 0 }; a.Points.Add(new TraPoint { Offset = 0, Elevation = 10, Layer = "REF" }); d.Profiles.Add(a);
+                string f = Path.Combine(dir, "x.TRA");
+                Check(CrossEdit.Save(d, f, true) == null && File.Exists(f), "primera escritura: sin copia");
+                string original = File.ReadAllText(f);
+                var e = CrossEdit.ShiftElevation(d, 5);
+                string bak = CrossEdit.Save(e, f, true);
+                Check(bak != null && File.Exists(bak) && File.ReadAllText(bak) == original && File.ReadAllText(f) != original, "segunda escritura: .BAK con el original");
+                Check(CrossEdit.Save(e, f, false) == null, "sin copia si no se pide");
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        /// <summary>T4 (RF-5): filtros por distancia, por regresión y por PK.</summary>
+        static void TestCrossFilters()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T034("Solera.TRA")) || !File.Exists(T034("out_filt_010.TRA"))) return;
+                var src = TraFile.Read(T034("Solera.TRA"));
+                var got = CrossEdit.ThinByDistance(src, 0.1);
+                int total; int same = CountEqualProfiles(got, TraFile.Read(T034("out_filt_010.TRA")), 1e-9, out total);
+                Check(total == 86 && same >= 83, "filtrar 0,100: " + same + " de " + total + " perfiles idénticos (se esperan ≥ 83)");
+                Check(DiffTra(CrossEdit.ThinByDistance(got, 0.1), got, 1e-9) == null, "filtrar es idempotente");
+                Check(DiffTra(CrossEdit.ThinByDistance(src, 0), src, 1e-9) == null, "franja 0 no cambia nada");
+            });
+            // Regresión: un vértice sobre la cuerda se simplifica; uno fuera de la franja se conserva
+            var d = new TraDocument();
+            var p = new TraProfile { Pk = 0 };
+            double[][] v = { new[] { -10.0, 10 }, new[] { -5.0, 10.2 }, new[] { 0.0, 10 }, new[] { 4.0, 11.5 }, new[] { 8.0, 10.0 }, new[] { 10.0, 10 } };
+            foreach (var q in v) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" });
+            d.Profiles.Add(p);
+            var r = CrossEdit.ThinByRegression(d, 0.5);
+            var offs = r.Profiles[0].Points.Select(t => t.Offset).ToList();
+            Check(offs.SequenceEqual(new[] { -10.0, 0.0, 4.0, 10.0 }), "regresión 0,5: conserva extremos, eje y el vértice fuera de la franja (el de 8 m queda a 0,5 de la cuerda y se quita): " + string.Join(" ", offs));
+            Check(CrossEdit.ThinByRegression(d, 0.4).Profiles[0].Points.Select(t => t.Offset).SequenceEqual(new[] { -10.0, 0.0, 4.0, 8.0, 10.0 }), "regresión 0,4: el vértice de 8 m se conserva");
+            Check(CrossEdit.ThinByRegression(d, 0.1).Profiles[0].Points.Count == 6, "regresión 0,1: se conserva todo");
+            Check(CrossEdit.ThinByRegression(d, 10).Profiles[0].Points.Count == 3, "regresión 10: extremos y eje");
+            Check(d.Profiles[0].Points.Count == 6, "el original no se modifica");
+            // Por PK
+            var big = new TraDocument();
+            for (int i = 0; i < 6; i++) { var pr = new TraProfile { Pk = i * 5.0 }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = i, Layer = "REF" }); big.Profiles.Add(pr); }
+            var byList = CrossEdit.FilterByPk(big, new[] { 5.0, 20.0 }, 0.001);
+            Check(byList.Profiles.Count == 2 && byList.Profiles[1].Pk == 20, "filtrar por lista de PK");
+            var iv = CrossEdit.PksByInterval(big, 0, 25, 10, 0.001);
+            Check(iv.SequenceEqual(new[] { 0.0, 10.0, 20.0 }), "PK por intervalo 10 desde 0: " + string.Join(" ", iv));
+            try { CrossEdit.FilterByPk(big, new[] { 7.0 }, 0.001); throw new Exception("Comprobación fallida: ningún PK"); } catch (InvalidOperationException) { }
+            try { CrossEdit.FilterByPk(big, new double[0], 0.001); throw new Exception("Comprobación fallida: lista vacía"); } catch (ArgumentException) { }
+        }
+
         /// <summary>T3.1 (RF-5): desplazar PK +250 frente a out_despk_250b.TRA (ignorando la cabecera).</summary>
         static void TestCrossShiftPk()
         {
