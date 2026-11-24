@@ -159,7 +159,7 @@ namespace IMTerra.UI
         public string OutputFolder { get; set; } = "";
     }
 
-    /// <summary>Dibujar un segmento como polilínea 3D (ITSEGAPOLI3D).</summary>
+    /// <summary>Dibujar un segmento como polilínea 3D (ITSEGAPOLILINEA).</summary>
     public class SegmentToPolylineOptions
     {
         [Category("1. Segmento"), DisplayName("Fichero .ITSEG"), Description("Segmento que se dibuja.")]
@@ -175,7 +175,7 @@ namespace IMTerra.UI
         public string Layer { get; set; } = "ITSEG-POLI3D";
     }
 
-    /// <summary>Crear un segmento desde una polilínea 3D (ITSEGDEPOLI3D).</summary>
+    /// <summary>Crear un segmento desde una polilínea 3D (ITSEGDEPOLILINEA).</summary>
     public class SegmentFromPolylineOptions
     {
         [Category("1. Resultado"), DisplayName("Fichero .ITSEG"), Description("Segmento que se crea; junto a él se escriben nombre.EJE y nombre.LON (la longitudinal con la Z de cada vértice).")]
