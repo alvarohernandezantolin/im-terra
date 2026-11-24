@@ -285,5 +285,13 @@ namespace IMTerra.UI
         public CrossCompareOptions Compare { get; set; } = new CrossCompareOptions();
         public CrossLonOptions Lon { get; set; } = new CrossLonOptions();
         public CrossInsertOptions Insert { get; set; } = new CrossInsertOptions();
+        // Dibujo de transversales (spec 034b)
+        public CrossDrawCadOptions Draw { get; set; } = new CrossDrawCadOptions();
+        public CrossPlanCadOptions Plan { get; set; } = new CrossPlanCadOptions();
+        public CrossProjPolOptions ProjPol { get; set; } = new CrossProjPolOptions();
+        public CrossProjPunOptions ProjPun { get; set; } = new CrossProjPunOptions();
+        public CrossAnnotateCadOptions Annotate { get; set; } = new CrossAnnotateCadOptions();
+        public CrossFindOptions Find { get; set; } = new CrossFindOptions();
+        public CrossDeleteOptions Delete { get; set; } = new CrossDeleteOptions();
     }
 }

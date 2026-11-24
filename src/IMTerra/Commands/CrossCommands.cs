@@ -58,7 +58,7 @@ namespace IMTerra.Commands
             return axis;
         }
 
-        static PlanAxis PickAxis(out string axisPath)
+        internal static PlanAxis PickAxis(out string axisPath)
         {
             axisPath = "";
             var ids = Prompts.Select("Designe el eje: ", "LWPOLYLINE,POLYLINE");
