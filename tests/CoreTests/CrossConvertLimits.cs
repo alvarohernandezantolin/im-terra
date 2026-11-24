@@ -269,5 +269,45 @@ namespace CoreTests
                 Check(Throws(() => CrossFromDrawing.FromLayers(lay, new DrawingConvOptions { VerticalFactor = 0 }, null)), "factor vertical cero");
             });
         }
+
+        /// <summary>T7.1 (RF-7): entrada manual frente a manual_a y casos (insertar y borrar son inversas, herencia de código, sustituir).</summary>
+        static void TestConvManual()
+        {
+            int idx;
+            var empty = new TraDocument();
+            var one = CrossManual.Insert(empty, 10, -3, 100.5, "AB", out idx);
+            if (Has034c("manual_a.TRA"))
+                Check(TraFile.ToText(one) == System.IO.File.ReadAllText(T034c("manual_a.TRA"), System.Text.Encoding.GetEncoding(1252)), "manual_a: " + TraFile.ToText(one).Replace("\r\n", "|"));
+            Check(empty.Profiles.Count == 0, "la entrada no cambia");
+            // más vértices: orden por distancia, herencia del código anterior, PK nuevo en su sitio
+            var d = CrossManual.Insert(one, 10, 4, 99, null, out idx);
+            Check(idx == 1 && d.Profiles[0].Points[1].Layer == "AB", "hereda el código del anterior");
+            d = CrossManual.Insert(d, 10, 0, 100, "Eje", out idx);
+            Check(idx == 1 && d.Profiles[0].Points.Select(t => t.Offset).SequenceEqual(new[] { -3.0, 0.0, 4.0 }), "ordenado por distancia");
+            d = CrossManual.Insert(d, 5, 0, 101, "", out idx);
+            d = CrossManual.Insert(d, 20, 0, 102, null, out idx);
+            Check(d.Profiles.Select(p => p.Pk).SequenceEqual(new[] { 5.0, 10.0, 20.0 }) && d.Profiles[0].Points[0].Layer == null, "cortes nuevos ordenados por PK y sin código si no hay anterior");
+            // insertar y borrar son inversas
+            int k; var ins = CrossManual.Insert(d, 10, 1.5, 98, "X", out k);
+            var back = CrossManual.DeleteVertex(ins, 10, k);
+            Check(TraFile.ToText(back) == TraFile.ToText(d), "insertar y borrar son inversas");
+            var ins2 = CrossManual.Insert(d, 7, 1, 1, "X", out k);
+            Check(TraFile.ToText(CrossManual.DeleteVertex(ins2, 7, k)) == TraFile.ToText(d), "borrar el único vértice de un corte nuevo lo quita");
+            // sustituir vértice y corte
+            var rep = CrossManual.ReplaceVertex(d, 10, 0, -2, 100.2, "Z");
+            Check(rep.Profiles[1].Points[0].Offset == -2 && rep.Profiles[1].Points[0].Layer == "Z" && rep.Profiles[1].Points.Count == 3, "sustituir vértice");
+            var repP = CrossManual.ReplaceProfile(d, 10, new[] { new TraPoint { Offset = 1, Elevation = 1 }, new TraPoint { Offset = -1, Elevation = 2, Layer = "A" } });
+            Check(repP.Profiles[1].Points.Count == 2 && repP.Profiles[1].Points[0].Offset == -1, "sustituir corte (ordenado)");
+            Check(CrossManual.DeleteProfile(d, 10).Profiles.Count == 2, "borrar corte");
+            // tabla
+            var rows = CrossManual.Rows(d);
+            Check(rows.Count == 5 && TraFile.ToText(CrossManual.FromRows(rows)) == TraFile.ToText(d), "filas ↔ documento");
+            Check(CrossManual.Describe(rows[1]).StartsWith("10.000  -3.000  100.500"), "texto de fila");
+            // errores
+            Check(Throws(() => CrossManual.Insert(d, double.NaN, 0, 0, null, out k)), "PK no numérico");
+            Check(Throws(() => CrossManual.DeleteVertex(d, 99, 0)), "borrar en un PK inexistente");
+            Check(Throws(() => CrossManual.DeleteVertex(d, 10, 9)), "borrar un vértice inexistente");
+            Check(Throws(() => CrossManual.ReplaceProfile(d, 10, new TraPoint[0])), "corte vacío");
+        }
     }
 }
