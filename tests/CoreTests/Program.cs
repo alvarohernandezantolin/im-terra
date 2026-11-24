@@ -354,6 +354,7 @@ namespace CoreTests
             Run("Dibujo: vínculo de la matriz (spec 034b, RF-11)", TestCrossLinkModel);
             Run("Dibujo: elementos sobre el perfil (spec 034b, RF-4)", TestDrawOnProfile);
             Run("Crear transversales: Convertir Longitudinal (spec 034c, RF-1)", TestConvLon);
+            Run("Crear transversales: Longitudinal, límites y propiedades (spec 034c, RF-1)", TestConvLonLimits);
             Run("Crear transversales: Interpolar cortes (spec 034c, RF-4)", TestConvInterpolate);
             Run("Crear transversales: Sección Sencilla (spec 034c, RF-3)", TestConvSimpleSection);
             Run("Crear transversales: Convertir Puntos (spec 034c, RF-2)", TestConvPoints);
