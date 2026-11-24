@@ -66,11 +66,15 @@ namespace IMTerra.Core
     public sealed class PlanConvOptions
     {
         public bool RoundPk = true;
+        /// <summary>Añade un vértice en el cruce con el eje si la triangulación no lo da (tcpMDT no lo añade).</summary>
+        public bool AxisVertex;
         public double RoundStep = 0.5;
         /// <summary>Marca con el código <see cref="SkewCode"/> los cortes cuyo ángulo con la normal supera <see cref="SkewTolerance"/>.</summary>
         public bool Skewed;
         public double SkewTolerance = 1.0;
-        public string Code = "MDT", SkewCode = "Esviado";
+        public string Code = "MDT";
+        /// <summary>Código de los vértices de un corte esviado; vacío = no se marca (tcpMDT no lo escribió en planta_a, aunque «Considerar esviados» estaba marcado).</summary>
+        public string SkewCode = "";
     }
 
     /// <summary>Una línea de corte en planta: extremo izquierdo y derecho.</summary>

@@ -97,7 +97,17 @@ namespace CoreTests
                 var axis = AxisEje.Read(T034c("Solera.EJE"));
                 var sup = SupFile.Read(T034c("Solera.SUP"));
                 var cuts = PlanCutsFromAxis(axis, new[] { 5.0, 10.0, 17.3, 30.0 });
-                CheckTra(CrossFromPlan.Convert(axis, sup, cuts, new PlanConvOptions()), "planta_a.TRA", "planta_a (sin la esviada)");
+                var got = CrossFromPlan.Convert(axis, sup, cuts, new PlanConvOptions { Skewed = true });
+                var exp = TraFile.Read(T034c("planta_a.TRA"));
+                var expN = new TraDocument(); expN.Profiles.AddRange(exp.Profiles.Where(p => Math.Abs(p.Pk - 11.5) > 1e-6)); // la esviada se comprueba por propiedades (coordenadas de la línea no conservadas)
+                // el PK 30 se dibujó a mano (no exactamente normal): offsets a 10 cm y cotas a 5 cm; los demás, ±1,5 mm
+                var strictG = new TraDocument(); strictG.Profiles.AddRange(got.Profiles.Where(p => p.Pk < 29));
+                var strictE = new TraDocument(); strictE.Profiles.AddRange(expN.Profiles.Where(p => p.Pk < 29));
+                var looseG = new TraDocument(); looseG.Profiles.AddRange(got.Profiles.Where(p => p.Pk > 29));
+                var looseE = new TraDocument(); looseE.Profiles.AddRange(expN.Profiles.Where(p => p.Pk > 29));
+                var diff = DiffTra034c(strictG, strictE);
+                diff.AddRange(DiffTra034c(looseG, looseE, 0.05, 0.1));
+                Check(diff.Count == 0, "planta_a (4 cortes normales; PK 17,3 → 17,5): " + string.Join(" | ", diff));
             });
         }
 
