@@ -334,6 +334,7 @@ namespace CoreTests
             Run("Transversales: desplazar eje y cotas (spec 034a, RF-5)", TestCrossShiftAxisElevation);
             Run("Transversales: copia .BAK (spec 034a, RF-6)", TestCrossSaveBackup);
             Run("Transversales: filtros (spec 034a, RF-5)", TestCrossFilters);
+            Run("Transversales: listados (spec 034a, RF-7)", TestCrossListing);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);

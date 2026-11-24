@@ -301,6 +301,26 @@ namespace CoreTests
             try { CrossEdit.FilterByPk(big, new double[0], 0.001); throw new Exception("Comprobación fallida: lista vacía"); } catch (ArgumentException) { }
         }
 
+        /// <summary>T5.1 (RF-7): listados por PK y por vértices sobre Solera.TRA.</summary>
+        static void TestCrossListing()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T034("Solera.TRA"))) return;
+                var src = TraFile.Read(T034("Solera.TRA"));
+                var t = CrossListing.ByPk(src);
+                Check(t.Rows.Count == 86 && t.Columns.Count == 3, "una fila por perfil (86) y tres columnas");
+                Check(Convert.ToDouble(t.Rows[0][0]) == 0 && Convert.ToInt32(t.Rows[0][2]) == 17, "PK 0: 17 vértices");
+                Check(Math.Abs(Convert.ToDouble(t.Rows[0][1]) - 1234.047) < 1e-6, "PK 0: cota de eje 1234,047");
+                string txt = ListingText.Render(t, false);
+                Check(txt.Contains("LISTADO DE PERFILES TRANSVERSALES") && txt.Contains("1234.047"), "texto del listado");
+                var v = CrossListing.Vertices(src, 20);
+                Check(v.Rows.Count == 20 && v.Columns.Count == 4 && Convert.ToString(v.Rows[0][3]) == "MDT", "vértices del PK 20: 20 filas con código MDT");
+                Check(ListingCsv.ToText(v, FieldSeparator.PuntoYComa, false, true).Split('\n').Length >= 22, "CSV de los vértices");
+            });
+            try { CrossListing.Vertices(new TraDocument(), 5); throw new Exception("Comprobación fallida: PK no definido"); } catch (InvalidOperationException e) { Check(e.Message.Contains("no está definido"), e.Message); }
+        }
+
         /// <summary>T3.1 (RF-5): desplazar PK +250 frente a out_despk_250b.TRA (ignorando la cabecera).</summary>
         static void TestCrossShiftPk()
         {
