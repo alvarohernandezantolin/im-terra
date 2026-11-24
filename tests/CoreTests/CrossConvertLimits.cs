@@ -121,5 +121,36 @@ namespace CoreTests
             Check(Throws(() => CrossSimpleSection.Build(ter, new SimpleSectionOptions { LeftPlatform = 0, RightPlatform = 0 })), "plataforma incorrecta");
             Check(Throws(() => CrossSimpleSection.Build(new TraDocument(), new SimpleSectionOptions())), "terreno vacío");
         }
+
+        /// <summary>T4.2 (RF-2): PK exactos, puntos sin cota, cortes sin puntos y rendimiento de Convertir Puntos.</summary>
+        static void TestConvPointsCases()
+        {
+            var axis = new PlanAxis();
+            axis.Elements.Add(AxisElement.NewLine(0, 0, 0, 100, 100)); // recta hacia el este (acimut 100 gon)
+            var pts = new List<PointRecord>
+            {
+                new PointRecord { Name = "1", X = 10, Y = 3, Z = 5, Code = "AB" },    // izquierda (norte) 3 m
+                new PointRecord { Name = "2", X = 10.5, Y = -4, Z = 6 },              // derecha 4 m
+                new PointRecord { Name = "3", X = 10, Y = 1, Z = double.NaN },        // sin cota: se ignora
+                new PointRecord { Name = "4", X = 60, Y = 2, Z = 7 }
+            };
+            var r = CrossFromPoints.Convert(axis, pts, new PointsConvOptions { Width = 10, Strip = 1, Interval = 0, Singular = false, Distances = new List<double> { 10 } });
+            Check(r.Profiles.Count == 1 && r.Profiles[0].Pk == 10 && r.Profiles[0].Points.Count == 2, "PK exacto: un corte con 2 puntos: " + r.Profiles.Count);
+            var v = r.Profiles[0].Points;
+            Check(Math.Abs(v[0].Offset + 3) < 1e-9 && v[0].Layer == "AB,1" && Math.Abs(v[1].Offset - 4) < 1e-9 && v[1].Layer == "2", "izquierda negativa, derecha positiva y códigos: " + v[0].Offset + " " + v[0].Layer);
+            // anchura por lado
+            var narrow = CrossFromPoints.Convert(axis, pts, new PointsConvOptions { Width = 3.5, Strip = 1, Interval = 0, Singular = false, Distances = new List<double> { 10 } });
+            Check(narrow.Profiles[0].Points.Count == 1, "anchura limita cada lado");
+            // un corte sin puntos no se escribe
+            var none = CrossFromPoints.Convert(axis, pts, new PointsConvOptions { Width = 10, Strip = 1, Interval = 0, Singular = false, Distances = new List<double> { 30 } });
+            Check(none.Profiles.Count == 0, "corte sin puntos no se escribe");
+            Check(Throws(() => CrossFromPoints.Convert(axis, pts, new PointsConvOptions { PkStart = 50, PkEnd = 10 })), "rango invertido");
+            // rendimiento: 20 000 puntos, cortes cada 10 m
+            var rnd = new Random(7); var big = new List<PointRecord>();
+            for (int i = 0; i < 20000; i++) big.Add(new PointRecord { Name = i.ToString(), X = rnd.NextDouble() * 100, Y = rnd.NextDouble() * 60 - 30, Z = 1 });
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var rb = CrossFromPoints.Convert(axis, big, new PointsConvOptions { Width = 30, Strip = 2, Interval = 10, Singular = false });
+            Check(rb.Profiles.Count == 11 && sw.ElapsedMilliseconds < 2000, "20 000 puntos (" + rb.Profiles.Count + " cortes) en " + sw.ElapsedMilliseconds + " ms");
+        }
     }
 }
