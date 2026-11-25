@@ -41,6 +41,7 @@ Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D
 | — | [034-transversales-como-fichero](034-transversales-como-fichero/spec.md) | Transversales como fichero `.TRA`: obtener y editar (034a), dibujar (034b), crear (034c) | Hecha con reservas (24-25/11/2026) | — |
 | — | [035-guitarras](035-guitarras/spec.md) | Guitarras definibles: `.ITGTR`, importación de `.GTR` | Hecha con reservas (25/11/2026) | — |
 | — | [036-cubicacion-por-perfiles](036-cubicacion-por-perfiles/spec.md) | Cubicación por perfiles: diferencia de dos `.TRA` | Hecha con reservas (25/11/2026) | — |
+| — | [037-esviados-y-editor](037-esviados-y-editor/spec.md) | Transversales esviados `.TRE` (037a) y editor de perfiles por P.K. (037b) | Hecha con reservas (25/11/2026) | — |
 
 Estimaciones: días de trabajo efectivo de una persona desarrolladora con asistente de IA, incluyendo pruebas y revisión; por analogía con funciones ya construidas, con una incertidumbre de ±40 %. No incluyen licencias de los CAD ni tiempo de validación del equipo.
 
