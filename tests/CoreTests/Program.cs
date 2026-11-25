@@ -362,6 +362,10 @@ namespace CoreTests
             Run("Esviados: el esviaje sobrevive a CrossEdit (spec 037, RF-1)", TestSkewKeptByEdit);
             Run("Esviados: lista de PK .TED y expansión (spec 037, RF-2)", TestTedRoundTripExpand);
             Run("Esviados: validación de grupos (spec 037, RF-5)", TestSkewValidation);
+            Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
+            Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
+            Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
+            Run("Esviados: geometría del corte (spec 037, RF-3)", TestSkewGeometry);
             Run("Cubicación por perfiles: intervalos y casos límite (spec 036, RF-6)", TestCrossVolumeCalcLimits);
             Run("Cubicación por perfiles: listado y totales (spec 036, RF-8)", TestCrossVolumeReport);
             Run("Cubicación por perfiles: dibujo (spec 036, RF-10)", TestCrossVolumeDraw);

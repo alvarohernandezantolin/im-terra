@@ -220,6 +220,106 @@ namespace CoreTests
             Check(ThrowsArg(() => SkewGroups.Expand(new[] { new SkewGroup(10, 10, 1, 0) })), "Expand valida");
         }
 
+        static CrossGenOptions SkewOptions(CrossEnds ends)
+        {
+            return new CrossGenOptions { Left = 30, Right = 30, Ends = ends };
+        }
+
+        static string SkewDiff(TraDocument got, TraDocument want, int takeFirst)
+        {
+            var g = new TraDocument(); var w = new TraDocument();
+            for (int i = 0; i < takeFirst; i++) { g.Profiles.Add(got.Profiles[i]); w.Profiles.Add(want.Profiles[i]); }
+            for (int i = 0; i < takeFirst; i++)
+                if (Math.Abs(got.Profiles[i].Skew - want.Profiles[i].Skew) > 1e-9) return "corte " + (i + 1) + ": esviaje " + got.Profiles[i].Skew + " frente a " + want.Profiles[i].Skew;
+            return DiffTra(g, w, 0.0015);
+        }
+
+        /// <summary>T3.1 (RF-3): oráculo A (Cortar; esviajes +20 y −30) de tcpMDT, vértice a vértice (±1,5 mm).</summary>
+        static void TestSkewOracleA()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_a_cortar.TRE"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var groups = new[] { new SkewGroup(10, 30, 10, 20), new SkewGroup(40, 50, 5, -30) };
+                var got = CrossGenerate.GenerateSkewed(axis, sup, groups, SkewOptions(CrossEnds.Cut));
+                var want = TreFile.Read(T037("esv_a_cortar.TRE"));
+                Check(got.Profiles.Count == 6, "seis cortes: " + got.Profiles.Count);
+                string d = SkewDiff(got, want, want.Profiles.Count);
+                Check(d == null, "oráculo A: " + d);
+            });
+        }
+
+        /// <summary>T3.1 (RF-3): oráculo B con Repetir; solo los cortes de esviaje 0 y 60 (el 100 se estudia en T3.3).</summary>
+        static void TestSkewOracleB()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_b_repetir.TRE"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var groups = TedFile.Read(T037("pks_b.TED"));
+                var got = CrossGenerate.GenerateSkewed(axis, sup, groups, SkewOptions(CrossEnds.Repeat));
+                var want = TreFile.Read(T037("esv_b_repetir.TRE"));
+                Check(got.Profiles.Count == 6, "seis cortes: " + got.Profiles.Count);
+                string d = SkewDiff(got, want, 4);
+                Check(d == null, "oráculo B (esviaje 0 y 60): " + d);
+            });
+        }
+
+        /// <summary>T3.1 (RF-4): esviaje 0 es exactamente el corte normal de Profile y el de Solera.TRA.</summary>
+        static void TestSkewZeroIsNormal()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("Solera.TRA"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var o = SkewOptions(CrossEnds.Cut);
+                var wholeTra = TraFile.Read(T037("Solera.TRA"));
+                foreach (double pk in new[] { 0.0, 10, 19.458, 60, 100 })
+                {
+                    var a = CrossGenerate.Profile(axis, sup, pk, o);
+                    var b = CrossGenerate.ProfileSkewed(axis, sup, pk, 0, o);
+                    Check(b.Skew == 0 && b.Points.Count == a.Points.Count && b.Points.Zip(a.Points, (x, y) => x.Offset == y.Offset && x.Elevation == y.Elevation && x.Layer == y.Layer).All(t => t), "PK " + pk + ": esviaje 0 = Profile");
+                }
+                var one = new TraDocument(); one.Profiles.Add(CrossGenerate.ProfileSkewed(axis, sup, 10, 0, o));
+                var two = new TraDocument(); two.Profiles.Add(wholeTra.Profiles.First(p => Math.Abs(p.Pk - 10) < 1e-6));
+                Check(DiffTra(one, two, 0.0015) == null, "PK 10 con esviaje 0 = el de Solera.TRA: " + DiffTra(one, two, 0.0015));
+            });
+        }
+
+        /// <summary>T3.1 (RF-3): propiedad geométrica: cada vértice está sobre la recta esviada y su cota es la de la superficie en ese punto.</summary>
+        static void TestSkewGeometry()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("Solera.EJE"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var o = SkewOptions(CrossEnds.Cut);
+                foreach (double skew in new[] { 20.0, -30, 60, -75 })
+                    foreach (double pk in new[] { 10.0, 60, 100 })
+                    {
+                        var prof = CrossGenerate.ProfileSkewed(axis, sup, pk, skew, o);
+                        Check(prof.Points.Count > 3 && prof.Skew == skew && prof.Pk == pk, "corte PK " + pk + " esviaje " + skew + ": datos");
+                        AxisPoint ap = AxisQuery.PointAt(axis, pk);
+                        double az = AxisMath.GonToRad(ap.Azimuth);
+                        double nx = -Math.Cos(az), ny = Math.Sin(az); // normal izquierda
+                        double th = -AxisMath.GonToRad(skew); // sentido horario
+                        double mx = nx * Math.Cos(th) - ny * Math.Sin(th), my = nx * Math.Sin(th) + ny * Math.Cos(th);
+                        foreach (var p in prof.Points)
+                        {
+                            double x = ap.X - p.Offset * mx, y = ap.Y - p.Offset * my, z;
+                            Check(sup.TryGetZ(x, y, out z) && Math.Abs(z - p.Elevation) < 2e-3, "PK " + pk + " esviaje " + skew + " distancia " + p.Offset + ": cota " + p.Elevation + " frente a " + z);
+                        }
+                        var axisV = prof.Points.FirstOrDefault(p => Math.Abs(p.Offset) < 0.001);
+                        double za; Check(axisV != null && sup.TryGetZ(ap.X, ap.Y, out za) && Math.Abs(za - axisV.Elevation) < 2e-3, "el corte pasa por el eje con su cota");
+                    }
+            });
+        }
+
         /// <summary>T0.2 (RF-3): con cuál de los dos signos se reproduce el oráculo A (esviajes +20 y −30).</summary>
         static void TestSkewSignDeduction()
         {

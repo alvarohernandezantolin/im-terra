@@ -50,6 +50,18 @@ namespace IMTerra.Core
             return doc;
         }
 
+        /// <summary>Cortes esviados de una lista de grupos (spec 037a, RF-3). Esqueleto de T3.1.</summary>
+        public static TraDocument GenerateSkewed(PlanAxis axis, ISurface surface, IList<SkewGroup> groups, CrossGenOptions o)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>El corte esviado de un PK (spec 037a, RF-3). Esqueleto de T3.1.</summary>
+        public static TraProfile ProfileSkewed(PlanAxis axis, ISurface surface, double pk, double skewGon, CrossGenOptions o)
+        {
+            throw new NotImplementedException();
+        }
+
         /// <summary>El corte de un PK (sin vértices si la superficie no lo cubre).</summary>
         public static TraProfile Profile(PlanAxis axis, ISurface surface, double pk, CrossGenOptions o)
         {
