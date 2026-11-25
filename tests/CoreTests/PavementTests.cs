@@ -59,6 +59,40 @@ namespace CoreTests
             return list;
         }
 
+        /// <summary>T0.2 (RF-3): catálogo de firmes y librería de materiales (casos construidos y ficheros de REF).</summary>
+        static void TestPavementCatalog()
+        {
+            var cat = CatFile.Parse("*Normativa: Norma de prueba\r\nT00-E3-0033,MB 0.200,GC 0.220,SC 0.250\r\nT-1,HF 0.250\r\n\r\n", "c.cat");
+            Check(cat.Normative == "Norma de prueba" && cat.Sections.Count == 2, "dos secciones y la normativa");
+            var s = cat.Find("T00-E3-0033");
+            Check(s != null && s.Layers.Count == 3 && s.Layers[0].Code == "MB" && s.Layers[0].Thickness == 0.2 && s.Layers[2].Code == "SC" && s.Layers[2].Thickness == 0.25 && Math.Abs(s.TotalThickness - 0.67) < 1e-9, "T00-E3-0033 = MB 0,20 + GC 0,22 + SC 0,25 = 0,67");
+            Check(cat.Find("t-1") != null && cat.Find("t-1").Layers.Count == 1 && cat.Find("nada") == null, "búsqueda sin distinguir mayúsculas y una sola capa");
+            Check(ThrowsFormat(() => CatFile.Parse("T1,MB\r\n", "c.cat")), "capa sin espesor");
+            Check(ThrowsFormat(() => CatFile.Parse("T1,MB abc\r\n", "c.cat")), "espesor no numérico");
+            Check(ThrowsFormat(() => CatFile.Parse("T1,MB -0.2\r\n", "c.cat")), "espesor negativo");
+            Check(ThrowsFormat(() => CatFile.Parse("T1\r\n", "c.cat")), "sección sin capas");
+            Check(CatFile.Parse("", "c.cat").Sections.Count == 0, "catálogo vacío");
+
+            var lib = MtrFile.Parse("251,1.000,1.000,Mezcla B.,MB\r\n55,1.000,0.950,Zahorra Art.,ZA\r\n", "m.mtr");
+            Check(lib.Items.Count == 2 && lib.FindByCode("mb").Name == "Mezcla B." && lib.FindByCode("MB").Color == 251 && lib.FindByName("zahorra art.").Code == "ZA" && lib.FindByCode("ZA").Swelling == 0.95 && lib.FindByCode("XX") == null, "materiales");
+            Check(ThrowsFormat(() => MtrFile.Parse("251,1.0,MB\r\n", "m.mtr")), "material con pocos campos");
+            Check(ThrowsFormat(() => MtrFile.Parse("x,1.0,1.0,Nombre,MB\r\n", "m.mtr")), "color no numérico");
+
+            RunRoadData(() =>
+            {
+                string dir = REFSecciones();
+                if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat"))) return;
+                var real = CatFile.Read(Path.Combine(dir, "firmes.cat"));
+                Check(real.Normative.StartsWith("Norma 6.1 IC") && real.Sections.Count == 61, "firmes.cat de REF: 61 secciones: " + real.Sections.Count);
+                var t = real.Find("T00-E3-0033");
+                Check(t != null && t.Layers.Select(l => l.Code).SequenceEqual(new[] { "MB", "GC", "SC" }) && t.Layers.Select(l => l.Thickness).SequenceEqual(new[] { 0.2, 0.22, 0.25 }), "T00-E3-0033 de REF");
+                Check(real.Find("T41-E2-4124") != null && real.Find("T41-E2-4124").Layers.Count == 1, "sección de una sola capa (HF)");
+                var mat = MtrFile.Read(Path.Combine(dir, "REF.mtr"));
+                Check(mat.Items.Count == 16 && mat.FindByCode("GC").Name == "Gravacemento" && mat.FindByCode("SC").Name == "Suelocemento" && mat.FindByCode("HF").Name.StartsWith("Hormig"), "REF.mtr de REF: 16 materiales");
+                Check(real.Sections.SelectMany(x => x.Layers).All(l => mat.FindByCode(l.Code) != null), "todas las abreviaturas del catálogo existen en la librería");
+            });
+        }
+
         /// <summary>T0.1 (RF-5, RF-6): los oráculos de la 032b1 se leen y tienen las cifras anotadas en §49.</summary>
         static void TestPavementOracleFiles()
         {
