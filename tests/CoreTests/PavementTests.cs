@@ -333,6 +333,47 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T6.1 (RF-9, RF-2): lógica del cuadro de capas sin ventana.</summary>
+        static void TestPavementLayersModel()
+        {
+            var orig = FirmeSection();
+            var m = new PavementLayersModel(orig);
+            Check(m.VectorCount(-1) == 1 && m.VectorCount(1) == 1 && m.Label(-1, 0).StartsWith("Izquierda 1 · Carril"), "vectores y etiqueta: " + m.Label(-1, 0));
+            m.Remove(-1, 0, 2);
+            Check(orig.Left[0].Layers.Count == 3 && m.Layers(-1, 0).Count == 2, "trabaja sobre una copia");
+            Check(Math.Abs(m.Sum(-1, 0) - 0.42) < 1e-9 && m.Check() == null, "suma 0,42 y válida");
+            m.Add(-1, 0, new PavementLayer("Extra", "XX", 0.5));
+            Check(m.Check() != null && m.Check().Contains("espesor de firme"), "suma mayor que el firme: " + m.Check());
+            Check(ThrowsInvalid(() => m.Save(Path.Combine(Path.GetTempPath(), "nunca.itsec"))), "no se guarda si no es válida");
+            Check(m.Move(-1, 0, 2, -1) == 1 && m.Layers(-1, 0)[1].Name == "Extra" && m.Move(-1, 0, 0, -1) == 0, "mover una capa");
+            Check(ThrowsArg(() => m.Remove(-1, 0, 9)) && ThrowsArg(() => m.Add(-1, 5, new PavementLayer("a", "b", 1))), "índices fuera de rango");
+            m.Remove(-1, 0, 1);
+            m.Replace(-1, 0, 0, new PavementLayer("Mezcla", "MB", 0.3));
+            Check(m.Check() == null && m.Layers(-1, 0)[0].Thickness == 0.3, "reemplazar una capa");
+            var cat = CatFile.Parse("T-1,MB 0.20,GC 0.22,SC 0.25\r\n", "c");
+            var w = m.ApplyCatalogToKind(cat, null, "T-1", PlatformKind.Lane);
+            Check(m.Layers(-1, 0).Count == 3 && m.Layers(1, 0).Count == 3 && w.Count == 3, "catálogo a todos los carriles; un aviso por material sin librería: " + w.Count);
+            Check(m.ApplyCatalog(cat, MtrFile.Parse("1,1,1,Mezcla B.,MB\r\n", "m"), "T-1", 1, 0).Count == 2, "avisos de materiales que faltan en la librería");
+            string dir = Path.Combine(Path.GetTempPath(), "itcapas_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string f = Path.Combine(dir, "s.itsec");
+                SectionFile.Write(f, TypicalSection.Solera());
+                var m2 = PavementLayersModel.Open(f);
+                m2.Section.FirmThickness = 0.7;
+                m2.Add(-1, 0, new PavementLayer("Mezcla B.", "MB", 0.2));
+                string saved = m2.Save();
+                Check(saved == Path.GetFullPath(f) && File.Exists(Path.ChangeExtension(f, ".BAK")), "guarda con copia .BAK");
+                Check(SectionFile.Read(f).Left[0].Layers.Count == 1, "la capa queda en el .ITSEC");
+                bool noFile = false; try { PavementLayersModel.Open(Path.Combine(dir, "no.itsec")); } catch (FileNotFoundException) { noFile = true; }
+                Check(noFile, "fichero inexistente");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
+        static bool ThrowsInvalid(Action a) { try { a(); return false; } catch (InvalidOperationException) { return true; } }
+
         /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
         static void TestPavementListing()
         {
