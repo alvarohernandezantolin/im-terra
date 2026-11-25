@@ -25,6 +25,20 @@ namespace IMTerra.Core
             return t;
         }
 
+        /// <summary>
+        /// Un corte esviado por fila: <b>P.K. y Esviaje</b> (grados centesimales), tres decimales, como el «Listado de Transversales con Esviaje»
+        /// de tcpMDT (spec 037a, RF-6; §48.2).
+        /// </summary>
+        public static ListingTable Skews(TraDocument doc)
+        {
+            if (doc == null) throw new ArgumentNullException("doc");
+            var t = new ListingTable("LISTADO DE TRANSVERSALES CON ESVIAJE");
+            t.Columns.Add(new ListingColumn("P.K.", ListingAlign.Right, 3));
+            t.Columns.Add(new ListingColumn("Esviaje", ListingAlign.Right, 3));
+            foreach (var p in doc.Profiles) t.AddRow(p.Pk, p.Skew);
+            return t;
+        }
+
         /// <summary>Los vértices del perfil de un PK (tolerancia 1 mm).</summary>
         /// <exception cref="InvalidOperationException">El PK no está definido en el fichero.</exception>
         public static ListingTable Vertices(TraDocument doc, double pk)
