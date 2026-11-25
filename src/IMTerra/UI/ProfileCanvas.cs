@@ -49,6 +49,7 @@ namespace IMTerra.UI
         double _panX0, _panZ0;
         int _rangeStart = -1;
         readonly List<TraPoint> _pending = new List<TraPoint>();
+        bool _fit; // la vista sigue el ajuste a los vértices hasta que el usuario hace zoom o desplaza
         bool _haveMeasureA, _haveMeasureB;
         double _ax, _az, _bx, _bz;
         string _measureText = "";
@@ -83,13 +84,14 @@ namespace IMTerra.UI
 
         public void ZoomExtents()
         {
+            _fit = true;
             var c = Model == null ? null : Model.Current;
             if (c != null) View.ZoomExtents(c.Points, 0.1);
             Invalidate();
         }
 
-        public void ZoomIn() { View.Zoom(1.25); Invalidate(); }
-        public void ZoomOut() { View.Zoom(0.8); Invalidate(); }
+        public void ZoomIn() { _fit = false; View.Zoom(1.25); Invalidate(); }
+        public void ZoomOut() { _fit = false; View.Zoom(0.8); Invalidate(); }
 
         // ------------------------------------------------------------------ Dibujo
 
@@ -107,7 +109,14 @@ namespace IMTerra.UI
             Render(e.Graphics);
         }
 
-        protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            View.Resize(Math.Max(1, ClientSize.Width), Math.Max(1, ClientSize.Height));
+            // Si la vista sigue el ajuste a los vértices (todavía sin zoom ni desplazamiento del usuario), se reajusta al nuevo tamaño
+            if (_fit && Model != null && Model.Current != null) View.ZoomExtents(Model.Current.Points, 0.1);
+            Invalidate();
+        }
 
         /// <summary>Dibuja todo el visor en un <see cref="Graphics"/> (el de la ventana o el de una imagen, para las sondas).</summary>
         public void Render(Graphics g)
@@ -275,6 +284,7 @@ namespace IMTerra.UI
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
+            _fit = false;
             View.ZoomAt(e.X, e.Y, e.Delta > 0 ? 1.25 : 0.8);
             Invalidate();
         }
@@ -286,7 +296,7 @@ namespace IMTerra.UI
             if (Model == null || Model.Current == null) return;
             var px = new PointF(e.X, e.Y);
             _downPx = _nowPx = px;
-            if (e.Button == MouseButtons.Middle) { _drag = Drag.Pan; _panX0 = View.CenterX; _panZ0 = View.CenterZ; return; }
+            if (e.Button == MouseButtons.Middle) { _fit = false; _drag = Drag.Pan; _panX0 = View.CenterX; _panZ0 = View.CenterZ; return; }
             if (e.Button == MouseButtons.Right)
             {
                 if (_pending.Count > 0) FinishPolyline(); else CancelPending();
@@ -402,7 +412,7 @@ namespace IMTerra.UI
                         Model.Select(inside);
                     }
                     else if (_tool == ProfileTool.DeleteWindow) Report(Model.DeleteInWindow(x0, x1, z0, z1));
-                    else if (_tool == ProfileTool.ZoomWindow) { View.ZoomWindow(x0, z0, x1, z1); _tool = ProfileTool.Select; }
+                    else if (_tool == ProfileTool.ZoomWindow) { _fit = false; View.ZoomWindow(x0, z0, x1, z1); _tool = ProfileTool.Select; }
                 }
             }
             Invalidate();

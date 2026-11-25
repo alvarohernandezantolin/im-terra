@@ -48,6 +48,8 @@ namespace IMTerra.UI
             BuildLayout();
             ApplySettings();
             if (!string.IsNullOrWhiteSpace(path)) LoadFile(path);
+            // La tabla selecciona la primera fila al mostrarse: se quita para que no haya un vértice seleccionado sin que el usuario lo pida
+            Shown += (s, e) => { _grid.ClearSelection(); if (_model != null) _model.Select(new int[0]); _canvas.ZoomExtents(); };
         }
 
         // ------------------------------------------------------------------ Construcción
@@ -285,6 +287,7 @@ namespace IMTerra.UI
                 _grid.Rows.Clear();
                 if (c != null)
                     foreach (var p in c.Points) _grid.Rows.Add(p.Offset.ToString("0.000", Inv), p.Elevation.ToString("0.000", Inv), p.Layer ?? "");
+                _grid.ClearSelection();
                 foreach (int i in _model.Selection) if (i < _grid.Rows.Count) _grid.Rows[i].Selected = true;
                 if (_pks.Items.Count != _model.ProfileCount || navigated == false)
                 {

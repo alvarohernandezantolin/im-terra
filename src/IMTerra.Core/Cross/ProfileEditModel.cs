@@ -268,6 +268,14 @@ namespace IMTerra.Core
             foreach (var t in after) if (t.Layer == null) t.Layer = DefaultCode;
             for (int i = 1; i < after.Count; i++)
                 if (after[i].Offset - after[i - 1].Offset < MinGap) return ProfileEditResult.Fail("Dos vértices de la polilínea están a la misma distancia (mínimo 1 mm).");
+            // Si la polilínea cruza el eje y no tiene vértice en él, se añade uno con la cota interpolada (como «Interpolar cota de eje» al obtener los cortes)
+            if (after[0].Offset < -CrossGenerate.AxisTolerance && after[after.Count - 1].Offset > CrossGenerate.AxisTolerance && !after.Any(t => Math.Abs(t.Offset) < CrossGenerate.AxisTolerance))
+            {
+                int k = after.FindIndex(t => t.Offset > 0);
+                var a = after[k - 1]; var b = after[k];
+                double z = a.Elevation + (b.Elevation - a.Elevation) * (0 - a.Offset) / (b.Offset - a.Offset);
+                after.Insert(k, new TraPoint { Offset = 0, Elevation = z, Layer = DefaultCode });
+            }
             int idx = FindProfile(pk);
             var entry = new Entry { Pk = idx >= 0 ? _doc.Profiles[idx].Pk : pk, Before = idx >= 0 ? Copy(_doc.Profiles[idx].Points) : null, After = Copy(after) };
             ApplyState(entry.Pk, entry.After);
