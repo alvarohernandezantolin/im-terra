@@ -107,6 +107,7 @@ namespace IMTerra.Cad
         {
             skipped = 0;
             var lm = LayoutManager.Current;
+            string original = lm.CurrentLayout;   // AutoCAD solo deja encender una ventana en una presentación activada alguna vez: se activa cada una al crearla y se vuelve a la de partida al final
             var names = SheetNames.Unique(recs.Select(r => SheetNames.LayoutName(r.Label)));
             int total = recs.Count, made = 0;
             var w = (List<string>)warnings;
@@ -132,6 +133,7 @@ namespace IMTerra.Cad
                 double mw = r.Sheet.X1 - r.Sheet.X0, mh = r.Sheet.Y1 - r.Sheet.Y0;      // unidades del dibujo
                 double needW = mw * 1000.0 / sc, needH = mh * 1000.0 / sc;               // mm de papel a la escala del esquema
                 ObjectId lid = lm.CreateLayout(name);
+                lm.CurrentLayout = name;
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
                     var lay = (Layout)tr.GetObject(lid, OpenMode.ForWrite);
@@ -187,6 +189,7 @@ namespace IMTerra.Cad
                 }
                 made++;
             }
+            try { if (!string.IsNullOrEmpty(original) && !string.Equals(lm.CurrentLayout, original, StringComparison.OrdinalIgnoreCase)) lm.CurrentLayout = original; } catch (System.Exception) { }
             return made;
         }
     }
