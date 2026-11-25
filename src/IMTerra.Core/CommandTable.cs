@@ -167,7 +167,9 @@ namespace IMTerra.Core
                 B("Polilínea 3D a segmento", "ITSEGDEPOLILINEA", 0xEB13, "Crear un segmento (eje y longitudinal) desde una polilínea 3D"),
                 B("Segmento desde puntos", "ITSEGDEPUNTOS", 0xEA5A, "Crear un segmento con la rasante de unos puntos proyectados sobre un eje"),
                 B("Perfiles del segmento", "ITSEGPERFILES", 0xEA76, "Dibujar la longitudinal (terreno y rasante) y los transversales del segmento"),
-                B("Revisar segmento", "ITSEGREVISAR", 0xEB25, "Ver en un PK la posición, la cota, el peralte, el sobreancho y el transversal más próximo")),
+                B("Revisar segmento", "ITSEGREVISAR", 0xEB25, "Ver en un PK la posición, la cota, el peralte, el sobreancho y el transversal más próximo"),
+                B("Capas de firme", "ITFIRMECAPAS", 0xEA5A, "Definir las capas del firme (nombre, material y espesor) de cada vector de la sección tipo, a mano o con el catálogo de firmes de MDT"),
+                B("Medir capas de firme", "ITFIRMEMEDIR", 0xEA59, "Superficie y volumen de cada capa de firme de un segmento por PK, con listado por PK o por material")),
 
             P("Transversales", 3,
                 B("Obtener transversales", "ITTRAOBTENER", 0xEA76, "Cortar la superficie con perpendiculares al eje (malla de PK, curvas y puntos singulares) y guardar los perfiles en un .TRA de tcpMDT"),

@@ -171,6 +171,8 @@ namespace IMTerra
             new[] { "ITSEGDEPUNTOS", "Crear un segmento con la rasante de unos puntos proyectados sobre un eje" },
             new[] { "ITSEGPERFILES", "Dibujar la longitudinal y los transversales del segmento" },
             new[] { "ITSEGREVISAR", "Revisar el segmento en un PK: eje, rasante, peralte, sobreancho y transversal más próximo" },
+            new[] { "ITFIRMECAPAS", "Capas de firme de la sección tipo (.ITSEC): nombre, material y espesor por vector, a mano o con el catálogo de firmes de MDT" },
+            new[] { "ITFIRMEMEDIR", "Medir las capas de firme de un segmento: superficie y volumen por PK, listado por PK o por material" },
             new[] { "TRANSVERSALES", "" },
             new[] { "ITTRAOBTENER", "Obtener transversales de un eje y una superficie a un .TRA de tcpMDT (malla de PK, curvas, puntos singulares, extremos)" },
             new[] { "ITTRAESVIADOS", "Obtener perfiles esviados a un .TRE de tcpMDT (grupos de PK con su esviaje; lista .TED)" },
