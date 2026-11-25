@@ -268,6 +268,43 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T3.3 (RF-3): esviaje 100 gon (corte paralelo al eje) frente a los dos últimos cortes del oráculo B (28 vértices cada uno).</summary>
+        static void TestSkewParallel()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_b_repetir.TRE"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var got = CrossGenerate.GenerateSkewed(axis, sup, TedFile.Read(T037("pks_b.TED")), SkewOptions(CrossEnds.Repeat));
+                var want = TreFile.Read(T037("esv_b_repetir.TRE"));
+                for (int i = 4; i < 6; i++)
+                {
+                    var g = new TraDocument(); g.Profiles.Add(got.Profiles[i]);
+                    var w = new TraDocument(); w.Profiles.Add(want.Profiles[i]);
+                    string d = DiffTra(g, w, 0.0015);
+                    Check(d == null && got.Profiles[i].Skew == 100, "esviaje 100, corte " + (i + 1) + ": " + d);
+                }
+            });
+        }
+
+        /// <summary>T3.3 (RNF-2): 500 cortes esviados de un eje de 2 km en menos de 3 s.</summary>
+        static void TestSkewPerformance()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("Solera.EJE"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var groups = new[] { new SkewGroup(0, axis.EndPk, axis.EndPk / 499.0, 25) };
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var doc = CrossGenerate.GenerateSkewed(axis, sup, groups, SkewOptions(CrossEnds.Cut));
+                sw.Stop();
+                Console.WriteLine("       " + doc.Profiles.Count + " cortes esviados en " + sw.ElapsedMilliseconds + " ms");
+                Check(doc.Profiles.Count >= 490 && sw.ElapsedMilliseconds < 3000, doc.Profiles.Count + " cortes en " + sw.ElapsedMilliseconds + " ms");
+            });
+        }
+
         /// <summary>T3.1 (RF-4): esviaje 0 es exactamente el corte normal de Profile y el de Solera.TRA.</summary>
         static void TestSkewZeroIsNormal()
         {

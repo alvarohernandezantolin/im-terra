@@ -31,8 +31,8 @@ namespace IMTerra.Core
     public static class CrossGenerate
     {
         const double Eps = 1e-6;
-        /// <summary>Distancia mínima entre vértices consecutivos de un corte (m).</summary>
-        public const double MergeTolerance = 0.0006;
+        /// <summary>Distancia mínima entre vértices consecutivos de un corte (m): el programa de referencia funde los que distan menos de 1 mm y se queda con el primero (§43.2; 0,82 mm fundidos en el corte esviado 100 de §48.1).</summary>
+        public const double MergeTolerance = 0.001;
         /// <summary>Un vértice a menos de 1 mm del eje cuenta como vértice del eje (§43.2).</summary>
         public const double AxisTolerance = 0.001;
 

@@ -366,6 +366,8 @@ namespace CoreTests
             Run("Esviados: oráculo B de el programa de referencia (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
             Run("Esviados: geometría del corte (spec 037, RF-3)", TestSkewGeometry);
+            Run("Esviados: esviaje 100 paralelo al eje (spec 037, RF-3)", TestSkewParallel);
+            Run("Esviados: rendimiento de 500 cortes (spec 037, RNF-2)", TestSkewPerformance);
             Run("Cubicación por perfiles: intervalos y casos límite (spec 036, RF-6)", TestCrossVolumeCalcLimits);
             Run("Cubicación por perfiles: listado y totales (spec 036, RF-8)", TestCrossVolumeReport);
             Run("Cubicación por perfiles: dibujo (spec 036, RF-10)", TestCrossVolumeDraw);
