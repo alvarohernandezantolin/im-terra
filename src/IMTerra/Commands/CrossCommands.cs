@@ -19,19 +19,19 @@ namespace IMTerra.Commands
     /// El cálculo está en <c>IMTerra.Core</c> (carpeta <c>Cross</c>); aquí se piden los datos y se escriben los ficheros.
     /// Los comandos no modifican el dibujo.
     /// </summary>
-    public class CrossCommands
+    public partial class CrossCommands
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static string F(double v, int d = 3) { return v.ToString("0." + new string('#', d), Inv); }
 
-        static void Fail(System.Exception ex)
+        internal static void Fail(System.Exception ex)
         {
             if (ex is InvalidOperationException || ex is ArgumentException || ex is NotSupportedException || ex is FormatException || ex is IOException || ex is RoadFormatException)
                 CadUtil.Msg("** " + ex.Message);
             else Prompts.Exception(ex);
         }
 
-        static CrossSettings Cfg { get { return AppSettings.Current.Transversales; } }
+        internal static CrossSettings Cfg { get { return AppSettings.Current.Transversales; } }
 
         static string RequireFile(string path, string what)
         {

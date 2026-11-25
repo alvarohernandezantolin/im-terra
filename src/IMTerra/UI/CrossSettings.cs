@@ -275,6 +275,7 @@ namespace IMTerra.UI
     public class CrossSettings
     {
         public CrossObtainOptions Obtain { get; set; } = new CrossObtainOptions();
+        public CrossSkewOptions Skew { get; set; } = new CrossSkewOptions();
         public CrossMultiSurfaceOptions MultiSurface { get; set; } = new CrossMultiSurfaceOptions();
         public CrossMultiAxesOptions MultiAxes { get; set; } = new CrossMultiAxesOptions();
         public CrossListOptions List { get; set; } = new CrossListOptions();

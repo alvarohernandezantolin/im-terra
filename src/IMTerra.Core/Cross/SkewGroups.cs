@@ -82,6 +82,38 @@ namespace IMTerra.Core
         }
 
         static bool Finite(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
+
+        /// <summary>Los grupos en una sola línea para guardarlos en la configuración: <c>pkIni,pkFin,intervalo,esviaje;…</c> (cultura invariante).</summary>
+        public static string FormatText(IList<SkewGroup> groups)
+        {
+            var sb = new StringBuilder();
+            if (groups != null)
+                foreach (var g in groups)
+                {
+                    if (sb.Length > 0) sb.Append(';');
+                    sb.Append(g.PkStart.ToString("R", CultureInfo.InvariantCulture)).Append(',').Append(g.PkEnd.ToString("R", CultureInfo.InvariantCulture)).Append(',')
+                      .Append(g.Interval.ToString("R", CultureInfo.InvariantCulture)).Append(',').Append(g.Skew.ToString("R", CultureInfo.InvariantCulture));
+                }
+            return sb.ToString();
+        }
+
+        /// <summary>Inversa de <see cref="FormatText"/>; una cadena vacía da una lista vacía.</summary>
+        /// <exception cref="FormatException">Un grupo no tiene cuatro números.</exception>
+        public static List<SkewGroup> ParseText(string text)
+        {
+            var list = new List<SkewGroup>();
+            if (string.IsNullOrWhiteSpace(text)) return list;
+            foreach (string part in text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] t = part.Split(',');
+                double a, b, c, d;
+                if (t.Length != 4 || !RoadText.TryParseNumber(t[0].Trim(), out a) || !RoadText.TryParseNumber(t[1].Trim(), out b)
+                    || !RoadText.TryParseNumber(t[2].Trim(), out c) || !RoadText.TryParseNumber(t[3].Trim(), out d))
+                    throw new FormatException("Grupo de PK esviados no válido: «" + part.Trim() + "» (se esperaba «PkInicial,PkFinal,Intervalo,Esviaje»).");
+                list.Add(new SkewGroup(a, b, c, d));
+            }
+            return list;
+        }
     }
 
     /// <summary>
