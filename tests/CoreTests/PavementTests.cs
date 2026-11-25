@@ -292,6 +292,47 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T7.1 (RF-6, RF-9): medición de un segmento con el eje y la rasante reales de Ejemplo10: los 116 P.K. del oráculo salen solos.</summary>
+        static void TestPavementSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE")) || !File.Exists(F032("med_capas_ej10_porPK_defecto.fir"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itfirme_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), FirmeSection());
+                    var files = new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") }, { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }
+                    };
+                    var seg = SegmentFiles.FromFiles("firme", dir, files);
+                    List<double> pks;
+                    var res = PavementSegment.Measure(seg, dir, new PavementSegmentOptions { Interval = 5 }, out pks);
+                    double total;
+                    var want = ReadFir(F032("med_capas_ej10_porPK_defecto.fir"), out total);
+                    var wantPks = want.Select(r => r.Pk).Distinct().OrderBy(p => p).ToList();
+                    Check(pks.Count == wantPks.Count && pks.Zip(wantPks, (a, b) => Math.Abs(a - b) < 0.0015).All(x => x), "los P.K. del segmento coinciden con los de tcpMDT: " + pks.Count + " frente a " + wantPks.Count + "; sobran " + string.Join(" ", pks.Where(p => !wantPks.Any(q => Math.Abs(p - q) < 0.0015)).Select(p => p.ToString("0.000"))) + "; faltan " + string.Join(" ", wantPks.Where(p => !pks.Any(q => Math.Abs(p - q) < 0.0015)).Select(p => p.ToString("0.000"))));
+                    foreach (var w in want.Where(r => r.Layer != "Mezcla B."))
+                    {
+                        var r = res.Rows.First(q => Math.Abs(q.Pk - w.Pk) < 0.0015 && q.Layer == w.Layer);
+                        Check(Math.Abs(r.Volume - w.Volume) < 0.01, w.Layer + " volumen en " + w.Pk + ": " + r.Volume + " frente a " + w.Volume);
+                    }
+                    // sin capas, sin rasante y rango no válido
+                    var plain = TypicalSection.Solera();
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), plain);
+                    List<double> unused;
+                    Check(Throws(() => PavementSegment.Measure(SegmentFiles.Load(seg, dir), new PavementSegmentOptions(), out unused)), "una sección sin capas se rechaza");
+                    Check(ThrowsArg(() => PavementSegment.Pks(SegmentFiles.Load(seg, dir), new PavementSegmentOptions { PkStart = 400, PkEnd = 300 })), "rango no válido");
+                    Check(ThrowsArg(() => PavementSegment.Pks(SegmentFiles.Load(seg, dir), new PavementSegmentOptions { Interval = 0, Singular = false })), "sin intervalo ni singulares");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+        }
+
         /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
         static void TestPavementListing()
         {
