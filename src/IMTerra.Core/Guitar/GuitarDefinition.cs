@@ -23,7 +23,7 @@ namespace IMTerra.Core
         public string Title = "";
         /// <summary>2.º terreno o 2.ª rasante (según el tipo).</summary>
         public bool Second;
-        /// <summary>Alto de la fila en unidades de dibujo (16 en el programa de referencia; 8 en el fichero) [APP §46].</summary>
+        /// <summary>Alto de la fila en unidades de dibujo: 16 (6 en las pendientes) en el programa de referencia, el doble del valor del fichero [APP §46].</summary>
         public double RowHeight = 16;
         public int Decimals = 3;
         public bool Enabled = true;
@@ -56,6 +56,11 @@ namespace IMTerra.Core
         public string Name = "Guitarra";
         public List<GuitarElement> Elements = new List<GuitarElement>();
         public double HScale = 1000, VScale = 1000, CurvatureScale = 100;
+        /// <summary>
+        /// «longitudinal» o «transversal» en las guitarras propias de IM-Terra: no las dibuja el motor nuevo sino el código anterior de <c>ITPERLON</c> o <c>ITTRADIBUJAR</c>,
+        /// de modo que quien no elija guitarra obtiene exactamente el dibujo de siempre (RF-6). Vacío en las demás.
+        /// </summary>
+        public string Legacy = "";
         public bool SingularPoints = true, VerticalCurves = true, SpecifiedDistances, GradeExtremes, Sawtooth, Frame;
 
         public GuitarDefinition Clone()
@@ -116,7 +121,7 @@ namespace IMTerra.Core
         {
             string title = NameOf(t);
             if (t == GuitarElementType.FillRed) title = "Cotas Rojas Terraplen";   // sin tilde, como lo rotula el programa de referencia [APP §46]
-            return new GuitarElement { Type = t, Title = title, Second = second, RowHeight = 16, Decimals = t == GuitarElementType.Slopes ? 4 : 3 };
+            return new GuitarElement { Type = t, Title = title, Second = second, RowHeight = t == GuitarElementType.Slopes ? 6 : 16, Decimals = t == GuitarElementType.Slopes ? 4 : 3 };
         }
 
         // ---- Plantillas ----
@@ -146,9 +151,24 @@ namespace IMTerra.Core
             };
         }
 
+        public const string LegacyLongitudinalName = "IMTerra-longitudinal", LegacyCrossName = "IMTerra-transversal";
+
+        /// <summary>Guitarras propias de IM-Terra que reproducen el dibujo que ya hacían <c>ITPERLON</c> (cotas, distancias y parciales) e <c>ITTRADIBUJAR</c> (distancias, cota y códigos).</summary>
+        public static IList<GuitarDefinition> LegacyTemplates()
+        {
+            var lon = Make(LegacyLongitudinalName, 1000, 1000, 100, El(GuitarElementType.Terrain), El(GuitarElementType.OriginDistance), El(GuitarElementType.PartialDistance));
+            lon.Legacy = "longitudinal";
+            var cross = Make(LegacyCrossName, 1000, 1000, 100, El(GuitarElementType.OriginDistance), El(GuitarElementType.Terrain), El(GuitarElementType.Codes));
+            cross.Legacy = "transversal";
+            return new List<GuitarDefinition> { lon, cross };
+        }
+
+        /// <summary>Todas las plantillas: las dos propias y las de el programa de referencia.</summary>
+        public static IList<GuitarDefinition> AllTemplates() { return LegacyTemplates().Concat(Templates()).ToList(); }
+
         public static GuitarDefinition Template(string name)
         {
-            return Templates().FirstOrDefault(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase));
+            return AllTemplates().FirstOrDefault(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase));
         }
     }
 }
