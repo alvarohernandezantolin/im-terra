@@ -23,6 +23,7 @@ namespace IMTerra.Core
             var sb = new StringBuilder();
             sb.AppendLine(Header);
             sb.AppendLine("name=" + g.Name);
+            if (!string.IsNullOrEmpty(g.Legacy)) sb.AppendLine("legacy=" + g.Legacy);
             sb.AppendLine("scales=" + g.HScale.ToString("R", Inv) + ";" + g.VScale.ToString("R", Inv) + ";" + g.CurvatureScale.ToString("R", Inv));
             sb.AppendLine("options=" + B(g.SingularPoints) + ";" + B(g.VerticalCurves) + ";" + B(g.SpecifiedDistances) + ";" + B(g.GradeExtremes) + ";" + B(g.Sawtooth) + ";" + B(g.Frame));
             foreach (var e in g.Elements)
@@ -52,6 +53,7 @@ namespace IMTerra.Core
                     switch (key)
                     {
                         case "name": g.Name = val; break;
+                        case "legacy": g.Legacy = val.Trim(); break;
                         case "scales": { var p = val.Split(';'); g.HScale = D(p[0]); g.VScale = D(p[1]); g.CurvatureScale = D(p[2]); break; }
                         case "options": { var p = val.Split(';'); g.SingularPoints = P(p[0]); g.VerticalCurves = P(p[1]); g.SpecifiedDistances = P(p[2]); g.GradeExtremes = P(p[3]); g.Sawtooth = P(p[4]); g.Frame = P(p[5]); break; }
                         case "element":
@@ -124,7 +126,9 @@ namespace IMTerra.Core
                 {
                     bool second = (type == GuitarElementType.Grade && BitConverter.ToInt32(d, o + 280) != 0) || (type == GuitarElementType.Terrain && BitConverter.ToInt32(d, o + 284) != 0);
                     e = GuitarDefinition.NewElement(type, second);
-                    // El 8,0 (3,0 en pendientes) del desplazamiento 4 no es el alto dibujado (16 en la guitarra de tcpMDT [APP §46]): se usa el alto por defecto.
+                    // El 8,0 (3,0 en pendientes) del desplazamiento 4 es la mitad del alto dibujado (16 y 6 en tcpMDT) [APP §46]
+                    double rh = Dbl(d, o + 4);
+                    if (rh >= 0.5 && rh <= 100) e.RowHeight = rh * 2;
                     e.SourceName = src;
                 }
                 g.Elements.Add(e);

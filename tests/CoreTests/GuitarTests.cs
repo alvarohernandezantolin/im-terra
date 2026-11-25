@@ -18,6 +18,8 @@ namespace CoreTests
             var dt = GuitarDefinition.Template("Doster");
             Check(dt.Elements.Count == 3 && dt.Elements[1].Type == GuitarElementType.Terrain && dt.Elements[1].Second && !dt.Elements[0].Second, "Doster: segundo terreno");
             Check(GuitarDefinition.Templates().Count == 6, "seis plantillas de tcpMDT");
+            Check(GuitarDefinition.LegacyTemplates().Count == 2 && GuitarDefinition.Template("IMTerra-longitudinal").Legacy == "longitudinal" && GuitarDefinition.Template("IMTerra-transversal").Legacy == "transversal" && GuitarDefinition.Templates().All(t => t.Legacy == ""), "dos guitarras propias marcadas como heredadas (RF-6)");
+            Check(GuitarFile.Parse(GuitarFile.Write(GuitarDefinition.Template("IMTerra-longitudinal"))).Legacy == "longitudinal", "la marca heredada pasa por el fichero");
             Check(GuitarDefinition.Template("MDT") != null && GuitarDefinition.Template("nada") == null, "búsqueda de plantilla sin distinguir mayúsculas");
             Check(GuitarDefinition.Entry(GuitarElementType.Slopes).NeedsGrade && !GuitarDefinition.Entry(GuitarElementType.Terrain).NeedsGrade, "las pendientes necesitan rasante");
             Check(GuitarDefinition.Entry(GuitarElementType.Curvature).NeedsAxis, "la curvatura necesita eje");
@@ -80,6 +82,7 @@ namespace CoreTests
             Check(tu.Guitar.Elements.Count == 5 && tu.Guitar.Elements[0].Type == GuitarElementType.Unsupported && tu.Guitar.Elements[0].SourceName.Contains("Tramos"), "tuberia.GTR: tramos no soportado");
             var mdt = imp("mdt.GTR"); Check(mdt.HScale == 1000 && mdt.VScale == 500 && mdt.CurvatureScale == 100, "escalas de mdt.GTR");
             Check(imp("Doster.gtr").VScale == 100, "escala vertical de Doster");
+            Check(mdt.Elements[0].RowHeight == 6 && mdt.Elements.Skip(1).All(e => e.RowHeight == 16), "alto de fila: 6 en pendientes y 16 en las demás (el doble del valor del fichero)");
         }
     }
 }
