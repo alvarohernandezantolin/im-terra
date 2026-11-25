@@ -107,6 +107,47 @@ namespace CoreTests
             return m;
         }
 
+        /// <summary>T1.1 (RF-1): leer y escribir un .TRE de el programa de referencia lo deja idéntico byte a byte; incoherencias y errores de formato.</summary>
+        static void TestTreRoundTrip()
+        {
+            // Casos sin oráculo: siempre se ejecutan
+            const string ok = "2,20.000\r\n  10.000   -1.000  100.000 REF\r\n  10.000    0.000  100.500 REF\r\n1,-30.000\r\n  10.000   -0.000  101.000\r\n";
+            var d = TreFile.Parse(ok, null);
+            Check(d.Profiles.Count == 2, "dos cortes con el mismo PK y distinto esviaje: " + d.Profiles.Count);
+            Check(d.Profiles[0].Skew == 20 && d.Profiles[1].Skew == -30 && d.Profiles[0].Pk == 10 && d.Profiles[1].Pk == 10, "PK y esviaje");
+            Check(d.Profiles[1].Points[0].Layer == null, "vértice sin código");
+            Check(d.Issues.Count == 0, "sin incidencias");
+            Check(TreFile.ToText(d) == ok, "idéntico: " + TreFile.ToText(d));
+            var bad = TreFile.Parse("3,20.000\r\n  10.000   -1.000  100.000 REF\r\n  10.000    0.000  100.500 REF\r\n", "x.TRE");
+            Check(bad.Issues.Count == 1 && bad.Profiles[0].Points.Count == 2, "n incoherente: una incidencia y los vértices reales");
+            Check(TreFile.ToText(bad).StartsWith("2,20.000"), "al escribir n es el número real de vértices");
+            Check(ThrowsFormat(() => TreFile.Parse("  10.000   -1.000  100.000 REF\r\n", "x.TRE")), "vértice antes de la cabecera");
+            Check(ThrowsFormat(() => TreFile.Parse("a,b\r\n  10.000   -1.000  100.000\r\n", "x.TRE")), "cabecera no numérica");
+            Check(ThrowsFormat(() => TreFile.Parse("1,20.000\r\n", "x.TRE")), "fichero sin vértices");
+            Check(ThrowsFormat(() => TreFile.Parse("1,20.000\r\n  10.000   -1.000\r\n", "x.TRE")), "vértice incompleto");
+            Check(ThrowsArg(() => TreFile.ToText(new TraDocument())), "documento vacío");
+            var nan = new TraDocument(); var pr = new TraProfile { Pk = 1, Skew = double.NaN }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = 1 }); nan.Profiles.Add(pr);
+            Check(ThrowsArg(() => TreFile.ToText(nan)), "esviaje no finito");
+
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_a_cortar.TRE"))) return;
+                foreach (string f in new[] { "esv_a_cortar.TRE", "esv_b_repetir.TRE" })
+                {
+                    string path = T037(f);
+                    var doc = TreFile.Read(path);
+                    Check(doc.Issues.Count == 0, f + ": incidencias " + doc.Issues.Count);
+                    Check(doc.HeaderLines.Count == 0, f + ": sin cabecera");
+                    string text = TreFile.ToText(doc);
+                    var want = File.ReadAllBytes(path); var got = RoadText.Latin1.GetBytes(text);
+                    Check(got.SequenceEqual(want), f + ": ida y vuelta idéntica byte a byte (" + got.Length + " frente a " + want.Length + ")");
+                }
+                var a = TreFile.Read(T037("esv_a_cortar.TRE"));
+                Check(a.Profiles.Select(p => p.Skew).SequenceEqual(new[] { 20.0, 20, 20, -30, -30, -30 }), "A: esviajes");
+                Check(a.Profiles.Select(p => p.Points.Count).SequenceEqual(new[] { 20, 21, 23, 23, 19, 21 }), "A: vértices");
+            });
+        }
+
         /// <summary>T0.2 (RF-3): con cuál de los dos signos se reproduce el oráculo A (esviajes +20 y −30).</summary>
         static void TestSkewSignDeduction()
         {

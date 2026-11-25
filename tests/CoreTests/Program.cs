@@ -358,6 +358,7 @@ namespace CoreTests
             Run("Cubicación por perfiles: taludes y límites (spec 036, RF-5, RF-6)", TestCrossVolumeSlopes);
             Run("Esviados: ficheros de el programa de referencia (spec 037, RF-3)", TestSkewOracleFiles);
             Run("Esviados: signo del esviaje (spec 037, RF-3)", TestSkewSignDeduction);
+            Run("Esviados: .TRE ida y vuelta (spec 037, RF-1)", TestTreRoundTrip);
             Run("Cubicación por perfiles: intervalos y casos límite (spec 036, RF-6)", TestCrossVolumeCalcLimits);
             Run("Cubicación por perfiles: listado y totales (spec 036, RF-8)", TestCrossVolumeReport);
             Run("Cubicación por perfiles: dibujo (spec 036, RF-10)", TestCrossVolumeDraw);
