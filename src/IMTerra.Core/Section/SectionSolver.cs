@@ -30,6 +30,31 @@ namespace IMTerra.Core
             return res;
         }
 
+
+        /// <summary>
+        /// Puntos de la plataforma de un lado, de dentro hacia fuera, sin terreno ni taludes (spec 032b1, RF-4): desplazamiento al eje (con signo: negativo a la izquierda),
+        /// cota y código de cada fin de vector, con la misma regla que <see cref="Solve"/> (el sobreancho se suma al último carril; los vectores peraltables toman el
+        /// peralte y el resto su pendiente).
+        /// </summary>
+        /// <param name="side">−1 izquierda, +1 derecha.</param>
+        public static List<SectionPoint> Platform(TypicalSection sec, int side, double z0, double percent, double widening)
+        {
+            if (sec == null) throw new ArgumentException("falta la sección tipo");
+            var pts = new List<SectionPoint>();
+            var vectors = side < 0 ? sec.Left : sec.Right;
+            int lastLane = -1;
+            for (int i = 0; i < vectors.Count; i++) if (vectors[i].Kind == PlatformKind.Lane) lastLane = i;
+            double u0 = 0, z = z0;
+            for (int i = 0; i < vectors.Count; i++)
+            {
+                var v = vectors[i];
+                double dx = v.Dx + (i == lastLane ? widening : 0);
+                double slope = (v.Superelevated ? percent : v.SlopePercent) / 100.0;
+                u0 += dx; z += slope * dx;
+                pts.Add(new SectionPoint { Offset = side * u0, Elevation = z, Code = v.Code });
+            }
+            return pts;
+        }
         static string F(double v) { return v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture); }
 
         /// <summary>Puntos de un lado del eje, de dentro hacia fuera (s = −1 izquierda, +1 derecha).</summary>
