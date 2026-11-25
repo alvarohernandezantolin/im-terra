@@ -32,8 +32,8 @@ namespace IMTerra.UI
     /// <summary>Dibujar los transversales de un .TRA en una matriz de perfiles (ITTRADIBUJAR).</summary>
     public class CrossDrawCadOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .TRA"), Description("Transversales que se dibujan.")]
-        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        [Category("1. Fichero"), DisplayName("Fichero .TRA o .TRE"), Description("Transversales que se dibujan; un .TRE (perfiles esviados) se dibuja con la disposición de el programa de referencia para esviados.")]
+        [Editor(typeof(TraTreOpenEditor), typeof(UITypeEditor))]
         public string TraFile { get; set; } = "";
 
         [Category("1. Fichero"), DisplayName("Fichero de eje (.EJE)"), Description("Eje con el que se obtuvieron; se guarda en el vínculo para proyectar después. Vacío: el que indique la cabecera del .TRA.")]
@@ -97,6 +97,9 @@ namespace IMTerra.UI
 
         [Category("4. Textos"), DisplayName("Rotular distancia parcial (DP=)"), Description("Distancia al perfil anterior (posición propia, el programa de referencia no se observó).")]
         public bool ShowPartialDistance { get; set; } = false;
+
+        [Category("4. Textos"), DisplayName("Rotular el esviaje (Esv=) - solo .TRE"), Description("Con un fichero .TRE de perfiles esviados, rotula «Esv=» con el esviaje (gon) de cada corte, bajo la cota del terreno. Con un .TRA no hace nada.")]
+        public bool ShowSkew { get; set; } = false;
 
         [Category("4. Textos"), DisplayName("Decimales de los textos"), Description("Decimales del P.K., las cotas y las distancias de los textos y de la guitarra.")]
         [Limits(0, 6)]
@@ -187,7 +190,7 @@ namespace IMTerra.UI
             {
                 PkStart = PkStart, PkEnd = PkEnd, Rows = Rows, Columns = Columns, CellLength = CellLength, CellHeight = CellHeight, TextHeight = TextHeight, HScale = HScale, VScale = VScale,
                 Title = Title, Order = Order == OrdenDibujoTra.Invertido ? DrawOrder.Inverted : DrawOrder.Normal, LayerPrefix = LayerPrefix,
-                ShowProfileNumber = ShowProfileNumber, ShowPk = ShowPk, ShowTerrainElevation = ShowTerrainElevation, ShowPartialDistance = ShowPartialDistance, TextDecimals = TextDecimals,
+                ShowProfileNumber = ShowProfileNumber, ShowPk = ShowPk, ShowTerrainElevation = ShowTerrainElevation, ShowPartialDistance = ShowPartialDistance, TextDecimals = TextDecimals, ShowSkew = ShowSkew,
                 ElevationsOnProfile = ElevationsOnProfile, DistancesOnProfile = DistancesOnProfile, SlopesOnProfile = SlopesOnProfile, ProfileDecimals = ProfileDecimals,
                 VerticalProfileTexts = VerticalProfileTexts, CircleMarks = CircleMarks, Guitar = Guitar, GuitarDef = GuitarFile.Resolve(GuitarSpec),
                 Marks = Marks == MarcasGuitarraTra.PorIntervalo ? GuitarMarks.Interval : GuitarMarks.PerVertex, MarkInterval = MarkInterval, ElementInterval = ElementInterval,

@@ -20,6 +20,17 @@ namespace IMTerra.UI
         }
     }
 
+    /// <summary>Selector de un fichero .TRA o .TRE (listar y dibujar admiten los dos).</summary>
+    public class TraTreOpenEditor : UITypeEditor
+    {
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales de REF (*.tra;*.tre)|*.tra;*.tre|Todos los ficheros|*.*", Title = "Transversales" })
+                return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
+        }
+    }
+
     /// <summary>Selector de un fichero .TED de Pks esviados.</summary>
     public class TedOpenEditor : UITypeEditor
     {

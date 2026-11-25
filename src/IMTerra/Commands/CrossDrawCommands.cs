@@ -58,11 +58,14 @@ namespace IMTerra.Commands
         /// <summary>Dibuja la matriz de perfiles de un .TRA (spec 034b, RF-1 a RF-6, RF-11, RF-12).</summary>
         internal static string RunDraw(CrossDrawCadOptions o, XYZ origin)
         {
-            string tra = Path.GetFullPath(Require(o.TraFile, "fichero .TRA"));
-            var doc = TraFile.Read(tra);
+            string tra = Path.GetFullPath(Require(o.TraFile, "fichero .TRA o .TRE"));
+            var doc = CrossFiles.Read(tra);
             if (doc.Profiles.Count == 0) throw new InvalidOperationException("El fichero no tiene perfiles.");
             var core = string.IsNullOrWhiteSpace(o.LoadStyle) ? o.ToCore() : CrossStyleFile.Read(Path.GetFullPath(o.LoadStyle.Trim()));
-            if (!string.IsNullOrWhiteSpace(o.LoadStyle)) { core.PkStart = o.PkStart; core.PkEnd = o.PkEnd; core.Title = o.Title; }
+            if (!string.IsNullOrWhiteSpace(o.LoadStyle)) { core.PkStart = o.PkStart; core.PkEnd = o.PkEnd; core.Title = o.Title; core.ShowSkew = o.ShowSkew; }
+            // Un .TRE se dibuja con la disposición de esviados de el programa de referencia (spec 037a, RF-7; §48.2)
+            core.SkewLayout = CrossFiles.IsSkewFile(tra);
+            if (!core.SkewLayout) core.ShowSkew = false;
             if (!string.IsNullOrWhiteSpace(o.SaveStyle)) CrossStyleFile.Write(Path.GetFullPath(o.SaveStyle.Trim()), core);
             string title = !string.IsNullOrWhiteSpace(core.Title) ? core.Title.Trim() : Path.GetFileNameWithoutExtension(tra);
             string axisPath = !string.IsNullOrWhiteSpace(o.AxisFile) ? Path.GetFullPath(o.AxisFile.Trim()) : (doc.EjePath ?? "");

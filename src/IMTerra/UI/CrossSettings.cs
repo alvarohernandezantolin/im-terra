@@ -116,8 +116,8 @@ namespace IMTerra.UI
     /// <summary>Listar un .TRA (ITTRALISTAR).</summary>
     public class CrossListOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .TRA"), Description("Transversales que se listan.")]
-        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        [Category("1. Fichero"), DisplayName("Fichero .TRA o .TRE"), Description("Transversales que se listan; con un .TRE (esviados) se listan el P.K. y el esviaje de cada corte.")]
+        [Editor(typeof(TraTreOpenEditor), typeof(UITypeEditor))]
         public string TraFile { get; set; } = "";
 
         [Category("2. Qué listar"), DisplayName("PK (negativo = todos los perfiles)"), Description("Con un PK se listan los vértices de ese corte; con un valor negativo, un perfil por fila (P.K., cota de eje, vértices).")]
