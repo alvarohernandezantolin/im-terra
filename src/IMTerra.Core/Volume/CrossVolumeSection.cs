@@ -131,20 +131,20 @@ namespace IMTerra.Core
             s.Add(new P(xl, zs + dzdx * (xl - xs)));
         }
 
-        /// <summary>Superficies entre el perfil inicial y el final; <paramref name="limits"/> = distancia mínima y máxima (o <c>null</c>).</summary>
-        public static CrossVolumeArea Compute(IList<TraPoint> initial, IList<TraPoint> final, CrossVolumeOptions o, double[] limits = null)
+        /// <summary>Perfiles inicial y final preparados: ordenados, limitados, con la tierra vegetal y cerrados con los taludes. Falso si no hay zona común.</summary>
+        static bool Prepare(IList<TraPoint> initial, IList<TraPoint> final, CrossVolumeOptions o, double[] limits, out List<P> a, out List<P> b, out double width)
         {
-            var res = new CrossVolumeArea();
-            var a = Sorted(initial); var b = Sorted(final);
-            if (a.Count < 2 || b.Count < 2) return res;
+            width = 0;
+            a = Sorted(initial); b = Sorted(final);
+            if (a.Count < 2 || b.Count < 2) return false;
             if (limits != null)
             {
                 double lo0 = Math.Max(limits[0], Math.Max(a[0].X, b[0].X)), hi0 = Math.Min(limits[1], Math.Min(a[a.Count - 1].X, b[b.Count - 1].X));
                 a = Clip(a, lo0, hi0); b = Clip(b, lo0, hi0);
-                if (a.Count < 2 || b.Count < 2) return res;
+                if (a.Count < 2 || b.Count < 2) return false;
             }
             if (o.VegThickness > 0) a = a.Select(p => new P(p.X, p.Z - o.VegThickness, p.Code)).ToList();
-            res.Width = a[a.Count - 1].X - a[0].X;
+            width = a[a.Count - 1].X - a[0].X;
 
             if (!o.VerticalSlopes)
             {
@@ -158,9 +158,13 @@ namespace IMTerra.Core
                     if (side == 1) { a = Mirror(a); b = Mirror(b); }
                 }
             }
+            return Math.Min(a[a.Count - 1].X, b[b.Count - 1].X) > Math.Max(a[0].X, b[0].X);
+        }
 
+        /// <summary>Tramos elementales (entre vértices y cruces): abscisas, diferencias de cota (final − inicial) y cotas de los dos perfiles en cada extremo.</summary>
+        static IEnumerable<double[]> Elemental(List<P> a, List<P> b)
+        {
             double lo = Math.Max(a[0].X, b[0].X), hi = Math.Min(a[a.Count - 1].X, b[b.Count - 1].X);
-            if (hi <= lo) return res;
             var xs = new SortedSet<double> { lo, hi };
             foreach (var p in a) if (p.X >= lo - 1e-9 && p.X <= hi + 1e-9) xs.Add(p.X);
             foreach (var p in b) if (p.X >= lo - 1e-9 && p.X <= hi + 1e-9) xs.Add(p.X);
@@ -168,13 +172,43 @@ namespace IMTerra.Core
             for (int i = 0; i + 1 < xl.Count; i++)
             {
                 double x0 = xl[i], x1 = xl[i + 1];
-                double d0 = ZAt(b, x0) - ZAt(a, x0), d1 = ZAt(b, x1) - ZAt(a, x1);
+                double a0 = ZAt(a, x0), a1 = ZAt(a, x1), b0 = ZAt(b, x0), b1 = ZAt(b, x1);
+                double d0 = b0 - a0, d1 = b1 - a1;
                 if (d0 * d1 < 0)
                 {
-                    double xc = x0 + (x1 - x0) * d0 / (d0 - d1);
-                    Add(res, x0, xc, d0, 0, o.MinArea); Add(res, xc, x1, 0, d1, o.MinArea);
+                    double t = d0 / (d0 - d1), xc = x0 + (x1 - x0) * t, zc = a0 + (a1 - a0) * t;
+                    yield return new[] { x0, xc, d0, 0, a0, zc, b0, zc };
+                    yield return new[] { xc, x1, 0, d1, zc, a1, zc, b1 };
                 }
-                else Add(res, x0, x1, d0, d1, o.MinArea);
+                else yield return new[] { x0, x1, d0, d1, a0, a1, b0, b1 };
+            }
+        }
+
+        /// <summary>Superficies entre el perfil inicial y el final; <paramref name="limits"/> = distancia mínima y máxima (o <c>null</c>).</summary>
+        public static CrossVolumeArea Compute(IList<TraPoint> initial, IList<TraPoint> final, CrossVolumeOptions o, double[] limits = null)
+        {
+            var res = new CrossVolumeArea();
+            List<P> a, b; double width;
+            if (!Prepare(initial, final, o, limits, out a, out b, out width)) return res;
+            res.Width = width;
+            foreach (var t in Elemental(a, b)) Add(res, t[0], t[1], t[2], t[3], o.MinArea);
+            return res;
+        }
+
+        /// <summary>
+        /// Polígonos de las superficies que cuentan (los tramos elementales de al menos la superficie mínima): cada uno con su signo (<c>true</c> = terraplén) y sus vértices
+        /// (distancia, cota) sobre el perfil inicial rebajado y el final; para dibujar el corte.
+        /// </summary>
+        public static List<Tuple<bool, List<double[]>>> Polygons(IList<TraPoint> initial, IList<TraPoint> final, CrossVolumeOptions o, double[] limits = null)
+        {
+            var res = new List<Tuple<bool, List<double[]>>>();
+            List<P> a, b; double width;
+            if (!Prepare(initial, final, o, limits, out a, out b, out width)) return res;
+            foreach (var t in Elemental(a, b))
+            {
+                double area = (t[2] + t[3]) / 2 * (t[1] - t[0]);
+                if (Math.Abs(area) < o.MinArea || t[1] - t[0] < 1e-12) continue;
+                res.Add(Tuple.Create(area > 0, new List<double[]> { new[] { t[0], t[4] }, new[] { t[1], t[5] }, new[] { t[1], t[7] }, new[] { t[0], t[6] } }));
             }
             return res;
         }
