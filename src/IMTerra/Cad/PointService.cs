@@ -129,7 +129,7 @@ namespace IMTerra.Cad
 
         public static bool IsPoint(Transaction tr, BlockReference br)
         {
-            var btr = (BlockTableRecord)tr.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead);
+            var btr = (BlockTableRecord)tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead); // BricsCAD devuelve un id nulo en DynamicBlockTableRecord si el bloque no es dinámico
             return btr.Name.Equals(BlockName, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -158,6 +158,48 @@ namespace IMTerra.Cad
                 }
             }
             return p;
+        }
+
+        // ------------------------------------------------------------- Edición de puntos (spec 021)
+
+        /// <summary>Nivel de el programa de referencia (0-4) guardado como 7.º valor de la XData; los puntos sin ese dato valen 0.</summary>
+        public static int ReadLevel(BlockReference br)
+        {
+            var x = CadUtil.GetXData(br);
+            if (x != null && x.Length >= 7 && (x[1].Value as string) == Kind && x[6].Value != null)
+            {
+                try { return Levels.Normalize(Convert.ToInt32(x[6].Value)); } catch { }
+            }
+            return Levels.Default;
+        }
+
+        /// <summary>Lee un punto ITCP como punto editable (con su capa y su nivel); la etiqueta es el identificador del objeto.</summary>
+        public static EditPoint ReadEdit(Transaction tr, BlockReference br)
+        {
+            var p = Read(tr, br);
+            return EditPoint.From(p, br.Layer, ReadLevel(br), br.ObjectId);
+        }
+
+        /// <summary>Escribe la XData del punto: nombre, ¿tiene cota?, cota, código y, solo si no es el de por defecto, el nivel (así los puntos de siempre no cambian).</summary>
+        public static void WriteData(BlockReference br, string name, bool hasZ, double z, string code, int level)
+        {
+            var vals = new List<TypedValue>
+            {
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, name ?? ""),
+                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(hasZ ? 1 : 0)),
+                new TypedValue((int)DxfCode.ExtendedDataReal, hasZ ? z : 0.0),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, code ?? "")
+            };
+            if (Levels.Normalize(level) != Levels.Default) vals.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)level));
+            CadUtil.SetXData(br, Kind, vals.ToArray());
+        }
+
+        /// <summary>Todos los puntos ITCP del dibujo como puntos editables.</summary>
+        public static List<EditPoint> AllEditPoints(Transaction tr, Database db)
+        {
+            var res = new List<EditPoint>();
+            foreach (var id in AllPointIds(tr, db)) res.Add(ReadEdit(tr, (BlockReference)tr.GetObject(id, OpenMode.ForRead)));
+            return res;
         }
 
         /// <summary>Todos los puntos ITCP del espacio modelo.</summary>

@@ -27,13 +27,23 @@ namespace IMTerra.UI
     public enum EntidadCurva { [Description("Polilínea")] Polilinea, [Description("Polilínea 3D")] Polilinea3D }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
-    public enum OperacionImportar { [Description("Añadir")] Anadir, [Description("Reemplazar puntos de la capa")] ReemplazarCapa }
+    public enum OperacionImportar { [Description("Añadir")] Anadir, [Description("Reemplazar puntos de la capa")] ReemplazarCapa, [Description("Mezclar (solo los puntos nuevos)")] Mezclar }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum BordesVial { Ambos, Izquierdo, Derecho, [Description("Más cercano")] MasCercano }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum OrigenTerreno { [Description("Superficie actual")] Superficie, [Description("Curvas de nivel del dibujo")] Curvas }
+
+    /// <summary>Destino de un listado (spec 009).</summary>
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum ListingDestination
+    {
+        [Description("Ventana")] Ventana,
+        [Description("Tabla en el dibujo")] Tabla,
+        [Description("Fichero CSV (Excel)")] Csv,
+        [Description("Listado de texto (.PRN)")] Texto
+    }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum SentidoPerfil
@@ -112,6 +122,155 @@ namespace IMTerra.UI
         public string LastFile { get; set; } = "";
     }
 
+    /// <summary>
+    /// Listados de puntos y perfiles (spec 009): qué columnas, con qué formato y adónde van (ventana, tabla en el dibujo, CSV
+    /// o texto). Los valores por defecto son los del listado de el programa de referencia (3 decimales con punto; tabla de 100 líneas).
+    /// </summary>
+    public class ListingOptions
+    {
+        [Category("1. Destino"), DisplayName("Destino del listado"), Description("Dónde se pone el listado: una ventana, una tabla en el dibujo, un fichero CSV para Excel o un listado de texto de ancho fijo como el de el programa de referencia.")]
+        public ListingDestination Destination { get; set; } = ListingDestination.Ventana;
+
+        [Category("2. Puntos"), DisplayName("Campos y orden"), Description("Letras de las columnas, en orden: N nombre, X, Y, Z coordenadas, C código. Por ejemplo NXYZC (como el programa de referencia) o NZC. Los puntos se ordenan por nombre.")]
+        public string PointFields { get; set; } = "NXYZC";
+
+        [Category("3. Perfiles"), DisplayName("Distancia acumulada"), Description("Añade al perfil longitudinal la columna Distancia (desde el primer punto). Por defecto sólo salen las columnas de el programa de referencia: P.K., Cota, Parcial, Pendiente y Código.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool ProfileDistance { get; set; } = false;
+
+        [Category("3. Perfiles"), DisplayName("Desnivel del tramo"), Description("Añade al perfil longitudinal la columna Desnivel (cota del punto siguiente menos la de la fila). Parcial, desnivel y pendiente son los del tramo que empieza en cada fila.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool ProfileDrop { get; set; } = false;
+
+        [Category("3. Perfiles"), DisplayName("Pendiente en %"), Description("Sí: porcentaje (4 decimales). No: tanto por uno con 6 decimales, como el programa de referencia.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool SlopePercent { get; set; } = false;
+
+        [Category("4. Formato"), DisplayName("Decimales de X, Y y distancias"), Description("Decimales de las coordenadas X e Y y de las distancias, cotas y desniveles de los perfiles.")]
+        [Limits(0, 8)]
+        public int DecimalsXY { get; set; } = 3;
+
+        [Category("4. Formato"), DisplayName("Decimales de Z"), Description("Decimales de las cotas de los puntos.")]
+        [Limits(0, 8)]
+        public int DecimalsZ { get; set; } = 3;
+
+        [Category("4. Formato"), DisplayName("Coma decimal"), Description("Sí: 257,836. No: 257.836. Vale para la ventana, la tabla, el CSV y el listado de texto, para que den las mismas cifras.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool DecimalComma { get; set; } = false;
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Líneas por tabla"), Description("Si el listado tiene más filas, se reparte en varias tablas contiguas de este número de líneas (como «Líneas» de Rotular Puntos). 0 = una sola tabla.")]
+        [Limits(0, 100000)]
+        public int LinesPerTable { get; set; } = 100;
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Altura del texto (m)"), Description("Altura del texto de la tabla. Se aplica a las celdas de la tabla y a los textos del respaldo; con 0 manda el estilo de tabla.")]
+        [Limits(0, 1000)]
+        public double TextHeight { get; set; } = 2.5;
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Capa"), Description("Capa de la tabla (se crea si no existe).")]
+        public string Layer { get; set; } = "ITCP-LISTADOS";
+
+        [Category("5. Tabla en el dibujo"), DisplayName("Estilo de tabla"), Description("Nombre del estilo de tabla del dibujo; vacío = el estilo actual.")]
+        public string TableStyle { get; set; } = "";
+
+        [Category("6. Ficheros"), DisplayName("Separador del CSV"), Description("Separador de campos del CSV. Con coma decimal y separador «Coma» se usa punto y coma para no partir las cifras.")]
+        public FieldSeparator CsvSeparator { get; set; } = FieldSeparator.PuntoYComa;
+
+        [Category("6. Ficheros"), DisplayName("Cabecera en el CSV"), Description("Primera línea del CSV con el nombre de las columnas.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool CsvHeader { get; set; } = true;
+
+        [Browsable(false)]
+        public string LastFolder { get; set; } = "";
+    }
+
+    /// <summary>
+    /// Dibujo a partir de códigos de punto (spec 010): BDC, sufijos, prefijos, rango, escala de bloques y qué hacer al repetir. Los valores
+    /// por defecto son los del diálogo «Dibujar a partir de Códigos» de el programa de referencia (sufijos y prefijos activados, borrar capas, escala 1000).
+    /// </summary>
+    public class CodeOptions
+    {
+        [Category("1. Ficheros"), DisplayName("Fichero BDC"), Description("Base de datos de códigos en el formato de el programa de referencia (.BDC). Vacío: se usa la de el programa de referencia (Config\\idioma\\Puntos\\REF.BDC) y, si no hay, una BDC de ejemplo de IM-Terra que se crea en la carpeta de datos y se puede editar a mano.")]
+        public string BdcPath { get; set; } = "";
+
+        [Category("1. Ficheros"), DisplayName("Carpeta de bloques"), Description("Carpeta con los dibujos .dwg de los bloques de la BDC (se buscan también en sus subcarpetas, p. ej. Planta\\Vegetacion). Vacío: la de el programa de referencia si está instalado.")]
+        public string BlocksFolder { get; set; } = "";
+
+        [Category("2. Puntos"), DisplayName("Punto inicial"), Description("Primer número de punto que se procesa; vacío = desde el primero. Solo dígitos.")]
+        public string RangeFrom { get; set; } = "";
+
+        [Category("2. Puntos"), DisplayName("Punto final"), Description("Último número de punto que se procesa; vacío = hasta el último. Solo dígitos.")]
+        public string RangeTo { get; set; } = "";
+
+        [Category("2. Puntos"), DisplayName("Conjuntos alfanuméricos"), Description("Sí: además de los puntos de nombre numérico se procesan, por separado, los de cada prefijo de letras (A1, A2…, B1…); una línea nunca pasa de un conjunto a otro. Sin rango, entran siempre.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool AlphaSets { get; set; } = false;
+
+        [Category("2. Puntos"), DisplayName("Solo el código"), Description("Código de una fila de la BDC (por ejemplo BT o BR*) para dibujar solo ese; vacío = todos los códigos.")]
+        public string OnlyCode { get; set; } = "";
+
+        [Category("3. Líneas"), DisplayName("Considerar sufijos"), Description("Sí: ' I' inicia una línea, ' F' la termina, ' C' la cierra y los de arco la curvan; un código sin inicio no abre línea. No: una línea por código con todos sus puntos.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool UseSuffixes { get; set; } = true;
+
+        [Category("3. Líneas"), DisplayName("Considerar prefijos"), Description("Sí: si el código empieza por un número y no está en la BDC (1CAMINO, 2CAMINO) se busca sin él y cada prefijo forma su propia línea.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool UsePrefixes { get; set; } = true;
+
+        [Category("3. Líneas"), DisplayName("Dibujar arcos"), Description("Sí: tres puntos seguidos con los sufijos de arco inicial, medio y final se dibujan como un arco (dos tramos con curvatura).")]
+        [EnabledIf(nameof(UseSuffixes), true)]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool BuildArcs { get; set; } = true;
+
+        [Category("4. Sufijos"), DisplayName("Inicio de línea"), Description("Sufijo que abre una línea (por defecto I, como el programa de referencia). No distingue mayúsculas.")]
+        public string SuffixStart { get; set; } = "I";
+
+        [Category("4. Sufijos"), DisplayName("Final de línea"), Description("Sufijo que termina una línea (por defecto F).")]
+        public string SuffixEnd { get; set; } = "F";
+
+        [Category("4. Sufijos"), DisplayName("Cierre de línea"), Description("Sufijo que cierra una línea (por defecto C).")]
+        public string SuffixClose { get; set; } = "C";
+
+        [Category("4. Sufijos"), DisplayName("Arco: punto inicial"), Description("Sufijo del punto inicial de un arco (por defecto CI).")]
+        public string SuffixArcStart { get; set; } = "CI";
+
+        [Category("4. Sufijos"), DisplayName("Arco: punto medio"), Description("Sufijo del punto medio de un arco (por defecto CC).")]
+        public string SuffixArcMid { get; set; } = "CC";
+
+        [Category("4. Sufijos"), DisplayName("Arco: punto final"), Description("Sufijo del punto final de un arco (por defecto CF).")]
+        public string SuffixArcEnd { get; set; } = "CF";
+
+        [Category("4. Sufijos"), DisplayName("Arco: cierre"), Description("Sufijo que cierra la línea tras un arco repitiendo el primer vértice (por defecto CP).")]
+        public string SuffixArcClose { get; set; } = "CP";
+
+        [Category("5. Dibujo"), DisplayName("Escala de bloques"), Description("Escala del dibujo (1:1000 por defecto): los bloques se insertan con el factor de planta de la BDC × escala / 1000.")]
+        [Limits(1, 1000000)]
+        public double BlockScale { get; set; } = 1000;
+
+        [Category("5. Dibujo"), DisplayName("Borrar capas"), Description("Sí: antes de dibujar se borran las polilíneas e inserciones de las capas de los códigos procesados (también las dibujadas a mano; no las líneas ni círculos). No: se acumulan.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool EraseLayers { get; set; } = true;
+
+        [Category("5. Dibujo"), DisplayName("Dibujar al importar puntos"), Description("Sí: ITPUNIMP dibuja por códigos los puntos recién importados.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool DrawAfterImport { get; set; } = false;
+
+        [Browsable(false)]
+        public string LastFolder { get; set; } = "";
+
+        /// <summary>Sufijos con los valores de las opciones.</summary>
+        public CodeSuffixes ToSuffixes() => new CodeSuffixes
+        {
+            Start = SuffixStart, End = SuffixEnd, Close = SuffixClose, ArcStart = SuffixArcStart, ArcMid = SuffixArcMid, ArcEnd = SuffixArcEnd, ArcClose = SuffixArcClose
+        };
+
+        /// <summary>Opciones del núcleo para preparar el dibujo.</summary>
+        public CodePlanOptions ToPlanOptions() => new CodePlanOptions
+        {
+            UseSuffixes = UseSuffixes, UsePrefixes = UsePrefixes, AlphaSets = AlphaSets, Suffixes = ToSuffixes(),
+            From = RangeFrom, To = RangeTo, OnlyCode = OnlyCode, BlockScale = BlockScale, BuildArcs = BuildArcs
+        };
+    }
+
     public class ImportFormatOptions
     {
         public string Fields { get; set; } = "NXYZC";
@@ -131,8 +290,36 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool RemoveFlat { get; set; } = false;
 
+        [Category("1. Triangulación"), DisplayName("Longitud máxima solo en el borde"), Description("Sí: la longitud máxima solo descarta triángulos exteriores (los del borde y los que van quedando al descubierto), como el programa de referencia. No: descarta también los interiores.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool MaxEdgeExteriorOnly { get; set; } = true;
+
+        [Category("1. Triangulación"), DisplayName("Longitud mínima entre puntos"), Description("0 = sin filtro. De dos puntos a menos de esta distancia (m) se descarta el posterior.")]
+        public double MinEdgeLength { get; set; } = 0;
+
         [Category("1. Triangulación"), DisplayName("Tolerancia de duplicados"), Description("Puntos más próximos que esta distancia (m) se consideran el mismo; se conserva uno.")]
         public double DuplicateTolerance { get; set; } = 0.001;
+
+        [Category("1. Triangulación"), DisplayName("Ignorar puntos de cota 0"), Description("Sí: se descartan los puntos con cota exactamente 0 (siempre se avisa de ellos).")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool IgnoreZeroPoints { get; set; } = false;
+
+        [Category("1. Triangulación"), DisplayName("Limitar a una ventana"), Description("Sí: tras la selección se piden dos esquinas y solo se usan los puntos que quedan dentro.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool UseWindow { get; set; } = false;
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Capas de líneas de rotura"), Description("Nombres de capa separados por «;». Las polilíneas (2D con su elevación, 3D), líneas y arcos de esas capas son líneas de rotura: cada tramo será una arista de la superficie. Los cruces entre roturas reciben un vértice y se avisan. Vacío = ninguna.")]
+        public string BreakLayers { get; set; } = "";
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Usar los vértices de las roturas"), Description("Sí: los vértices de las roturas pasan a ser vértices de la superficie. No: solo valen los tramos que se apoyan en puntos.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool IncludeBreakVertices { get; set; } = true;
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Capa del contorno"), Description("Una sola polilínea cerrada: se descartan los triángulos que quedan fuera. Vacío = sin contorno.")]
+        public string ContourLayer { get; set; } = "";
+
+        [Category("4. Roturas, contorno e islas"), DisplayName("Capas de islas"), Description("Nombres de capa separados por «;» con polilíneas cerradas: se descartan los triángulos que quedan dentro (las que se tocan se tratan como una). Vacío = sin islas.")]
+        public string IslandLayers { get; set; } = "";
 
         [Category("2. Polilíneas"), DisplayName("Densificar polilíneas cada (m)"), Description("Añade vértices intermedios a polilíneas y curvas de nivel. 0 = sólo vértices.")]
         public double Densify { get; set; } = 0;
@@ -477,12 +664,20 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool PkFormat { get; set; } = false;
 
+        [Category("3. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: la guitarra de siempre (cotas, distancias y parciales). Para usar otra, el nombre de una plantilla (simple, REF, Doster, Dosras, colombia, chile) o un fichero .ITGTR (o .GTR de el programa de referencia); se crea y edita con ITGUITARRA. Las filas que dependen de la rasante se rellenan al dibujarla con ITRASANTE.")]
+        [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
+        public string GuitarSpec { get; set; } = "";
+
         [Category("4. Varios"), DisplayName("Prefijo de nombre"), Description("Nombre de cada perfil: prefijo + número.")]
         public string NamePrefix { get; set; } = "P-";
 
         [Category("4. Varios"), DisplayName("Exportar CSV"), Description("Guarda también los datos del perfil en un fichero CSV para Excel.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool ExportCsv { get; set; } = false;
+
+        [Category("4. Varios"), DisplayName("Listado"), Description("Al terminar, lista el perfil con las opciones de «Listado» (ITPUNLIST / ITPERLIST): ventana, tabla en el dibujo, CSV o texto. Con varias superficies se lista la primera.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool Listing { get; set; } = false;
 
         [Category("5. Intersecciones"), DisplayName("Cruces con otros perfiles"), Description("Al designar varias líneas, cada perfil marca dónde lo cortan las demás, con su nombre.")]
         [TypeConverter(typeof(SiNoConverter))]
@@ -566,6 +761,10 @@ namespace IMTerra.UI
         [Category("3. Varios"), DisplayName("Exportar CSV"), Description("Guarda también los datos del perfil en un fichero CSV para Excel.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool ExportCsv { get; set; } = false;
+
+        [Category("3. Varios"), DisplayName("Listado"), Description("Al terminar, lista los transversales con las opciones de «Listado» (ITPUNLIST / ITPERLIST): ventana, tabla en el dibujo, CSV o texto.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool Listing { get; set; } = false;
 
         [Category("4. Intersecciones"), DisplayName("Capas a marcar"), Description("Líneas que se marcan donde cortan a cada transversal: perfiles longitudinales, límite de cantera, caminos... Cada cruce es una línea vertical del color de la línea cortada, rotulada con el nombre de su capa.")]
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
@@ -930,6 +1129,148 @@ namespace IMTerra.UI
         public string SkippedVersion { get; set; } = "";
     }
 
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum MetodoCubicacion { [Description("Mallas (como el programa de referencia)")] Mallas, [Description("Triangulación exacta")] Exacta }
+
+    /// <summary>
+    /// Opciones de la cubicación entre dos superficies (ITVOLUMEN). El cálculo está en <c>IMTerra.Core</c> (VolumeEngine);
+    /// esta clase solo guarda lo elegido y se traduce a <c>VolumeOptions</c> en <c>VolumeService</c>.
+    /// </summary>
+    public class VolumeCadOptions
+    {
+        [Category("1. Método"), DisplayName("Método"), Description("Mallas: cuadrículas de nodos con la cota media de cada celda, como Diferencia de Superficies y de Mallas de el programa de referencia (admite contorno, filtro de cotas, tierra vegetal, capas y zonas). Triangulación exacta: integral exacta entre dos triangulaciones (.SUP, LandXML), sin esas opciones.")]
+        public MetodoCubicacion Method { get; set; } = MetodoCubicacion.Mallas;
+
+        [Category("1. Método"), DisplayName("Dimensión de celda (m)"), Description("Tamaño de las celdas cuando las superficies no son mallas con los mismos nodos (por ejemplo dos .SUP). 0 = la de las mallas si las dos coinciden; en otro caso hay que indicarla. Los nodos se sitúan en múltiplos de la celda.")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas), Limits(0, 10000)]
+        public double CellSize { get; set; } = 1;
+
+        [Category("1. Método"), DisplayName("Diferencia mínima de cotas (m)"), Description("Las celdas cuya diferencia de cotas (en valor absoluto) es menor cuentan como «sin volumen».")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas), Limits(0, 1000)]
+        public double MinDifference { get; set; } = 0.01;
+
+        [Category("1. Método"), DisplayName("Celdas parciales del borde"), Description("Entre dos triangulaciones, las celdas del borde con solo algunos nodos dentro de la zona común cuentan con su área recortada a ella (como «Usar celdas parciales en contorno» de el programa de referencia).")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool PartialBorderCells { get; set; } = true;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Factor de desmonte"), Description("Esponjamiento: el volumen de desmonte calculado se multiplica por este factor.")]
+        [Limits(0, 100)]
+        public double CutFactor { get; set; } = 1;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Factor de terraplén"), Description("Compactación: el volumen de terraplén calculado se multiplica por este factor.")]
+        [Limits(0, 100)]
+        public double FillFactor { get; set; } = 1;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Volumen inicial de desmonte (m³)"), Description("Se suma al volumen de desmonte después de aplicar el factor.")]
+        [Limits(-1000000000, 1000000000)]
+        public double InitialCut { get; set; } = 0;
+
+        [Category("2. Factores y volúmenes iniciales"), DisplayName("Volumen inicial de terraplén (m³)"), Description("Se suma al volumen de terraplén después de aplicar el factor.")]
+        [Limits(-1000000000, 1000000000)]
+        public double InitialFill { get; set; } = 0;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Contorno"), Description("Calcular solo dentro de las polilíneas cerradas que se designen (las interiores son islas). Una celda cuenta si sus cuatro nodos quedan dentro.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool UseContour { get; set; } = false;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Espesor de tierra vegetal (m)"), Description("Con contorno: la diferencia de cada celda se calcula con la primera superficie bajada este espesor y se informa el volumen de tierra vegetal (espesor por el área evaluada).")]
+        [EnabledIf(nameof(UseContour)), Limits(0, 1000)]
+        public double TopsoilThickness { get; set; } = 0;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Filtro de cotas"), Description("Solo se evalúan las celdas cuyos cuatro nodos de la primera superficie están entre la cota mínima y la máxima (ambas incluidas).")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool UseZFilter { get; set; } = false;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Cota mínima (m)")]
+        [EnabledIf(nameof(UseZFilter)), Limits(-100000, 100000)]
+        public double ZMin { get; set; } = 0;
+
+        [Category("3. Limitar el cálculo"), DisplayName("Cota máxima (m)")]
+        [EnabledIf(nameof(UseZFilter)), Limits(-100000, 100000)]
+        public double ZMax { get; set; } = 1000;
+
+        [Category("4. Capas de volúmenes"), DisplayName("Capas del desmonte"), Description("Reparto del desmonte por profundidad bajo la primera superficie: nombre=profundidad acumulada, separadas por «;» (por ejemplo Vegetal=0.3;Roca=2). Lo que pasa de la última va a «Resto». Sin comprobar con el programa de referencia: su reparto solo sale por su listado externo.")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public string CutLayers { get; set; } = "";
+
+        [Category("4. Capas de volúmenes"), DisplayName("Capas del terraplén"), Description("Igual que las capas del desmonte, para el terraplén (profundidad bajo la segunda superficie).")]
+        [EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public string FillLayers { get; set; } = "";
+
+        [Category("5. Zonas"), DisplayName("Identificar zonas"), Description("Agrupa las celdas con volumen en regiones conexas, las numera (de mayor a menor área) y dibuja su contorno con una tabla de volúmenes.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
+        public bool IdentifyZones { get; set; } = false;
+
+        [Category("5. Zonas"), DisplayName("Capa de las zonas"), Description("Capa del dibujo donde se crean los contornos y las tablas de las zonas.")]
+        [Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(IdentifyZones))]
+        public string ZoneLayer { get; set; } = "VOLUMEN_ZONAS";
+
+        [Category("5. Zonas"), DisplayName("Limpiar capa de zonas"), Description("Borra antes lo que haya en esa capa.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(IdentifyZones))]
+        public bool CleanZones { get; set; } = true;
+
+        [Category("5. Zonas"), DisplayName("Prefijo del identificador"), Description("Las zonas se llaman prefijo + número: Vol1, Vol2...")]
+        [EnabledIf(nameof(IdentifyZones))]
+        public string ZonePrefix { get; set; } = "Vol";
+
+        [Category("5. Zonas"), DisplayName("Ignorar zonas pequeñas"), Description("No dibuja las zonas de área menor que la indicada.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(IdentifyZones))]
+        public bool UseZoneMinArea { get; set; } = false;
+
+        [Category("5. Zonas"), DisplayName("Área mínima de zona (m²)")]
+        [EnabledIf(nameof(IdentifyZones)), EnabledIf(nameof(UseZoneMinArea)), Limits(0, 100000000)]
+        public double ZoneMinArea { get; set; } = 5;
+
+        [Category("5. Zonas"), DisplayName("Separar desmonte y terraplén"), Description("Una zona solo agrupa celdas del mismo tipo.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(IdentifyZones))]
+        public bool ZoneSeparate { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Dibujar el mapa de volúmenes"), Description("Una cara 3D por cada celda con volumen, en la capa del desmonte o del terraplén y con un color según la diferencia de cotas, más una leyenda.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool DrawMap { get; set; } = true;
+
+        [Category("6. Salidas"), DisplayName("Dibujar también las celdas sin volumen"), Description("Las celdas con diferencia menor que la mínima se dibujan en la capa del desmonte.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
+        public bool DrawNoVolume { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Capa del desmonte"), Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(DrawMap))]
+        public string CutLayer { get; set; } = "VOLUMEN_DES";
+
+        [Category("6. Salidas"), DisplayName("Capa del terraplén"), Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(DrawMap))]
+        public string FillLayer { get; set; } = "VOLUMEN_TER";
+
+        [Category("6. Salidas"), DisplayName("Capa de la leyenda"), Editor(typeof(LayerNameEditor), typeof(UITypeEditor)), EnabledIf(nameof(DrawMap))]
+        public string LegendLayer { get; set; } = "VOLUMEN-GRAFICOS";
+
+        [Category("6. Salidas"), DisplayName("Dibujar la leyenda"), Description("Marco con los rangos de diferencia de cotas de cada color; se pide la posición.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
+        public bool DrawLegend { get; set; } = true;
+
+        [Category("6. Salidas"), DisplayName("Altura de la leyenda"), Description("Alto total de la leyenda en unidades del dibujo (el texto mide 1/25 de ella).")]
+        [EnabledIf(nameof(DrawMap)), EnabledIf(nameof(DrawLegend)), Limits(1, 100000)]
+        public double LegendHeight { get; set; } = 25;
+
+        [Category("6. Salidas"), DisplayName("Limpiar las capas del mapa"), Description("Borra antes lo que haya en las capas del desmonte y del terraplén.")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(DrawMap))]
+        public bool CleanMap { get; set; } = true;
+
+        [Category("6. Salidas"), DisplayName("Máximo de caras sin avisar"), Description("Si el mapa tiene más caras, se pide confirmación.")]
+        [EnabledIf(nameof(DrawMap)), Limits(1000, 100000000)]
+        public int MaxFaces { get; set; } = 300000;
+
+        [Category("6. Salidas"), DisplayName("Guardar el informe"), Description("Al terminar pide dónde guardar el informe de texto y los resultados en CSV.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool SaveReport { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Guardar el detalle celda a celda (CSV)"), Description("Al terminar pide dónde guardar un CSV con una fila por cada celda con volumen.")]
+        [TypeConverter(typeof(SiNoConverter))]
+        public bool SaveDetail { get; set; } = false;
+
+        [Category("6. Salidas"), DisplayName("Incluir las celdas sin volumen en el detalle")]
+        [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(SaveDetail))]
+        public bool DetailAllCells { get; set; } = false;
+    }
+
     public class AppSettings
     {
         public UpdateOptions Update { get; set; } = new UpdateOptions();
@@ -941,6 +1282,9 @@ namespace IMTerra.UI
         public PointDrawOptions Points { get; set; } = new PointDrawOptions();
         public ImportFormatOptions Import { get; set; } = new ImportFormatOptions();
         public ExportOptions Export { get; set; } = new ExportOptions();
+        public ListingOptions Listing { get; set; } = new ListingOptions();
+        public CodeOptions Codes { get; set; } = new CodeOptions();
+        public PointEditOptions PointEdit { get; set; } = new PointEditOptions();
         public SurfaceCreateOptions SurfaceCreate { get; set; } = new SurfaceCreateOptions();
         public SurfaceDrawOptions SurfaceDraw { get; set; } = new SurfaceDrawOptions();
         public ContourOptions Contours { get; set; } = new ContourOptions();
@@ -949,6 +1293,19 @@ namespace IMTerra.UI
         public LongProfileOptions LongProfile { get; set; } = new LongProfileOptions();
         public CrossOptions Cross { get; set; } = new CrossOptions();
         public ImageOptions Images { get; set; } = new ImageOptions();
+        public VolumeCadOptions Volume { get; set; } = new VolumeCadOptions();
+        public TerrainMapSettings TerrainMaps { get; set; } = new TerrainMapSettings();
+        public GridSettings Grids { get; set; } = new GridSettings();
+        public CurveSettings Curves { get; set; } = new CurveSettings();
+        public TransformSettings Transforms { get; set; } = new TransformSettings();
+        public AxisSettings Axis { get; set; } = new AxisSettings();
+        public GradeSettings Grade { get; set; } = new GradeSettings();
+        public RoadSectionSettings Sections { get; set; } = new RoadSectionSettings();
+        public SuperSettings Peraltes { get; set; } = new SuperSettings();
+        public SegmentSettings Segmentos { get; set; } = new SegmentSettings();
+        public CrossSettings Transversales { get; set; } = new CrossSettings();
+        public SheetSettings Sheets { get; set; } = new SheetSettings();
+        public UtilSettings Utils { get; set; } = new UtilSettings();
 
         static AppSettings _current;
 

@@ -40,9 +40,15 @@ namespace IMTerra.UI
         public PointFormat Format { get; private set; } = new PointFormat();
         public PointDrawOptions DrawOptions { get; }
 
-        public ImportPointsForm(ImportFormatOptions last, PointDrawOptions draw)
+        readonly CheckBox _byCodes = new CheckBox { Text = "Dibujar por códigos", AutoSize = true, Margin = new Padding(3, 8, 3, 0) };
+
+        /// <summary>Casilla «Dibujar por códigos» (spec 010): tras importar, dibuja líneas y bloques con la BDC y las opciones de ITPUNCOD.</summary>
+        public bool DrawByCodes { get => _byCodes.Checked; set => _byCodes.Checked = value; }
+
+        public ImportPointsForm(ImportFormatOptions last, PointDrawOptions draw, bool drawByCodes = false)
         {
             DrawOptions = draw;
+            _byCodes.Checked = drawByCodes;
             Text = "Importar puntos";
             Width = 1080;
             Height = 640;
@@ -113,6 +119,8 @@ namespace IMTerra.UI
             ok.Click += (s, e) => Accept();
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(ok);
+            buttons.Controls.Add(_byCodes);
+            new ToolTip().SetToolTip(_byCodes, "Tras importar, dibuja líneas, cierres, arcos y bloques con los códigos de los puntos (BDC de el programa de referencia y opciones de ITPUNCOD).");
             right.Controls.Add(buttons, 0, 2);
             AcceptButton = ok;
             CancelButton = cancel;

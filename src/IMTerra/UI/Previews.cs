@@ -36,6 +36,42 @@ namespace IMTerra.UI
             if (t == typeof(ScaleBarOptions)) return Wrap((g, r, o) => ScaleBarPreview(g, r, (ScaleBarOptions)o));
             if (t == typeof(OpenDataOptions)) return Wrap((g, r, o) => OpenDataPreview(g, r, (OpenDataOptions)o));
             if (t == typeof(VegetationOptions)) return Wrap((g, r, o) => VegetationPreview(g, r, (VegetationOptions)o));
+            if (t == typeof(VolumeCadOptions)) return Wrap((g, r, o) => VolumePreview(g, r, (VolumeCadOptions)o));
+            if (t == typeof(ListingOptions)) return Wrap((g, r, o) => ListingPreview(g, r, (ListingOptions)o));
+            if (t == typeof(CodeOptions)) return Wrap((g, r, o) => CodesPreview(g, r, (CodeOptions)o));
+            if (t == typeof(PointSelectionOptions)) return Wrap((g, r, o) => SelectionPreview(g, r, (PointSelectionOptions)o));
+            if (t == typeof(ElevationEditOptions)) return Wrap((g, r, o) => ElevationPreview(g, r, (ElevationEditOptions)o));
+            if (t == typeof(CodeEditOptions)) return Wrap((g, r, o) => CodeEditPreview(g, r, (CodeEditOptions)o));
+            if (t == typeof(LayerEditOptions)) return Wrap((g, r, o) => LayerEditPreview(g, r, (LayerEditOptions)o));
+            if (t == typeof(LevelEditOptions)) return Wrap((g, r, o) => LevelEditPreview(g, r, (LevelEditOptions)o));
+            if (t == typeof(RenumberEditOptions)) return Wrap((g, r, o) => RenumberPreview(g, r, (RenumberEditOptions)o));
+            if (t == typeof(FilterEditOptions)) return Wrap((g, r, o) => FilterPreview(g, r, (FilterEditOptions)o));
+            if (t == typeof(RotateEditOptions)) return Wrap((g, r, o) => RotatePreview(g, r, (RotateEditOptions)o));
+            if (t == typeof(TranslateEditOptions)) return Wrap((g, r, o) => TranslatePreview(g, r, (TranslateEditOptions)o));
+            if (t == typeof(InterpolateEditOptions)) return Wrap((g, r, o) => InterpolatePreview(g, r, (InterpolateEditOptions)o));
+            if (t == typeof(GridEditOptions)) return Wrap((g, r, o) => GridPreview(g, r, (GridEditOptions)o));
+            if (t == typeof(SlopeEditOptions)) return Wrap((g, r, o) => SlopePreview(g, r, (SlopeEditOptions)o));
+            if (t == typeof(GridCreateOptions) || t == typeof(GridSmoothOptions) || t == typeof(GridDespikeOptions) || t == typeof(GridFilterOptions) || t == typeof(GridResampleOptions)
+                || t == typeof(GridShiftOptions) || t == typeof(GridMergeOptions) || t == typeof(GridInfoOptions) || t == typeof(GridOutputOptions)) return Wrap((g, r, o) => GridPreview(g, r, o));
+            if (t == typeof(MapHeightOptions) || t == typeof(MapSlopeOptions) || t == typeof(MapAspectOptions) || t == typeof(MapArrowOptions) || t == typeof(MapRoughnessOptions)
+                || t == typeof(MapViewshedOptions) || t == typeof(MapSightLineOptions) || t == typeof(MapHillshadeOptions)) return Wrap((g, r, o) => TerrainPreview(g, r, o));
+            if (t == typeof(CurveGeneralizeOptions) || t == typeof(CurveFilterOptions) || t == typeof(CurveSmoothOptions) || t == typeof(CurveDiscretizeOptions) || t == typeof(CurveJoinSettings)
+                || t == typeof(CurveSplitOptions) || t == typeof(CurveClipOptions) || t == typeof(CurveSeparateOptions) || t == typeof(CurveElevationOptions) || t == typeof(CurveElevateOptions)
+                || t == typeof(CurveInterpolateOptions)) return Wrap((g, r, o) => CurvePreview(g, r, o));
+            if (t == typeof(TransformDefineOptions) || t == typeof(ScaleConvertOptions)) return Wrap((g, r, o) => TransformPreview(g, r, o));
+            if (t == typeof(AxisConvertOptions) || t == typeof(AxisInfoOptions) || t == typeof(AxisListOptions) || t == typeof(AxisExportOptions) || t == typeof(AxisImportOptions)) return Wrap((g, r, o) => AxisPreview(g, r, o));
+            if (t == typeof(AxisClothoidOptions) || t == typeof(AxisToLineOptions)) return Wrap((g, r, o) => ClothoidPreview(g, r, o));
+            if (t == typeof(AlignCalcOptions) || t == typeof(AlignListOptions) || t == typeof(AlignEditOptions) || t == typeof(AlignExportOptions) || t == typeof(AlignImportOptions)) return Wrap((g, r, o) => AlignPreview(g, r, o));
+            if (t == typeof(GradeDefineOptions) || t == typeof(GradeEditOptions) || t == typeof(GradeListOptions) || t == typeof(GradeImportOptions) || t == typeof(GradeExportOptions) || t == typeof(GradeTerrainOptions) || t == typeof(GradePlanOptions)) return Wrap((g, r, o) => GradePreview(g, r, o));
+            if (t == typeof(PeralGenOptions) || t == typeof(SobGenOptions) || t == typeof(PeralEditOptions) || t == typeof(PeralInvertOptions) || t == typeof(SobEditOptions)) return Wrap((g, r, o) => SuperPreview(g, r, o));
+            if (t == typeof(SegmentDefineOptions) || t == typeof(SegmentReportCadOptions) || t == typeof(SegmentVerifyCadOptions) || t == typeof(SegmentExtractCadOptions) || t == typeof(SegmentToPolylineOptions) || t == typeof(SegmentFromPolylineOptions) || t == typeof(SegmentFromPointsOptions) || t == typeof(SegmentProfilesOptions) || t == typeof(SegmentReviewOptions)) return Wrap((g, r, o) => SegmentPreview(g, r, o));
+            if (typeof(CrossBaseOptions).IsAssignableFrom(t) || t == typeof(CrossEditOptions) || t == typeof(CrossListOptions) || t == typeof(CrossJoinOptions) || t == typeof(CrossConcatOptions) || t == typeof(CrossTrimOptions) || t == typeof(CrossCompareOptions) || t == typeof(CrossLonOptions) || t == typeof(CrossInsertOptions)) return Wrap((g, r, o) => CrossPreview(g, r, o));
+            if (t == typeof(CrossConvLonOptions) || t == typeof(CrossConvPointsOptions) || t == typeof(CrossConvSectionOptions) || t == typeof(CrossInterpolateCadOptions) || t == typeof(CrossConvPlanOptions) || t == typeof(CrossConvDrawingOptions) || t == typeof(CrossManualOptions)) return Wrap((g, r, o) => CrossConvertPreview(g, r, o));
+            if (t == typeof(CrossVolumeCadOptions)) return Wrap((g, r, o) => CrossVolumePreview(g, r, o));
+            if (t == typeof(CrossDrawCadOptions) || t == typeof(CrossPlanCadOptions) || t == typeof(CrossProjPolOptions) || t == typeof(CrossProjPunOptions) || t == typeof(CrossAnnotateCadOptions) || t == typeof(CrossFindOptions) || t == typeof(CrossDeleteOptions)) return Wrap((g, r, o) => CrossDrawPreview(g, r, o));
+            if (t == typeof(SheetDrawOptions) || t == typeof(SheetNumberOptions) || t == typeof(SheetDeleteOptions) || t == typeof(SheetLayoutOptions) || t == typeof(SheetSaveOptions)) return Wrap((g, r, o) => SheetPreview(g, r, o));
+            if (t == typeof(ElevOptions) || t == typeof(LengthOptions) || t == typeof(LayerPickOptions) || t == typeof(SlopeMarkOptions)) return Wrap((g, r, o) => UtilPreview(g, r, o));
+            if (typeof(SectionBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => SectionPreview(g, r, o));
             return null;
         }
 

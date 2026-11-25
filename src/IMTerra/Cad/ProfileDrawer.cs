@@ -31,7 +31,8 @@ namespace IMTerra.Cad
             if (l.Top <= l.Datum) l.Top = l.Datum + tick;
             double h = o.TextHeight;
             l.Above = (l.Top - l.Datum) * o.Exaggeration + 6 * h;
-            l.Below = RowCount(profs.Count, o) * RowHeight(o);
+            var gd = GuitarFile.Resolve(o.GuitarSpec);
+            l.Below = gd != null ? GuitarGrade.ForProfile(gd).Active.Sum(e => e.RowHeight) : RowCount(profs.Count, o) * RowHeight(o);
             l.Valid = true;
             return l;
         }
@@ -64,30 +65,18 @@ namespace IMTerra.Cad
             double Y(double z) => oy + (z - lay.Datum) * k;
 
             // Terrenos
+            Polyline firstTerrain = null;
             for (int i = 0; i < profs.Count; i++)
-                DrawProfileLine(tr, ms, i == 0 ? lTer : lTer2, profs[i], p => X(p.Dist), p => Y(p.Z));
+            {
+                var pl = DrawProfileLine(tr, ms, i == 0 ? lTer : lTer2, profs[i], p => X(p.Dist), p => Y(p.Z));
+                if (i == 0) firstTerrain = pl;
+            }
 
             if (marks != null && marks.Count > 0)
                 DrawMarks(tr, db, ms, CadUtil.CleanSymbolName(P + "-INTERSECCIONES"), style, marks, profs, oy, X, Y, h,
                     m => o.MarkDetails ? "  PK " + GeomUtil.FormatPk(pk0 + m.Dist) : "", o.MarkDetails);
 
-            // Guitarra: líneas horizontales y verticales. La línea interior (y la escala de cotas)
-            // se separa del PK 0 para que los textos verticales no la toquen.
-            double xi = ox - 1.2 * h, x0 = xi - titleW, x1 = ox + L + 1.2 * h;
-            for (int r = 0; r <= nRows; r++) CadUtil.AddLine(tr, ms, lGui, new Point3d(x0, oy - r * rowH, 0), new Point3d(x1, oy - r * rowH, 0));
-            foreach (double x in new[] { x0, xi, x1 }) CadUtil.AddLine(tr, ms, lGui, new Point3d(x, oy, 0), new Point3d(x, oy - nRows * rowH, 0));
-
-            // Títulos de filas
-            var titles = new List<string>();
-            for (int i = 0; i < profs.Count; i++) titles.Add(profs.Count > 1 ? "COTA " + names[i].ToUpperInvariant() : "COTA TERRENO");
-            titles.Add("DISTANCIA AL ORIGEN");
-            if (o.PartialDistances) titles.Add("DISTANCIAS PARCIALES");
-            for (int r = 0; r < titles.Count; r++)
-                CadUtil.AddText(tr, db, ms, lTxt, style, titles[r], new Point3d(x0 + h, oy - (r + 0.5) * rowH, 0), h, 0,
-                    TextHorizontalMode.TextLeft, TextVerticalMode.TextVerticalMid);
-
-            CadUtil.AddText(tr, db, ms, lTxt, style, "PC = " + CadUtil.F(lay.Datum, 2), new Point3d(x0, oy + 0.6 * h, 0), h, 0);
-
+            var gd = GuitarFile.Resolve(o.GuitarSpec);
             // Estaciones a rotular
             var st = new List<double> { 0, L };
             if (o.LabelInterval > 0)
@@ -106,31 +95,60 @@ namespace IMTerra.Cad
                 lab.Add(d);
             }
 
-            double prev = double.NaN;
-            foreach (double d in lab)
+
+            // La línea interior (y la escala de cotas) se separa del PK 0 para que los textos verticales no la toquen.
+            double xi = ox - 1.2 * h, x0 = xi - titleW, x1 = ox + L + 1.2 * h;
+            if (gd != null) DrawDefinedGuitar(tr, db, gd, profs, lab, o, P, h, ox, oy, L, pk0, firstTerrain, lay, origin, X, Y, lOrd);
+            else
             {
-                double x = X(d);
-                double zTop = double.NaN;
-                for (int i = 0; i < profs.Count; i++)
+                // Guitarra: líneas horizontales y verticales
+                // Datos del perfil para la rasante (006c): marco, guitarra y capas, en el XDATA del terreno
+                if (firstTerrain != null)
                 {
-                    double z = Alignment.ZAt(profs[i], d);
-                    if (!double.IsNaN(z)) zTop = double.IsNaN(zTop) ? z : Math.Max(zTop, z);
-                    string tz = double.IsNaN(z) ? "" : CadUtil.F(z, 2);
-                    if (tz.Length > 0) VText(tr, db, ms, lTxt, style, tz, x, oy - (i + 0.5) * rowH, h);
+                    CadUtil.EnsureRegApp(tr, db);
+                    TagProfile(firstTerrain, lay, o, origin, L, nRows, rowH, x0, xi, x1, P);
                 }
-                string tpk = o.PkFormat ? GeomUtil.FormatPk(pk0 + d) : CadUtil.F(pk0 + d, 2);
-                VText(tr, db, ms, lTxt, style, tpk, x, oy - (profs.Count + 0.5) * rowH, h);
-                if (o.PartialDistances && !double.IsNaN(prev))
-                    VText(tr, db, ms, lTxt, style, CadUtil.F(d - prev, 2), (x + X(prev)) / 2, oy - (profs.Count + 1.5) * rowH, h * 0.8);
-                prev = d;
-                if (o.DrawOrdinates && !double.IsNaN(zTop) && d > 1e-9 && d < L - 1e-9)
-                    CadUtil.AddLine(tr, ms, lOrd, new Point3d(x, oy, 0), new Point3d(x, Y(zTop), 0));
-            }
-            // Ordenadas en los extremos y bordes
-            foreach (double d in new[] { 0.0, L })
-            {
-                double zt = profs.Select(p => Alignment.ZAt(p, d)).Where(z => !double.IsNaN(z)).DefaultIfEmpty(double.NaN).Max();
-                if (!double.IsNaN(zt)) CadUtil.AddLine(tr, ms, lOrd, new Point3d(X(d), oy, 0), new Point3d(X(d), Y(zt), 0));
+                for (int r = 0; r <= nRows; r++) CadUtil.AddLine(tr, ms, lGui, new Point3d(x0, oy - r * rowH, 0), new Point3d(x1, oy - r * rowH, 0));
+                foreach (double x in new[] { x0, xi, x1 }) CadUtil.AddLine(tr, ms, lGui, new Point3d(x, oy, 0), new Point3d(x, oy - nRows * rowH, 0));
+
+                // Títulos de filas
+                var titles = new List<string>();
+                for (int i = 0; i < profs.Count; i++) titles.Add(profs.Count > 1 ? "COTA " + names[i].ToUpperInvariant() : "COTA TERRENO");
+                titles.Add("DISTANCIA AL ORIGEN");
+                if (o.PartialDistances) titles.Add("DISTANCIAS PARCIALES");
+                for (int r = 0; r < titles.Count; r++)
+                    CadUtil.AddText(tr, db, ms, lTxt, style, titles[r], new Point3d(x0 + h, oy - (r + 0.5) * rowH, 0), h, 0,
+                        TextHorizontalMode.TextLeft, TextVerticalMode.TextVerticalMid);
+
+                CadUtil.AddText(tr, db, ms, lTxt, style, "PC = " + CadUtil.F(lay.Datum, 2), new Point3d(x0, oy + 0.6 * h, 0), h, 0);
+
+                double prev = double.NaN;
+                foreach (double d in lab)
+                {
+                    double x = X(d);
+                    double zTop = double.NaN;
+                    for (int i = 0; i < profs.Count; i++)
+                    {
+                        double z = Alignment.ZAt(profs[i], d);
+                        if (!double.IsNaN(z)) zTop = double.IsNaN(zTop) ? z : Math.Max(zTop, z);
+                        string tz = double.IsNaN(z) ? "" : CadUtil.F(z, 2);
+                        if (tz.Length > 0) VText(tr, db, ms, lTxt, style, tz, x, oy - (i + 0.5) * rowH, h);
+                    }
+                    string tpk = o.PkFormat ? GeomUtil.FormatPk(pk0 + d) : CadUtil.F(pk0 + d, 2);
+                    VText(tr, db, ms, lTxt, style, tpk, x, oy - (profs.Count + 0.5) * rowH, h);
+                    if (o.PartialDistances && !double.IsNaN(prev))
+                        VText(tr, db, ms, lTxt, style, CadUtil.F(d - prev, 2), (x + X(prev)) / 2, oy - (profs.Count + 1.5) * rowH, h * 0.8);
+                    prev = d;
+                    if (o.DrawOrdinates && !double.IsNaN(zTop) && d > 1e-9 && d < L - 1e-9)
+                        CadUtil.AddLine(tr, ms, lOrd, new Point3d(x, oy, 0), new Point3d(x, Y(zTop), 0));
+                }
+                // Ordenadas en los extremos y bordes
+                foreach (double d in new[] { 0.0, L })
+                {
+                    double zt = profs.Select(p => Alignment.ZAt(p, d)).Where(z => !double.IsNaN(z)).DefaultIfEmpty(double.NaN).Max();
+                    if (!double.IsNaN(zt)) CadUtil.AddLine(tr, ms, lOrd, new Point3d(X(d), oy, 0), new Point3d(X(d), Y(zt), 0));
+                }
+
             }
 
             // Escala de cotas
@@ -154,6 +172,46 @@ namespace IMTerra.Cad
             if (profs.Count > 1) sub += "   -   " + string.Join(" / ", names);
             CadUtil.AddText(tr, db, ms, lTxt, style, sub, new Point3d(ox + L / 2, ty, 0), h * 0.9, 0,
                 TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid);
+        }
+
+        /// <summary>
+        /// Guitarra definida (spec 035): filas calculadas por el núcleo (<see cref="GuitarLayout"/>) y escritas con el mismo servicio que el dibujo de transversales.
+        /// Los datos del perfil (006c) guardan el alto de la guitarra en filas del alto estándar, de modo que las filas que añada la rasante van debajo.
+        /// </summary>
+        static void DrawDefinedGuitar(Transaction tr, Database db, GuitarDefinition gd, IList<List<ProfilePoint>> profs, List<double> lab, LongProfileOptions o, string prefix,
+            double h, double ox, double oy, double L, double pk0, Polyline firstTerrain, LongLayout lay, Point3d origin, Func<double, double> X, Func<double, double> Y, string lOrd)
+        {
+            Func<List<ProfilePoint>, GuitarLine> lineOf = pr =>
+            {
+                var gl = new GuitarLine();
+                foreach (var q in pr) if (!double.IsNaN(q.Z)) gl.Add(q.Dist, q.Z);
+                return gl;
+            };
+            var data = new GuitarData { Marks = lab.ToList(), StartPk = pk0, Terrain = lineOf(profs[0]), Terrain2 = profs.Count > 1 ? lineOf(profs[1]) : null };
+            var lo = new GuitarLayoutOptions { LayerPrefix = CadUtil.CleanSymbolName(prefix), TextStyle = o.TextStyle ?? "Standard", TextHeight = h, TitleHeight = 1.5 * h };
+            var res = GuitarLayout.Build(GuitarGrade.ForProfile(gd), data, ox, oy, lo);
+            var skipped = GuitarGrade.GradeElements(gd).Concat(gd.Active.Where(e => { var c = GuitarDefinition.Entry(e.Type); return c != null && c.NeedsAxis; })).Select(e => e.Title).ToList();
+            if (skipped != null && skipped.Count > 0) CadUtil.Msg("Guitarra: «" + string.Join("», «", skipped) + "» no se dibujan con el perfil: las de rasante las añade el comando de la rasante y las de eje aún no se dibujan.");
+            List<string> w;
+            CrossDrawService.Write(tr, db, res.Plan, "", new Dictionary<int, double>(), out w, o.TextStyle ?? "Standard");
+            if (firstTerrain != null)
+            {
+                double stdRow = RowHeight(o);
+                int rows = (int)Math.Ceiling(res.Height / stdRow - 1e-9);
+                double xl = ox - 1;
+                CadUtil.EnsureRegApp(tr, db);
+                TagProfile(firstTerrain, lay, o, origin, L, rows, stdRow, xl - lo.TitleOffset, xl, xl + L, prefix);
+            }
+            var ms = CadUtil.ModelSpace(tr, db);
+            if (o.DrawOrdinates)
+            {
+                foreach (double d in lab)
+                {
+                    double zTop = profs.Select(p => Alignment.ZAt(p, d)).Where(z => !double.IsNaN(z)).DefaultIfEmpty(double.NaN).Max();
+                    if (!double.IsNaN(zTop)) CadUtil.AddLine(tr, ms, lOrd, new Point3d(X(d), oy, 0), new Point3d(X(d), Y(zTop), 0));
+                }
+            }
+            foreach (string m in res.Warnings.Distinct()) CadUtil.Msg("Guitarra: " + m);
         }
 
         /// <summary>
@@ -186,13 +244,15 @@ namespace IMTerra.Cad
         static void VText(Transaction tr, Database db, BlockTableRecord ms, string layer, ObjectId style, string s, double x, double y, double h)
             => CadUtil.AddText(tr, db, ms, layer, style, s, new Point3d(x, y, 0), h, Math.PI / 2, TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid);
 
-        static void DrawProfileLine(Transaction tr, BlockTableRecord ms, string layer, List<ProfilePoint> prof,
+        /// <summary>Dibuja el perfil como polilíneas (una por tramo con cota) y devuelve la primera (null si no hay ninguna).</summary>
+        static Polyline DrawProfileLine(Transaction tr, BlockTableRecord ms, string layer, List<ProfilePoint> prof,
                                     Func<ProfilePoint, double> fx, Func<ProfilePoint, double> fy)
         {
             var run = new List<Point2d>();
+            Polyline first = null;
             void Flush()
             {
-                if (run.Count >= 2) CadUtil.AddPolyline(tr, ms, layer, run);
+                if (run.Count >= 2) { var pl = CadUtil.AddPolyline(tr, ms, layer, run); if (first == null) first = pl; }
                 run.Clear();
             }
             foreach (var p in prof)
@@ -201,6 +261,87 @@ namespace IMTerra.Cad
                 run.Add(new Point2d(fx(p), fy(p)));
             }
             Flush();
+            return first;
+        }
+
+        // ------------------------------------------------------------------ Datos del perfil (spec 006c)
+
+        /// <summary>Tipo de datos extendidos con que se marca la primera polilínea del terreno de un perfil longitudinal.</summary>
+        public const string ProfileKind = "PERFIL";
+
+        /// <summary>Marco y guitarra de un perfil longitudinal dibujado, leídos de los datos extendidos de su terreno.</summary>
+        public sealed class ProfileData
+        {
+            public ProfileFrame Frame = new ProfileFrame();
+            public double Length, TextHeight, RowHeight, X0, Xi, X1;
+            public int Rows;
+            public string LayerPrefix = "PERLONG", TextStyle = "";
+            public ObjectId TerrainId;
+        }
+
+        static void TagProfile(Polyline terrain, LongLayout lay, LongProfileOptions o, Point3d origin, double length, int rows, double rowH, double x0, double xi, double x1, string prefix)
+        {
+            CadUtil.SetXData(terrain, ProfileKind,
+                new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)1),
+                new TypedValue((int)DxfCode.ExtendedDataReal, origin.X), new TypedValue((int)DxfCode.ExtendedDataReal, origin.Y),
+                new TypedValue((int)DxfCode.ExtendedDataReal, lay.Datum), new TypedValue((int)DxfCode.ExtendedDataReal, o.Exaggeration),
+                new TypedValue((int)DxfCode.ExtendedDataReal, o.StartPk), new TypedValue((int)DxfCode.ExtendedDataReal, length),
+                new TypedValue((int)DxfCode.ExtendedDataReal, o.TextHeight), new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)rows),
+                new TypedValue((int)DxfCode.ExtendedDataReal, rowH), new TypedValue((int)DxfCode.ExtendedDataReal, x0),
+                new TypedValue((int)DxfCode.ExtendedDataReal, xi), new TypedValue((int)DxfCode.ExtendedDataReal, x1),
+                new TypedValue((int)DxfCode.ExtendedDataAsciiString, prefix), new TypedValue((int)DxfCode.ExtendedDataAsciiString, o.TextStyle ?? ""));
+        }
+
+        static double Real(TypedValue v) => v.Value is double d ? d : Convert.ToDouble(v.Value, System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>Lee los datos de un perfil (null si la entidad no es el terreno de un perfil de IM-Terra con datos de la 006c).</summary>
+        public static ProfileData ReadProfile(Transaction tr, ObjectId id)
+        {
+            if (id.IsNull) return null;
+            var o = tr.GetObject(id, OpenMode.ForRead);
+            if (CadUtil.XKind(o) != ProfileKind) return null;
+            var x = CadUtil.GetXData(o);
+            if (x == null || x.Length < 17) return null;
+            var d = new ProfileData { TerrainId = id };
+            d.Frame.OriginX = Real(x[3]); d.Frame.OriginY = Real(x[4]); d.Frame.Datum = Real(x[5]);
+            d.Frame.Exaggeration = Real(x[6]); d.Frame.Pk0 = Real(x[7]);
+            d.Length = Real(x[8]); d.TextHeight = Real(x[9]); d.Rows = Convert.ToInt32(x[10].Value);
+            d.RowHeight = Real(x[11]); d.X0 = Real(x[12]); d.Xi = Real(x[13]); d.X1 = Real(x[14]);
+            d.LayerPrefix = x[15].Value as string ?? "PERLONG"; d.TextStyle = x[16].Value as string ?? "";
+            return d.Frame.IsValid ? d : null;
+        }
+
+        /// <summary>
+        /// Añade una fila a la guitarra de un perfil (bajo las que ya tiene): su línea, su título y un texto vertical en cada PK dado.
+        /// Actualiza el número de filas en los datos del perfil. Devuelve el índice (0…) de la fila nueva.
+        /// </summary>
+        public static int AddGuitarRow(Transaction tr, Database db, ProfileData d, string title, IList<double> pks, IList<string> texts)
+        {
+            var ms = CadUtil.ModelSpace(tr, db);
+            string lGui = CadUtil.CleanSymbolName(d.LayerPrefix + "-GUITARRA"), lTxt = CadUtil.CleanSymbolName(d.LayerPrefix + "-TEXTOS");
+            CadUtil.EnsureLayer(tr, db, lGui, 7);
+            CadUtil.EnsureLayer(tr, db, lTxt, 7);
+            var style = CadUtil.EnsureTextStyle(tr, db, d.TextStyle);
+            double oy = d.Frame.OriginY, h = d.TextHeight, rowH = d.RowHeight;
+            int r = d.Rows;
+            double yTop = oy - r * rowH, yBot = oy - (r + 1) * rowH;
+            CadUtil.AddLine(tr, ms, lGui, new Point3d(d.X0, yBot, 0), new Point3d(d.X1, yBot, 0));
+            foreach (double x in new[] { d.X0, d.Xi, d.X1 }) CadUtil.AddLine(tr, ms, lGui, new Point3d(x, yTop, 0), new Point3d(x, yBot, 0));
+            CadUtil.AddText(tr, db, ms, lTxt, style, title, new Point3d(d.X0 + h, yTop - 0.5 * rowH, 0), h, 0,
+                TextHorizontalMode.TextLeft, TextVerticalMode.TextVerticalMid);
+            for (int i = 0; i < pks.Count; i++)
+            {
+                if (string.IsNullOrEmpty(texts[i])) continue;
+                double x = d.Frame.OriginX + (pks[i] - d.Frame.Pk0);
+                VText(tr, db, ms, lTxt, style, texts[i], x, yTop - 0.5 * rowH, h);
+            }
+            var o = tr.GetObject(d.TerrainId, OpenMode.ForWrite);
+            var xd = CadUtil.GetXData(o);
+            xd[10] = new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(r + 1));
+            var rb = new ResultBuffer(xd);
+            o.XData = rb;
+            d.Rows = r + 1;
+            return r;
         }
 
         // ------------------------------------------------------------------ Transversales

@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+
+namespace IMTerra.Core
+{
+    /// <summary>Tipo de vector de plataforma: carril (código 30), arcén (45) o berma (48).</summary>
+    public enum PlatformKind { Lane, Shoulder, Verge }
+
+    /// <summary>Vector de la plataforma, de dentro hacia fuera: anchura horizontal y pendiente transversal (% , positiva si sube hacia fuera).</summary>
+    public sealed class PlatformVector
+    {
+        public PlatformKind Kind;
+        public double Dx;
+        /// <summary>Pendiente por defecto (bombeo) en %: −2 baja un 2 % hacia fuera.</summary>
+        public double SlopePercent;
+        /// <summary>Toma el peralte del .PER (carril y arcén); la berma conserva su pendiente.</summary>
+        public bool Superelevated;
+        /// <summary>Código de punto en el .TRA de el programa de referencia.</summary>
+        public string Code { get { return Kind == PlatformKind.Lane ? "30" : Kind == PlatformKind.Shoulder ? "45" : "48"; } }
+    }
+
+    /// <summary>Fila de una tabla de taludes: a partir de esta altura (m) se usa este talud (x/y: metros horizontales por metro vertical).</summary>
+    public sealed class SlopeRow
+    {
+        public double Height, Ratio;
+        public SlopeRow() { }
+        public SlopeRow(double height, double ratio) { Height = height; Ratio = ratio; }
+    }
+
+    /// <summary>Sección tipo de un vial (spec 007, RF-1): plataforma por vectores a cada lado, firme por pendiente y taludes de desmonte y terraplén.</summary>
+    public sealed class TypicalSection
+    {
+        /// <summary>Vectores a la izquierda del eje, del eje hacia fuera.</summary>
+        public readonly List<PlatformVector> Left = new List<PlatformVector>();
+        public readonly List<PlatformVector> Right = new List<PlatformVector>();
+        /// <summary>Espesor del firme bajo la rasante (m).</summary>
+        public double FirmThickness = 0.4;
+        /// <summary>Pendiente de la subrasante hacia fuera (%).</summary>
+        public double SubgradePercent = 4;
+        /// <summary>Talud del firme (x/y).</summary>
+        public double FirmRatio = 1.5;
+        public readonly List<SlopeRow> Cut = new List<SlopeRow> { new SlopeRow(0, 0.5) };
+        public readonly List<SlopeRow> Fill = new List<SlopeRow> { new SlopeRow(0, 0.6666667) };
+        /// <summary>Distancia horizontal máxima del talud al borde de la plataforma (m).</summary>
+        public double MaxDistance = 60;
+
+        /// <summary>Comprueba la sección: vectores con anchura positiva, firme y taludes válidos y tablas ordenadas por altura.</summary>
+        /// <exception cref="ArgumentException">La sección no es coherente.</exception>
+        public void Validate()
+        {
+            if (Left.Count == 0 && Right.Count == 0) throw new ArgumentException("La sección no tiene ningún vector de plataforma.");
+            foreach (var side in new[] { Left, Right })
+                foreach (var v in side)
+                {
+                    if (!(v.Dx > 0)) throw new ArgumentException("La anchura de cada vector debe ser positiva.");
+                    if (double.IsNaN(v.SlopePercent) || Math.Abs(v.SlopePercent) >= 100) throw new ArgumentException("La pendiente de un vector debe estar entre −100 % y 100 %.");
+                }
+            if (!(FirmThickness >= 0)) throw new ArgumentException("El espesor del firme no puede ser negativo.");
+            if (!(FirmRatio > 0)) throw new ArgumentException("El talud del firme debe ser positivo.");
+            if (!(SubgradePercent >= 0 && SubgradePercent < 100)) throw new ArgumentException("La pendiente de la subrasante debe estar entre 0 % y 100 %.");
+            if (!(MaxDistance > 0)) throw new ArgumentException("La distancia máxima del talud debe ser positiva.");
+            foreach (var table in new[] { Cut, Fill })
+            {
+                if (table.Count == 0) throw new ArgumentException("Falta la tabla de taludes de desmonte o terraplén.");
+                for (int i = 0; i < table.Count; i++)
+                {
+                    if (!(table[i].Ratio > 0)) throw new ArgumentException("Cada talud debe ser positivo (x/y).");
+                    if (i > 0 && !(table[i].Height > table[i - 1].Height)) throw new ArgumentException("Las alturas de la tabla de taludes deben crecer.");
+                }
+                if (table[0].Height > 0) throw new ArgumentException("La tabla de taludes debe empezar en la altura 0.");
+            }
+        }
+
+        /// <summary>La sección de Solera (§34): berma 0,25, arcén 0,5 y carril 2 a cada lado.</summary>
+        public static TypicalSection Solera()
+        {
+            var s = new TypicalSection();
+            foreach (var side in new[] { s.Left, s.Right })
+            {
+                side.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 2, SlopePercent = -2, Superelevated = true });
+                side.Add(new PlatformVector { Kind = PlatformKind.Shoulder, Dx = 0.5, SlopePercent = -2, Superelevated = true });
+                side.Add(new PlatformVector { Kind = PlatformKind.Verge, Dx = 0.25, SlopePercent = -4, Superelevated = false });
+            }
+            return s;
+        }
+    }
+
+    /// <summary>Punto de una sección de proyecto: desplazamiento al eje (negativo a la izquierda), cota y código de el programa de referencia.</summary>
+    public sealed class SectionPoint
+    {
+        public double Offset, Elevation;
+        public string Code = "";
+    }
+
+    /// <summary>Sección de proyecto de un PK: puntos de izquierda a derecha y avisos.</summary>
+    public sealed class ProjectSection
+    {
+        public double Pk;
+        public readonly List<SectionPoint> Points = new List<SectionPoint>();
+        public readonly List<string> Warnings = new List<string>();
+    }
+}

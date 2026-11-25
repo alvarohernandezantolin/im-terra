@@ -187,7 +187,7 @@ namespace IMTerra.Commands
                 if (!id.ObjectClass.IsDerivedFrom(rx)) continue;
                 var br = (BlockReference)tr.GetObject(id, OpenMode.ForRead);
                 if (!br.Layer.Equals(layer, StringComparison.OrdinalIgnoreCase)) continue;
-                var name = ((BlockTableRecord)tr.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead)).Name;
+                var name = ((BlockTableRecord)tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead)).Name;
                 count[name] = count.TryGetValue(name, out int c) ? c + 1 : 1;
             }
             return count.Count == 0 ? null : count.OrderByDescending(kv => kv.Value).First().Key;
