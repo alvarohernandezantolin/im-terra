@@ -24,10 +24,26 @@ namespace IMTerra.Cad
     {
         const string LEnt = "PRB-HOJAS-ENT", LEsq = "PRB-HOJAS-ESQ", Cajetin = "PRB_CAJETIN";
 
+        static string _outFile;
+
+        /// <summary>Escribe el informe tal como está (si AutoCAD cae a mitad de la sonda, queda hasta dónde llegó).</summary>
+        static void Flush(StringBuilder sb)
+        {
+            if (_outFile == null) return;
+            try { File.WriteAllText(_outFile, sb.ToString(), new UTF8Encoding(true)); } catch { }
+        }
+
         static void Check(StringBuilder sb, ref int bad, string name, bool ok, string detail)
         {
             sb.AppendLine((ok ? "OK    " : "FALLO ") + name + (!string.IsNullOrEmpty(detail) ? " — " + detail : ""));
             if (!ok) bad++;
+            Flush(sb);
+        }
+
+        static void Trace(StringBuilder sb, string step)
+        {
+            sb.AppendLine("PASO  " + step);
+            Flush(sb);
         }
 
         static List<ObjectId> OnLayers(Transaction tr, Database db, params string[] layers)
@@ -79,6 +95,7 @@ namespace IMTerra.Cad
             string tmp = Path.Combine(Path.GetTempPath(), "imterra_probe_hojas_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             Directory.CreateDirectory(tmp);
             var sb = new StringBuilder();
+            _outFile = Path.Combine(outDir, "hojas_probe.txt");
             var db = CadUtil.Doc.Database;
             int bad = 0;
             var layouts = new List<string>();
@@ -168,6 +185,7 @@ namespace IMTerra.Cad
 
                 // ---- presentaciones (T4)
                 var warn = new List<string>();
+                Trace(sb, "antes de RunLayouts (ml)");
                 string ml = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Todas, Update = true, Margin = 0, TitleBlock = "" });
                 layouts.AddRange(recs.Select(r => SheetNames.LayoutName(r.Label)));
                 int nLay;
@@ -199,6 +217,7 @@ namespace IMTerra.Cad
                     tr.Commit();
                 }
                 // con cajetín (y solo un intervalo)
+                Trace(sb, "antes de RunLayouts (mc)");
                 string mc = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Intervalo, First = 1, Last = 2, Update = true, Margin = 0, TitleBlock = Cajetin });
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
@@ -218,8 +237,10 @@ namespace IMTerra.Cad
                     Check(sb, ref bad, "Cajetín: atributos HOJA=1, NHOJAS=2, ESCALAS=1:1000 y DESIGNACION=m01", hoja == "1" && nh == "2" && esc == "1:1000" && des == "m01", "HOJA=" + hoja + " NHOJAS=" + nh + " ESCALAS=" + esc + " DESIGNACION=" + des + " — " + mc.Split('\n')[0]);
                     tr.Commit();
                 }
+                Trace(sb, "antes de RunLayouts (mk)");
                 string mk = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Todas, Update = false, Margin = 0, TitleBlock = "" });
                 Check(sb, ref bad, "Presentaciones: sin «actualizar», las existentes no se tocan", mk.Contains("ya existían"), mk.Split('\n')[0]);
+                Trace(sb, "antes de RunLayouts (mm)");
                 string mm = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Intervalo, First = 1, Last = 1, Update = true, Margin = 300, TitleBlock = "" });
                 Check(sb, ref bad, "Presentaciones: con un margen grande el marco no cabe: la escala se reduce y se avisa", mm.Contains("no cabe"), mm.Replace("\n", " | "));
 

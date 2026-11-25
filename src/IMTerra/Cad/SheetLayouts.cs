@@ -105,9 +105,36 @@ namespace IMTerra.Cad
         /// </summary>
         public static int Create(Database db, IList<SheetRec> recs, bool update, double margin, string titleBlock, IList<string> warnings, out int skipped)
         {
+            var lm = LayoutManager.Current;
+            string original = lm.CurrentLayout;
+            try { return CreateCore(db, recs, update, margin, titleBlock, warnings, out skipped); }
+            finally
+            {
+                // volver siempre a la presentación de partida (si ya no existe, al modelo), aunque algo falle
+                try
+                {
+                    var dict = db.TransactionManager.StartTransaction();
+                    bool ok;
+                    try { ok = ((DBDictionary)dict.GetObject(db.LayoutDictionaryId, OpenMode.ForRead)).Contains(original ?? ""); } finally { dict.Commit(); dict.Dispose(); }
+                    string target = ok ? original : "Model";
+                    if (!string.Equals(lm.CurrentLayout, target, StringComparison.OrdinalIgnoreCase)) lm.CurrentLayout = target;
+                }
+                catch (System.Exception) { }
+            }
+        }
+
+        static bool IsNotInPaperspace(System.Exception ex)
+        {
+            return ex.ToString().IndexOf("NotInPaperspace", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        static int CreateCore(Database db, IList<SheetRec> recs, bool update, double margin, string titleBlock, IList<string> warnings, out int skipped)
+        {
             skipped = 0;
             var lm = LayoutManager.Current;
-            string original = lm.CurrentLayout;   // AutoCAD solo deja encender una ventana en una presentación activada alguna vez: se activa cada una al crearla y se vuelve a la de partida al final
+            // AutoCAD no deja encender una ventana en una presentación que no se ha activado nunca (BricsCAD sí): si falla, se deja pendiente y se enciende al final,
+            // activando entonces cada presentación fuera de cualquier transacción; así no se cambia de presentación mientras se crea ni se borra otra.
+            var pending = new List<KeyValuePair<string, ObjectId>>();
             var names = SheetNames.Unique(recs.Select(r => SheetNames.LayoutName(r.Label)));
             int total = recs.Count, made = 0;
             var w = (List<string>)warnings;
@@ -126,14 +153,13 @@ namespace IMTerra.Cad
                 if (exists)
                 {
                     if (!update) { skipped++; continue; }
-                    if (string.Equals(lm.CurrentLayout, name, StringComparison.OrdinalIgnoreCase)) lm.CurrentLayout = "Model";
+                    if (!string.Equals(lm.CurrentLayout, "Model", StringComparison.OrdinalIgnoreCase)) lm.CurrentLayout = "Model";   // nunca borrar con una presentación activa
                     lm.DeleteLayout(name);
                 }
                 double sc = r.Scale > 0 ? r.Scale : 1000;
                 double mw = r.Sheet.X1 - r.Sheet.X0, mh = r.Sheet.Y1 - r.Sheet.Y0;      // unidades del dibujo
                 double needW = mw * 1000.0 / sc, needH = mh * 1000.0 / sc;               // mm de papel a la escala del esquema
                 ObjectId lid = lm.CreateLayout(name);
-                lm.CurrentLayout = name;
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
                     var lay = (Layout)tr.GetObject(lid, OpenMode.ForWrite);
@@ -163,7 +189,8 @@ namespace IMTerra.Cad
                     vp.ViewTarget = new Point3d((r.Sheet.X0 + r.Sheet.X1) / 2, (r.Sheet.Y0 + r.Sheet.Y1) / 2, 0);
                     vp.ViewCenter = Point2d.Origin;
                     vp.CustomScale = cs;
-                    vp.On = true;
+                    try { vp.On = true; }
+                    catch (System.Exception ex) { if (IsNotInPaperspace(ex)) pending.Add(new KeyValuePair<string, ObjectId>(name, vp.ObjectId)); else throw; }
                     if (!string.IsNullOrWhiteSpace(titleBlock))
                     {
                         var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
@@ -189,7 +216,20 @@ namespace IMTerra.Cad
                 }
                 made++;
             }
-            try { if (!string.IsNullOrEmpty(original) && !string.Equals(lm.CurrentLayout, original, StringComparison.OrdinalIgnoreCase)) lm.CurrentLayout = original; } catch (System.Exception) { }
+            foreach (var pv in pending)
+            {
+                try
+                {
+                    lm.CurrentLayout = pv.Key;
+                    using (var tr = db.TransactionManager.StartTransaction())
+                    {
+                        var vp = tr.GetObject(pv.Value, OpenMode.ForWrite) as Viewport;
+                        if (vp != null) vp.On = true;
+                        tr.Commit();
+                    }
+                }
+                catch (System.Exception ex) { w.Add("No se pudo encender la ventana de la presentación «" + pv.Key + "»: " + ex.Message); }
+            }
             return made;
         }
     }

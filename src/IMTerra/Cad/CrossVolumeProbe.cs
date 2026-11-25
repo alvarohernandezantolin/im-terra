@@ -69,12 +69,13 @@ namespace IMTerra.Cad
             var sb = new StringBuilder();
             var db = CadUtil.Doc.Database;
             int bad = 0;
+            bool omitted = false;
             string tmp = Path.Combine(Path.GetTempPath(), "imterra_probe_vol_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             try
             {
                 Directory.CreateDirectory(tmp);
                 string t1 = Path.Combine(dir, "Resultados", "topograficoInicial.TRA"), t2 = Path.Combine(dir, "Resultados", "topograficoFinal.TRA"), eje = Path.Combine(dir, "Eje1.EJE");
-                if (!File.Exists(t1) || !File.Exists(t2)) { sb.AppendLine("OMITIDA  no están los .TRA de Ejemplo03 en " + dir); throw new FileNotFoundException(t1); }
+                if (!File.Exists(t1) || !File.Exists(t2)) { sb.AppendLine("OMITIDA  no están los .TRA de Ejemplo03 en " + dir + " (ITCP_VOL036 o ITCP_PRUEBAS25 indican dónde buscarlos)"); omitted = true; return; }
                 Erase(db, "PRB-VOL", "PRBCUB");
 
                 TraDocument a, b; CrossVolumeOptions core;
@@ -153,7 +154,7 @@ namespace IMTerra.Cad
             {
                 try { Erase(db, "PRB-VOL", "PRBCUB"); } catch { }
                 try { Directory.Delete(tmp, true); } catch { }
-                sb.AppendLine(bad == 0 ? "RESULTADO: todo correcto" : "RESULTADO: " + bad + " fallos");
+                sb.AppendLine(omitted ? "RESULTADO: omitida (faltan los datos de Ejemplo03)" : bad == 0 ? "RESULTADO: todo correcto" : "RESULTADO: " + bad + " fallos");
                 try { File.WriteAllText(Path.Combine(outDir, "cubicacion_probe.txt"), sb.ToString(), new UTF8Encoding(true)); } catch { }
                 CadUtil.Msg(sb.ToString().Replace("\r\n", "\n"));
             }
