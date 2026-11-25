@@ -353,6 +353,10 @@ namespace CoreTests
             Run("Dibujo: proyectar puntos y rotular (spec 034b, RF-9 y RF-10)", TestProjectPointsAndAnnotate);
             Run("Dibujo: vínculo de la matriz (spec 034b, RF-11)", TestCrossLinkModel);
             Run("Dibujo: elementos sobre el perfil (spec 034b, RF-4)", TestDrawOnProfile);
+            Run("Cubicación por perfiles: listados de el programa de referencia (spec 036, RF-1 a RF-4)", TestCrossVolumeOracles);
+            Run("Cubicación por perfiles: curvatura (spec 036, RF-7)", TestCrossVolumeCurvature);
+            Run("Cubicación por perfiles: taludes y límites (spec 036, RF-5, RF-6)", TestCrossVolumeSlopes);
+            Run("Cubicación por perfiles: intervalos y casos límite (spec 036, RF-6)", TestCrossVolumeCalcLimits);
             Run("Guitarras: modelo y catálogo (spec 035, RF-1)", TestGuitarModel);
             Run("Guitarras: fichero .ITGTR (spec 035, RF-2)", TestGuitarFile);
             Run("Guitarras: importar .GTR de el programa de referencia (spec 035, RF-3)", TestGtrImport);
