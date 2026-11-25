@@ -70,7 +70,8 @@ namespace IMTerra.Core
             P("Perfiles", 2,
                 B("Longitudinal", "ITPERLON", 0xEB51, "Perfil longitudinal"),
                 B("Transversales", "ITPERTRANS", 0xEB52, "Perfiles transversales"),
-                B("Listar", "ITPERLIST", 0xEA86, "Listado de un perfil longitudinal .LON en ventana, tabla del dibujo, CSV o texto")),
+                B("Listar", "ITPERLIST", 0xEA86, "Listado de un perfil longitudinal .LON en ventana, tabla del dibujo, CSV o texto"),
+                B("Guitarras", "ITGUITARRA", 0xEB53, "Definir guitarras: elementos, orden, escalas; abrir, importar el .GTR de el programa de referencia y guardar")),
 
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como el programa de referencia) o triangulación exacta, con mapa, zonas e informe")),

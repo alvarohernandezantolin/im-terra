@@ -85,6 +85,7 @@ namespace IMTerra
             new[] { "ITCOTAS", "Situar cotas sobre el terreno (un clic, rejilla, zonas llanas, pistas)" },
             new[] { "PERFILES", "" },
             new[] { "ITPERLON", "Perfil longitudinal de un eje o de varias líneas" },
+            new[] { "ITGUITARRA", "Definición de guitarras: elementos, orden y escalas; abre, importa el .GTR de el programa de referencia y guarda en .ITGTR" },
             new[] { "ITPERTRANS", "Perfiles transversales de un eje" },
             new[] { "ITPERLIST", "Listado de un perfil longitudinal .LON (P.K., cota, parcial, pendiente, código) en ventana, tabla del dibujo, CSV o listado de texto como el de el programa de referencia" },
             new[] { "VOLÚMENES", "" },
