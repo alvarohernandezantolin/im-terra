@@ -22,6 +22,8 @@ namespace IMTerra.Core
     public sealed class TraProfile
     {
         public double Pk;
+        /// <summary>Esviaje del corte en grados centesimales (-100 a 100; 0 = normal al eje). Solo lo usan los .TRE (spec 037); un .TRA lo ignora.</summary>
+        public double Skew;
         public readonly List<TraPoint> Points = new List<TraPoint>();
     }
 
