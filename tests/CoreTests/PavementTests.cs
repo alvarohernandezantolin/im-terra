@@ -269,6 +269,29 @@ namespace CoreTests
             Check(PavementMeasure.Areas(psv, new PavementMeasureOptions { IncludeVerges = false }).First(r => r.Layer == "Mezcla B.").Area < PavementMeasure.Areas(psv, null).First(r => r.Layer == "Mezcla B.").Area, "sin bermas la superficie es menor");
         }
 
+        /// <summary>T5.1 (RF-3): sección del catálogo aplicada a un vector.</summary>
+        static void TestPavementCatalogApply()
+        {
+            var cat = CatFile.Parse("*Normativa: prueba\r\nT-1,MB 0.20,GC 0.22,SC 0.25\r\nT-2,XX 0.30\r\n", "cat");
+            var lib = MtrFile.Parse("1,1,1.1,Mezcla B.,MB\r\n2,1,1.2,Gravacemento,GC\r\n3,1,1.3,Suelocemento,SC\r\n", "mtr");
+            var v = new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 };
+            v.Layers.Add(new PavementLayer("Vieja", "VI", 1));
+            var w = CatFile.Apply(cat, "t-1", lib, v, 0.67);
+            Check(w.Count == 0 && v.Layers.Count == 3, "T-1 sin avisos y con tres capas (sustituye las anteriores): " + string.Join("|", w));
+            Check(v.Layers[0].Name == "Mezcla B." && v.Layers[0].Material == "MB" && v.Layers[2].Name == "Suelocemento" && Math.Abs(v.Layers[1].Thickness - 0.22) < 1e-12, "nombres, abreviaturas y espesores");
+            w = CatFile.Apply(cat, "T-2", lib, v, 0.2);
+            Check(w.Count == 2 && v.Layers.Count == 1 && v.Layers[0].Name == "XX", "abreviatura desconocida y suma mayor que el firme: " + string.Join("|", w));
+            Check(ThrowsArg(() => CatFile.Apply(cat, "NO", lib, v, 1)) && ThrowsArg(() => CatFile.Apply(cat, "T-1", lib, null, 1)), "sección inexistente y vector nulo");
+            RunRoadData(() =>
+            {
+                string dir = REFSecciones();
+                if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat")) || !File.Exists(Path.Combine(dir, "REF.mtr"))) return;
+                var vv = new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 };
+                var ww = CatFile.Apply(CatFile.Read(Path.Combine(dir, "firmes.cat")), "T00-E3-0033", MtrFile.Read(Path.Combine(dir, "REF.mtr")), vv, 0.67);
+                Check(ww.Count == 0 && vv.Layers.Select(l => l.Name).SequenceEqual(new[] { "Mezcla B.", "Gravacemento", "Suelocemento" }) && Math.Abs(vv.Layers.Sum(l => l.Thickness) - 0.67) < 1e-9, "T00-E3-0033 da las tres capas del oráculo: " + string.Join("|", ww));
+            });
+        }
+
         /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
         static void TestPavementListing()
         {
