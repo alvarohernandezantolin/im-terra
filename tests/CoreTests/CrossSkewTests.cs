@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using IMTerra.Core;
+
+namespace CoreTests
+{
+    /// <summary>Pruebas de los transversales esviados (spec 037a). Oráculos de el programa de referencia en <c>_pruebas\transversales_037</c> (§48).</summary>
+    static partial class Program
+    {
+        static string T037(string file) { return Pruebas25(Path.Combine("transversales_037", file)); }
+
+        /// <summary>Un corte de un .TRE leído solo para las pruebas (T0): esviaje, vértices y PK de cada vértice.</summary>
+        sealed class OracleCut
+        {
+            public double Skew;
+            public int Declared;
+            public double Pk;
+            public readonly List<TraPoint> Points = new List<TraPoint>();
+        }
+
+        /// <summary>Lector mínimo e independiente de <c>TreFile</c>: línea «n,esviaje» y vértices «PK distancia cota código».</summary>
+        static List<OracleCut> ReadOracleTre(string path)
+        {
+            var cuts = new List<OracleCut>();
+            OracleCut cur = null;
+            foreach (string raw in File.ReadAllLines(path, System.Text.Encoding.GetEncoding(28591)))
+            {
+                string l = raw.Trim();
+                if (l.Length == 0) continue;
+                if (l.IndexOf(',') >= 0)
+                {
+                    string[] h = l.Split(',');
+                    cur = new OracleCut { Declared = int.Parse(h[0], CultureInfo.InvariantCulture), Skew = double.Parse(h[1], CultureInfo.InvariantCulture) };
+                    cuts.Add(cur);
+                }
+                else
+                {
+                    string[] p = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    cur.Pk = double.Parse(p[0], CultureInfo.InvariantCulture);
+                    cur.Points.Add(new TraPoint { Offset = double.Parse(p[1], CultureInfo.InvariantCulture), Elevation = double.Parse(p[2], CultureInfo.InvariantCulture), Layer = p.Length > 3 ? p[3] : "" });
+                }
+            }
+            return cuts;
+        }
+
+        /// <summary>T0.1 (RF-3): los dos oráculos de el programa de referencia tienen los cortes, esviajes y vértices anotados en §48.1.</summary>
+        static void TestSkewOracleFiles()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_a_cortar.TRE"))) return;
+                var a = ReadOracleTre(T037("esv_a_cortar.TRE"));
+                Check(a.Select(c => c.Pk).SequenceEqual(new[] { 10.0, 20, 30, 40, 45, 50 }), "A: PK " + string.Join(" ", a.Select(c => c.Pk)));
+                Check(a.Select(c => c.Skew).SequenceEqual(new[] { 20.0, 20, 20, -30, -30, -30 }), "A: esviajes");
+                Check(a.Select(c => c.Points.Count).SequenceEqual(new[] { 20, 21, 23, 23, 19, 21 }), "A: vértices " + string.Join(" ", a.Select(c => c.Points.Count)));
+                Check(a.All(c => c.Declared == c.Points.Count), "A: el n de cada cabecera coincide con sus vértices");
+                var b = ReadOracleTre(T037("esv_b_repetir.TRE"));
+                Check(b.Select(c => c.Pk).SequenceEqual(new[] { 10.0, 11, 20, 21, 30, 31 }), "B: PK " + string.Join(" ", b.Select(c => c.Pk)));
+                Check(b.Select(c => c.Skew).SequenceEqual(new[] { 0.0, 0, 60, 60, 100, 100 }), "B: esviajes");
+                Check(b.Select(c => c.Points.Count).SequenceEqual(new[] { 21, 21, 24, 26, 28, 28 }), "B: vértices " + string.Join(" ", b.Select(c => c.Points.Count)));
+                Check(b.All(c => c.Declared == c.Points.Count), "B: el n de cada cabecera coincide con sus vértices");
+            });
+        }
+
+        /// <summary>
+        /// Candidato de generación de T0.2: la recta del corte es la normal al eje girada <paramref name="skewGon"/> × <paramref name="sign"/>
+        /// (sentido antihorario con signo +1); distancias sobre la recta, la izquierda negativa. Devuelve (distancia, cota) de cada cruce con el TIN.
+        /// </summary>
+        static List<TraPoint> SkewCandidate(PlanAxis axis, ISurface sup, double pk, double skewGon, int sign, double left, double right)
+        {
+            AxisPoint ap = AxisQuery.PointAt(axis, pk);
+            double az = AxisMath.GonToRad(ap.Azimuth);
+            double dx = Math.Sin(az), dy = Math.Cos(az);
+            double nx = -dy, ny = dx;
+            double th = AxisMath.GonToRad(skewGon) * sign;
+            double c = Math.Cos(th), s = Math.Sin(th);
+            double mx = nx * c - ny * s, my = nx * s + ny * c;
+            var line = new Alignment(new[]
+            {
+                new XYZ(ap.X + mx * left, ap.Y + my * left, 0),
+                new XYZ(ap.X - mx * right, ap.Y - my * right, 0)
+            });
+            var list = new List<TraPoint>();
+            foreach (var p in line.Sample(sup, 0, true))
+            {
+                if (double.IsNaN(p.Z) || double.IsInfinity(p.Z)) continue;
+                list.Add(new TraPoint { Offset = p.Dist - left, Elevation = p.Z, Layer = "REF" });
+            }
+            for (int i = 1; i < list.Count; ) { if (list[i].Offset - list[i - 1].Offset < 0.0006) list.RemoveAt(i); else i++; }
+            return list;
+        }
+
+        /// <summary>Error máximo (m) entre un candidato y un corte del oráculo; 1e9 si no tienen los mismos vértices (descontando el del eje añadido).</summary>
+        static double SkewMismatch(List<TraPoint> got, OracleCut want)
+        {
+            var w = want.Points;
+            // el programa de referencia garantiza un vértice en el eje; el candidato no lo añade: se ignoran los vértices a menos de 1 mm del eje en ambos lados
+            Func<TraPoint, bool> notAxis = p => Math.Abs(p.Offset) >= 0.001;
+            var g2 = got.Where(notAxis).ToList(); var w2 = w.Where(notAxis).ToList();
+            if (g2.Count != w2.Count) return 1e9;
+            double m = 0;
+            for (int i = 0; i < w2.Count; i++)
+                m = Math.Max(m, Math.Max(Math.Abs(g2[i].Offset - w2[i].Offset), Math.Abs(g2[i].Elevation - w2[i].Elevation)));
+            return m;
+        }
+
+        /// <summary>T0.2 (RF-3): con cuál de los dos signos se reproduce el oráculo A (esviajes +20 y −30).</summary>
+        static void TestSkewSignDeduction()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_a_cortar.TRE"))) return;
+                var axis = AxisEje.Read(T037("Solera.EJE"));
+                var sup = SupFile.Read(T037("Solera.SUP"));
+                var a = ReadOracleTre(T037("esv_a_cortar.TRE"));
+                int[] signs = { +1, -1 };
+                var worst = new Dictionary<int, double> { { +1, 0 }, { -1, 0 } };
+                foreach (int sg in signs)
+                    foreach (var cut in a)
+                    {
+                        double e = SkewMismatch(SkewCandidate(axis, sup, cut.Pk, cut.Skew, sg, 30, 30), cut);
+                        worst[sg] = Math.Max(worst[sg], e);
+                        Console.WriteLine("       signo " + (sg > 0 ? "+" : "-") + " PK " + cut.Pk + " esviaje " + cut.Skew + ": error " + (e > 1e8 ? "otros vértices" : e.ToString("0.0000")));
+                    }
+                bool plus = worst[+1] < 0.0015, minus = worst[-1] < 0.0015;
+                Check(plus ^ minus, "Debe reproducir el oráculo A exactamente uno de los dos signos (+: " + worst[+1].ToString("0.####") + ", -: " + worst[-1].ToString("0.####") + ")");
+            });
+        }
+    }
+}
