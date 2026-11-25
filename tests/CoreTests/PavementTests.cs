@@ -59,6 +59,71 @@ namespace CoreTests
             return list;
         }
 
+        static TypicalSection SectionWithLayers()
+        {
+            var s = TypicalSection.Solera();
+            s.FirmThickness = 0.67;
+            s.Left[0].Layers.Add(new PavementLayer("Mezcla B.", "MB", 0.2));
+            s.Left[0].Layers.Add(new PavementLayer("Gravacemento", "GC", 0.22));
+            s.Left[0].Layers.Add(new PavementLayer("Suelocemento", "SC", 0.25));
+            s.Right[0].Layers.Add(new PavementLayer("Mezcla B.", "MB", 0.2));
+            s.Right[1].Layers.Add(new PavementLayer("Zahorra Art.", "ZA", 0.3));
+            return s;
+        }
+
+        /// <summary>T1.1 (RF-1): las capas de firme en el .ITSEC (ida y vuelta y ficheros anteriores).</summary>
+        static void TestPavementLayersFile()
+        {
+            var s = SectionWithLayers();
+            string text = SectionFile.ToText(s);
+            Check(text.Contains("capas_izquierda=Mezcla B.,MB,0.2;Gravacemento,GC,0.22;Suelocemento,SC,0.25||") && text.Contains("capas_derecha=Mezcla B.,MB,0.2|Zahorra Art.,ZA,0.3|"), "bloque de capas: " + text);
+            var back = SectionFile.Parse(text);
+            Check(back.Left[0].Layers.Count == 3 && back.Left[0].Layers[1].Name == "Gravacemento" && back.Left[0].Layers[1].Material == "GC" && back.Left[0].Layers[1].Thickness == 0.22
+                && back.Left[1].Layers.Count == 0 && back.Right[1].Layers.Count == 1 && back.Right[1].Layers[0].Material == "ZA", "ida y vuelta de las capas");
+            Check(SectionFile.ToText(back) == text, "escribir de nuevo da el mismo texto");
+
+            // Sin capas: igual que antes (sin líneas nuevas) y un .ITSEC anterior se lee y se escribe idéntico
+            var plain = TypicalSection.Solera();
+            string old = SectionFile.ToText(plain);
+            Check(!old.Contains("capas_"), "sin capas no se escribe el bloque");
+            var parsed = SectionFile.Parse(old);
+            Check(parsed.Left.All(v => v.Layers.Count == 0) && SectionFile.ToText(parsed) == old, "un .ITSEC anterior se lee y se escribe idéntico");
+            string oldFixed = "# Seccion tipo de IM-Terra\r\nizquierda=" + SectionText.FormatVectors(plain.Left) + "\r\nderecha=" + SectionText.FormatVectors(plain.Right)
+                + "\r\nfirme=0.4\r\nsubrasante=4\r\ntalud_firme=1.5\r\ndesmonte=" + SectionText.FormatSlopes(plain.Cut) + "\r\nterraplen=" + SectionText.FormatSlopes(plain.Fill) + "\r\ndistancia_maxima=60\r\n";
+            Check(SectionFile.ToText(SectionFile.Parse(oldFixed)) == oldFixed, "un fichero escrito a mano sin capas se escribe igual");
+
+            // Errores
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("Gravacemento,GC,0.22", "Gravacemento,GC"))), "capa con dos campos");
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("capas_derecha=Mezcla B.,MB,0.2|Zahorra Art.,ZA,0.3|", "capas_derecha=Mezcla B.,MB,0.2|Zahorra Art.,ZA,0.3"))), "menos vectores que los de la sección");
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("0.22", "abc"))), "espesor no numérico");
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("firme=0.67", "firme=0.3"))), "capas que superan el firme al leer");
+        }
+
+        /// <summary>T1.1 (RF-2): validación de las capas con los mensajes del manual.</summary>
+        static void TestPavementValidation()
+        {
+            Check(SectionWithLayers().Left[0].Layers.Count == 3, "caso base");
+            var ok = SectionWithLayers(); ok.Validate();
+            var tooThick = SectionWithLayers(); tooThick.FirmThickness = 0.5;
+            Check(ThrowsArg(() => tooThick.Validate()), "suma de capas mayor que el firme");
+            try { tooThick.Validate(); } catch (ArgumentException e) { Check(e.Message.Contains("El espesor de firme debe de ser igual o superior al de sus capas de firme") && e.Message.Contains("izquierda"), "mensaje del manual con el vector: " + e.Message); }
+            var edge = SectionWithLayers(); edge.FirmThickness = 0.67; edge.Validate();
+
+            var zero = SectionWithLayers(); zero.Left[0].Layers[0].Thickness = 0;
+            Check(ThrowsArg(() => zero.Validate()), "espesor 0");
+            var neg = SectionWithLayers(); neg.Left[0].Layers[0].Thickness = -0.1;
+            Check(ThrowsArg(() => neg.Validate()), "espesor negativo");
+            var nan = SectionWithLayers(); nan.Left[0].Layers[0].Thickness = double.NaN;
+            Check(ThrowsArg(() => nan.Validate()), "espesor no finito");
+            var sep = SectionWithLayers(); sep.Left[0].Layers[0].Name = "Mezcla, B.";
+            Check(ThrowsArg(() => sep.Validate()), "nombre con coma");
+            var pipe = SectionWithLayers(); pipe.Left[0].Layers[0].Material = "M|B";
+            Check(ThrowsArg(() => pipe.Validate()), "material con barra");
+            var empty = SectionWithLayers(); empty.Left[0].Layers[0].Material = " ";
+            Check(ThrowsArg(() => empty.Validate()), "capa sin material");
+            Check(ThrowsArgNull(() => PavementCheck.Validate(null)), "sin sección");
+        }
+
         /// <summary>T0.2 (RF-3): catálogo de firmes y librería de materiales (casos construidos y ficheros de REF).</summary>
         static void TestPavementCatalog()
         {

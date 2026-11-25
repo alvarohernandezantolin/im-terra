@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace IMTerra.Core
@@ -27,7 +28,34 @@ namespace IMTerra.Core
             sb.Append("desmonte=").Append(SectionText.FormatSlopes(s.Cut)).Append("\r\n");
             sb.Append("terraplen=").Append(SectionText.FormatSlopes(s.Fill)).Append("\r\n");
             sb.Append("distancia_maxima=").Append(F(s.MaxDistance)).Append("\r\n");
+            // Bloque opcional de capas de firme (spec 032b1): un campo por vector (separados por «|»), cada capa «nombre,material,espesor» separada por «;»
+            if (s.Left.Any(v => v.Layers.Count > 0)) sb.Append("capas_izquierda=").Append(FormatLayers(s.Left)).Append("\r\n");
+            if (s.Right.Any(v => v.Layers.Count > 0)) sb.Append("capas_derecha=").Append(FormatLayers(s.Right)).Append("\r\n");
             return sb.ToString();
+        }
+
+        static string FormatLayers(IList<PlatformVector> vectors)
+        {
+            return string.Join("|", vectors.Select(v => string.Join(";", v.Layers.Select(l => l.Name + "," + l.Material + "," + F(l.Thickness)))));
+        }
+
+        /// <summary>Interpreta el texto de capas de un lado (un campo por vector) y lo deja en los vectores; un campo vacío = sin capas.</summary>
+        static void ParseLayers(string text, IList<PlatformVector> vectors, string key)
+        {
+            string[] perVector = text.Split('|');
+            if (perVector.Length != vectors.Count) throw new FormatException("«" + key + "» tiene " + perVector.Length + " vectores y la sección " + vectors.Count + ".");
+            for (int i = 0; i < vectors.Count; i++)
+            {
+                if (perVector[i].Trim().Length == 0) continue;
+                foreach (string layer in perVector[i].Split(';'))
+                {
+                    string[] f = layer.Split(',');
+                    double th;
+                    if (f.Length != 3 || !double.TryParse(f[2].Trim().Replace(',', '.'), NumberStyles.Float, Inv, out th) || double.IsNaN(th) || double.IsInfinity(th))
+                        throw new FormatException("Capa no válida en «" + key + "»: «" + layer.Trim() + "» (se esperaba «nombre,material,espesor»).");
+                    vectors[i].Layers.Add(new PavementLayer(f[0].Trim(), f[1].Trim(), th));
+                }
+            }
         }
 
         /// <summary>Interpreta el texto de un .ITSEC.</summary>
@@ -53,7 +81,13 @@ namespace IMTerra.Core
                     throw new FormatException("Valor no válido en «" + k + "».");
                 return v;
             };
-            return SectionText.Build(get("izquierda"), get("derecha"), num("firme"), num("subrasante"), num("talud_firme"), get("desmonte"), get("terraplen"), num("distancia_maxima"));
+            var sec = SectionText.Build(get("izquierda"), get("derecha"), num("firme"), num("subrasante"), num("talud_firme"), get("desmonte"), get("terraplen"), num("distancia_maxima"));
+            string layersL, layersR;
+            if (d.TryGetValue("capas_izquierda", out layersL)) ParseLayers(layersL, sec.Left, "capas_izquierda");
+            if (d.TryGetValue("capas_derecha", out layersR)) ParseLayers(layersR, sec.Right, "capas_derecha");
+            if (layersL != null || layersR != null)
+                try { PavementCheck.Validate(sec); } catch (ArgumentException ex) { throw new FormatException(ex.Message); }
+            return sec;
         }
 
         public static TypicalSection Read(string path) { return Parse(File.ReadAllText(path, Encoding.UTF8)); }
