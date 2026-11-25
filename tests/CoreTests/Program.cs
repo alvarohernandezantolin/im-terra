@@ -367,6 +367,11 @@ namespace CoreTests
             Run("Editor: operaciones del modelo (spec 037, RF-12)", TestEditModelOps);
             Run("Editor: reglas del manual (spec 037, RF-12)", TestEditModelRules);
             Run("Editor: deshacer y rehacer (spec 037, RF-12)", TestEditModelUndo);
+            Run("Editor: guardar frente al editor de tcpMDT (spec 037, RF-15)", TestEditorSaveOracle);
+            Run("Editor: visor, ventana y zoom (spec 037, RF-13)", TestProfileViewMath);
+            Run("Editor: rejilla (spec 037, RF-13)", TestProfileViewGrid);
+            Run("Editor: cortes vecinos y colores (spec 037, RF-13)", TestProfileNeighbors);
+            Run("Editor: imán y medidas (spec 037, RF-14)", TestProfileSnapMeasure);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
