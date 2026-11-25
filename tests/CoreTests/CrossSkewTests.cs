@@ -201,6 +201,19 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T6.1 (RF-8): los grupos viajan en una línea de texto (configuración del comando).</summary>
+        static void TestSkewGroupsText()
+        {
+            var g = new[] { new SkewGroup(10, 30, 10, 20), new SkewGroup(40.5, 50, 2.5, -30) };
+            string t = SkewGroups.FormatText(g);
+            Check(t == "10,30,10,20;40.5,50,2.5,-30", "formato: " + t);
+            var b = SkewGroups.ParseText(t);
+            Check(b.Count == 2 && b[1].PkStart == 40.5 && b[1].Interval == 2.5 && b[1].Skew == -30 && SkewGroups.FormatText(b) == t, "ida y vuelta");
+            Check(SkewGroups.ParseText("").Count == 0 && SkewGroups.ParseText("  ").Count == 0 && SkewGroups.FormatText(null) == "", "vacío");
+            Check(ThrowsFormat(() => SkewGroups.ParseText("1,2,3")), "faltan campos");
+            Check(ThrowsFormat(() => SkewGroups.ParseText("1,2,3,x")), "campo no numérico");
+        }
+
         /// <summary>T2.1 (RF-5): validación de los grupos con los mensajes de tcpMDT (§48.1).</summary>
         static void TestSkewValidation()
         {
