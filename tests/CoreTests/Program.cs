@@ -363,6 +363,7 @@ namespace CoreTests
             Run("Esviados: lista de PK .TED y expansión (spec 037, RF-2)", TestTedRoundTripExpand);
             Run("Esviados: validación de grupos (spec 037, RF-5)", TestSkewValidation);
             Run("Esviados: texto de los grupos (spec 037, RF-8)", TestSkewGroupsText);
+            Run("Esviados: lector por extensión (spec 037, RF-10)", TestCrossFilesByExtension);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);

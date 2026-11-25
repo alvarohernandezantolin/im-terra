@@ -201,6 +201,24 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T7.1 (RF-10): CrossFiles elige el lector por la extensión (.TRE o .TRA).</summary>
+        static void TestCrossFilesByExtension()
+        {
+            Check(CrossFiles.IsSkewFile("a.TRE") && CrossFiles.IsSkewFile(@"C:\x\a.tre") && CrossFiles.IsSkewFile(" a.Tre ") && !CrossFiles.IsSkewFile("a.TRA") && !CrossFiles.IsSkewFile("") && !CrossFiles.IsSkewFile(null), "extensión");
+            string dir = Path.Combine(Path.GetTempPath(), "itt_cf_" + Guid.NewGuid().ToString("N").Substring(0, 6));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string tre = Path.Combine(dir, "x.TRE"), tra = Path.Combine(dir, "x.TRA");
+                File.WriteAllText(tre, "2,20.000\r\n  10.000   -1.000  100.000 MDT\r\n  10.000    1.000  100.500 MDT\r\n", RoadText.Latin1);
+                File.WriteAllText(tra, "  10.000   -1.000  100.000 MDT\r\n  10.000    1.000  100.500 MDT\r\n", RoadText.Latin1);
+                var a = CrossFiles.Read(tre); var b = CrossFiles.Read(tra);
+                Check(a.Profiles.Count == 1 && a.Profiles[0].Skew == 20 && a.Profiles[0].Points.Count == 2, ".TRE con TreFile");
+                Check(b.Profiles.Count == 1 && b.Profiles[0].Skew == 0 && b.Profiles[0].Points.Count == 2, ".TRA con TraFile");
+            }
+            finally { try { Directory.Delete(dir, true); } catch { } }
+        }
+
         /// <summary>T6.1 (RF-8): los grupos viajan en una línea de texto (configuración del comando).</summary>
         static void TestSkewGroupsText()
         {

@@ -233,8 +233,9 @@ namespace IMTerra.Commands
 
         internal static string RunList(CrossListOptions o, out ListingTable table)
         {
-            var doc = TraFile.Read(Path.GetFullPath(RequireFile(o.TraFile, "fichero .TRA")));
-            table = o.Pk >= 0 ? CrossListing.Vertices(doc, o.Pk) : CrossListing.ByPk(doc);
+            string listed = Path.GetFullPath(RequireFile(o.TraFile, "fichero .TRA o .TRE"));
+            var doc = CrossFiles.Read(listed);
+            table = o.Pk >= 0 ? CrossListing.Vertices(doc, o.Pk) : CrossFiles.IsSkewFile(listed) ? CrossListing.Skews(doc) : CrossListing.ByPk(doc);
             string saved = "";
             if (!string.IsNullOrWhiteSpace(o.OutputFile))
             {
