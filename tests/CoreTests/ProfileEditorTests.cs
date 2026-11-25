@@ -130,6 +130,48 @@ namespace CoreTests
             Check(!new ProfileEditModel(new TraDocument()).GoToIndex(0), "documento vacío");
         }
 
+        /// <summary>T9.3 (RF-15): guardar sin editar deja el fichero idéntico; con una edición solo cambia ese vértice, como el editor de el programa de referencia (editor_a.TRA).</summary>
+        static void TestEditorSaveOracle()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("Solera.TRA")) || !File.Exists(T037("editor_a.TRA"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itt_edsave_" + Guid.NewGuid().ToString("N").Substring(0, 6));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    string orig = T037("Solera.TRA"), copy = Path.Combine(dir, "Solera.TRA");
+                    File.Copy(orig, copy);
+                    var m = new ProfileEditModel(TraFile.Read(copy));
+                    string bak = m.Save(copy, true);
+                    Check(File.ReadAllBytes(copy).SequenceEqual(File.ReadAllBytes(orig)), "guardar sin editar deja el fichero idéntico");
+                    Check(bak != null && File.Exists(bak) && File.ReadAllBytes(bak).SequenceEqual(File.ReadAllBytes(orig)), "copia .BAK del original");
+                    Check(!m.Modified, "sin cambios no está modificado");
+
+                    // La edición de el programa de referencia: PK 10, vértice 2 (distancia −3,660), cota 1234,114 → 1234,200
+                    Check(m.GoToPk(10) && m.Current.Points[1].Offset == -3.660, "el vértice del oráculo: " + m.Current.Points[1].Offset);
+                    Check(m.MoveVertex(1, -3.660, 1234.200).Ok && m.Modified, "mover la cota");
+                    string saved = Path.Combine(dir, "editado.TRA");
+                    m.Save(saved, false);
+                    Check(!m.Modified, "tras guardar no está modificado");
+                    var got = TraFile.Read(saved); var want = TraFile.Read(T037("editor_a.TRA"));
+                    Check(got.HeaderLines.SequenceEqual(want.HeaderLines), "cabecera conservada");
+                    string d = DiffTra(got, want, 0.0006);
+                    Check(d == null, "numéricamente igual al fichero que guardó el editor de el programa de referencia: " + d);
+                    var o = TraFile.Read(orig);
+                    int diff = 0;
+                    for (int i = 0; i < o.Profiles.Count; i++)
+                        for (int k = 0; k < o.Profiles[i].Points.Count; k++)
+                            if (o.Profiles[i].Points[k].Elevation != got.Profiles[i].Points[k].Elevation || o.Profiles[i].Points[k].Offset != got.Profiles[i].Points[k].Offset) diff++;
+                    Check(diff == 1, "solo cambia un vértice: " + diff);
+                    // deshacer y guardar devuelve el original
+                    m.Undo(); string back = Path.Combine(dir, "vuelta.TRA"); m.Save(back, false);
+                    Check(File.ReadAllBytes(back).SequenceEqual(File.ReadAllBytes(orig)), "deshacer y guardar deja el original");
+                }
+                finally { try { Directory.Delete(dir, true); } catch { } }
+            });
+        }
+
         static bool EditDocValid(TraDocument d)
         {
             double lastPk = double.NegativeInfinity;
