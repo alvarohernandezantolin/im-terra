@@ -175,6 +175,7 @@ namespace IMTerra.Core
                 B("Varios ejes", "ITTRAVARIOSEJES", 0xEB30, "Obtener un .TRA por eje con los mismos parámetros sobre una superficie"),
                 B("Obtener esviados", "ITTRAESVIADOS", 0xEA76, "Obtener perfiles esviados (no normales al eje) de una superficie a un .TRE: grupos de PK con su esviaje, lista .TED y longitud sobre la recta esviada"),
                 B("Listar transversales", "ITTRALISTAR", 0xEA59, "Listar los perfiles de un .TRA o los vértices de un PK, en pantalla, texto o CSV"),
+                B("Revisar transversales", "ITTRAREVISAR", 0xEB41, "Abrir el editor de transversales: recorrer los cortes por P.K. con los vecinos en colores, editar vértices en la tabla o con el ratón y guardar con copia .BAK"),
                 B("Editar transversales", "ITTRAEDITAR", 0xEB41, "Desplazar PK, eje o cotas, prolongar, invertir y filtrar vértices o PK de un .TRA, con copia .BAK"),
                 B("Unir transversales", "ITTRAUNIR", 0xEA66, "Completar los perfiles de un .TRA con los de otro, con taludes verticales opcionales"),
                 B("Concatenar transversales", "ITTRACONCATENAR", 0xEB13, "Reunir varios .TRA en uno ordenado por PK, mezclando los vértices de los PK comunes"),
