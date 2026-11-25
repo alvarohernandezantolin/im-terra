@@ -664,6 +664,10 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool PkFormat { get; set; } = false;
 
+        [Category("3. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: la guitarra de siempre (cotas, distancias y parciales). Para usar otra, el nombre de una plantilla (simple, REF, Doster, Dosras, colombia, chile) o un fichero .ITGTR (o .GTR de el programa de referencia); se crea y edita con ITGUITARRA. Las filas que dependen de la rasante se rellenan al dibujarla con ITRASANTE.")]
+        [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
+        public string GuitarSpec { get; set; } = "";
+
         [Category("4. Varios"), DisplayName("Prefijo de nombre"), Description("Nombre de cada perfil: prefijo + número.")]
         public string NamePrefix { get; set; } = "P-";
 

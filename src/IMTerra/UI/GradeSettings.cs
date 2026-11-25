@@ -93,6 +93,10 @@ namespace IMTerra.UI
         [Category("4. Dibujo"), DisplayName("Añadir filas a la guitarra"), Description("Añade COTA RASANTE, COTA ROJA y PENDIENTE bajo la guitarra del perfil.")]
         public bool Guitar { get; set; } = true;
 
+        [Category("4. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (REF, Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
+        [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
+        public string GuitarSpec { get; set; } = "";
+
         [Category("5. Fichero"), DisplayName("Exportar a .RAS"), Description("Escribe también la rasante en un fichero .RAS de el programa de referencia.")]
         public bool Export { get; set; } = false;
 
@@ -173,6 +177,10 @@ namespace IMTerra.UI
 
         [Category("2. Dibujo"), DisplayName("Añadir filas a la guitarra"), Description("Añade COTA RASANTE, COTA ROJA y PENDIENTE bajo la guitarra del perfil.")]
         public bool Guitar { get; set; } = true;
+
+        [Category("2. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (REF, Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
+        [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
+        public string GuitarSpec { get; set; } = "";
     }
 
     /// <summary>Exportar la rasante a un .RAS (ITRASEXPORTAR).</summary>
@@ -200,6 +208,10 @@ namespace IMTerra.UI
 
         [Category("2. Dibujo"), DisplayName("Añadir filas a la guitarra"), Description("Añade COTA RASANTE, COTA ROJA y PENDIENTE bajo la guitarra del perfil.")]
         public bool Guitar { get; set; } = true;
+
+        [Category("2. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (REF, Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
+        [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
+        public string GuitarSpec { get; set; } = "";
     }
 
     /// <summary>Rasante en planta (ITRASPLANTA): cotas de la rasante a lo largo del eje.</summary>

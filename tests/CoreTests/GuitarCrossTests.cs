@@ -73,5 +73,25 @@ namespace CoreTests
             System.IO.File.Delete(tmp);
             Check(Throws(() => GuitarFile.Resolve(@"C:\no\existe.ITGTR")), "fichero inexistente");
         }
+
+        /// <summary>T4.2 (RF-8): datos de la rasante para las filas de la guitarra.</summary>
+        static void TestGuitarGrade()
+        {
+            var g = GradeCircAsym();
+            var d = GuitarGrade.FromGrade(g, pk => 101.0, 0);
+            Check(d.GradeSlopes.Count == 3 && d.GradeSlopes[0].D0 == 0 && d.GradeSlopes[0].D1 == 100 && Math.Abs(d.GradeSlopes[0].SlopePercent - 2) < 1e-9, "tres tramos rectos entre vértices; el primero al 2 %");
+            Check(d.Marks.Any(m => Math.Abs(m - 75.001) < 0.002) && d.Marks.Any(m => Math.Abs(m - 124.999) < 0.002) && d.Marks.SequenceEqual(d.Marks.OrderBy(m => m)), "marcas en los vértices y en las tangencias, ordenadas");
+            var slopes = GuitarRows.Compute(GuitarDefinition.NewElement(GuitarElementType.Slopes), d, null);
+            Check(slopes.Count == 3 && slopes[0].Text == "i = 2.0000%  d = 100.000", "texto de la primera pendiente: " + slopes[0].Text);
+            var cut = GuitarRows.Compute(GuitarDefinition.NewElement(GuitarElementType.CutRed), d, null);
+            var fill = GuitarRows.Compute(GuitarDefinition.NewElement(GuitarElementType.FillRed), d, null);
+            Check(cut.Count + fill.Count == d.Marks.Count && cut[0].Text == "1.000" && cut[0].D == 0, "rojas: en el PK 0 la rasante (100) queda por debajo del terreno (101): desmonte de 1");
+            Check(GuitarGrade.FromGrade(g, null, 0).Terrain == null, "sin terreno no hay fila de rojas");
+            var REF = GuitarDefinition.Template("REF");
+            var prof = GuitarGrade.ForProfile(REF);
+            Check(prof.Active.Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Terrain, GuitarElementType.OriginDistance, GuitarElementType.PartialDistance }), "el perfil dibuja los elementos de terreno");
+            Check(GuitarGrade.GradeElements(REF).Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Slopes, GuitarElementType.CutRed, GuitarElementType.FillRed, GuitarElementType.Grade }), "la rasante añade pendientes, rojas y rasante, en el orden de la guitarra");
+            Check(REF.Active.Count() == 7, "la guitarra original no se modifica");
+        }
     }
 }

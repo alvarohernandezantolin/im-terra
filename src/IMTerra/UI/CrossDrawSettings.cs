@@ -124,6 +124,10 @@ namespace IMTerra.UI
         [Category("6. Guitarra"), DisplayName("Dibujar guitarra"), Description("Filas de distancias, cotas de terreno y códigos bajo cada perfil.")]
         public bool Guitar { get; set; } = true;
 
+        [Category("6. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: las filas fijas de más abajo (distancias, cotas de terreno y códigos). Para usar otra, el nombre de una plantilla (simple, REF, Doster, Dosras, colombia, chile) o un fichero .ITGTR (o .GTR de el programa de referencia); se dibujan sus elementos que valen en un corte (distancias, cotas de terreno, numeración, códigos y los de usuario) y las filas fijas de abajo se ignoran.")]
+        [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
+        public string GuitarSpec { get; set; } = "";
+
         [Category("6. Guitarra"), DisplayName("Marcas"), Description("Una por vértice o a intervalo.")]
         public MarcasGuitarraTra Marks { get; set; } = MarcasGuitarraTra.PorVertice;
 
@@ -185,7 +189,7 @@ namespace IMTerra.UI
                 Title = Title, Order = Order == OrdenDibujoTra.Invertido ? DrawOrder.Inverted : DrawOrder.Normal, LayerPrefix = LayerPrefix,
                 ShowProfileNumber = ShowProfileNumber, ShowPk = ShowPk, ShowTerrainElevation = ShowTerrainElevation, ShowPartialDistance = ShowPartialDistance, TextDecimals = TextDecimals,
                 ElevationsOnProfile = ElevationsOnProfile, DistancesOnProfile = DistancesOnProfile, SlopesOnProfile = SlopesOnProfile, ProfileDecimals = ProfileDecimals,
-                VerticalProfileTexts = VerticalProfileTexts, CircleMarks = CircleMarks, Guitar = Guitar,
+                VerticalProfileTexts = VerticalProfileTexts, CircleMarks = CircleMarks, Guitar = Guitar, GuitarDef = GuitarFile.Resolve(GuitarSpec),
                 Marks = Marks == MarcasGuitarraTra.PorIntervalo ? GuitarMarks.Interval : GuitarMarks.PerVertex, MarkInterval = MarkInterval, ElementInterval = ElementInterval,
                 OverlapControl = OverlapControl, GuitarDistances = GuitarDistances, GuitarElevations = GuitarElevations, GuitarCodes = GuitarCodes, GuitarVertical = GuitarVertical,
                 GuitarReferenceLines = GuitarReferenceLines, Grid = Grid == RejillaTra.Rejilla ? DrawGrid.Grid : Grid == RejillaTra.ReglaVertical ? DrawGrid.Ruler : DrawGrid.None,
