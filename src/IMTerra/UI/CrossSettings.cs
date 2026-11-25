@@ -126,6 +126,9 @@ namespace IMTerra.UI
         [Category("3. Resultado"), DisplayName("Fichero de salida"), Description("Si se indica, escribe el listado: CSV (separado por «;») si termina en .csv, texto si no.")]
         [Editor(typeof(TextSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
+
+        [Category("3. Resultado"), DisplayName("Abrir en el editor"), Description("Al terminar el listado de un .TRA, abre el fichero en el editor de transversales (ITTRAREVISAR). No hace nada con un .TRE.")]
+        public bool OpenInEditor { get; set; } = false;
     }
 
     /// <summary>Editar un .TRA (ITTRAEDITAR).</summary>
@@ -276,6 +279,7 @@ namespace IMTerra.UI
     {
         public CrossObtainOptions Obtain { get; set; } = new CrossObtainOptions();
         public CrossSkewOptions Skew { get; set; } = new CrossSkewOptions();
+        public CrossReviewOptions Review { get; set; } = new CrossReviewOptions();
         public CrossMultiSurfaceOptions MultiSurface { get; set; } = new CrossMultiSurfaceOptions();
         public CrossMultiAxesOptions MultiAxes { get; set; } = new CrossMultiAxesOptions();
         public CrossListOptions List { get; set; } = new CrossListOptions();
