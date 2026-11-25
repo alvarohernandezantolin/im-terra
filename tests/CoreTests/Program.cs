@@ -378,6 +378,8 @@ namespace CoreTests
             Run("Firmes: validación de capas (spec 032b1, RF-2)", TestPavementValidation);
             Run("Firmes: geometría de las capas frente a tcpMDT (spec 032b1, RF-4)", TestPavementGeometryOracle);
             Run("Firmes: superficies de las capas (spec 032b1, RF-5)", TestPavementAreaOracle);
+            Run("Firmes: volúmenes de las capas frente a tcpMDT (spec 032b1, RF-6)", TestPavementVolumeOracle);
+            Run("Firmes: listados (spec 032b1, RF-7)", TestPavementListing);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);

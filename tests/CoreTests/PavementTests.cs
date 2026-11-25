@@ -203,6 +203,86 @@ namespace CoreTests
             Check(Math.Abs(PavementGeometry.PolygonArea(new List<double[]> { new[] { 0.0, 0 }, new[] { 4.0, 0 }, new[] { 4.0, 3 }, new[] { 0.0, 3 } }) - 12) < 1e-12, "área de un rectángulo 4 × 3");
         }
 
+        static Func<double, PavementSection> ConstSection()
+        {
+            var sec = FirmeSection();
+            return pk => PavementGeometry.Build(sec, pk, 202.5071, 0, 0, 0, 0);
+        }
+
+        /// <summary>T4.1 (RF-6): volúmenes frente al .fir de tcpMDT (116 PK); Mezcla B. documentada.</summary>
+        static void TestPavementVolumeOracle()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(F032("med_capas_ej10_porPK_defecto.fir"))) return;
+                double total;
+                var want = ReadFir(F032("med_capas_ej10_porPK_defecto.fir"), out total);
+                var pks = want.Select(r => r.Pk).Distinct().OrderBy(p => p).ToList();
+                var factors = new Dictionary<string, double>();
+                foreach (var g in want.GroupBy(r => r.Layer)) factors[g.Key] = g.First().FactorVolume / g.First().Volume;
+                var opt = new PavementMeasureOptions { FactorOverride = m => m == "MB" ? factors["Mezcla B."] : m == "GC" ? factors["Gravacemento"] : factors["Suelocemento"] };
+                var res = PavementMeasure.Measure(pks, ConstSection(), opt);
+                Check(res.Rows.Count == 348, "348 filas: " + res.Rows.Count);
+                foreach (var w in want)
+                {
+                    var r = res.Rows.First(q => Math.Abs(q.Pk - w.Pk) < 1e-9 && q.Layer == w.Layer);
+                    Check(Math.Abs(r.Area - w.Area) < 1e-3, w.Layer + " superficie en " + w.Pk);
+                    // Mezcla B.: tcpMDT da la mitad (reserva, spec 032b D-6): se documenta y no se reproduce
+                    double expectedVolume = w.Layer == "Mezcla B." ? w.Volume * 2 : w.Volume;
+                    Check(Math.Abs(r.Volume - expectedVolume) < 2e-3 * Math.Max(1, expectedVolume / 20), w.Layer + " volumen en " + w.Pk + ": " + r.Volume + " frente a " + expectedVolume);
+                    double expectedF = w.Layer == "Mezcla B." ? w.FactorVolume * 2 : w.FactorVolume;
+                    Check(Math.Abs(r.FactorVolume - expectedF) < 0.03 * Math.Max(1, expectedF / 20), w.Layer + " volumen con factor en " + w.Pk);
+                }
+                Check(res.Rows.Where(r => r.Pk == pks.Last()).All(r => r.Volume == 0), "el último P.K. vale 0");
+                double sinMezcla = res.Rows.Where(r => r.Layer != "Mezcla B.").Sum(r => r.Volume) + res.Rows.Where(r => r.Layer == "Mezcla B.").Sum(r => r.Volume) / 2;
+                Check(Math.Abs(sinMezcla - total) < 0.1, "total de tcpMDT 6387,679 con Mezcla B. a la mitad: " + sinMezcla.ToString("0.000"));
+            });
+            // casos construidos: áreas medias y prismatoide con secciones que cambian
+            var s1 = FirmeSection();
+            Func<double, PavementSection> lin = pk =>
+            {
+                var s = FirmeSection(); s.Left[0].Dx = 10 + pk / 10; // ancho creciente
+                return PavementGeometry.Build(s, pk, 100, 0, 0, 0, 0);
+            };
+            var two = new List<double> { 0, 10 };
+            var vn = PavementMeasure.Measure(two, lin, new PavementMeasureOptions { Rule = VolumeRule.NextDistance });
+            var vm = PavementMeasure.Measure(two, lin, new PavementMeasureOptions { Rule = VolumeRule.MeanAreas });
+            var vp = PavementMeasure.Measure(two, lin, new PavementMeasureOptions { Rule = VolumeRule.Prismatoid });
+            double a0 = vn.Rows[0].Area, a1 = PavementMeasure.Areas(lin(10), null)[0].Area;
+            Check(Math.Abs(vn.Rows[0].Volume - a0 * 10) < 1e-9, "distancia al siguiente");
+            Check(Math.Abs(vm.Rows[0].Volume - (a0 + a1) / 2 * 10) < 1e-9, "áreas medias");
+            Check(Math.Abs(vp.Rows[0].Volume - vm.Rows[0].Volume) < 1e-9, "prismatoide = áreas medias si la variación es lineal: " + vp.Rows[0].Volume + " " + vm.Rows[0].Volume);
+            // lista de P.K.
+            var l = PavementMeasure.PkList(0, 12, 5, new[] { 7.5, 5.0, 20 });
+            Check(l.SequenceEqual(new[] { 0, 5, 7.5, 10, 12 }), "lista de P.K.: " + string.Join(" ", l));
+            Check(PavementMeasure.PkList(2, 2, 5, null).Count == 1, "un solo P.K.");
+            Check(ThrowsArg(() => PavementMeasure.PkList(5, 1, 5, null)) && ThrowsArg(() => PavementMeasure.PkList(0, 10, 0, null)), "rango e intervalo no válidos");
+            Check(ThrowsArg(() => PavementMeasure.Measure(new List<double>(), lin, null)), "sin P.K.");
+            // rendimiento (RNF-2): 10 000 P.K.
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var big = PavementMeasure.Measure(PavementMeasure.PkList(0, 49995, 5, null), ConstSection(), null);
+            Check(sw.Elapsed.TotalSeconds < 5 && big.Rows.Count == 30000, "10 000 P.K. en " + sw.Elapsed.TotalSeconds.ToString("0.00") + " s");
+            // bermas
+            var vs = FirmeSection(); vs.Right.Add(new PlatformVector { Kind = PlatformKind.Verge, Dx = 1, SlopePercent = 0 });
+            vs.Right[1].Layers.Add(new PavementLayer("Mezcla B.", "MB", 0.2));
+            var psv = PavementGeometry.Build(vs, 0, 100, 0, 0, 0, 0);
+            Check(PavementMeasure.Areas(psv, new PavementMeasureOptions { IncludeVerges = false }).First(r => r.Layer == "Mezcla B.").Area < PavementMeasure.Areas(psv, null).First(r => r.Layer == "Mezcla B.").Area, "sin bermas la superficie es menor");
+        }
+
+        /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
+        static void TestPavementListing()
+        {
+            var res = PavementMeasure.Measure(new List<double> { 0, 5, 10 }, ConstSection(), null);
+            string t = PavementListing.ByPk(res);
+            Check(t.Contains("Volumen Total: " + res.TotalVolume.ToString("0.000", CultureInfo.InvariantCulture) + " m3") && t.Split('\n').Length == 11, "listado por P.K.: 9 filas y total");
+            string m = PavementListing.ByMaterial(res);
+            Check(m.Split('\n').Length == 5 && m.Contains("Gravacemento"), "listado por material: 3 capas y total");
+            string c = PavementListing.Csv(res, false);
+            Check(c.StartsWith("PK;Capa;Material;Superficie;Volumen;Volumen con factor") && c.Split('\n').Length == 11, "CSV por P.K.");
+            Check(PavementListing.Csv(res, true).Split('\n').Length == 5, "CSV por material");
+            Check(Math.Abs(res.VolumeByLayer().Sum(k => k.Value) - res.TotalVolume) < 1e-9 && res.FactorVolumeByMaterial().Count == 3, "totales por capa y por material");
+        }
+
         /// <summary>T0.2 (RF-3): catálogo de firmes y librería de materiales (casos construidos y ficheros de MDT).</summary>
         static void TestPavementCatalog()
         {
