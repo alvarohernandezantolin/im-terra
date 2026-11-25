@@ -85,6 +85,10 @@ namespace CoreTests
             Check(r.Ok && m.ProfileCount == 4 && m.Pk == 20 && Offs(m.Current) == "-4 0 4", "sustituir el corte de un PK existente");
             Check(!m.ReplaceProfile(40, new List<TraPoint> { new TraPoint { Offset = 1, Elevation = 1 }, new TraPoint { Offset = 1.0003, Elevation = 2 } }).Ok && m.ProfileCount == 4, "dos vértices a la misma distancia");
             Check(!m.ReplaceProfile(40, new List<TraPoint>()).Ok, "sin vértices");
+            r = m.ReplaceProfile(26, new List<TraPoint> { new TraPoint { Offset = -3, Elevation = 100 }, new TraPoint { Offset = 5, Elevation = 102 } });
+            Check(r.Ok && Offs(m.Current) == "-3 0 5" && Math.Abs(m.Current.Points[1].Elevation - 100.75) < 1e-9 && m.Current.Points[1].Layer == "REF" && m.IsAxisVertex(1), "una polilínea que cruza el eje recibe un vértice de eje interpolado: " + Offs(m.Current));
+            r = m.ReplaceProfile(27, new List<TraPoint> { new TraPoint { Offset = 2, Elevation = 100 }, new TraPoint { Offset = 5, Elevation = 102 } });
+            Check(r.Ok && Offs(m.Current) == "2 5", "una polilínea que no cruza el eje no recibe vértice de eje");
 
             // Fusionar
             m = new ProfileEditModel(EditDoc());
