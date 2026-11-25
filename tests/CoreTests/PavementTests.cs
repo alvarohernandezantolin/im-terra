@@ -124,6 +124,85 @@ namespace CoreTests
             Check(ThrowsArgNull(() => PavementCheck.Validate(null)), "sin sección");
         }
 
+        /// <summary>Sección «firme» de Ejemplo10 (§49): plataforma plana de 12,0227 a la izquierda y 8,9492 a la derecha, tres capas 0,20 / 0,22 / 0,25 y talud de firme 1,5.</summary>
+        static TypicalSection FirmeSection()
+        {
+            var s = new TypicalSection { FirmThickness = 0.67, FirmRatio = 1.5 };
+            s.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 12.0227, SlopePercent = 0, Superelevated = false });
+            s.Right.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 8.9492, SlopePercent = 0, Superelevated = false });
+            foreach (var v in new[] { s.Left[0], s.Right[0] })
+            {
+                v.Layers.Add(new PavementLayer("Mezcla B.", "MB", 0.20));
+                v.Layers.Add(new PavementLayer("Gravacemento", "GC", 0.22));
+                v.Layers.Add(new PavementLayer("Suelocemento", "SC", 0.25));
+            }
+            return s;
+        }
+
+        static string SegKey(double x0, double z0, double x1, double z1)
+        {
+            if (x1 < x0 || (x1 == x0 && z1 < z0)) { var tx = x0; x0 = x1; x1 = tx; var tz = z0; z0 = z1; z1 = tz; }
+            return x0.ToString("0.000", CultureInfo.InvariantCulture) + "," + z0.ToString("0.000", CultureInfo.InvariantCulture) + ">" + x1.ToString("0.000", CultureInfo.InvariantCulture) + "," + z1.ToString("0.000", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>T2.1 (RF-4): las líneas de capa de el programa de referencia (dib_capas_ej10.csv, primer perfil) a 1 mm.</summary>
+        static void TestPavementGeometryOracle()
+        {
+            var sec = FirmeSection();
+            var ps = PavementGeometry.Build(sec, 0, 202.5071, 0, 0, 0, 0);
+            Check(ps.Layers.Count == 6, "seis capas (3 por lado): " + ps.Layers.Count);
+            Check(ps.Boundaries.Count == 8, "ocho segmentos de separación (2 líneas × 4 tramos): " + ps.Boundaries.Count);
+            // por construcción, sin oráculo: la capa superior tiene profundidad 0 y 0,20
+            Check(Math.Abs(ps.Layers[0].Top) < 1e-12 && Math.Abs(ps.Layers[0].Bottom - 0.2) < 1e-12 && Math.Abs(ps.Layers[2].Bottom - 0.67) < 1e-9, "profundidades acumuladas");
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(F032("dib_capas_ej10.csv"))) return;
+                const double axisX = 36.1113;
+                var want = new List<string>();
+                foreach (var l in ReadLayerLines(F032("dib_capas_ej10.csv")))
+                    if (Math.Abs(l[1] - 202.0871) < 1e-3 || Math.Abs(l[1] - 202.3071) < 1e-3) want.Add(SegKey(l[0] - axisX, l[1], l[2] - axisX, l[3]));
+                Check(want.Count == 8, "ocho líneas del primer perfil en el oráculo: " + want.Count);
+                var got = ps.Boundaries.Select(b => SegKey(b.X0, b.Z0, b.X1, b.Z1)).ToList();
+                foreach (string w in want) Check(got.Contains(w), "falta la línea " + w + " entre: " + string.Join(" ", got));
+            });
+        }
+
+        /// <summary>T3.1 (RF-5): superficie de cada capa (oráculo 4,254 / 4,818 / 5,652) y propiedades.</summary>
+        static void TestPavementAreaOracle()
+        {
+            var ps = PavementGeometry.Build(FirmeSection(), 0, 202.5071, 0, 0, 0, 0);
+            Func<string, double> area = m => ps.Layers.Where(l => l.Material == m).Sum(l => l.Area);
+            Check(Math.Abs(area("MB") - 4.254) < 1e-3 && Math.Abs(area("GC") - 4.818) < 1e-3 && Math.Abs(area("SC") - 5.652) < 1e-3, "superficies 4,254 / 4,818 / 5,652: " + area("MB").ToString("0.0000") + " " + area("GC").ToString("0.0000") + " " + area("SC").ToString("0.0000"));
+            // el firme completo en una sola capa de 0,67 tiene la suma de las tres
+            var one = FirmeSection(); foreach (var v in new[] { one.Left[0], one.Right[0] }) { v.Layers.Clear(); v.Layers.Add(new PavementLayer("Firme", "FI", 0.67)); }
+            Check(Math.Abs(PavementGeometry.Build(one, 0, 100, 0, 0, 0, 0).Layers.Sum(l => l.Area) - ps.Layers.Sum(l => l.Area)) < 1e-9, "la suma de las capas = el firme completo");
+            // talud 0: rectángulo ancho × espesor
+            var flat = FirmeSection(); flat.FirmRatio = 1e-9;
+            var pf = PavementGeometry.Build(flat, 0, 100, 0, 0, 0, 0);
+            Check(Math.Abs(pf.Layers.Where(l => l.Material == "MB").Sum(l => l.Area) - (12.0227 + 8.9492) * 0.2) < 1e-6, "talud 0: ancho × espesor");
+            // un vector con pendiente: paralelogramo (ancho × espesor vertical); sin capas en el exterior no hay talud
+            var sl = new TypicalSection { FirmThickness = 0.5, FirmRatio = 1.5 };
+            sl.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5, SlopePercent = -2, Superelevated = true });
+            sl.Left.Add(new PlatformVector { Kind = PlatformKind.Shoulder, Dx = 1.5, SlopePercent = -4 });
+            sl.Left[0].Layers.Add(new PavementLayer("Mezcla B.", "MB", 0.1));
+            sl.Left[0].Layers.Add(new PavementLayer("Zahorra", "ZA", 0.3));
+            var pl = PavementGeometry.Build(sl, 10, 100, -5, 0, 0, 0);
+            Check(Math.Abs(pl.Layers[0].Area - 3.5 * 0.1) < 1e-9 && Math.Abs(pl.Layers[1].Area - 3.5 * 0.3) < 1e-9, "vector con peralte: ancho × espesor y sin talud (no es el último): " + pl.Layers[0].Area + " " + pl.Layers[1].Area);
+            Check(pl.Boundaries.Count == 1 && pl.Layers.All(l => l.Side == -1), "una línea entre las dos capas");
+            // con capas también en el último vector, el talud suma a la capa
+            sl.Left[1].Layers.Add(new PavementLayer("Zahorra", "ZA", 0.2));
+            var pt = PavementGeometry.Build(sl, 10, 100, -5, 0, 0, 0);
+            double expected = 1.5 * 0.2 + 1.5 * (0 + 0.2) / 2 * 0.2;
+            Check(Math.Abs(pt.Layers[2].Area - expected) < 1e-9, "último vector con talud: " + pt.Layers[2].Area + " frente a " + expected);
+            // sobreancho: se suma al último carril
+            var wide = PavementGeometry.Build(sl, 10, 100, -5, 0, 0.5, 0);
+            Check(Math.Abs(wide.Layers[0].Area - 4.0 * 0.1) < 1e-9, "sobreancho de 0,5 al carril: " + wide.Layers[0].Area);
+            // sección sin capas: nada
+            Check(PavementGeometry.Build(TypicalSection.Solera(), 0, 100, -2, -2, 0, 0).Layers.Count == 0, "sin capas no hay capas");
+            Check(ThrowsArg(() => PavementGeometry.Build(null, 0, 0, 0, 0, 0, 0)), "sin sección");
+            Check(Math.Abs(PavementGeometry.PolygonArea(new List<double[]> { new[] { 0.0, 0 }, new[] { 4.0, 0 }, new[] { 4.0, 3 }, new[] { 0.0, 3 } }) - 12) < 1e-12, "área de un rectángulo 4 × 3");
+        }
+
         /// <summary>T0.2 (RF-3): catálogo de firmes y librería de materiales (casos construidos y ficheros de REF).</summary>
         static void TestPavementCatalog()
         {
