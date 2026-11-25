@@ -359,6 +359,7 @@ namespace CoreTests
             Run("Cubicación por perfiles: intervalos y casos límite (spec 036, RF-6)", TestCrossVolumeCalcLimits);
             Run("Cubicación por perfiles: listado y totales (spec 036, RF-8)", TestCrossVolumeReport);
             Run("Cubicación por perfiles: dibujo (spec 036, RF-10)", TestCrossVolumeDraw);
+            Run("Cubicación por perfiles: fronteras (spec 036, RF-6)", TestCrossVolumeBoundary);
             Run("Guitarras: modelo y catálogo (spec 035, RF-1)", TestGuitarModel);
             Run("Guitarras: fichero .ITGTR (spec 035, RF-2)", TestGuitarFile);
             Run("Guitarras: importar .GTR de el programa de referencia (spec 035, RF-3)", TestGtrImport);

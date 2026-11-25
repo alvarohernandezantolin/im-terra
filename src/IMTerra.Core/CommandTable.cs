@@ -194,7 +194,8 @@ namespace IMTerra.Core
                 B("Interpolar cortes", "ITTRAINTERPOLAR", 0xEB25, "Añadir a un .TRA cortes interpolados entre los vecinos, con la cota ponderada por el P.K."),
                 B("Planta a transversales", "ITTRACONVPLANTA", 0xEB6F, "Crear un .TRA desde líneas dibujadas en planta: un corte por línea con los vértices de la superficie"),
                 B("Perfiles dibujados a transversales", "ITTRACONVDIB", 0xEB13, "Crear un .TRA desde los perfiles de una matriz de ITTRADIBUJAR (aunque esté retocada) o de otro software por capas"),
-                B("Entrada manual", "ITTRAMANUAL", 0xEA66, "Teclear vértices de perfiles transversales (P.K., distancia, cota y código) en una tabla y guardarlos en un .TRA")),
+                B("Entrada manual", "ITTRAMANUAL", 0xEA66, "Teclear vértices de perfiles transversales (P.K., distancia, cota y código) en una tabla y guardarlos en un .TRA"),
+                B("Cubicar por perfiles", "ITTRAVOLUMEN", 0xEA6D, "Volumen entre dos .TRA con los mismos P.K.: superficies de desmonte y terraplén por P.K., áreas medias o prismatoides, tierra vegetal, factores, taludes, fronteras y curvatura")),
 
             P("Hojas", 3,
                 B("Esquema de hojas", "ITHOJAS", 0xEA66, "Dibujar una matriz de hojas (marco y número) sobre una zona o sobre entidades; solo las hojas con entidades"),

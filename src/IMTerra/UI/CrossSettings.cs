@@ -301,5 +301,7 @@ namespace IMTerra.UI
         public CrossConvPlanOptions ConvPlan { get; set; } = new CrossConvPlanOptions();
         public CrossConvDrawingOptions ConvDrawing { get; set; } = new CrossConvDrawingOptions();
         public CrossManualOptions Manual { get; set; } = new CrossManualOptions();
+
+        public CrossVolumeCadOptions Volume { get; set; } = new CrossVolumeCadOptions();
     }
 }
