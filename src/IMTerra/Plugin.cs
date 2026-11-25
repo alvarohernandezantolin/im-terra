@@ -197,6 +197,7 @@ namespace IMTerra
             new[] { "ITTRACONVPLANTA", "Crear un .TRA desde líneas dibujadas en planta y la superficie" },
             new[] { "ITTRACONVDIB", "Crear un .TRA desde perfiles dibujados (matriz de ITTRADIBUJAR o capas de otro software)" },
             new[] { "ITTRAMANUAL", "Entrada manual de vértices de perfiles en una tabla" },
+            new[] { "ITTRAVOLUMEN", "Cubicación por perfiles: volumen entre dos .TRA con los mismos P.K." },
             new[] { "HOJAS", "" },
             new[] { "ITHOJAS", "Esquema de hojas: marcos y números de las hojas que contienen entidades, sobre una zona o sobre entidades" },
             new[] { "ITHOJASNUM", "Renumerar las hojas del esquema (tres sentidos, prefijo y altura de texto)" },

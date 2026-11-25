@@ -43,6 +43,8 @@ namespace IMTerra.Commands
         // ------------------------------------------------------------------ Dibujar
 
         /// <summary>Esquina superior izquierda de la vista actual (origen «Automático»).</summary>
+        internal static XYZ ViewTopLeftPublic() { return ViewTopLeft(); }
+
         static XYZ ViewTopLeft()
         {
             try

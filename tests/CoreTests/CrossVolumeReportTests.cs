@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using IMTerra.Core;
 
@@ -44,6 +45,27 @@ namespace CoreTests
             Check(CrossVolumeDraw.Build(ini, fin, new CrossVolumeResult(), o, new XYZ(0, 0, 0)).Count == 0, "sin filas no se dibuja nada");
             var plan2 = CrossVolumeDraw.Build(ini, fin, CrossVolumeCalc.Run(ini, fin, new CrossVolumeOptions { PkStart = 10, PkEnd = 10 }), o, new XYZ(0, 0, 0));
             Check(plan2.OnLayer("CUBIC-INICIAL").Count() == 1, "solo los P.K. cubicados");
+        }
+
+        static void TestCrossVolumeBoundary()
+        {
+            var axis = new PlanAxis();
+            axis.Elements.Add(new AxisElement { Kind = AxisKind.Line, Pk = 0, X = 0, Y = 0, Azimuth = 100, Length = 100 });   // hacia el este
+            Func<double, double, double, double, IList<double[]>> rect = (x0, y0, x1, y1) => new List<double[]> { new[] { x0, y0 }, new[] { x1, y0 }, new[] { x1, y1 }, new[] { x0, y1 } };
+            var polys = new List<IList<double[]>> { rect(20, -10, 60, 5) };
+            var l = CrossVolumeBoundary.Limits(axis, polys, 30);
+            Check(l != null && Math.Abs(l[0] + 5) < 1e-9 && Math.Abs(l[1] - 10) < 1e-9, "límites a la derecha (sur) 10 y a la izquierda (norte) 5: " + (l == null ? "nulo" : l[0] + ", " + l[1]));
+            var fuera = CrossVolumeBoundary.Limits(axis, polys, 70);
+            Check(fuera != null && fuera[0] == 0 && fuera[1] == 0, "un corte fuera de la frontera no tiene superficie");
+            Check(CrossVolumeBoundary.Limits(axis, null, 30) == null && CrossVolumeBoundary.LimitFunction(axis, new List<IList<double[]>>()) == null, "sin fronteras no hay límites");
+            var dos = new List<IList<double[]>> { rect(20, -10, 60, -4), rect(20, 2, 60, 8) };
+            var l2 = CrossVolumeBoundary.Limits(axis, dos, 40);
+            Check(Math.Abs(l2[0] + 8) < 1e-9 && Math.Abs(l2[1] - 10) < 1e-9, "dos fronteras: envolvente de ambas");
+            // con el cálculo: frontera de 4 m de ancho a cada lado
+            var a = RectDoc(100, 25, 30, 35); var b = RectDoc(102, 25, 30, 35);
+            var f = CrossVolumeBoundary.LimitFunction(axis, new List<IList<double[]>> { rect(20, -2, 60, 2) });
+            var r = CrossVolumeCalc.Run(a, b, new CrossVolumeOptions { Limits = f });
+            Check(Math.Abs(r.Rows[0].SupFill - 8) < 1e-9 && Math.Abs(r.TotalFill - 80) < 1e-9, "superficie limitada por la frontera: 4 × 2 = 8 y volumen 80");
         }
     }
 }
