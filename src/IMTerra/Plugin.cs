@@ -173,6 +173,7 @@ namespace IMTerra
             new[] { "ITSEGREVISAR", "Revisar el segmento en un PK: eje, rasante, peralte, sobreancho y transversal más próximo" },
             new[] { "TRANSVERSALES", "" },
             new[] { "ITTRAOBTENER", "Obtener transversales de un eje y una superficie a un .TRA de el programa de referencia (malla de PK, curvas, puntos singulares, extremos)" },
+            new[] { "ITTRAESVIADOS", "Obtener perfiles esviados a un .TRE de el programa de referencia (grupos de PK con su esviaje; lista .TED)" },
             new[] { "ITTRAVARIASSUP", "Obtener un .TRA por superficie con el mismo eje, nombre superficie_eje.TRA" },
             new[] { "ITTRAVARIOSEJES", "Obtener un .TRA por eje sobre una superficie" },
             new[] { "ITTRALISTAR", "Listar los perfiles de un .TRA o los vértices de un PK" },
