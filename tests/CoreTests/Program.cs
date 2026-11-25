@@ -364,6 +364,9 @@ namespace CoreTests
             Run("Esviados: validación de grupos (spec 037, RF-5)", TestSkewValidation);
             Run("Esviados: texto de los grupos (spec 037, RF-8)", TestSkewGroupsText);
             Run("Esviados: lector por extensión (spec 037, RF-10)", TestCrossFilesByExtension);
+            Run("Editor: operaciones del modelo (spec 037, RF-12)", TestEditModelOps);
+            Run("Editor: reglas del manual (spec 037, RF-12)", TestEditModelRules);
+            Run("Editor: deshacer y rehacer (spec 037, RF-12)", TestEditModelUndo);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
