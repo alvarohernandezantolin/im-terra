@@ -105,6 +105,31 @@ namespace IMTerra.Core
     {
         public static FirmCatalog Read(string path) { return Parse(RoadText.ReadAllText(path), path); }
 
+        /// <summary>
+        /// Aplica una sección del catálogo a un vector: sustituye sus capas por las de la sección (nombre del material de la librería, abreviatura y espesor).
+        /// Devuelve los avisos: abreviatura que no está en la librería (se usa la abreviatura como nombre) o suma de espesores mayor que el firme de la sección tipo.
+        /// </summary>
+        /// <exception cref="ArgumentException">Sección inexistente o vector nulo.</exception>
+        public static List<string> Apply(FirmCatalog catalog, string code, MaterialLibrary library, PlatformVector vector, double firmThickness)
+        {
+            if (vector == null) throw new ArgumentException("falta el vector");
+            var sec = catalog == null ? null : catalog.Find(code);
+            if (sec == null) throw new ArgumentException("La sección «" + code + "» no está en el catálogo.");
+            var warnings = new List<string>();
+            var layers = new List<PavementLayer>();
+            foreach (var l in sec.Layers)
+            {
+                var m = library == null ? null : library.FindByCode(l.Code);
+                if (m == null) warnings.Add("El material «" + l.Code + "» no está en la librería de materiales.");
+                layers.Add(new PavementLayer(m == null ? l.Code : m.Name, l.Code, l.Thickness));
+            }
+            if (sec.TotalThickness > firmThickness + 1e-9)
+                warnings.Add("La suma de los espesores de «" + sec.Code + "» (" + sec.TotalThickness.ToString("0.###", CultureInfo.CurrentCulture) + ") es mayor que el espesor del firme (" + firmThickness.ToString("0.###", CultureInfo.CurrentCulture) + ").");
+            vector.Layers.Clear();
+            vector.Layers.AddRange(layers);
+            return warnings;
+        }
+
         public static FirmCatalog Parse(string text, string fileName)
         {
             var cat = new FirmCatalog();
