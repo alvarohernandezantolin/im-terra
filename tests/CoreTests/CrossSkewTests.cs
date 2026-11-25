@@ -148,6 +148,30 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T1.2 (RF-1): las operaciones de CrossEdit que copian perfiles conservan el esviaje de cada corte.</summary>
+        static void TestSkewKeptByEdit()
+        {
+            var doc = new TraDocument();
+            double[] skews = { 20, -30, 0 };
+            for (int i = 0; i < 3; i++)
+            {
+                var p = new TraProfile { Pk = 10 * (i + 1), Skew = skews[i] };
+                p.Points.Add(new TraPoint { Offset = -2, Elevation = 100, Layer = "REF" });
+                p.Points.Add(new TraPoint { Offset = 0, Elevation = 101, Layer = "REF" });
+                p.Points.Add(new TraPoint { Offset = 2, Elevation = 100, Layer = "REF" });
+                doc.Profiles.Add(p);
+            }
+            Func<TraDocument, double[]> sk = d => d.Profiles.Select(p => p.Skew).ToArray();
+            Check(sk(CrossEdit.Clone(doc)).SequenceEqual(skews), "Clone");
+            Check(sk(CrossEdit.ShiftPk(doc, 100)).SequenceEqual(skews), "ShiftPk");
+            Check(sk(CrossEdit.ShiftAxis(doc, 1)).SequenceEqual(skews), "ShiftAxis");
+            Check(sk(CrossEdit.ShiftElevation(doc, 1)).SequenceEqual(skews), "ShiftElevation");
+            Check(sk(CrossEdit.Invert(doc, false, true)).SequenceEqual(skews), "Invert (distancias): el esviaje se conserva tal cual");
+            Check(sk(CrossEdit.Invert(doc, true, false)).SequenceEqual(skews.Reverse()), "Invert (avance): los cortes se invierten con su esviaje");
+            Check(sk(CrossEdit.Extend(doc, 5, true, true, false, 0, 100)).SequenceEqual(skews), "Extend");
+            Check(sk(CrossEdit.FilterByPk(doc, new double[] { 10, 30 }, 0.001)).SequenceEqual(new[] { 20.0, 0 }), "FilterByPk");
+        }
+
         /// <summary>T0.2 (RF-3): con cuál de los dos signos se reproduce el oráculo A (esviajes +20 y −30).</summary>
         static void TestSkewSignDeduction()
         {

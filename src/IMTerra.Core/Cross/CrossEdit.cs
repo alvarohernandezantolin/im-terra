@@ -20,7 +20,7 @@ namespace IMTerra.Core
             c.HeaderLines.AddRange(doc.HeaderLines);
             foreach (var p in doc.Profiles)
             {
-                var np = new TraProfile { Pk = p.Pk };
+                var np = new TraProfile { Pk = p.Pk, Skew = p.Skew };
                 foreach (var t in p.Points) np.Points.Add(new TraPoint { Offset = t.Offset, Elevation = t.Elevation, Layer = t.Layer, Line = t.Line });
                 c.Profiles.Add(np);
             }
