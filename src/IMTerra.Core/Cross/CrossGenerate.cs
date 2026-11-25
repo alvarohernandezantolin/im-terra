@@ -50,25 +50,49 @@ namespace IMTerra.Core
             return doc;
         }
 
-        /// <summary>Cortes esviados de una lista de grupos (spec 037a, RF-3). Esqueleto de T3.1.</summary>
+        /// <summary>
+        /// Cortes esviados de una lista de grupos (spec 037a, RF-3 y RF-5): los de <see cref="SkewGroups.Expand"/>, en su orden, cada uno con su
+        /// esviaje; un corte que la superficie no cubre (sin vértices) no se escribe. Los PK no tienen que crecer ni ser distintos.
+        /// </summary>
+        /// <exception cref="ArgumentException">Eje o superficie ausentes, longitud no positiva o grupos no válidos (con el mensaje de el programa de referencia).</exception>
         public static TraDocument GenerateSkewed(PlanAxis axis, ISurface surface, IList<SkewGroup> groups, CrossGenOptions o)
         {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>El corte esviado de un PK (spec 037a, RF-3). Esqueleto de T3.1.</summary>
-        public static TraProfile ProfileSkewed(PlanAxis axis, ISurface surface, double pk, double skewGon, CrossGenOptions o)
-        {
-            throw new NotImplementedException();
+            if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("El eje no tiene elementos.");
+            if (surface == null) throw new ArgumentException("Falta la superficie.");
+            if (!(o.Left >= 0) || !(o.Right >= 0) || o.Left + o.Right <= 0) throw new ArgumentException("La longitud del perfil debe ser positiva.");
+            var doc = new TraDocument();
+            foreach (var cut in SkewGroups.Expand(groups))
+            {
+                var prof = ProfileSkewed(axis, surface, cut.Pk, cut.Skew, o);
+                if (prof.Points.Count > 0) doc.Profiles.Add(prof);
+            }
+            return doc;
         }
 
         /// <summary>El corte de un PK (sin vértices si la superficie no lo cubre).</summary>
         public static TraProfile Profile(PlanAxis axis, ISurface surface, double pk, CrossGenOptions o)
         {
+            return ProfileSkewed(axis, surface, pk, 0, o);
+        }
+
+        /// <summary>
+        /// El corte esviado de un PK (spec 037a, RF-3 y RF-4): la recta es la normal izquierda del eje girada en sentido horario el esviaje
+        /// (grados centesimales; con esviaje positivo el extremo izquierdo se adelanta hacia el PK creciente, T0.2), con las distancias medidas sobre
+        /// ella (la izquierda negativa) y la longitud izquierda y derecha también sobre ella [APP §48.1]. Con esviaje 0 es el corte normal.
+        /// </summary>
+        public static TraProfile ProfileSkewed(PlanAxis axis, ISurface surface, double pk, double skewGon, CrossGenOptions o)
+        {
             AxisPoint ap = AxisQuery.PointAt(axis, pk);
             double az = AxisMath.GonToRad(ap.Azimuth);
             double dx = Math.Sin(az), dy = Math.Cos(az);
             double nx = -dy, ny = dx; // normal a la izquierda del sentido de avance
+            if (skewGon != 0)
+            {
+                double th = -AxisMath.GonToRad(skewGon); // sentido horario
+                double c = Math.Cos(th), s = Math.Sin(th);
+                double rx = nx * c - ny * s, ry = nx * s + ny * c;
+                nx = rx; ny = ry;
+            }
             var line = new Alignment(new[]
             {
                 new XYZ(ap.X + nx * o.Left, ap.Y + ny * o.Left, 0),
@@ -95,7 +119,7 @@ namespace IMTerra.Core
                 }
             }
             if (o.Ends != CrossEnds.Cut && list.Count >= 2) Extend(list, o);
-            var prof = new TraProfile { Pk = pk };
+            var prof = new TraProfile { Pk = pk, Skew = skewGon };
             prof.Points.AddRange(list);
             return prof;
         }
