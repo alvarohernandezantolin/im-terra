@@ -187,7 +187,7 @@ namespace CoreTests
                     case 8: r = m.DeleteProfile(); break;
                     default: m.GoToIndex(rnd.Next(m.ProfileCount)); break;
                 }
-                if (r != null && r.Ok) done++;
+                if (r != null && r.Ok && r.Count > 0) done++;
                 Check(EditDocValid(m.Document), "tras la operación " + n + " (tipo " + k + ") el documento es válido");
             }
             Check(done > 60, "se hicieron operaciones: " + done);
