@@ -78,6 +78,19 @@ namespace CoreTests
             Check(ThrowsFormat(() => MtrFile.Parse("251,1.0,MB\r\n", "m.mtr")), "material con pocos campos");
             Check(ThrowsFormat(() => MtrFile.Parse("x,1.0,1.0,Nombre,MB\r\n", "m.mtr")), "color no numérico");
 
+            // Resolución de la carpeta de MDT (D-7)
+            string tmp = Path.Combine(Path.GetTempPath(), "itt_pav_" + Guid.NewGuid().ToString("N").Substring(0, 6));
+            Directory.CreateDirectory(tmp);
+            try
+            {
+                string without = PavementFiles.Resolve(tmp);
+                Check(without == null || without != Path.GetFullPath(tmp), "una carpeta sin catálogo no se usa");
+                File.WriteAllText(Path.Combine(tmp, "firmes.cat"), "*Normativa: x\r\nT1,MB 0.1\r\n");
+                Check(PavementFiles.Resolve(tmp) == Path.GetFullPath(tmp), "la carpeta configurada con catálogo manda");
+                Check(PavementFiles.CatalogPath(tmp).EndsWith("firmes.cat") && PavementFiles.MaterialsPath(tmp).EndsWith("mdt.mtr"), "rutas de los ficheros");
+            }
+            finally { try { Directory.Delete(tmp, true); } catch { } }
+
             RunRoadData(() =>
             {
                 string dir = MdtSecciones();
