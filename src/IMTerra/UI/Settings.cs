@@ -1304,6 +1304,8 @@ namespace IMTerra.UI
         public SuperSettings Peraltes { get; set; } = new SuperSettings();
         public SegmentSettings Segmentos { get; set; } = new SegmentSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
+        /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
+        public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
         public SheetSettings Sheets { get; set; } = new SheetSettings();
         public UtilSettings Utils { get; set; } = new UtilSettings();
 
