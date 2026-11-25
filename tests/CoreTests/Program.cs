@@ -356,6 +356,9 @@ namespace CoreTests
             Run("Guitarras: modelo y catálogo (spec 035, RF-1)", TestGuitarModel);
             Run("Guitarras: fichero .ITGTR (spec 035, RF-2)", TestGuitarFile);
             Run("Guitarras: importar .GTR de tcpMDT (spec 035, RF-3)", TestGtrImport);
+            Run("Guitarras: filas básicas frente a tcpMDT (spec 035, RF-4)", TestGuitarRowsBasic);
+            Run("Guitarras: rojas y pendientes frente a tcpMDT (spec 035, RF-4)", TestGuitarRowsRedSlopes);
+            Run("Guitarras: otros elementos (spec 035, RF-4)", TestGuitarRowsOthers);
             Run("Crear transversales: Convertir Longitudinal (spec 034c, RF-1)", TestConvLon);
             Run("Crear transversales: Longitudinal, límites y propiedades (spec 034c, RF-1)", TestConvLonLimits);
             Run("Crear transversales: Interpolar cortes (spec 034c, RF-4)", TestConvInterpolate);
