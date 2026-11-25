@@ -3,7 +3,7 @@
 Una SPEC por funcionalidad (`specs/NNN-nombre/`), con su `spec.md`, `tasks.md` y, cuando se planifica, `plan.md`. Metodología: [`docs/sdd.md`](../docs/sdd.md). Principios: [`docs/constitution.md`](../docs/constitution.md). Plataformas: [`docs/plataformas.md`](../docs/plataformas.md).
 Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D-G son las que estaban pendientes y H-M son las nuevas.
 
-**Estados:** `Hecha (retroactiva)` = construida antes de adoptar SDD (la spec describe lo que existe). `Borrador` = spec escrita, pendiente de clarificar y aprobar. Ninguna spec en `Borrador` se implementa hasta que se apruebe (constitución, principio 1).
+**Estados:** `Hecha (retroactiva)` = construida antes de adoptar SDD (la spec describe lo que existe). `Hecha` / `Hecha con reservas` = desarrollada con SDD y validada RF por RF (cada carpeta lleva su `validacion.md` con las reservas; las specs en varias partes, a/b/c, las reúnen en un solo `spec.md`, `plan.md` y `tasks.md`). `Borrador` = spec escrita, pendiente de clarificar y aprobar. Ninguna spec en `Borrador` se implementa hasta que se apruebe (constitución, principio 1).
 
 ## Mapa
 
@@ -14,22 +14,33 @@ Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D
 | A | [002-datos-abiertos](002-datos-abiertos/spec.md) | Edificios y parcelas del Catastro, viales del IGN | Hecha (retroactiva) | — |
 | B | [003-vegetacion](003-vegetacion/spec.md) | Árboles y zonas verdes desde MDS y ortofoto | Hecha (retroactiva) | — |
 | C | [004-viales](004-viales/spec.md) | Seguir pista, bordes, asfalto/tierra, uniones | Hecha (retroactiva); 1 mejora abierta | 2-4 (mejora) |
-| D | [005-superficies-avanzadas](005-superficies-avanzadas/spec.md) | Líneas de rotura, contorno e islas, escribir `.SUP` | Borrador | 12-20 |
-| E1 | [006-ejes-y-rasantes](006-ejes-y-rasantes/spec.md) | Ejes con clotoides y rasantes | Borrador | 15-25 |
-| E2 | [007-plataformas-y-taludes](007-plataformas-y-taludes/spec.md) | Plataformas y taludes | Borrador | 15-25 |
-| E3 | [008-cubicacion](008-cubicacion/spec.md) | Desmonte y terraplén entre dos superficies | Borrador | 8-12 |
-| F1 | [009-listados](009-listados/spec.md) | Listados de puntos y perfiles (tabla, Excel) | Borrador | 5-8 |
-| F2 | [010-dibujo-por-codigos](010-dibujo-por-codigos/spec.md) | Líneas y símbolos automáticos por código de punto | Borrador | 8-12 |
+| D | [005-superficies-avanzadas](005-superficies-avanzadas/spec.md) | Líneas de rotura, contorno e islas, escribir `.SUP` | Hecha (20/11/2026) | 12-20 |
+| E1 | [006-ejes-y-rasantes](006-ejes-y-rasantes/spec.md) | Ejes con clotoides y rasantes | Hecha: 006a a 006d (22-23/11/2026) | 15-25 |
+| E2 | [007-plataformas-y-taludes](007-plataformas-y-taludes/spec.md) | Plataformas y taludes | Hecha con reservas (23/11/2026) | 15-25 |
+| E3 | [008-cubicacion](008-cubicacion/spec.md) | Desmonte y terraplén entre dos superficies | Hecha (20/11/2026) | 8-12 |
+| F1 | [009-listados](009-listados/spec.md) | Listados de puntos y perfiles (tabla, Excel) | Hecha con reservas (21/11/2026) | 5-8 |
+| F2 | [010-dibujo-por-codigos](010-dibujo-por-codigos/spec.md) | Líneas y símbolos automáticos por código de punto | Hecha con reservas (21/11/2026) | 8-12 |
 | G | [011-instalacion-y-actualizacion](011-instalacion-y-actualizacion/spec.md) | Paquete, instalador y aviso de nuevas versiones | Hecha (retroactiva); 4 tareas abiertas | 2-3 |
 | H1 | [012-capa-de-compatibilidad-cad](012-capa-de-compatibilidad-cad/spec.md) | Una fuente para AutoCAD y BricsCAD (y ZWCAD) | **Aprobada** y **plan aprobado** (2026-11-02); en curso: T2 y T3.1-T3.5 hechas | 8-12 |
 | H2 | [013-autocad-2025-net8](013-autocad-2025-net8/spec.md) | AutoCAD 2025 y posteriores (.NET 8) | Borrador (prioridad baja: la oficina usa 2018, 2020 y 2024) | 4-8 |
 | H3 | [014-zwcad](014-zwcad/spec.md) | ZWCAD | Borrador; **aplazada** (sin acceso a ZWCAD) | 10-18 |
-| H4 | [015-bricscad](015-bricscad/spec.md) | BricsCAD (Pro o superior) | Borrador; base técnica en la 012 (T3), prueba a cargo de un compañero | 12-22 |
+| H4 | [015-bricscad](015-bricscad/spec.md) | BricsCAD (Pro o superior) | Hecha (20/11/2026); probada en BricsCAD V25, falta AutoCAD | 12-22 |
 | I | [016-perfiles](016-perfiles/spec.md) | Perfiles longitudinales y transversales, sentido, intersecciones | Hecha (retroactiva) | — |
 | J | [017-presentaciones](017-presentaciones/spec.md) | Retícula de coordenadas y escala del cajetín | Hecha (retroactiva) | — |
 | K | [018-imagenes-y-georreferencia](018-imagenes-y-georreferencia/spec.md) | Imágenes, fichero de mundo, georreferencia por puntos | Hecha (retroactiva) | — |
 | L | [019-plataforma-qgis](019-plataforma-qgis/spec.md) | Estudio de viabilidad y coste de una versión para QGIS | Borrador (estudio hecho) | 5 (prueba) / 20-30 (mínimo) / 120-170 (paridad) |
-| M | [020-ficheros-de-vial](020-ficheros-de-vial/spec.md) | Lectura de `.EJE`, `.LON`, `.TRA`, `.RAS`, `.PER`, `.SOB`, `.PRJ` y escritura de `.EJE`, `.LON`, `.TRA`, `.RAS` (núcleo, sin comandos) | Borrador | 8-12 |
+| M | [020-ficheros-de-vial](020-ficheros-de-vial/spec.md) | Lectura de `.EJE`, `.LON`, `.TRA`, `.RAS`, `.PER`, `.SOB`, `.PRJ` y escritura de `.EJE`, `.LON`, `.TRA`, `.RAS` (núcleo, sin comandos) | Hecha (núcleo, sin comandos) | 8-12 |
+| — | [021-edicion-de-puntos](021-edicion-de-puntos/spec.md) | Edición y utilidades de puntos (13 comandos) | Hecha con reservas (21/11/2026) | — |
+| — | [022-edicion-mallas-y-curvas](022-edicion-mallas-y-curvas/spec.md) | Edición de mallas (022a) y de curvas de nivel (022b) | Hecha con reservas (21/11/2026) | — |
+| — | [023-mapas-del-terreno](023-mapas-del-terreno/spec.md) | Mapas del terreno: alturas, pendientes, orientaciones, rugosidad y visibilidad | Hecha con reservas (21/11/2026) | — |
+| — | [024-transformaciones-de-coordenadas](024-transformaciones-de-coordenadas/spec.md) | Transformaciones de coordenadas y sistemas locales (fase 1) | Fase 1 hecha con reservas (22/11/2026) | — |
+| — | [028-peraltes-y-sobreanchos](028-peraltes-y-sobreanchos/spec.md) | Peraltes y sobreanchos (`.PER` y `.SOB` generados como tcpMDT) | Hecha con reservas (23/11/2026) | — |
+| — | [029-hojas-y-utilidades](029-hojas-y-utilidades/spec.md) | Hojas (029a) y utilidades de dibujo (029b) | Hecha con reservas (23/11/2026) | — |
+| — | [032-segmentos-firmes-e-intersecciones](032-segmentos-firmes-e-intersecciones/spec.md) | Segmento de vial propio `.ITSEG` (032a) | 032a hecha con reservas (24/11/2026) | — |
+| — | [033-menu-barra-bricscad](033-menu-barra-bricscad/spec.md) | Menú «IM-Terra» en la barra de BricsCAD | Hecha con reservas (21/11/2026) | — |
+| — | [034-transversales-como-fichero](034-transversales-como-fichero/spec.md) | Transversales como fichero `.TRA`: obtener y editar (034a), dibujar (034b), crear (034c) | Hecha con reservas (24-25/11/2026) | — |
+| — | [035-guitarras](035-guitarras/spec.md) | Guitarras definibles: `.ITGTR`, importación de `.GTR` | Hecha con reservas (25/11/2026) | — |
+| — | [036-cubicacion-por-perfiles](036-cubicacion-por-perfiles/spec.md) | Cubicación por perfiles: diferencia de dos `.TRA` | Hecha con reservas (25/11/2026) | — |
 
 Estimaciones: días de trabajo efectivo de una persona desarrolladora con asistente de IA, incluyendo pruebas y revisión; por analogía con funciones ya construidas, con una incertidumbre de ±40 %. No incluyen licencias de los CAD ni tiempo de validación del equipo.
 

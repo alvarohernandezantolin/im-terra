@@ -253,7 +253,7 @@ namespace IMTerra.UI
                 "Texto " + M(o.TextHeight) + " · cota con " + o.DecimalsZ + " dec.",
                 "Atributos: " + string.Join(", ", new[] { o.ShowName ? "nombre" : null, o.ShowZ ? "cota" : null, o.ShowCode ? "código" : null }.Where(v => v != null)),
                 o.Draw3D ? "Puntos en 3D (a su cota)" : "Puntos en Z = 0",
-                "Importar: " + (o.Operation == OperacionImportar.Anadir ? "añadir" : "reemplazar la capa") + (string.IsNullOrEmpty(o.NamePrefix) ? "" : " · prefijo «" + o.NamePrefix + "»"),
+                "Importar: " + (o.Operation == OperacionImportar.Anadir ? "añadir" : (o.Operation == OperacionImportar.Mezclar ? "mezclar: solo los puntos con nombre y coordenadas nuevos" : "reemplazar la capa")) + (string.IsNullOrEmpty(o.NamePrefix) ? "" : " · prefijo «" + o.NamePrefix + "»"),
                 (o.ZFromSurface ? "Z de la superficie si falta" : "") + (o.ZoomAfter ? (o.ZFromSurface ? " · " : "") + "zoom al final" : ""));
         }
 
@@ -305,6 +305,15 @@ namespace IMTerra.UI
                 using (var pen = new Pen(Color.FromArgb(0, 170, 190), 1f)) g.DrawPolygon(pen, poly);
             }
             using (var b = new SolidBrush(Color.White)) foreach (var p in pts) { var q = P(p); g.FillRectangle(b, q.X - 1.5f, q.Y - 1.5f, 3, 3); }
+            // Roturas, contorno e islas de ejemplo
+            if (!string.IsNullOrWhiteSpace(o.BreakLayers))
+                using (var pen = new Pen(Color.FromArgb(255, 160, 40), 2f)) g.DrawLine(pen, P(new XYZ(10, 15, 0)), P(new XYZ(95, 100, 0)));
+            if (!string.IsNullOrWhiteSpace(o.ContourLayer))
+                using (var pen = new Pen(Color.FromArgb(0, 200, 255), 2f) { DashStyle = DashStyle.Dash })
+                    g.DrawPolygon(pen, new[] { P(new XYZ(5, 5, 0)), P(new XYZ(105, 5, 0)), P(new XYZ(105, 115, 0)), P(new XYZ(5, 115, 0)) });
+            if (!string.IsNullOrWhiteSpace(o.IslandLayers))
+                using (var pen = new Pen(Color.FromArgb(255, 80, 200), 2f))
+                    g.DrawPolygon(pen, new[] { P(new XYZ(40, 50, 0)), P(new XYZ(65, 50, 0)), P(new XYZ(65, 75, 0)), P(new XYZ(40, 75, 0)) });
             // Lado máximo como referencia
             if (o.MaxEdgeLength > 0)
                 Dim(g, new PointF(area.Left, area.Top - 8), new PointF(area.Left + (float)Math.Min(o.MaxEdgeLength, 170) * s, area.Top - 8), "lado máx. " + M(o.MaxEdgeLength) + " m", 0);
@@ -314,6 +323,9 @@ namespace IMTerra.UI
                 "Duplicados a menos de " + Fmt(o.DuplicateTolerance, 3, true) + " m",
                 o.Densify > 0 ? "Polilíneas densificadas cada " + M(o.Densify) + " m" : "Polilíneas: sólo vértices",
                 "Arcos cada " + M(o.ArcStep) + " m" + (o.MinVertexDistance > 0 ? " · vértices ≥ " + M(o.MinVertexDistance) + " m" : ""),
+                string.IsNullOrWhiteSpace(o.BreakLayers) ? "Sin líneas de rotura" : "Roturas (naranja): " + o.BreakLayers + (o.IncludeBreakVertices ? "" : " · solo sobre puntos"),
+                string.IsNullOrWhiteSpace(o.ContourLayer) ? "Sin contorno" : "Contorno (cian): capa " + o.ContourLayer,
+                string.IsNullOrWhiteSpace(o.IslandLayers) ? "Sin islas" : "Islas (magenta): " + o.IslandLayers,
                 "Al terminar: " + o.Draw);
             Note(g, r, "Rojo punteado: triángulos que se eliminan con estas opciones.");
         }

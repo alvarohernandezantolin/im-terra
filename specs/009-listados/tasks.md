@@ -1,10 +1,54 @@
-# Tareas — Spec 009 (esbozo; se afina tras aprobar spec y plan)
+# Tareas — Spec 009: Listados de puntos y perfiles (ventana, tabla en el dibujo, CSV y texto)
 
-- [ ] T1. Modelo de listado (núcleo): columnas, formato, orden. (RF-1, RF-2, RF-5) Hecho cuando: pruebas de formato en `CoreTests`.
-  - [ ] T1.1 Columnas de puntos y de perfiles.
-  - [ ] T1.2 Formato numérico y coma decimal.
-- [ ] T2. Salida a fichero. (RF-4) Hecho cuando: CSV (y XLSX si se decide) abre en Excel.
-- [ ] T3. Tabla en el dibujo. (RF-3) Hecho cuando: tabla creada y dividida en bloques en cada CAD de la matriz.
-  - [ ] T3.1 Implementación con la capa de compatibilidad (spec 012).
-  - [ ] T3.2 Respaldo con líneas y textos.
-- [ ] T4. Comandos `ITLISTAPUN`, `ITLISTAPER`, diálogo con vista previa, documentación y validación RF por RF.
+**Spec:** [`spec.md`](spec.md) (Aprobada 21/11/2026) · **Plan:** [`plan.md`](plan.md) (Aprobado 21/11/2026) · **Estado de las tareas:** 27 de 27 subtareas hechas.
+**Reglas de trabajo** (`00_Arranque\PROMPT_ARRANQUE.md` §Paso 5): una subtarea cada vez; **pruebas primero**; compilar y comprobar mostrando la salida real; marcar aquí con los RF cubiertos; **commit en `desarrollo_samuel`** (`T2.1 (RF-1): …`, acabado en `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`; **sin push ni PR**); seguir con la siguiente sin preguntar, **parando solo** ante una duda real, una decisión tuya o un cambio fuera de lo acordado.
+**Comandos** (desde `C:\Samuel\Software_en_desarrollo\IM-Terra\im-terra`): `dotnet build src/IMTerra.BricsCad -c Release -p:BricsDir="C:\Program Files\Bricsys\BricsCAD V25 en_US" -p:BricsTarget=net48 -p:Etapa=Completa` · `dotnet build tests/CoreTests -c Release` + `CoreTests.exe` con `ITCP_SIN_RED=1 ITCP_PRUEBAS25=...\_pruebas` (línea base: **133 OK y 11 fallos previos**).
+**Pruebas en BricsCAD:** DLL desde `Referencias\Analisis_tcp_MDT\_pruebas\imterra_build\t<n>\` con `NETLOAD` y el puente (`FILEDIA` 0); una DLL nueva exige reiniciar BricsCAD (`_.QUIT`, abrir con el `.dwg` como argumento; el puente tarda en responder y solo actúa sobre el dibujo de arranque); trae BricsCAD al primer plano con `AppActivate` antes de usar la pantalla. Todo lo que genere la prueba, en `_pruebas\listados009`.
+**Convenciones:** C# `LangVersion` 8, sin ValueTuple en `src/`; mensajes en castellano con tildes; identificadores en inglés; las diferencias entre CAD solo en `Platform/`; comando nuevo = entrada en `GeneralCommands.Commands`, botón en `CommandTable`, fila del README y, si procede, prueba.
+
+Leyenda: `[ ]` pendiente · `[x]` hecha. Duración estimada entre paréntesis.
+
+---
+
+## T0. Mediciones y oráculos (plan F0; sin tocar el repo)
+Resultado: anotado en `Funciones_probadas.md` §23 y `REGISTRO.md`. BricsCAD sigue abierto con `listados009.dwg` (con la tabla de tcpMDT sin guardar).
+
+- [x] **T0.1 Última fila del perfil en tcpMDT (20 min). (RF-3)** *Listar Perfil* sobre `Eje1.LON`: desplazar la lista al final y anotar qué muestran Parcial y Pendiente de la última fila; (con **Anular**, sin reescribir el `.LON`). *Hecho cuando:* consta y se fija la regla de la última fila.
+- [x] **T0.2 Oráculo de puntos (30 min). (RF-1, RF-10)** Extraer con LISP las 103 filas de la tabla `ACAD_TABLE` de tcpMDT (título, cabecera y 101 filas) a `_pruebas\listados009\tabla_tcpmdt.csv` y copiar el listado de puntos (`PUNTOS` del dibujo: nombre, X, Y, Z, código) a `puntos_listados009.csv`. *Hecho cuando:* los ficheros existen y las 101 filas de la tabla coinciden con los puntos del dibujo.
+- [x] **T0.3 API de tablas de BricsCAD desde .NET (60 min). (RF-6, RF-7)** Sonda `_pruebas\sonda009` (DLL mínima, fuera del repo): crear una `Table` con el código compartido (mapeado desde `Autodesk.AutoCAD.DatabaseServices.Table`), filas y columnas, texto de celda, altura de texto y fila de título; leerla de vuelta y compararla con la de tcpMDT (filas 103×5, anchos, estilo `Standard`). *Hecho cuando:* queda decidido si hace falta `TableHost` y qué cambia de la API.
+- [x] **T0.4 CSV con acentos en Excel/LibreOffice (20 min). (RF-8)** Abrir un CSV de prueba con BOM (`;`, coma decimal, «Código», «ñ») en LibreOffice Calc (y Excel si está) y comprobar acentos y columnas. *Hecho cuando:* confirmado o se ajusta D-7.
+- [x] **T0.5 Documentar (15 min).** §23 de `Funciones_probadas.md` (última fila, oráculos, API de tablas) y `REGISTRO.md`. *Hecho cuando:* escritos.
+
+## T1. Núcleo: modelo, formato, reparto, CSV y texto (plan F1)  (RF-6 a RF-10; D-1, D-2, D-7, D-8)
+- [x] **T1.1 Pruebas del modelo y del formato de números (40 min). (RF-10)** En `CoreTests` (`ListingTests.cs`): `ListingTable.Format` con decimales 0-8 por columna, punto y coma decimal, negativos, `-0` → `0.000`, NaN/vacío → vacío, redondeo (0,0005; 0,0015; −0,0004) y que dos formatos seguidos dan el mismo texto. *Hecho cuando:* existen y fallan (esqueleto vacío).
+- [x] **T1.2 `ListingTable` y `ListingColumn` (45 min). (RF-10)** `src/IMTerra.Core/Listing/ListingTable.cs`: título, columnas (cabecera, alineación, decimales), filas de valores (`object`: texto, número, vacío) y `Format(DecimalComma)` → matriz de texto. *Hecho cuando:* pasan las pruebas de T1.1.
+- [x] **T1.3 Pruebas y reparto en bloques (40 min). (RF-6, RF-7)** Pruebas: 0, 1, N, N+1, 10.000 filas con N líneas (bloques, título y cabecera repetidos, última fila del último bloque) y N ≤ 0 (un solo bloque); después `ListingSplit`. *Hecho cuando:* pasan.
+- [x] **T1.4 Pruebas y escritor CSV (50 min). (RF-8)** Pruebas de contenido exacto: cada separador (espacios, tabulador, coma, punto y coma), coma decimal, cabecera sí/no, vacíos, comillas y separadores dentro del texto (escape), BOM, conflicto coma decimal con separador coma (se pasa a punto y coma y se avisa); después `ListingCsv`. *Hecho cuando:* pasan.
+- [x] **T1.5 Pruebas y listado de texto `.PRN` (75 min). (RF-9)** **Oráculos reales:** `listar_puntos_tcpmdt.txt` (se compara tras quitar su columna «Nivel») y `listar_perfil_tcpmdt.txt` (tras quitar sus dos filas «0.000»), byte a byte: título con sangría `⌊(ancho − largo − 4)/2⌋`, cabecera, guiones, columnas del ancho del texto más largo, espacio final de línea, tres líneas vacías, alineación por columna, CRLF, UTF-8 sin BOM, «Código»/«ñ»; más casos propios (título más largo que la tabla, columna vacía); después `ListingText`. *Hecho cuando:* pasan.
+
+## T2. Constructores de listados (plan F2)  (RF-1 a RF-4; D-5, D-6, D-9)
+- [x] **T2.1 Pruebas y listado de puntos (60 min). (RF-1, RF-10)** `PointListing`: campos y orden elegidos, ordenación por nombre (numérica si son números, texto si no), código vacío y sin cota; **prueba con el oráculo de T0.2** (101 filas = tabla de tcpMDT, 3 decimales); después `PointListing`. *Hecho cuando:* coincide celda a celda.
+- [x] **T2.2 Pruebas y listado de perfil (75 min). (RF-2, RF-3)** Pruebas con `Eje1.LON` y **las 36 filas del `.txt` de tcpMDT** (`listar_perfil_tcpmdt.txt`, sin sus 2 filas «0.000»: P.K., Cota, Parcial, Pendiente y Código; **última fila con Parcial y Pendiente vacíos**) + `.LON` de una fila, cotas repetidas (parcial 0, pendiente 0) y pendiente en tanto por uno o en %; después `ProfileListing` desde `LonDocument` y desde `ProfilePoint` (mismo cálculo), con Distancia y Desnivel como columnas opcionales. *Hecho cuando:* coincide con tcpMDT en las 36 filas.
+- [x] **T2.3 Pruebas y listado de transversales (45 min). (RF-4)** `SectionListing` a partir de `CrossSection` (PK, superficie, desplazamiento, X, Y, Z) con los mismos datos que `WriteSectionsCsv`; el contenido es igual al CSV actual. *Hecho cuando:* pasan.
+
+## T3. Opciones y ventana (plan F3)  (RF-5, RF-11)
+- [x] **T3.1 `ListingOptions` y configuración (45 min). (RF-11)** `UI/Settings.cs`: sección `Listing` (campos, decimales, separador, coma decimal, cabecera, líneas por tabla = 100, altura de texto, capa `ITCP-LISTADOS`, estilo de tabla, unidad de pendiente, última carpeta) con categorías y descripciones como el resto; prueba de lectura/escritura de `config.xml` con y sin la sección. *Hecho cuando:* compila y la prueba pasa.
+- [x] **T3.2 Ventana de listado (75 min). (RF-5)** `UI/ListingForm.cs`: rejilla de solo lectura con el listado formateado, botones Copiar (portapapeles, tabulado), Tabla en el dibujo, Guardar CSV, Guardar texto y Cerrar; reutiliza `ListingCsv`/`ListingText`. *Hecho cuando:* compila y la ventana se abre desde un comando de prueba en BricsCAD.
+
+## T4. Tabla en el dibujo (plan F4)  (RF-6, RF-7; D-3, D-4)
+- [x] **T4.1 `ListingService`: tabla nativa (90 min). (RF-6)** `Cad/ListingService.cs`: `DrawTables(listing, origen)` crea una `Table` por bloque (título, cabecera, filas, estilo, altura de texto, capa, anchos de columna por contenido) y las coloca contiguas; si T0.3 lo exige, `Cad/TableHost.cs` y `Platform/Completa/TableHost.cs`. *Hecho cuando:* en BricsCAD se crea una tabla de 103×5 igual en estructura a la de tcpMDT.
+- [x] **T4.2 Respaldo de textos y líneas (60 min). (RF-7)** Si la tabla nativa falla o `ITCP_SIN_TABLA=1`: textos y líneas con el mismo contenido y reparto (retícula de líneas, texto a la altura configurada), con un aviso una vez. *Hecho cuando:* el respaldo forzado dibuja las mismas celdas que la tabla.
+
+## T5. Comandos y cinta (plan F5)  (RF-1 a RF-5, RF-12)
+- [x] **T5.1 `ITPUNLIST` (60 min). (RF-1, RF-5, RF-6, RF-8, RF-9)** `Commands/ListingCommands.cs`: selección (designar o Intro = todos), opciones (`OptionsForm`), destino (ventana, tabla, CSV, texto), mensajes; `GeneralCommands.Commands`. *Hecho cuando:* en BricsCAD lista los 101 puntos en las cuatro salidas.
+- [x] **T5.2 `ITPERLIST` (60 min). (RF-2, RF-3, RF-4, RF-5)** Origen `.LON` (selector) o perfil recién calculado; longitudinal y transversales; mismas cuatro salidas. *Hecho cuando:* en BricsCAD lista `Eje1.LON` con las cifras de tcpMDT.
+- [x] **T5.3 Opción «Listado» en `ITPERLON` e `ITPERTRANS` (45 min). (RF-12)** Se añade a `LongProfileOptions` y `CrossOptions` el destino del listado y se invoca el mismo servicio tras calcular; el CSV existente no cambia (prueba de que es idéntico). *Hecho cuando:* ambos comandos dan el listado y su CSV es el de antes.
+- [x] **T5.4 Cinta, menú, ayuda y README (30 min).** Botones «Listar» en los paneles Puntos y Perfiles de `CommandTable` (actualizar la prueba de recuentos), filas del README y `ITAYUDA`. *Hecho cuando:* compila y la cinta/menú de BricsCAD los muestra.
+
+## T6. Pruebas en BricsCAD, documentación y cierre (plan F6)
+- [x] **T6.1 Tabla por código frente a la de tcpMDT (45 min). (RF-6, RF-10)** En `listados009.dwg`: `ITPUNLIST` → tabla; comparar filas, columnas y textos con la de tcpMDT (LISP) y con el CSV/texto generados. *Hecho cuando:* idénticos (o diferencias anotadas).
+- [x] **T6.2 Perfil, respaldo y CSV en vivo (45 min). (RF-2, RF-3, RF-7, RF-8)** `ITPERLIST` con `Eje1.LON` (comparar con las capturas de tcpMDT); respaldo forzado; CSV abierto en LibreOffice/Excel. *Hecho cuando:* anotado.
+- [x] **T6.3 Rendimiento y límites (30 min). (NFR)** 10.000 filas en tabla nativa y en respaldo; mide el tiempo; fichero destino abierto; ruta con acentos. *Hecho cuando:* anotado.
+- [x] **T6.4 Regresión (30 min).** `CoreTests` (133 OK + 11 previos + nuevas), compilación BricsCAD completa y mínima (0/0), cinta/menú, `ITPERLON`/`ITPERTRANS` sin «Listado» iguales. *Hecho cuando:* anotado.
+- [x] **T6.5 Documentación (45 min).** `docs/` (sección de listados en `pruebas-bricscad.md` y una nota de uso), README, `Funciones_probadas.md` §23. *Hecho cuando:* escritos y commit.
+- [x] **T6.6 Validación y PR (45 min).** `VALIDACION.md`, `pr.md`, `FICHA.md`, `ORDEN.md`, `REGISTRO.md`, memoria. *Hecho cuando:* escritos; spec 009 con veredicto.

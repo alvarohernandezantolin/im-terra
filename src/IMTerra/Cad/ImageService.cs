@@ -64,12 +64,7 @@ namespace IMTerra.Cad
                 }
             }
             dict.UpgradeOpen();
-            var def = new RasterImageDef { SourceFileName = path };
-            def.Load();
-            string key = RasterImageDef.SuggestName(dict, path);
-            dict.SetAt(key, def);
-            tr.AddNewlyCreatedDBObject(def, true);
-            return def;
+            return ImageHost.CreateDef(tr, dict, path); // el orden carga/guardado depende del CAD (ImageHost)
         }
 
         /// <summary>Inserta una imagen con el marco indicado (origen inferior izquierdo y vectores u, v).</summary>
@@ -87,8 +82,7 @@ namespace IMTerra.Cad
             };
             var ms = CadUtil.ModelSpace(tr, db);
             CadUtil.Add(tr, ms, img);
-            RasterImage.EnableReactors(true);
-            img.AssociateRasterDef(def);
+            ImageHost.Associate(img, def);
             if (o.SendToBack)
             {
                 var dot = (DrawOrderTable)tr.GetObject(ms.DrawOrderTableId, OpenMode.ForWrite);

@@ -10,8 +10,8 @@ Objetivo de IM-Terra: funcionar en **todas las versiones de AutoCAD que admiten 
 | AutoCAD | 2025 en adelante | .NET 8 (versión no compatible a nivel binario con 2024) | `net8.0-windows` | Pendiente, prioridad baja: no se usa en la oficina (spec 013) |
 | AutoCAD | 2013 – 2017 | .NET Framework 4.0 – 4.6 según versión (por verificar) | `net45`/`net46` | **Fuera de alcance** (decisión 2026-11-02) |
 | ZWCAD | 2024 – 2026 (por confirmar) | .NET Framework 4.7 / 4.8; no consta .NET 8 | `net47`/`net48` con DLL `ZwManaged`/`ZwDatabaseMgd` | **Aplazado: no hay acceso a ZWCAD** (spec 014). La capa se diseña para admitirlo (otro `.map` y otro proyecto), sin probarlo. |
-| BricsCAD | V26 y posteriores | .NET 8 | `net8.0-windows` con `BrxMgd`/`TD_Mgd` | **En preparación** (spec 012 y 015): proyecto `src/IMTerra.BricsCad` y guía [pruebas-bricscad.md](pruebas-bricscad.md); la prueba la hace un compañero con BricsCAD Pro o superior. Edición base sin API .NET: fuera de alcance. |
-| BricsCAD | V24 – V25 | .NET Framework 4.8 (por confirmar) | `net48` | En preparación (mismo proyecto, `-p:BricsTarget=net48`) |
+| BricsCAD | V26 y posteriores | .NET 8 | `net8.0-windows` con `BrxMgd`/`TD_Mgd` | **En preparación** (spec 012 y 015): proyecto `src/IMTerra.BricsCad` y guía [pruebas-bricscad.md](pruebas-bricscad.md); sin equipo con V26 para probarlo (se deja preparado como V25; la prueba la hace un compañero con BricsCAD Pro o superior). Edición base sin API .NET: fuera de alcance. |
+| BricsCAD | V25 (Pro) | .NET Framework 4.8 (confirmado) | `net48` | **Probado en V25.2 Pro (spec 015):** compila (etapa completa), se carga con `NETLOAD` o solo (script `deploy/bricscad`), tiene la pestaña «IM-Terra» en la cinta y el menú «IM-Terra» en la barra (spec 033: `.cui` parcial), y el guion de pruebas da 22 de 22 filas correctas (tres tras corregir diferencias de la API: bloques no dinámicos, definición de imágenes). V24 y anteriores: sin probar. Resultados en [pruebas-bricscad.md](pruebas-bricscad.md). |
 
 Fuera de alcance: **AutoCAD LT** (no carga complementos .NET), AutoCAD para Mac y AutoCAD Web, y versiones de 32 bits.
 
