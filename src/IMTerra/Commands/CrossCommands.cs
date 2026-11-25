@@ -260,6 +260,7 @@ namespace IMTerra.Commands
                 var lines = ListingText.Render(t, false).Replace("\r\n", "\n").Split('\n');
                 CadUtil.Msg(msg + "\n" + string.Join("\n", lines.Take(16)) + (lines.Length > 16 ? "\n… (use un fichero de salida para ver todo el listado)" : ""));
                 AppSettings.Save();
+                if (o.OpenInEditor && !CrossFiles.IsSkewFile(o.TraFile)) ProfileEditorForm.Run(Path.GetFullPath(o.TraFile.Trim()));
             }
             catch (System.Exception ex) { Fail(ex); }
         }
