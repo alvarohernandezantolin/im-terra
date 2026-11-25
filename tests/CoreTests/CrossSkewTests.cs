@@ -305,6 +305,50 @@ namespace CoreTests
             });
         }
 
+        /// <summary>Volcado del segundo dibujo de §48.2 sin las entidades del primero (el volcado b es acumulado).</summary>
+        static string SkewDrawOnlySecond()
+        {
+            var a = new Dictionary<string, int>();
+            foreach (string l in File.ReadAllLines(T037("dib_esv_a.csv"), System.Text.Encoding.GetEncoding(1252)))
+            { int n; a.TryGetValue(l, out n); a[l] = n + 1; }
+            var rest = new List<string>();
+            foreach (string l in File.ReadAllLines(T037("dib_esv_b.csv"), System.Text.Encoding.GetEncoding(1252)))
+            {
+                int n; if (a.TryGetValue(l, out n) && n > 0) { a[l] = n - 1; continue; }
+                rest.Add(l);
+            }
+            string tmp = Path.Combine(Path.GetTempPath(), "dib_esv_segundo_" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".csv");
+            File.WriteAllLines(tmp, rest.ToArray(), System.Text.Encoding.GetEncoding(1252));
+            return tmp;
+        }
+
+        /// <summary>T5.1 (RF-7): el dibujo de un .TRE coincide con los volcados de el programa de referencia (sin y con «Esviaje»), a 1 cm.</summary>
+        static void TestSkewDrawMatch()
+        {
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("dib_esv_a.csv"))) return;
+                var doc = TreFile.Read(T037("esv_a_cortar.TRE"));
+                var oa = new CrossDrawOptions { Rows = 4, Columns = 2, SkewLayout = true };
+                var planA = CrossDrawer.Build(doc, oa, new XYZ(456.6522, 132.0844, 0), "esv_a_cortar");
+                string rep = CompareToOracle(planA, T037("dib_esv_a.csv"), p => p.Layer.StartsWith("PERTRAN-", StringComparison.Ordinal), 0.01);
+                Check(rep == null, "dibujo del .TRE sin esviaje (dib_esv_a): " + rep);
+
+                var ob = new CrossDrawOptions { Rows = 4, Columns = 2, SkewLayout = true, ShowSkew = true, TerrainDecimals = 1 };
+                var planB = CrossDrawer.Build(doc, ob, new XYZ(581.4811, -71.3057, 0), "esv_a_cortar");
+                string second = SkewDrawOnlySecond();
+                try
+                {
+                    // El segundo dibujo de el programa de referencia salió con la guitarra alterada por el cuadro de Elementos re-guardado (§48.2): se comparan los textos, el eje, el terreno y «Zt=»
+                    rep = CompareToOracle(planB, second, p => p.Layer == "PERTRAN-TEXTO" || p.Layer == "PERTRAN-EJE" || p.Layer == "PERTRAN-TERRENO" || (p.Layer == "PERTRAN-GUITARRA_N" && p.Kind == DrawKind.Text), 0.01);
+                    Check(rep == null, "dibujo del .TRE con «Esviaje» (dib_esv_b, solo el segundo): " + rep);
+                }
+                finally { try { File.Delete(second); } catch { } }
+                Check(planB.OnLayer("PERTRAN-TEXTO").Count(p => p.Text.StartsWith("Esv=")) == 6, "seis rótulos Esv=");
+                Check(!planA.OnLayer("PERTRAN-TEXTO").Any(p => p.Text.StartsWith("Esv=")), "sin la opción no hay rótulos Esv=");
+            });
+        }
+
         /// <summary>T4.1 (RF-6): listado P.K./Esviaje de un .TRE (seis filas del oráculo A), texto y CSV.</summary>
         static void TestSkewListing()
         {

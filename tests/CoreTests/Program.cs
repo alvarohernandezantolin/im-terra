@@ -369,6 +369,7 @@ namespace CoreTests
             Run("Esviados: esviaje 100 paralelo al eje (spec 037, RF-3)", TestSkewParallel);
             Run("Esviados: rendimiento de 500 cortes (spec 037, RNF-2)", TestSkewPerformance);
             Run("Esviados: listado P.K./Esviaje (spec 037, RF-6)", TestSkewListing);
+            Run("Esviados: dibujo de un .TRE frente a el programa de referencia (spec 037, RF-7)", TestSkewDrawMatch);
             Run("Cubicación por perfiles: intervalos y casos límite (spec 036, RF-6)", TestCrossVolumeCalcLimits);
             Run("Cubicación por perfiles: listado y totales (spec 036, RF-8)", TestCrossVolumeReport);
             Run("Cubicación por perfiles: dibujo (spec 036, RF-10)", TestCrossVolumeDraw);

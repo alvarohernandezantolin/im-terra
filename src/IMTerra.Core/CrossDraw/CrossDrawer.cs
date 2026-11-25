@@ -20,6 +20,8 @@ namespace IMTerra.Core
         public const double AxisHalf = 8.75;
         /// <summary>Del borde superior de la celda a la primera fila de la guitarra [APP §44.1].</summary>
         public const double GuitarTop = 43.819;
+        /// <summary>Disposición del dibujo de perfiles esviados (.TRE), observada en el programa de referencia (§48.2): la guitarra empieza 0,818 más abajo, «Zt=» va en otro sitio y el rótulo «Esv=» queda 3 por debajo de él.</summary>
+        public const double GuitarTopSkew = 44.637, ZtSkewDx = -8.4627, ZtSkewBelowTop = 28.363, EsvSkewBelowTop = 31.363, PkTextSkewBelowTop = 26.863;
         /// <summary>Del borde superior al texto «P.K.= … - Perfil nº …» [APP §44.1].</summary>
         public const double PkTextBelowTop = 27.681;
         /// <summary>Del borde superior al «plano de comparación» al que llegan las líneas de referencia [APP §44.2, d02b].</summary>
@@ -133,20 +135,25 @@ namespace IMTerra.Core
                 if (o.ShowPk) head = o.PkPrefix + "  " + F(p.Pk, o.TextDecimals);
                 if (o.ShowProfileNumber) head = head.Length > 0 ? head + " - " + o.ProfileNumberPrefix + c.Number : o.ProfileNumberPrefix + c.Number;
                 if (head.Length > 0)
-                    plan.Add(DrawPrim.TextAt(lTxt, head, new XYZ(c.AxisX, c.Top - PkTextBelowTop, 0), new XYZ(c.AxisX, c.Top - PkTextBelowTop, 0), 2 * h, 0, 1, 0, style, 7));
+                    plan.Add(DrawPrim.TextAt(lTxt, head, new XYZ(c.AxisX, c.Top - (o.SkewLayout ? PkTextSkewBelowTop : PkTextBelowTop), 0), new XYZ(c.AxisX, c.Top - (o.SkewLayout ? PkTextSkewBelowTop : PkTextBelowTop), 0), 2 * h, 0, 1, 0, style, 7));
 
                 if (o.ShowPartialDistance)
                 {
                     double prev = c.Number > 1 ? L.Cells[c.Number - 2].Profile.Pk : p.Pk;
-                    plan.Add(DrawPrim.TextAt(lTxt, o.PartialPrefix + F(p.Pk - prev, o.TextDecimals), new XYZ(c.AxisX, c.Top - PkTextBelowTop - 3 * h, 0), new XYZ(c.AxisX, c.Top - PkTextBelowTop - 3 * h, 0), h, 0, 1, 0, style, 7));
+                    plan.Add(DrawPrim.TextAt(lTxt, o.PartialPrefix + F(p.Pk - prev, o.TextDecimals), new XYZ(c.AxisX, c.Top - (o.SkewLayout ? PkTextSkewBelowTop : PkTextBelowTop) - 3 * h, 0), new XYZ(c.AxisX, c.Top - (o.SkewLayout ? PkTextSkewBelowTop : PkTextBelowTop) - 3 * h, 0), h, 0, 1, 0, style, 7));
                 }
                 // Cota del eje («Zt=»), como elemento de la guitarra [APP §44.7]
                 if (o.ShowTerrainElevation)
                 {
-                    string zt = o.TerrainPrefix + F(zE, o.TextDecimals);
+                    int zd = o.TerrainDecimals >= 0 ? o.TerrainDecimals : o.TextDecimals;
+                    string zt = o.TerrainPrefix + F(zE, zd);
                     if (o.TextPlacement == TextMode.Grouped) plan.Add(DrawPrim.TextAt(lTxt, zt, new XYZ(c.AxisX - 7.9166, yE + 2.0, 0), new XYZ(0, 0, 0), h, 0, 0, 0, style, 7));
+                    else if (o.SkewLayout) plan.Add(DrawPrim.TextAt(lGuiN, zt, new XYZ(c.AxisX + ZtSkewDx, c.Top - ZtSkewBelowTop, 0), new XYZ(c.AxisX + ZtSkewDx, c.Top - ZtSkewBelowTop, 0), h, 0, 2, 1, style, 7));
                     else plan.Add(DrawPrim.TextAt(lGuiN, zt, new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), new XYZ(c.AxisX - 7.3036, c.Top - 29.181, 0), h, 0, 2, 1, style, 7));
                 }
+                // Esviaje del corte («Esv=20.0» con un decimal), 3 por debajo de «Zt=», con los mismos decimales [APP §48.2]
+                if (o.ShowSkew)
+                    plan.Add(DrawPrim.TextAt(lTxt, o.SkewPrefix + F(p.Skew, o.TerrainDecimals >= 0 ? o.TerrainDecimals : o.TextDecimals), new XYZ(c.AxisX + ZtSkewDx, c.Top - EsvSkewBelowTop, 0), new XYZ(c.AxisX + ZtSkewDx, c.Top - EsvSkewBelowTop, 0), h, 0, 2, 1, style, 7));
                 if (o.Grid != DrawGrid.None) AddGrid(plan, o, L, c, pts, zE, yE, k, style, h);
 
                 // Marcas de los vértices
@@ -164,7 +171,7 @@ namespace IMTerra.Core
                 plan.Add(DrawPrim.Line(lGuiN, new XYZ(c.AxisX + first.Offset, Y(first.Elevation) - h / 2, 0), new XYZ(c.AxisX + first.Offset, Y(first.Elevation) + h / 2, 0)));
 
                 if (o.ElevationsOnProfile || o.DistancesOnProfile || o.SlopesOnProfile || o.CircleMarks) AddOnProfile(plan, o, c, pts, Y, lTxt, Layer(o, "TEXTO_L"), style, h);
-                if (o.Guitar) AddGuitar(plan, o, c, pts, marks, lGui, style, h);
+                if (o.Guitar) AddGuitar(plan, o, c, pts, marks, lGui, style, h, o.SkewLayout ? GuitarTopSkew : GuitarTop);
                 for (int q = startIdx; q < plan.Items.Count; q++) plan.Items[q].ProfileNumber = c.Number;
             }
             return plan;
@@ -298,14 +305,14 @@ namespace IMTerra.Core
             return rows;
         }
 
-        static void AddGuitar(DrawPlan plan, CrossDrawOptions o, CrossCell c, List<TraPoint> pts, List<double> marks, string lGui, string style, double h)
+        static void AddGuitar(DrawPlan plan, CrossDrawOptions o, CrossCell c, List<TraPoint> pts, List<double> marks, string lGui, string style, double h, double guitarTop)
         {
             var rows = GuitarRowsFor(o, c, pts, marks);
             double pitch = o.ElementInterval + 4;
             double tick = 0.08 * h, textUp = 0.16 * h;
             for (int r = 0; r < rows.Count; r++)
             {
-                double y = c.Top - GuitarTop - r * pitch;
+                double y = c.Top - guitarTop - r * pitch;
                 double x0 = c.AxisX + pts[0].Offset, x1 = c.AxisX + pts[pts.Count - 1].Offset;
                 plan.Add(DrawPrim.Line(lGui, new XYZ(x0, y, 0), new XYZ(x1, y, 0)));
                 double lastX = double.NegativeInfinity;
