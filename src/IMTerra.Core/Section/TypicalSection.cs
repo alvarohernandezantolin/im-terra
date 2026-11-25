@@ -6,6 +6,15 @@ namespace IMTerra.Core
     /// <summary>Tipo de vector de plataforma: carril (código 30), arcén (45) o berma (48).</summary>
     public enum PlatformKind { Lane, Shoulder, Verge }
 
+    /// <summary>Una capa de firme de un vector (spec 032b1, RF-1): nombre, abreviatura del material y espesor (m).</summary>
+    public sealed class PavementLayer
+    {
+        public string Name = "", Material = "";
+        public double Thickness;
+        public PavementLayer() { }
+        public PavementLayer(string name, string material, double thickness) { Name = name; Material = material; Thickness = thickness; }
+    }
+
     /// <summary>Vector de la plataforma, de dentro hacia fuera: anchura horizontal y pendiente transversal (% , positiva si sube hacia fuera).</summary>
     public sealed class PlatformVector
     {
@@ -15,6 +24,8 @@ namespace IMTerra.Core
         public double SlopePercent;
         /// <summary>Toma el peralte del .PER (carril y arcén); la berma conserva su pendiente.</summary>
         public bool Superelevated;
+        /// <summary>Capas de firme del vector, de arriba abajo (vacía = sin capas; la suma no supera el espesor del firme).</summary>
+        public readonly List<PavementLayer> Layers = new List<PavementLayer>();
         /// <summary>Código de punto en el .TRA de tcpMDT.</summary>
         public string Code { get { return Kind == PlatformKind.Lane ? "30" : Kind == PlatformKind.Shoulder ? "45" : "48"; } }
     }
@@ -56,6 +67,7 @@ namespace IMTerra.Core
                     if (double.IsNaN(v.SlopePercent) || Math.Abs(v.SlopePercent) >= 100) throw new ArgumentException("La pendiente de un vector debe estar entre −100 % y 100 %.");
                 }
             if (!(FirmThickness >= 0)) throw new ArgumentException("El espesor del firme no puede ser negativo.");
+            PavementCheck.Validate(this);
             if (!(FirmRatio > 0)) throw new ArgumentException("El talud del firme debe ser positivo.");
             if (!(SubgradePercent >= 0 && SubgradePercent < 100)) throw new ArgumentException("La pendiente de la subrasante debe estar entre 0 % y 100 %.");
             if (!(MaxDistance > 0)) throw new ArgumentException("La distancia máxima del talud debe ser positiva.");
