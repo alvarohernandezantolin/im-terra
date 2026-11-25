@@ -51,6 +51,8 @@ namespace IMTerra.Core
 
         // Guitarra (RF-2, RF-3)
         public bool Guitar = true;
+        /// <summary>Guitarra definida (spec 035): <c>null</c> = las tres filas fijas de siempre (distancias, cota de terreno y códigos, según <c>GuitarDistances</c>…).</summary>
+        public GuitarDefinition GuitarDef;
         public GuitarMarks Marks = GuitarMarks.PerVertex;
         public double MarkInterval = 20;
         public double ElementInterval = 8;
