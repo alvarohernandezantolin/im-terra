@@ -305,6 +305,35 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T4.1 (RF-6): listado P.K./Esviaje de un .TRE (seis filas del oráculo A), texto y CSV.</summary>
+        static void TestSkewListing()
+        {
+            var d = new TraDocument();
+            foreach (var pk in new[] { new[] { 10.0, 20 }, new[] { 20.0, 20 }, new[] { 40.0, -30 } })
+            {
+                var p = new TraProfile { Pk = pk[0], Skew = pk[1] };
+                p.Points.Add(new TraPoint { Offset = 0, Elevation = 1 });
+                d.Profiles.Add(p);
+            }
+            var t = CrossListing.Skews(d);
+            Check(t.Columns.Count == 2 && t.Rows.Count == 3, "dos columnas y una fila por corte");
+            Check(t.Columns[0].Header == "P.K." && t.Columns[1].Header == "Esviaje", "cabeceras");
+            Check(Convert.ToDouble(t.Rows[2][0]) == 40 && Convert.ToDouble(t.Rows[2][1]) == -30, "fila 3");
+            string txt = ListingText.Render(t, false);
+            Check(txt.Contains("LISTADO DE TRANSVERSALES CON ESVIAJE") && txt.Contains("40.000") && txt.Contains("-30.000") && txt.Contains("20.000"), "texto con tres decimales: " + txt);
+            Check(ListingCsv.ToText(t, FieldSeparator.PuntoYComa, false, true).Split('\n').Length >= 4, "CSV");
+            Check(ThrowsArgNull(() => CrossListing.Skews(null)), "documento nulo");
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("esv_a_cortar.TRE"))) return;
+                var s = CrossListing.Skews(TreFile.Read(T037("esv_a_cortar.TRE")));
+                Check(s.Rows.Count == 6, "oráculo A: seis filas");
+                Check(Enumerable.Range(0, 6).All(i => Convert.ToDouble(s.Rows[i][0]) == new[] { 10.0, 20, 30, 40, 45, 50 }[i] && Convert.ToDouble(s.Rows[i][1]) == new[] { 20.0, 20, 20, -30, -30, -30 }[i]), "oráculo A: PK y esviajes de la ventana de el programa de referencia");
+            });
+        }
+
+        static bool ThrowsArgNull(Action a) { try { a(); return false; } catch (ArgumentNullException) { return true; } }
+
         /// <summary>T3.1 (RF-4): esviaje 0 es exactamente el corte normal de Profile y el de Solera.TRA.</summary>
         static void TestSkewZeroIsNormal()
         {
