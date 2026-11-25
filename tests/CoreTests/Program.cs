@@ -372,6 +372,7 @@ namespace CoreTests
             Run("Editor: rejilla (spec 037, RF-13)", TestProfileViewGrid);
             Run("Editor: cortes vecinos y colores (spec 037, RF-13)", TestProfileNeighbors);
             Run("Editor: imán y medidas (spec 037, RF-14)", TestProfileSnapMeasure);
+            Run("Firmes: oráculos de tcpMDT (spec 032b1, RF-5 y RF-6)", TestPavementOracleFiles);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
