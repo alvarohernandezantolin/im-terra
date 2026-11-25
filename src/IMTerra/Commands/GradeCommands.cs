@@ -53,11 +53,11 @@ namespace IMTerra.Commands
 
 
         /// <summary>Dibuja la rasante (sustituyendo la que hubiera sobre el mismo perfil), con las filas de guitarra si se piden. Devuelve el identificador.</summary>
-        static ObjectId Place(Transaction tr, Database db, GradeLine g, ProfileDrawer.ProfileData prof, string layer, bool labels, bool guitar)
+        static ObjectId Place(Transaction tr, Database db, GradeLine g, ProfileDrawer.ProfileData prof, string layer, bool labels, bool guitar, string guitarSpec = "")
         {
             foreach (var old in GradeService.FindFor(tr, db, prof.TerrainId)) GradeService.Erase(tr, db, old);
             var id = GradeService.Draw(tr, db, g, prof, layer, labels);
-            if (guitar) GradeService.AddGuitar(tr, db, g, prof);
+            if (guitar) GradeService.AddGuitar(tr, db, g, prof, GuitarFile.Resolve(guitarSpec));
             return id;
         }
 
@@ -75,7 +75,7 @@ namespace IMTerra.Commands
                 var v = AxisService.ReadVertices(tr, vertexPoly);
                 var g = GradeBuild.FromDrawingPoints(v.X, v.Y, prof.Frame, o.WithCurves ? o.Parameter : 0, o.Kind == GradeCurveKind.Circular, o.WithCurves && o.Automatic);
                 g.Name = o.Name.Trim();
-                created = Place(tr, db, g, prof, o.Layer, o.Labels, o.Guitar);
+                created = Place(tr, db, g, prof, o.Layer, o.Labels, o.Guitar, o.GuitarSpec);
                 if (o.Export) RasFile.Write(GradeRas.ToDocument(g), o.File.Trim(), true);
                 tr.Commit();
                 sb.Append("Rasante «").Append(g.Name).Append("» creada: ").Append(g.Vertices.Count).Append(" vértices, PK ").Append(F(g.StartPk)).Append(" a ").Append(F(g.EndPk)).Append(".");
@@ -239,7 +239,7 @@ namespace IMTerra.Commands
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 var prof = ProfileAt(tr, terrainId);
-                created = Place(tr, db, g, prof, o.Layer, o.Labels, o.Guitar);
+                created = Place(tr, db, g, prof, o.Layer, o.Labels, o.Guitar, o.GuitarSpec);
                 tr.Commit();
             }
             sb.Append("Rasante «").Append(g.Name).Append("» importada: ").Append(g.Vertices.Count).Append(" vértices, PK ").Append(F(g.StartPk)).Append(" a ").Append(F(g.EndPk)).Append(".");

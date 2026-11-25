@@ -363,6 +363,7 @@ namespace CoreTests
             Run("Guitarras: disposición, casos límite (spec 035, RF-5)", TestGuitarLayoutLimits);
             Run("Guitarras: resolver la guitarra elegida (spec 035, RF-2)", TestGuitarResolve);
             Run("Guitarras: transversales (spec 035, RF-6, RF-9)", TestGuitarCross);
+            Run("Guitarras: datos de la rasante (spec 035, RF-8)", TestGuitarGrade);
             Run("Crear transversales: Convertir Longitudinal (spec 034c, RF-1)", TestConvLon);
             Run("Crear transversales: Longitudinal, límites y propiedades (spec 034c, RF-1)", TestConvLonLimits);
             Run("Crear transversales: Interpolar cortes (spec 034c, RF-4)", TestConvInterpolate);

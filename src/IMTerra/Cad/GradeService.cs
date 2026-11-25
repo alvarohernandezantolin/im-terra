@@ -194,9 +194,23 @@ namespace IMTerra.Cad
         }
 
         /// <summary>Añade a la guitarra del perfil las filas COTA RASANTE, COTA ROJA (si hay terreno) y PENDIENTE (%) en los vértices y puntos de tangencia.</summary>
-        public static void AddGuitar(Transaction tr, Database db, GradeLine line, ProfileDrawer.ProfileData prof)
+        public static void AddGuitar(Transaction tr, Database db, GradeLine line, ProfileDrawer.ProfileData prof, GuitarDefinition def = null)
         {
             var ground = GroundOf(tr, prof);
+            if (def != null)
+            {
+                // Guitarra definida (spec 035): las filas que dependen de la rasante, en el orden de la guitarra, bajo las que ya tiene el perfil
+                var data = GuitarGrade.FromGrade(line, ground, prof.Frame.Pk0);
+                var warn = new List<string>();
+                foreach (var e in GuitarGrade.GradeElements(def))
+                {
+                    var cells = GuitarRows.Compute(e, data, warn);
+                    if (cells.Count == 0) continue;
+                    ProfileDrawer.AddGuitarRow(tr, db, prof, e.Title, cells.Select(c => prof.Frame.Pk0 + (c.IsSpan ? (c.D + c.D2) / 2 : c.D)).ToList(), cells.Select(c => c.Text).ToList());
+                }
+                foreach (string w in warn.Distinct()) CadUtil.Msg("Guitarra: " + w);
+                return;
+            }
             var rows = GradeReport.Rows(line, true, true, 0, ground);
             var pks = rows.Select(r => r.Pk).ToList();
             ProfileDrawer.AddGuitarRow(tr, db, prof, "COTA RASANTE", pks, rows.Select(r => CadUtil.F(r.Elevation, 2)).ToList());
