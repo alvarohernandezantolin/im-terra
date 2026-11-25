@@ -269,12 +269,38 @@ namespace IMTerra.Core
             return set.Where(x => x >= lo - 1e-9 && x <= hi + 1e-9).Distinct().OrderBy(x => x).ToList();
         }
 
+        /// <summary>Fila de la guitarra: título y texto en cada distancia.</summary>
+        sealed class GuitarRowSpec { public string Title; public Func<double, string> TextAt; }
+
+        /// <summary>Filas de la guitarra: las fijas de siempre o, con una guitarra definida (spec 035), las de sus elementos que valen para transversales.</summary>
+        static List<GuitarRowSpec> GuitarRowsFor(CrossDrawOptions o, CrossCell c, List<TraPoint> pts, List<double> marks)
+        {
+            var rows = new List<GuitarRowSpec>();
+            if (o.GuitarDef == null)
+            {
+                if (o.GuitarDistances) rows.Add(new GuitarRowSpec { Title = "Distancias", TextAt = m => F(m, o.TextDecimals) });
+                if (o.GuitarElevations) rows.Add(new GuitarRowSpec { Title = "Cota Terreno", TextAt = m => F(ElevationAt(pts, m), o.TextDecimals) });
+                if (o.GuitarCodes) rows.Add(new GuitarRowSpec { Title = "Códigos", TextAt = m => CodeAt(pts, m) });
+                return rows;
+            }
+            var line = new GuitarLine();
+            foreach (var t in pts) line.Add(t.Offset, t.Elevation);
+            var data = new GuitarData { Marks = marks, Terrain = line, CodeAt = m => CodeAt(pts, m), ProfileNumber = "Perfil nº " + c.Number, StartPk = c.Profile.Pk };
+            foreach (var e in o.GuitarDef.Active)
+            {
+                var entry = GuitarDefinition.Entry(e.Type);
+                if (entry == null || !entry.Cross) continue;   // elementos de longitudinal (pendientes, rojas, rasante…): no valen en un corte
+                var cells = GuitarRows.Compute(e, data, null);
+                if (cells.Count == 0) continue;               // sin datos (segundo terreno, rasante…): no se dibuja la fila
+                string title = string.IsNullOrEmpty(e.Title) ? entry.Name : e.Title;
+                rows.Add(new GuitarRowSpec { Title = title, TextAt = m => { var cell = cells.FirstOrDefault(q => Math.Abs(q.D - m) < 1e-9); return cell == null ? null : cell.Text; } });
+            }
+            return rows;
+        }
+
         static void AddGuitar(DrawPlan plan, CrossDrawOptions o, CrossCell c, List<TraPoint> pts, List<double> marks, string lGui, string style, double h)
         {
-            var rows = new List<string>();
-            if (o.GuitarDistances) rows.Add("Distancias");
-            if (o.GuitarElevations) rows.Add("Cota Terreno");
-            if (o.GuitarCodes) rows.Add("Códigos");
+            var rows = GuitarRowsFor(o, c, pts, marks);
             double pitch = o.ElementInterval + 4;
             double tick = 0.08 * h, textUp = 0.16 * h;
             for (int r = 0; r < rows.Count; r++)
@@ -289,14 +315,12 @@ namespace IMTerra.Core
                     if (o.OverlapControl > 0 && x - lastX < o.OverlapControl) continue;
                     lastX = x;
                     plan.Add(DrawPrim.Line(lGui, new XYZ(x, y - tick, 0), new XYZ(x, y + tick, 0)));
-                    string s;
-                    if (rows[r] == "Distancias") s = F(m, o.TextDecimals);
-                    else if (rows[r] == "Cota Terreno") s = F(ElevationAt(pts, m), o.TextDecimals);
-                    else s = CodeAt(pts, m);
+                    string s = rows[r].TextAt(m);
+                    if (s == null) continue;
                     if (o.GuitarVertical) plan.Add(DrawPrim.TextAt(lGui, s, new XYZ(x + h / 2, y + textUp, 0), new XYZ(x, y + textUp, 0), h, Math.PI / 2, 0, 2, style, 7));
                     else plan.Add(DrawPrim.TextAt(lGui, s, new XYZ(x, y + textUp, 0), new XYZ(x, y + textUp, 0), h, 0, 1, 0, style, 7));
                 }
-                plan.Add(DrawPrim.TextAt(lGui, rows[r], new XYZ(x0 - 15 - 7, y + 2 * h, 0), new XYZ(x0 - 15, y + 2 * h, 0), h, 0, 2, 2, style, 7));
+                plan.Add(DrawPrim.TextAt(lGui, rows[r].Title, new XYZ(x0 - 15 - 7, y + 2 * h, 0), new XYZ(x0 - 15, y + 2 * h, 0), h, 0, 2, 2, style, 7));
             }
         }
 

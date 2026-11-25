@@ -81,6 +81,26 @@ namespace IMTerra.Core
         static double D(string s) { return double.Parse(s, Inv); }
         static string Clean(string s) { return (s ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' '); }
 
+        /// <summary>
+        /// Resuelve la guitarra elegida en un cuadro de opciones: vacío o las guitarras propias (heredadas) = <c>null</c> (el dibujo de siempre); el nombre de una plantilla;
+        /// o la ruta de un <c>.ITGTR</c> o de un <c>.GTR</c> de tcpMDT. Lanza <see cref="ArgumentException"/> si no se encuentra o no se puede leer.
+        /// </summary>
+        public static GuitarDefinition Resolve(string spec)
+        {
+            spec = (spec ?? "").Trim();
+            if (spec.Length == 0) return null;
+            var t = GuitarDefinition.Template(spec);
+            if (t != null) return string.IsNullOrEmpty(t.Legacy) ? t : null;
+            if (!File.Exists(spec)) throw new ArgumentException("No se encuentra la guitarra «" + spec + "» (ni como plantilla ni como fichero .ITGTR o .GTR).");
+            try
+            {
+                string ext = Path.GetExtension(spec).ToLowerInvariant();
+                var g = ext == ".gtr" ? ImportGtr(spec).Guitar : Load(spec);
+                return string.IsNullOrEmpty(g.Legacy) ? g : null;
+            }
+            catch (FormatException ex) { throw new ArgumentException("La guitarra «" + spec + "» no se puede leer: " + ex.Message); }
+        }
+
         // ---- .GTR de tcpMDT (solo lectura) ----
 
         const int GtrHeader = 640, GtrElement = 1096;

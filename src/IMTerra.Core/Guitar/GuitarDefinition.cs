@@ -159,6 +159,7 @@ namespace IMTerra.Core
             var lon = Make(LegacyLongitudinalName, 1000, 1000, 100, El(GuitarElementType.Terrain), El(GuitarElementType.OriginDistance), El(GuitarElementType.PartialDistance));
             lon.Legacy = "longitudinal";
             var cross = Make(LegacyCrossName, 1000, 1000, 100, El(GuitarElementType.OriginDistance), El(GuitarElementType.Terrain), El(GuitarElementType.Codes));
+            cross.Elements[0].Title = "Distancias"; cross.Elements[1].Title = "Cota Terreno"; cross.Elements[2].Title = "Códigos";   // los títulos de tcpMDT en transversales [APP §44.1]
             cross.Legacy = "transversal";
             return new List<GuitarDefinition> { lon, cross };
         }
