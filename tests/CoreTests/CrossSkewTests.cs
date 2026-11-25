@@ -172,6 +172,54 @@ namespace CoreTests
             Check(sk(CrossEdit.FilterByPk(doc, new double[] { 10, 30 }, 0.001)).SequenceEqual(new[] { 20.0, 0 }), "FilterByPk");
         }
 
+        /// <summary>T2.1 (RF-2): lista de PK esviados .TED: ida y vuelta del oráculo y expansión a cortes.</summary>
+        static void TestTedRoundTripExpand()
+        {
+            var g = TedFile.Parse("10.000,11.000,1,0.000\r\n20.000,21.000,1,60.000\r\n\r\n30.000,31.000,1,100.000\r\n", null);
+            Check(g.Count == 3 && g[1].PkStart == 20 && g[1].PkEnd == 21 && g[1].Interval == 1 && g[1].Skew == 60 && g[2].Skew == 100, "lectura de tres grupos");
+            Check(TedFile.ToText(g) == "10.000,11.000,1,0.000\r\n20.000,21.000,1,60.000\r\n30.000,31.000,1,100.000\r\n", "escritura: " + TedFile.ToText(g));
+            Check(TedFile.ToText(new[] { new SkewGroup(0, 10, 2.5, -30) }) == "0.000,10.000,2.5,-30.000\r\n", "intervalo decimal");
+            Check(ThrowsFormat(() => TedFile.Parse("10.000,11.000,1\r\n", "x.TED")), "faltan campos");
+            Check(ThrowsFormat(() => TedFile.Parse("10.000,a,1,0.000\r\n", "x.TED")), "campo no numérico");
+            Check(ThrowsFormat(() => TedFile.Parse("\r\n\r\n", "x.TED")) || TedFile.Parse("\r\n\r\n", "x.TED").Count == 0, "fichero vacío: sin grupos o error de formato");
+
+            // Expansión: PK inicial + n × intervalo y el PK final, sin duplicar
+            Func<IList<SkewGroup>, string> show = l => string.Join(" ", SkewGroups.Expand(l).Select(c => c.Pk.ToString("0.###", CultureInfo.InvariantCulture) + "@" + c.Skew.ToString("0.###", CultureInfo.InvariantCulture)));
+            Check(show(new[] { new SkewGroup(10, 30, 10, 20), new SkewGroup(40, 50, 5, -30) }) == "10@20 20@20 30@20 40@-30 45@-30 50@-30", "oráculo A: " + show(new[] { new SkewGroup(10, 30, 10, 20), new SkewGroup(40, 50, 5, -30) }));
+            Check(show(new[] { new SkewGroup(10, 11, 1, 0) }) == "10@0 11@0", "dos cortes");
+            Check(show(new[] { new SkewGroup(0, 10, 3, 5) }) == "0@5 3@5 6@5 9@5 10@5", "el final no cae en la malla");
+            Check(SkewGroups.Expand(new[] { new SkewGroup(0, 1, 0.1, 0) }).Count == 11, "0,1 en 0,1: once cortes sin deriva de redondeo");
+
+            RunRoadData(() =>
+            {
+                if (Pruebas25Dir == null || !File.Exists(T037("pks_b.TED"))) return;
+                var b = TedFile.Read(T037("pks_b.TED"));
+                Check(RoadText.Latin1.GetBytes(TedFile.ToText(b)).SequenceEqual(File.ReadAllBytes(T037("pks_b.TED"))), "pks_b.TED idéntico byte a byte");
+                var tre = ReadOracleTre(T037("esv_b_repetir.TRE"));
+                var cuts = SkewGroups.Expand(b);
+                Check(cuts.Select(c => c.Pk).SequenceEqual(tre.Select(c => c.Pk)) && cuts.Select(c => c.Skew).SequenceEqual(tre.Select(c => c.Skew)), "los cortes de pks_b.TED son los de esv_b_repetir.TRE");
+            });
+        }
+
+        /// <summary>T2.1 (RF-5): validación de los grupos con los mensajes de el programa de referencia (§48.1).</summary>
+        static void TestSkewValidation()
+        {
+            Func<SkewGroup[], string> v = l => SkewGroups.Validate(l);
+            Check(v(new SkewGroup[0]) == "No ha introducido cortes a procesar", "sin grupos: " + v(new SkewGroup[0]));
+            Check(v(new[] { new SkewGroup(10, 30, 10, 20) }) == null, "grupo correcto");
+            Check(v(new[] { new SkewGroup(10, 10, 1, 0) }) == "ERROR: Pks incorrectos", "PK final = inicial");
+            Check(v(new[] { new SkewGroup(30, 10, 1, 0) }) == "ERROR: Pks incorrectos", "PK final menor");
+            Check(v(new[] { new SkewGroup(10, 30, 0, 0) }) == "ERROR: Intervalo incorrecto", "intervalo 0");
+            Check(v(new[] { new SkewGroup(10, 30, -5, 0) }) == "ERROR: Intervalo incorrecto", "intervalo negativo");
+            Check(v(new[] { new SkewGroup(10, 30, double.NaN, 0) }) == "ERROR: Intervalo incorrecto", "intervalo no finito");
+            Check(v(new[] { new SkewGroup(10, 30, 10, 100.001) }) == "ERROR: Esviaje incorrecto", "esviaje > 100");
+            Check(v(new[] { new SkewGroup(10, 30, 10, -100.5) }) == "ERROR: Esviaje incorrecto", "esviaje < -100");
+            Check(v(new[] { new SkewGroup(10, 30, 10, 100), new SkewGroup(0, 10, 5, -100) }) == null, "±100 se aceptan");
+            Check(v(new[] { new SkewGroup(10, 30, 10, 20), new SkewGroup(20, 40, 10, 20) }) == "ERROR: Existen pks con esviaje duplicado", "mismo PK y mismo esviaje");
+            Check(v(new[] { new SkewGroup(10, 30, 10, 20), new SkewGroup(20, 40, 10, -20) }) == null, "mismo PK con otro esviaje es válido");
+            Check(ThrowsArg(() => SkewGroups.Expand(new[] { new SkewGroup(10, 10, 1, 0) })), "Expand valida");
+        }
+
         /// <summary>T0.2 (RF-3): con cuál de los dos signos se reproduce el oráculo A (esviajes +20 y −30).</summary>
         static void TestSkewSignDeduction()
         {
