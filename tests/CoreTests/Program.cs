@@ -353,6 +353,9 @@ namespace CoreTests
             Run("Dibujo: proyectar puntos y rotular (spec 034b, RF-9 y RF-10)", TestProjectPointsAndAnnotate);
             Run("Dibujo: vínculo de la matriz (spec 034b, RF-11)", TestCrossLinkModel);
             Run("Dibujo: elementos sobre el perfil (spec 034b, RF-4)", TestDrawOnProfile);
+            Run("Guitarras: modelo y catálogo (spec 035, RF-1)", TestGuitarModel);
+            Run("Guitarras: fichero .ITGTR (spec 035, RF-2)", TestGuitarFile);
+            Run("Guitarras: importar .GTR de tcpMDT (spec 035, RF-3)", TestGtrImport);
             Run("Crear transversales: Convertir Longitudinal (spec 034c, RF-1)", TestConvLon);
             Run("Crear transversales: Longitudinal, límites y propiedades (spec 034c, RF-1)", TestConvLonLimits);
             Run("Crear transversales: Interpolar cortes (spec 034c, RF-4)", TestConvInterpolate);
