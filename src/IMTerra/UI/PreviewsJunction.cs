@@ -60,7 +60,8 @@ namespace IMTerra.UI
             }
             else info.Add(err ?? "No se puede calcular con estos valores");
             Info(g, r, false, info.ToArray());
-            Note(g, r, "Muestra con el mismo código del comando: la bocina nace tangente al vial principal y acaba tangente al secundario.");
+            string note = opt is JunctionTransCadOptions ? "Los transversales son normales al eje de la bocina y acaban en las líneas de frontera." : opt is JunctionSectionCadOptions ? "Sección: un carril peraltable y un arcén exterior; el peralte sale del plano entre el eje y la polilínea 3D de referencia." : opt is JunctionDrawCadOptions ? "Terreno modificado: plataforma y taludes solo en el lado exterior de la bocina, hasta el terreno." : "Muestra con el mismo código del comando: la bocina nace tangente al vial principal y acaba tangente al secundario.";
+            Note(g, r, note);
         }
     }
 }

@@ -93,10 +93,92 @@ namespace IMTerra.UI
         public string SegmentFile { get; set; } = "";
     }
 
+    /// <summary>Transversales del enlace (ITENLACETRANS).</summary>
+    public class JunctionTransCadOptions
+    {
+        [Category("1. Bocina"), DisplayName("Segmento de la bocina (.ITSEG)"), Description("Segmento creado con ITENLACECREAR; los transversales se incorporan a él.")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string SegmentFile { get; set; } = "";
+
+        [Category("1. Bocina"), DisplayName("Superficie (.SUP/.MDE)"), Description("Superficie del estado actual del terreno que se corta. Vacía: la superficie actual del dibujo.")]
+        [Editor(typeof(SurfaceFileEditor), typeof(UITypeEditor))]
+        public string SurfaceFile { get; set; } = "";
+
+        [Category("2. Perfiles"), DisplayName("Longitud a la izquierda (m)"), Description("Debe cubrir toda la zona de actuación de la bocina.")]
+        [Limits(0.1, 100000)]
+        public double Left { get; set; } = 30;
+
+        [Category("2. Perfiles"), DisplayName("Longitud a la derecha (m)"), Description("Debe cubrir toda la zona de actuación de la bocina.")]
+        [Limits(0.1, 100000)]
+        public double Right { get; set; } = 30;
+
+        [Category("2. Perfiles"), DisplayName("Intervalo (m)"), Description("Distancia entre perfiles; pequeña para la máxima resolución de la bocina.")]
+        [Limits(0.05, 100000)]
+        public double Interval { get; set; } = 1;
+
+        [Category("2. Perfiles"), DisplayName("Extremos"), Description("Qué hacer donde el corte sale de la superficie antes de alcanzar la longitud.")]
+        public ExtremosTransversal Ends { get; set; } = ExtremosTransversal.Cortar;
+
+        [Category("3. Fronteras"), DisplayName("Designar líneas de frontera"), Description("Pide en el dibujo las polilíneas hasta las que se generan los perfiles (delimitan la zona de actuación); cada perfil acaba en la más cercana al eje de cada lado.")]
+        public bool UseBoundaries { get; set; } = true;
+    }
+
+    /// <summary>Sección y peralte de la bocina (ITENLACESECCION).</summary>
+    public class JunctionSectionCadOptions
+    {
+        [Category("1. Bocina"), DisplayName("Segmento de la bocina (.ITSEG)"), Description("Segmento creado con ITENLACECREAR y con rasante (ITENLACERASANTE).")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string SegmentFile { get; set; } = "";
+
+        [Category("2. Sección"), DisplayName("Anchura del carril (m)"), Description("Un carril peraltable en el lado interior de la bocina (en el ejemplo, 2,5 m).")]
+        [Limits(0.1, 100)]
+        public double LaneWidth { get; set; } = 2.5;
+
+        [Category("2. Sección"), DisplayName("Anchura del arcén exterior (m)"), Description("Un arcén peraltable en el lado exterior (en el ejemplo, 1,5 m); los taludes de desmonte y terraplén solo se aplican a ese lado.")]
+        [Limits(0.1, 100)]
+        public double ShoulderWidth { get; set; } = 1.5;
+
+        [Category("3. Peralte"), DisplayName("Calcular el peralte con una polilínea 3D"), Description("Pide en el dibujo la polilínea 3D de referencia del vial principal; el peralte de la bocina es la inclinación del plano que une su eje con la polilínea (una fila por metro en el .PER). Sin marcar solo se define la sección.")]
+        public bool UseReference { get; set; } = true;
+
+        [Category("3. Peralte"), DisplayName("Alcance de la búsqueda (m)"), Description("Distancia máxima a cada lado del eje donde se busca el corte con la polilínea de referencia.")]
+        [Limits(1, 100000)]
+        public double Reach { get; set; } = 100;
+    }
+
+    /// <summary>Terreno modificado y superficie de la bocina (ITENLACEDIBUJAR).</summary>
+    public class JunctionDrawCadOptions
+    {
+        [Category("1. Bocina"), DisplayName("Segmento de la bocina (.ITSEG)"), Description("Segmento con eje, rasante y sección (y peralte).")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string SegmentFile { get; set; } = "";
+
+        [Category("1. Bocina"), DisplayName("Otra bocina de la misma intersección"), Description("Opcional: el segmento del otro abanico; se comprueba que sea de la misma intersección y se obtienen y unen las dos superficies de proyecto.")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string OtherSegmentFile { get; set; } = "";
+
+        [Category("1. Bocina"), DisplayName("Superficie (.SUP/.MDE)"), Description("Terreno sobre el que se proyecta (con la zona de actuación sin modificar). Vacía: la superficie actual del dibujo.")]
+        [Editor(typeof(SurfaceFileEditor), typeof(UITypeEditor))]
+        public string SurfaceFile { get; set; } = "";
+
+        [Category("2. Cálculo"), DisplayName("Intervalo entre secciones (m)"), Description("Distancia entre las secciones de proyecto.")]
+        [Limits(0.05, 100000)]
+        public double Interval { get; set; } = 1;
+
+        [Category("3. Resultado"), DisplayName("Dibujar la superficie de proyecto"), Description("Dibuja caras 3D de la plataforma y los taludes de la bocina.")]
+        public bool DrawSurface { get; set; } = true;
+
+        [Category("3. Resultado"), DisplayName("Capa de la superficie"), Description("Capa de las caras 3D.")]
+        public string Layer { get; set; } = "ITENLACE-SUPERFICIE";
+    }
+
     /// <summary>Opciones de los comandos de intersecciones (sección opcional «Enlaces» de config.xml).</summary>
     public class JunctionSettings
     {
         public JunctionCreateOptions Create { get; set; } = new JunctionCreateOptions();
         public JunctionGradeOptions Grade { get; set; } = new JunctionGradeOptions();
+        public JunctionTransCadOptions Trans { get; set; } = new JunctionTransCadOptions();
+        public JunctionSectionCadOptions Section { get; set; } = new JunctionSectionCadOptions();
+        public JunctionDrawCadOptions Draw { get; set; } = new JunctionDrawCadOptions();
     }
 }
