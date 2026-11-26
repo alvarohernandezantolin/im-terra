@@ -67,7 +67,7 @@ namespace IMTerra.UI
                 }
             }
             string order = od.Order == OrdenDibujoTra.Invertido ? "el perfil 1 abajo de su columna" : "el perfil 1 arriba a la izquierda";
-            Info(g, r, true, n + " perfiles de muestra en " + L.Rows + " × " + L.Columns, "celda " + L.CellLength.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.CellHeight.ToString("0.##", CultureInfo.InvariantCulture) + ", paso " + L.PitchX.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.PitchY.ToString("0.##", CultureInfo.InvariantCulture));
+            Info(g, r, true, n + " perfiles de muestra en " + L.Rows + " × " + L.Columns, od.DrawLayers ? "con las capas de firme del segmento (capa CAPASFIRME)" : "sin capas de firme", "celda " + L.CellLength.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.CellHeight.ToString("0.##", CultureInfo.InvariantCulture) + ", paso " + L.PitchX.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.PitchY.ToString("0.##", CultureInfo.InvariantCulture));
             Note(g, r, "Disposición por columnas, de arriba abajo; " + order + ".");
         }
 

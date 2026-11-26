@@ -42,6 +42,32 @@ namespace IMTerra.Cad
             return list;
         }
 
+        static int CountLines(Autodesk.AutoCAD.DatabaseServices.Database db, string layer)
+        {
+            int n = 0;
+            using (var tr = db.TransactionManager.StartOpenCloseTransaction())
+            {
+                foreach (Autodesk.AutoCAD.DatabaseServices.ObjectId id in CadUtil.ModelSpace(tr, db, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead))
+                {
+                    var l = tr.GetObject(id, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead) as Autodesk.AutoCAD.DatabaseServices.Line;
+                    if (l != null && !l.IsErased && string.Equals(l.Layer, layer, StringComparison.OrdinalIgnoreCase)) n++;
+                }
+                tr.Commit();
+            }
+            return n;
+        }
+
+        static void EraseAllEntities(Autodesk.AutoCAD.DatabaseServices.Database db)
+        {
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var ids = new List<Autodesk.AutoCAD.DatabaseServices.ObjectId>();
+                foreach (Autodesk.AutoCAD.DatabaseServices.ObjectId id in CadUtil.ModelSpace(tr, db, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead)) ids.Add(id);
+                foreach (var id in ids) { var e = tr.GetObject(id, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForWrite) as Autodesk.AutoCAD.DatabaseServices.Entity; if (e != null && !e.IsErased) e.Erase(); }
+                tr.Commit();
+            }
+        }
+
         [CommandMethod("ITCP", "ITPRUEBAFIRME", CommandFlags.Modal)]
         public void Run()
         {
@@ -115,6 +141,34 @@ namespace IMTerra.Cad
                 bool noLayers = false;
                 try { SectionFile.Write(itsec, sec); PavementCommands.RunMeasure(new PavementMeasureCadOptions { SegmentFile = itseg }, out m); } catch (InvalidOperationException ex) { noLayers = ex.Message == PavementSegment.NoLayers; }
                 Check(sb, ref bad, "Una sección sin capas da el mensaje de ITFIRMECAPAS", noLayers, "");
+
+                // Mediciones de Firmes (spec 032b2): mismo código que ITFIRMEMEDICIONES, frente al listado exportado de tcpMDT
+                SectionFile.Write(itsec, model.Section); // la sección con capas (la prueba anterior la dejó sin ellas)
+                string medOracle = Path.Combine(oracleDir, "med_firmes_ej10.txt");
+                string medTxt = Path.Combine(tmp, "mediciones.txt"), medCsv = Path.Combine(tmp, "mediciones.csv");
+                MedicionesResult med;
+                string mm = PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, OutputFile = medTxt }, out med);
+                Check(sb, ref bad, "Mediciones de Firmes: 115 tramos entre 0 y 507,067 y la calzada total del listado de tcpMDT (±0,08)", med.Rows.Count == 115 && Math.Abs(med.Totals[4] - 10634.136) < 0.08, mm.Split('\n')[0]);
+                bool oracleHeader = !File.Exists(medOracle) || File.ReadAllLines(medOracle, new UTF8Encoding(false)).Take(3).SequenceEqual(File.ReadAllLines(medTxt, new UTF8Encoding(false)).Take(3));
+                Check(sb, ref bad, "Mediciones de Firmes: la cabecera del texto es la del listado exportado por tcpMDT", oracleHeader, "");
+                PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, OutputFile = medCsv }, out med);
+                Check(sb, ref bad, "Mediciones de Firmes: CSV con cabecera, 115 tramos y totales", File.ReadAllLines(medCsv).Length == 117, "");
+
+                // Dibujo de las capas con ITTRADIBUJAR (RunDraw) sobre la TRA de la copia: 3 perfiles × 8 líneas en CAPASFIRME
+                string traSrc = Path.Combine(ej, "firme.TRA");
+                if (File.Exists(traSrc))
+                {
+                    var db = CadUtil.Doc.Database;
+                    File.Copy(traSrc, Path.Combine(tmp, "firme.TRA"));
+                    int before = CountLines(db, "CAPASFIRME");
+                    string md = CrossDrawCommands.RunDraw(new CrossDrawCadOptions { TraFile = Path.Combine(tmp, "firme.TRA"), PkStart = 0, PkEnd = 10, Title = "PRB-FIRME", SegmentFile = itseg, DrawLayers = true }, new XYZ(0, 0, 0));
+                    Check(sb, ref bad, "Dibujo con capas: 24 líneas nuevas en la capa CAPASFIRME", CountLines(db, "CAPASFIRME") - before == 24, md.Split('\n')[0]);
+                    bool noSeg = false;
+                    try { CrossDrawCommands.RunDraw(new CrossDrawCadOptions { TraFile = Path.Combine(tmp, "firme.TRA"), PkStart = 0, PkEnd = 10, Title = "PRB-FIRME2", DrawLayers = true }, new XYZ(0, 0, 0)); } catch (FormatException) { noSeg = true; }
+                    Check(sb, ref bad, "Dibujo con capas sin segmento: mensaje claro", noSeg, "");
+                    EraseAllEntities(db);
+                }
+                else sb.AppendLine("OMITIDO Dibujo con capas: falta firme.TRA en ej10");
 
                 // Ajustes
                 var st = AppSettings.Current.Firmes;

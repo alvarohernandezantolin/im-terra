@@ -61,6 +61,18 @@ namespace IMTerra.UI
                 info.Add("Volumen de un tramo de 5 m: " + (ps.Layers.Sum(l => l.Area) * 5).ToString("0.0", CultureInfo.InvariantCulture) + " m³");
                 info.Add("Intervalo " + o.Interval.ToString("0.##", CultureInfo.InvariantCulture) + " m, " + (o.IncludeVerges ? "con" : "sin") + " bermas");
             }
+            if (opt is PavementMedicionesOptions)
+            {
+                var o = (PavementMedicionesOptions)opt;
+                var m = PavementMediciones.Build(new List<double> { 0, 5, 10 }, pk => PavementMediciones.Section(PavementSample(), pk, 0, -2, -2, 0, 0));
+                info.Clear();
+                info.Add("Tramo de 5 m de la sección de muestra:");
+                info.Add("S.CALZADA " + m.Rows[0].Tramo[4].ToString("0.000", CultureInfo.InvariantCulture) + " m²  (carriles 7 m × 5 m)");
+                info.Add("S.ARCÉN I./D. " + m.Rows[0].Tramo[5].ToString("0.000", CultureInfo.InvariantCulture) + " m² cada uno");
+                info.Add("L.B.E.I./D. " + m.Rows[0].Tramo[2].ToString("0.000", CultureInfo.InvariantCulture) + " m (carril–arcén)");
+                info.Add("VOL.FIRME " + m.Rows[0].Tramo[7].ToString("0.000", CultureInfo.InvariantCulture) + " m³ (suma de capas)");
+                info.Add("Intervalo " + o.Interval.ToString("0.##", CultureInfo.InvariantCulture) + " m" + (o.Singular ? " y singulares" : ""));
+            }
             Info(g, r, false, info.ToArray());
             Note(g, r, "Cada capa sigue a su vector (carril, arcén) y se prolonga en el borde con el talud del firme; la superficie por la fórmula del polígono.");
         }

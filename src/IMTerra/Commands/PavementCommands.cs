@@ -103,6 +103,47 @@ namespace IMTerra.Commands
             return sb.ToString();
         }
 
+        // ------------------------------------------------------------------ Mediciones de Firmes (spec 032b2)
+
+        /// <summary>Calcula «Mediciones de Firmes» del segmento, escribe el fichero de salida si se pidió y devuelve el resumen y el resultado.</summary>
+        internal static string RunMediciones(PavementMedicionesOptions o, out MedicionesResult result)
+        {
+            string folder;
+            var seg = SegmentCommands.LoadSegment(o.SegmentFile, out folder);
+            List<double> pks;
+            result = PavementSegment.Mediciones(seg, folder, new PavementSegmentOptions { PkStart = o.PkStart, PkEnd = o.PkEnd, Interval = o.Interval, Singular = o.Singular }, out pks);
+            string saved = "";
+            if (!string.IsNullOrWhiteSpace(o.OutputFile))
+            {
+                string path = Path.GetFullPath(o.OutputFile.Trim());
+                bool csv = path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
+                File.WriteAllText(path, csv ? PavementMedicionesListing.Csv(result) : PavementMedicionesListing.Text(result), csv ? new UTF8Encoding(false) : new UTF8Encoding(false));
+                saved = " Escrito en " + path + ".";
+            }
+            var t = result.Totals;
+            var sb = new StringBuilder();
+            sb.Append("Mediciones de Firmes del segmento «").Append(seg.Name).Append("»: ").Append(result.Rows.Count).Append(" tramos entre ").Append(pks[0].ToString("0.###", Inv)).Append(" y ").Append(pks[pks.Count - 1].ToString("0.###", Inv)).Append(".");
+            sb.Append("\n  Superficie de calzada: ").Append(t[4].ToString("0.000", Inv)).Append(" m²; arcén izquierdo ").Append(t[5].ToString("0.000", Inv)).Append(" m², derecho ").Append(t[6].ToString("0.000", Inv)).Append(" m²");
+            sb.Append("\n  Bandas exteriores: izquierda ").Append(t[2].ToString("0.000", Inv)).Append(" m, derecha ").Append(t[3].ToString("0.000", Inv)).Append(" m; interiores ").Append((t[0] + t[1]).ToString("0.000", Inv)).Append(" m");
+            sb.Append("\n  Volumen de firme: ").Append(t[7].ToString("0.000", Inv)).Append(" m³.").Append(saved);
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITFIRMEMEDICIONES", CommandFlags.Modal)]
+        public void MedicionesCmd()
+        {
+            try
+            {
+                var o = Cfg.Mediciones;
+                if (!OptionsForm.Edit("Mediciones de Firmes", ref o, "Listado de mediciones de un segmento por tramos entre P.K.: longitud de bandas exteriores, superficies de calzada y de arcén y volumen de firme, con el acumulado y los totales, como «Mediciones de Firmes» de tcpMDT. Usa el eje, la rasante, el peralte y el sobreancho del segmento y su sección tipo con capas.")) return;
+                Cfg.Mediciones = o;
+                MedicionesResult m;
+                CadUtil.Msg(RunMediciones(o, out m));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         [CommandMethod("ITCP", "ITFIRMEMEDIR", CommandFlags.Modal)]
         public void MeasureCmd()
         {
