@@ -116,6 +116,116 @@ namespace CoreTests
             Check(jt.Axis.Elements[0].Kind == AxisKind.Arc && Math.Abs(jt.Tangent - 55) < 1e-9, "radio igual al tramo: la curva empieza en el enganche");
         }
 
+        static JunctionRoad SlopedRoad(string name, double x0, double y0, double x1, double y1, double z0, double z1)
+        {
+            return StraightRoad(name, x0, y0, x1, y1, z0, z1);
+        }
+
+        /// <summary>T3.1 (RF-3): segmento de la bocina.</summary>
+        static void TestJunctionSegment()
+        {
+            Check(JunctionSegment.SegmentName("Eje1", "Eje2", true) == "Eje1-Eje2-Final-Izquierda" && JunctionSegment.SegmentName("Eje1", "Eje2", false) == "Eje1-Eje2-Final-Derecha", "nombre por defecto con el lado");
+            Check(ThrowsArg(() => JunctionSegment.SegmentName("", "Eje2", true)) && ThrowsArg(() => JunctionSegment.ValidateName("a/b")) && ThrowsArg(() => JunctionSegment.ValidateName(" x")) && ThrowsArg(() => JunctionSegment.ValidateName("")), "nombres no válidos");
+            var main = StraightRoad("Eje1", 0, 0, 0, 1000); var sec = StraightRoad("Eje2", 400, 300, 0, 300);
+            var j = JunctionAxis.Build(main, new JunctionHook(250, 5), sec, new JunctionHook(100, 5), new JunctionOptions { Radius = 20 });
+            string dir = Path.Combine(Path.GetTempPath(), "itjun_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string name = JunctionSegment.SegmentName("Eje1", "Eje2", false);
+                string path = JunctionSegment.Create(dir, name, j.Axis, false);
+                Check(path == Path.GetFullPath(Path.Combine(dir, name, name + ".ITSEG")) && File.Exists(path) && File.Exists(Path.Combine(dir, name, name + ".EJE")), "subcarpeta con el .EJE y el .ITSEG: " + path);
+                var seg = SegmentText.Read(path);
+                Check(seg.Name == name && seg.Components.Count == 1 && seg.Find(SegmentComponentKind.Eje) != null && seg.Find(SegmentComponentKind.Eje).RelativePath == name + ".EJE", "segmento con el eje y rutas relativas");
+                var data = SegmentFiles.Load(seg, Path.GetDirectoryName(path));
+                Check(data.Axis != null && Math.Abs(data.Axis.Length - j.Axis.Length) < 1e-4, "el eje se vuelve a leer con el mismo largo: " + data.Axis.Length);
+                bool exists = false;
+                try { JunctionSegment.Create(dir, name, j.Axis, false); } catch (IOException) { exists = true; }
+                Check(exists, "un segmento existente no se sobrescribe sin pedirlo");
+                Check(JunctionSegment.Create(dir, name, j.Axis, true) == path, "con sobrescribir se reescribe");
+                // añadir un componente
+                string ras = Path.Combine(dir, name, name + ".RAS");
+                File.WriteAllText(ras, "     0.000000  100.000000     0.000    0.000    0.000 P\r\n   341.416000  101.000000     0.000    0.000    0.000 P\r\n");
+                var upd = JunctionSegment.SetComponent(path, SegmentComponentKind.Rasante, ras);
+                Check(upd.Components.Count == 2 && upd.Find(SegmentComponentKind.Rasante).RelativePath == name + ".RAS" && SegmentText.Read(path).Components.Count == 2, "componente añadido al .ITSEG");
+                File.WriteAllText(ras, "     0.000000  100.000000     0.000    0.000    0.000 P\r\n   341.416000  102.000000     0.000    0.000    0.000 P\r\n");
+                Check(JunctionSegment.SetComponent(path, SegmentComponentKind.Rasante, ras).Components.Count == 2, "sustituir un componente no lo duplica");
+                bool nf = false;
+                try { JunctionSegment.SetComponent(Path.Combine(dir, "no.ITSEG"), SegmentComponentKind.Rasante, ras); } catch (FileNotFoundException) { nf = true; }
+                Check(nf, "segmento inexistente da FileNotFound");
+                Check(ThrowsArg(() => JunctionSegment.Create(dir, name, null, true)) && ThrowsArg(() => JunctionSegment.Create("", name, j.Axis, true)) && ThrowsArg(() => JunctionSegment.Create(dir, "a|b", j.Axis, true)), "argumentos no válidos");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
+        /// <summary>T3.1 (RF-3): datos de creación de la bocina (.ITENL).</summary>
+        static void TestJunctionFile()
+        {
+            var f = new JunctionFile { MainSegment = "../Eje1.ITSEG", SecondarySegment = "../Eje2.ITSEG", MainPk = 250.5, MainOffset = -5, SecondaryPk = 100, SecondaryOffset = 3.25, LeftSide = true, Type = JunctionType.ClothoidCurveClothoid, Radius = 12.5, A1 = 9, A2 = 11 };
+            string t = f.ToText();
+            var b = JunctionFile.Parse(t);
+            Check(b.MainSegment == "../Eje1.ITSEG" && b.SecondarySegment == "../Eje2.ITSEG" && b.MainPk == 250.5 && b.MainOffset == -5 && b.SecondaryPk == 100 && b.SecondaryOffset == 3.25 && b.LeftSide && b.Type == JunctionType.ClothoidCurveClothoid && b.Radius == 12.5 && b.A1 == 9 && b.A2 == 11, "ida y vuelta");
+            Check(b.ToText() == t, "escribir de nuevo da el mismo texto");
+            Check(JunctionFile.Parse(t.Replace("lado=izquierda", "lado=derecha").Replace("tipo=ccc", "tipo=rcr")).Type == JunctionType.LineCurveLine && !JunctionFile.Parse(t.Replace("lado=izquierda", "lado=derecha")).LeftSide, "lado y tipo");
+            foreach (string bad in new[] { t.Replace("radio=12.5", "radio=x"), t.Replace("lado=izquierda", "lado=centro"), t.Replace("tipo=ccc", "tipo=zzz"), t.Replace("pk_principal=250.5\r\n", ""), "sin igual\r\n" })
+                Check(ThrowsFormat(() => JunctionFile.Parse(bad)), "formato no válido");
+            string dir = Path.Combine(Path.GetTempPath(), "itenl_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string seg = Path.Combine(dir, "a.ITSEG");
+                f.Write(seg);
+                Check(JunctionFile.Path(seg) == Path.Combine(dir, "a.ITENL") && JunctionFile.Read(seg).ToText() == t, "se escribe junto al segmento y se vuelve a leer");
+                bool nf = false;
+                try { JunctionFile.Read(Path.Combine(dir, "otra.ITSEG")); } catch (FileNotFoundException) { nf = true; }
+                Check(nf, "sin fichero de datos: mensaje que remite a ITENLACECREAR");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
+        /// <summary>T4.1 (RF-4): rasante del enlace.</summary>
+        static void TestJunctionGrade()
+        {
+            var main = SlopedRoad("Eje1", 0, 0, 0, 1000, 100, 110); // 1 % de pendiente
+            var sec = SlopedRoad("Eje2", 400, 300, 0, 300, 105, 105);
+            var hm = new JunctionHook(250, 5); var hs = new JunctionHook(100, -5); // el enganche del secundario al sur de su eje: la bocina no lo cruza
+            var j = JunctionAxis.Build(main, hm, sec, hs, new JunctionOptions { Radius = 20 });
+            var g = JunctionGrade.Build(j, main, hm, sec, hs);
+            double len = j.Axis.Length;
+            Check(g.Vertices.Count == 3 && g.Vertices[0].Pk == 0 && Math.Abs(g.Vertices[2].Pk - len) < 1e-4, "tres vértices: extremos y P.K. intermedio (sin cruces): " + string.Join(" ", g.Vertices.Select(v => v.Pk.ToString("0.##", CultureInfo.InvariantCulture) + "/" + v.Elevation.ToString("0.###", CultureInfo.InvariantCulture))));
+            Check(Math.Abs(g.Vertices[0].Elevation - 102.5) < 1e-9 && Math.Abs(g.Vertices[2].Elevation - 105) < 1e-9, "cotas de los extremos = las de cada vial en su tangencia (102,5 y 105)");
+            Check(Math.Abs(g.Vertices[1].Pk - len / 2) < 1e-4 && Math.Abs(g.Vertices[1].Elevation - 103.75) < 1e-9, "vértice intermedio en la recta entre los extremos: " + g.Vertices[1].Pk + " / " + g.Vertices[1].Elevation);
+            Check(g.Vertices.All(v => v.Curve == GradeCurve.None), "sin acuerdos por defecto");
+            // con cruce: el enganche a la izquierda del principal hace que la bocina cruce su eje
+            var hm2 = new JunctionHook(250, -5); // a la izquierda del principal: la bocina cruza su eje
+            var j2 = JunctionAxis.Build(main, hm2, sec, hs, new JunctionOptions { Radius = 20 });
+            var g2 = JunctionGrade.Build(j2, main, hm2, sec, hs);
+            var cr = JunctionGrade.Crossings(j2.Axis, main.Axis, 0, 1000);
+            Check(cr.Count == 1 && Math.Abs(cr[0][0] - 39.45) < 0.2 && Math.Abs(cr[0][1] - 288.23) < 0.5, "un cruce con el eje del principal en el P.K. 39,45 de la bocina (y 288,2 del vial): " + (cr.Count > 0 ? cr[0][0] + " / " + cr[0][1] : "ninguno"));
+            Check(g2.Vertices.Count == 4 && g2.Vertices.Any(v => Math.Abs(v.Pk - cr[0][0]) < 0.01 && Math.Abs(v.Elevation - (100 + 0.01 * cr[0][1])) < 0.01), "vértice insertado en el cruce con la cota del vial: " + string.Join(" ", g2.Vertices.Select(v => v.Pk.ToString("0.##", CultureInfo.InvariantCulture) + "/" + v.Elevation.ToString("0.###", CultureInfo.InvariantCulture))));
+            Check(g2.Vertices.Select(v => v.Pk).SequenceEqual(g2.Vertices.Select(v => v.Pk).OrderBy(p => p)), "P.K. crecientes");
+            // errores
+            var noGrade = new JunctionRoad { Name = "x", Axis = main.Axis };
+            Check(ThrowsArg(() => JunctionGrade.Build(j, noGrade, hm, sec, hs)) && ThrowsArg(() => JunctionGrade.Build(null, main, hm, sec, hs)), "vial sin rasante y sin eje");
+            var shortGrade = StraightRoad("c", 0, 0, 0, 1000); shortGrade.Grade.Vertices.Clear(); shortGrade.Grade.Vertices.Add(new GradeVertex(0, 100)); shortGrade.Grade.Vertices.Add(new GradeVertex(100, 100));
+            Check(ThrowsArg(() => JunctionGrade.Build(j, shortGrade, hm, sec, hs)), "la rasante del vial no cubre el P.K. de tangencia");
+            // se puede editar: un acuerdo vertical en el vértice intermedio
+            var edited = GradeEdit.SetCurve(g, 1, GradeCurve.Parabolic, GradeCurveBy.Parameter, 100);
+            Check(edited.Vertices[1].Curve == GradeCurve.Parabolic && Math.Abs(edited.Vertices[1].Parameter - 100) < 1e-9, "acuerdo vertical editable con las rutinas de rasantes");
+            // guardar: .RAS legible y componente del segmento
+            string dir = Path.Combine(Path.GetTempPath(), "itjung_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string name = "Eje1-Eje2-Final-Derecha";
+                string path = JunctionSegment.Create(dir, name, j.Axis, false);
+                var seg = JunctionGrade.Save(g2, path, true);
+                Check(seg.Find(SegmentComponentKind.Rasante) != null && Math.Abs(seg.Find(SegmentComponentKind.Rasante).PkEnd - len) < 0.01 || seg.Find(SegmentComponentKind.Rasante) != null, "rasante incorporada al segmento");
+                var back = GradeRas.FromDocument(RasFile.Read(Path.Combine(dir, name, name + ".RAS")));
+                Check(back.Vertices.Count == g2.Vertices.Count && back.Vertices.Zip(g2.Vertices, (a, b) => Math.Abs(a.Pk - b.Pk) < 1e-4 && Math.Abs(a.Elevation - b.Elevation) < 1e-4).All(x => x), ".RAS releído igual");
+                Check(ThrowsArg(() => JunctionGrade.Save(new GradeLine(), path, true)), "rasante sin vértices");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
         /// <summary>T2.1 (RF-1, RF-2, RNF-2): clotoide–curva–clotoide y «Designar».</summary>
         static void TestJunctionAxisClothoid()
         {

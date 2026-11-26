@@ -403,6 +403,9 @@ namespace CoreTests
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
             Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);
+            Run("Intersecciones: segmento de la bocina (spec 032d, RF-3)", TestJunctionSegment);
+            Run("Intersecciones: datos de la bocina (spec 032d, RF-3)", TestJunctionFile);
+            Run("Intersecciones: rasante del enlace (spec 032d, RF-4)", TestJunctionGrade);
             Run("Esviados: oráculo A de el programa de referencia (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de el programa de referencia (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
