@@ -178,6 +178,8 @@ namespace IMTerra
             new[] { "ITUOINFORME", "Informe de unidades de obra de las capas de firme de un segmento y de las entidades del dibujo: Total = medición × densidad × dotación" },
             new[] { "ITUOCONSUMOS", "Informe de consumos y emisiones (ACV) de las unidades de obra: CO2, combustible, agua, energía y residuos" },
             new[] { "ITUOPRESUPUESTO", "Presupuesto de ejecución material por unidad de obra y capítulo, exportable a BC3 (FIEBDC-3)" },
+            new[] { "ITENLACECREAR", "Crear el eje de una bocina entre un vial principal y uno secundario (recta–curva–recta o clotoide–curva–clotoide, o un eje designado) y su segmento" },
+            new[] { "ITENLACERASANTE", "Rasante del enlace de una bocina: cotas de los dos viales en los extremos y en los cruces, con vértice intermedio" },
             new[] { "TRANSVERSALES", "" },
             new[] { "ITTRAOBTENER", "Obtener transversales de un eje y una superficie a un .TRA de tcpMDT (malla de PK, curvas, puntos singulares, extremos)" },
             new[] { "ITTRAESVIADOS", "Obtener perfiles esviados a un .TRE de tcpMDT (grupos de PK con su esviaje; lista .TED)" },
