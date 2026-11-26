@@ -11,6 +11,8 @@ namespace IMTerra.Core
     public sealed class BudgetLine
     {
         public string Chapter = "", Code = "", Description = "", Unit = "";
+        /// <summary>Elementos a los que se aplica (nombres sin repetir, separados por «; »).</summary>
+        public string Source = "";
         /// <summary>Medición (suma de los Total de todas las filas de la unidad), precio por unidad e importe = precio × medición.</summary>
         public double Quantity, Price;
         public double Amount { get { return Price * Quantity; } }
@@ -64,6 +66,7 @@ namespace IMTerra.Core
                     ch.Lines.Add(line);
                 }
                 line.Quantity += r.Total;
+                if (r.Name.Length > 0 && !(";" + line.Source + ";").Contains(";" + r.Name + ";")) line.Source = line.Source.Length == 0 ? r.Name : line.Source + ";" + r.Name;
             }
             budget.Chapters.Sort((a, b) => string.CompareOrdinal(a.Code, b.Code));
             foreach (var c in budget.Chapters) c.Lines.Sort((a, b) => string.CompareOrdinal(a.Code, b.Code));

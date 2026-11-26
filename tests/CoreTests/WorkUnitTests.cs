@@ -260,6 +260,31 @@ namespace CoreTests
             Check(WorkUnitBudget.Build(WorkUnitReport.Build(new WorkUnitElement[0], prices, null)).Total == 0, "sin elementos el total es 0");
         }
 
+        /// <summary>T8.1 (RF-7 a RF-9): listados con las columnas del manual, texto y CSV.</summary>
+        static void TestWorkUnitListings()
+        {
+            var prices = Bc3File.Parse(SmallBc3 + "~C|202.0020|t|CEMENTO|67.15|190101|0|\r\n", "p.bc3");
+            var acv = AcvFile.Parse(SmallAcv, "acv.csv");
+            var e1 = new WorkUnitElement { Kind = "Capa", Name = "Capa A", Volume = 100, Length = 10, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("320.0010", WorkUnitMeasure.Volume, 2, 1) } };
+            var e2 = new WorkUnitElement { Kind = "Entidad", Name = "Línea B", Length = 20, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.Length, 1, 0.5) } };
+            var res = WorkUnitReport.Build(new[] { e1, e2 }, prices, acv);
+            var rep = WorkUnitListings.Report(res);
+            Check(rep.Title == "Mediciones - Unidades de Obra" && string.Join("|", rep.Columns.Select(c => c.Header)) == "Capítulo|Unidad Obra|Código|Descripción|Med. Geométrica|Ud.Medición|Densidad|Dotación|Total|Unidad", "cabeceras del informe");
+            Check(rep.Rows.Count == 2 && (string)rep.Rows[0][0] == "01 EXPLANACIONES" && (string)rep.Rows[0][1] == "Capa A" && (double)rep.Rows[0][8] == 200, "filas del informe");
+            var cons = WorkUnitListings.Consumption(res);
+            Check(cons.Rows.Count == 2 && (string)cons.Rows[1][0] == "TOTAL" && Math.Abs((double)cons.Rows[1][5] - 10 * 740.816) < 1e-9 && cons.Columns.Count == 11, "consumos: solo la fila con ACV (10 × 740,816) y el total");
+            var bud = WorkUnitBudget.Build(res);
+            var bt = WorkUnitListings.BudgetTable(bud);
+            Check(bt.Columns.Count == 8 && string.Join("|", bt.Columns.Select(c => c.Header)) == "Capítulo|Unidad Obra|Código|Descripción|Medición|Unidad|Precio/Ud.|Total", "cabeceras del presupuesto");
+            Check(bt.Rows.Count == 5 && (string)bt.Rows[1][0] == "Subtotal 01" && (string)bt.Rows[4][0] == "TOTAL" && Math.Abs((double)bt.Rows[4][7] - (200 * 2.5 + 10 * 67.15)) < 1e-9, "líneas, subtotales y total del presupuesto: " + bt.Rows.Count);
+            string text = WorkUnitListings.Text(bt);
+            Check(text.Contains("Presupuesto") || text.Contains("PRESUPUESTO"), "texto con el título y las filas");
+            string csv = WorkUnitListings.Csv(rep);
+            Check(csv.StartsWith("Capítulo;Unidad Obra;Código;") && csv.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries).Length == 3, "CSV con cabecera y dos filas");
+            Check(WorkUnitListings.Consumption(WorkUnitReport.Build(new[] { e1 }, prices, null)).Rows.Count == 0, "sin ACV no hay filas de consumos ni total");
+            Check(WorkUnitListings.Report(WorkUnitReport.Build(new WorkUnitElement[0], prices, acv)).Rows.Count == 0 && WorkUnitListings.BudgetTable(new Budget()).Rows.Count == 1, "listados vacíos");
+        }
+
         /// <summary>T2.1 (RF-2): lector de la base de ACV.</summary>
         static void TestAcv()
         {
