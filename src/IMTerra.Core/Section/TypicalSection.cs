@@ -61,6 +61,15 @@ namespace IMTerra.Core
         public double MaxDistance = 60;
         /// <summary>Lados que llevan talud de desmonte y terraplén (spec 032d, RF-7: la bocina solo lo lleva en su lado exterior); por defecto los dos.</summary>
         public SlopeSide SlopeSides = SlopeSide.Both;
+        /// <summary>Cuneta de cada lado, solo en desmonte (spec 038, RF-2): vértices desde el pie de firme hacia fuera; vacía = sin cuneta.</summary>
+        public readonly List<DitchPoint> DitchLeft = new List<DitchPoint>();
+        public readonly List<DitchPoint> DitchRight = new List<DitchPoint>();
+        /// <summary>Geología (spec 038, RF-6): espesores de tierra y de tránsito desde el terreno hacia abajo; el resto del desmonte es roca (0 y 0 = todo roca).</summary>
+        public double EarthThickness, TransitThickness;
+        /// <summary>Espesor de tierra vegetal (m, spec 038, RF-6); 0 = sin tierra vegetal.</summary>
+        public double TopsoilThickness;
+        /// <summary>Altura del muro del borde exterior de la plataforma de cada lado (m, spec 038, RF-2; solo dato); 0 = sin muro.</summary>
+        public double WallLeft, WallRight;
 
         /// <summary>Comprueba la sección: vectores con anchura positiva, firme y taludes válidos y tablas ordenadas por altura.</summary>
         /// <exception cref="ArgumentException">La sección no es coherente.</exception>
@@ -88,6 +97,15 @@ namespace IMTerra.Core
                 }
                 if (table[0].Height > 0) throw new ArgumentException("La tabla de taludes debe empezar en la altura 0.");
             }
+            foreach (var ditch in new[] { DitchLeft, DitchRight })
+                for (int i = 0; i < ditch.Count; i++)
+                {
+                    if (double.IsNaN(ditch[i].Dx) || double.IsNaN(ditch[i].Dz) || double.IsInfinity(ditch[i].Dx) || double.IsInfinity(ditch[i].Dz)) throw new ArgumentException("La cuneta tiene un vértice no válido.");
+                    if (!(ditch[i].Dx > (i > 0 ? ditch[i - 1].Dx : 0))) throw new ArgumentException("Los vértices de la cuneta deben alejarse del pie de firme (dx creciente y positivo).");
+                }
+            if (!(EarthThickness >= 0) || !(TransitThickness >= 0)) throw new ArgumentException("Los espesores de tierra y de tránsito no pueden ser negativos.");
+            if (!(TopsoilThickness >= 0)) throw new ArgumentException("El espesor de tierra vegetal no puede ser negativo.");
+            if (!(WallLeft >= 0) || !(WallRight >= 0)) throw new ArgumentException("La altura del muro no puede ser negativa.");
         }
 
         /// <summary>La sección de Solera (§34): berma 0,25, arcén 0,5 y carril 2 a cada lado.</summary>
@@ -102,6 +120,14 @@ namespace IMTerra.Core
             }
             return s;
         }
+    }
+
+    /// <summary>Vértice de una cuneta (spec 038, RF-2): distancia horizontal hacia fuera y desnivel respecto al pie de firme (m).</summary>
+    public sealed class DitchPoint
+    {
+        public double Dx, Dz;
+        public DitchPoint() { }
+        public DitchPoint(double dx, double dz) { Dx = dx; Dz = dz; }
     }
 
     /// <summary>Punto de una sección de proyecto: desplazamiento al eje (negativo a la izquierda), cota y código de tcpMDT.</summary>
