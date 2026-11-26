@@ -231,6 +231,97 @@ namespace CoreTests
             Check(w2.Select(x => x.Name).Distinct().Count() == 4 && w2[1].Name == "Carril izq. 1" && w2[0].Name == "Carril izq. 2" && w2[2].Name == "Carril der. 1", "nombres distintos: " + string.Join(", ", w2.Select(x => x.Name)));
         }
 
+        /// <summary>Filas de tramo (con PK) de un listado de tcpMDT de dos filas por PK: PK → valores; y la última fila de acumulado.</summary>
+        static Dictionary<double, double[]> LoadTramoRows(string file, int cols, out double[] lastCum)
+        {
+            var res = new Dictionary<double, double[]>();
+            lastCum = null;
+            var inv = CultureInfo.InvariantCulture;
+            foreach (string l in File.ReadAllLines(file, System.Text.Encoding.Default))
+            {
+                if (l.Length < 10) continue;
+                string[] f = l.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                double dummy;
+                if (!double.TryParse(f[0], NumberStyles.Float, inv, out dummy)) continue;
+                bool hasPk = l.Substring(0, Math.Min(7, l.Length)).Trim().Length > 0;
+                if (hasPk && f.Length == cols + 1) res[double.Parse(f[0], inv)] = f.Skip(1).Select(x => double.Parse(x, inv)).ToArray();
+                else if (!hasPk && f.Length == cols) lastCum = f.Select(x => double.Parse(x, inv)).ToArray();
+            }
+            return res;
+        }
+
+        /// <summary>T2.5 (RF-8, RF-10): Mediciones de Transversales de Ejemplo10 (coronación, taludes, cuneta) en planta, desarrolladas y longitudes.</summary>
+        static void TestAreasTransversals()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump == null || !File.Exists(dump) || !File.Exists(A038("medtra_sup_planta_ej10.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de areas_038)"); return; }
+            var all = LoadAreasDump(dump);
+            var pks = all.Select(d => d.Pk).Concat(new[] { 507.067 }).ToList(); // el último tramo llega al PK final (el volcado no trae su perfil)
+            foreach (var mode in new[] { new { File = "medtra_sup_planta_ej10.txt", Dev = false, Long = false }, new { File = "medtra_sup_desarrollada_ej10.txt", Dev = true, Long = false }, new { File = "medtra_long_planta_ej10.txt", Dev = false, Long = true } })
+            {
+                double[] cum;
+                var rows = LoadTramoRows(A038(mode.File), 8, out cum);
+                Check(rows.Count == 115 && cum != null, mode.File + ": 115 tramos");
+                var maxd = new double[8]; var tot = new double[8]; double maxSum = 0;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    var v = CoronationMeasure.Transversals(ProfileOf(all[i]), true, mode.Dev);
+                    double dpk = mode.Long ? 1 : pks[i + 1] - pks[i];
+                    double[] mine = { v.CoronationFill, v.CoronationCut, v.SlopeFill, v.SlopeCut, v.WallLeft, v.WallRight, v.DitchLeft, v.DitchRight };
+                    var o = rows.First(r => Math.Abs(r.Key - all[i].Pk) < 1e-6).Value;
+                    for (int c = 0; c < 8; c++) { double x = mine[c] * dpk; maxd[c] = Math.Max(maxd[c], Math.Abs(x - o[c])); tot[c] += x; }
+                    maxSum = Math.Max(maxSum, Math.Abs(mine[0] * dpk + mine[1] * dpk - o[0] - o[1]));
+                }
+                Console.WriteLine("       {0}: máx por columna {1}; suma coronación {2:0.000}; totales {3} (listado {4})", mode.File, string.Join(" ", maxd.Select(x => x.ToString("0.000"))), maxSum, string.Join(" ", tot.Select(x => x.ToString("0.0"))), string.Join(" ", cum.Select(x => x.ToString("0.0"))));
+                double k = mode.Long ? 5 : 1; // en longitudes la tolerancia es en m, no en m2
+                Check(maxd[2] < 0.006 && maxd[3] < 0.006 && maxd[4] == 0 && maxd[5] == 0 && maxd[6] < 0.006 && maxd[7] < 0.006, mode.File + ": taludes, muros y cunetas por tramo a 0,006");
+                Check(maxSum < 0.03, mode.File + ": la coronación entera (terraplén + desmonte) por tramo a 0,03: " + maxSum.ToString("0.000"));
+                Check(maxd[0] < 0.8 && maxd[1] < 0.8, mode.File + ": el reparto terraplén/desmonte por tramo (sensible al cruce rasante-terreno casi paralelo): " + maxd[0].ToString("0.000"));
+                for (int c = 2; c < 8; c++) Check(Math.Abs(tot[c] - cum[c]) < 0.35, mode.File + ": total de la columna (tolerancia 3 mm por tramo, los PK del listado van redondeados) " + c + ": " + tot[c].ToString("0.000") + " frente a " + cum[c].ToString("0.000"));
+                Check(Math.Abs(tot[0] + tot[1] - cum[0] - cum[1]) < 0.5, mode.File + ": total de la coronación");
+            }
+        }
+
+        /// <summary>T2.5 (RF-9): Mediciones de Taludes de Ejemplo10 en planta y desarrolladas.</summary>
+        static void TestAreasSlopes()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump == null || !File.Exists(dump) || !File.Exists(A038("medtal_sup_planta_ej10.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de areas_038)"); return; }
+            var all = LoadAreasDump(dump);
+            var pks = all.Select(d => d.Pk).Concat(new[] { 507.067 }).ToList();
+            foreach (var mode in new[] { new { File = "medtal_sup_planta_ej10.txt", Dev = false }, new { File = "medtal_sup_desarrollada_ej10.txt", Dev = true } })
+            {
+                double[] cum;
+                var rows = LoadTramoRows(A038(mode.File), 7, out cum);
+                Check(rows.Count == 115 && cum != null, mode.File + ": 115 tramos");
+                var maxd = new double[7]; var tot = new double[7];
+                for (int i = 0; i < all.Count; i++)
+                {
+                    var v = CoronationMeasure.Slopes(ProfileOf(all[i]), mode.Dev, 0, 0);
+                    double dpk = pks[i + 1] - pks[i];
+                    double[] mine = { v.FillLeft, v.FillRight, v.CutLeft, v.CutRight, v.Earth, v.Transit, v.Rock };
+                    var o = rows.First(r => Math.Abs(r.Key - all[i].Pk) < 1e-6).Value;
+                    for (int c = 0; c < 7; c++) { double x = mine[c] * dpk; maxd[c] = Math.Max(maxd[c], Math.Abs(x - o[c])); tot[c] += x; }
+                }
+                Console.WriteLine("       {0}: máx por columna {1}; totales {2} (listado {3})", mode.File, string.Join(" ", maxd.Select(x => x.ToString("0.000"))), string.Join(" ", tot.Select(x => x.ToString("0.0"))), string.Join(" ", cum.Select(x => x.ToString("0.0"))));
+                Check(maxd.All(x => x < 0.006), mode.File + ": taludes por tramo a 0,006: " + string.Join(" ", maxd.Select(x => x.ToString("0.000"))));
+                for (int c = 0; c < 7; c++) Check(Math.Abs(tot[c] - cum[c]) < 0.35, mode.File + ": total de la columna " + c + ": " + tot[c].ToString("0.000") + " frente a " + cum[c].ToString("0.000"));
+            }
+            // reparto del desmonte por tipo de terreno: terreno plano a 102, taludes de desmonte 0,5 x/y (a mano: pie de firme en 100 − t, con t = 0,54 / 0,94)
+            var s = AreasBaseSection();
+            foreach (var vv in s.Left.Concat(s.Right)) { vv.SlopePercent = 0; vv.Superelevated = false; }
+            var prof = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, SecFlat(102, 60));
+            double rise = 102 - (100 - 0.54 / 0.94), dx = rise * 0.5;
+            var sv = CoronationMeasure.Slopes(prof, false, 0.5, 0.5);
+            Check(Math.Abs(sv.CutLeft - dx) < 1e-9 && Math.Abs(sv.CutRight - dx) < 1e-9 && sv.FillLeft == 0 && sv.FillRight == 0, "taludes de desmonte de cada lado: " + sv.CutLeft.ToString("0.0000"));
+            Check(Math.Abs(sv.Earth - 2 * dx * 0.5 / rise) < 1e-9 && Math.Abs(sv.Transit - 2 * dx * 0.5 / rise) < 1e-9 && Math.Abs(sv.Earth + sv.Transit + sv.Rock - 2 * dx) < 1e-9, "tierra y tránsito son la parte del talud a menos de 0,5 y entre 0,5 y 1 m bajo el terreno");
+            var dev = CoronationMeasure.Slopes(prof, true, 0, 0);
+            Check(Math.Abs(dev.CutLeft - Math.Sqrt(dx * dx + rise * rise)) < 1e-9 && Math.Abs(dev.Rock - 2 * dev.CutLeft) < 1e-9, "desarrollado: hipotenusa; sin geología todo roca");
+            var fillProf = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, SecFlat(95, 60));
+            var fv = CoronationMeasure.Slopes(fillProf, false, 0.5, 0.5);
+            Check(fv.CutLeft == 0 && fv.FillLeft > 0 && Math.Abs(fv.FillLeft - fv.FillRight) < 1e-9 && fv.Earth == 0, "en terraplén solo taludes de terraplén");
+        }
+
         /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
         static void TestAreasSolverDitch()
         {
@@ -293,4 +384,5 @@ namespace CoreTests
         }
     }
 }
+
 

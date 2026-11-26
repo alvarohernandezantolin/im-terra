@@ -89,7 +89,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Cota del terreno a un desplazamiento (constante fuera de su extensión).</summary>
-        static double ZAt(List<double[]> ter, double x)
+        internal static double ZAt(List<double[]> ter, double x)
         {
             if (x <= ter[0][0]) return ter[0][1];
             for (int i = 1; i < ter.Count; i++)
