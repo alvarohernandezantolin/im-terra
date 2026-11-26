@@ -497,6 +497,13 @@ namespace CoreTests
             Check(ThrowsFormat(() => SectionFile.Parse(baseText + "muro_izquierda=abc\r\n")), "muro no numérico");
             Check(ThrowsArg(() => { var t = AreasBaseSection(); t.TopsoilThickness = -1; t.Validate(); }), "Validate: tierra vegetal negativa");
             Check(ThrowsArg(() => { var t = AreasBaseSection(); t.DitchLeft.Add(new DitchPoint(1, 0)); t.DitchLeft.Add(new DitchPoint(0.5, 0)); t.Validate(); }), "Validate: cuneta con dx que no crece");
+            // texto de la cuneta y datos extra del cuadro de la sección (RF-13)
+            var dp = SectionText.ParseDitch("0.8:-0.5; 1.8:0.1");
+            Check(dp.Count == 2 && dp[1].Dx == 1.8 && dp[1].Dz == 0.1 && SectionText.FormatDitch(dp) == "0.8:-0.5; 1.8:0.1" && SectionText.ParseDitch("  ").Count == 0, "texto de la cuneta ida y vuelta");
+            var ex = SectionText.ApplyExtras(AreasBaseSection(), "0.8:-0.5", "", 0.5, 1, 0.3, 0, 2);
+            Check(ex.DitchLeft.Count == 1 && ex.DitchRight.Count == 0 && ex.EarthThickness == 0.5 && ex.TransitThickness == 1 && ex.TopsoilThickness == 0.3 && ex.WallRight == 2, "datos extra aplicados a la sección");
+            Check(ThrowsFormat(() => SectionText.ParseDitch("1;2")) && ThrowsFormat(() => SectionText.ParseDitch("a:b")), "cuneta mal escrita");
+            Check(ThrowsArg(() => SectionText.ApplyExtras(AreasBaseSection(), "1:0; 0.5:0", "", 0, 0, 0, 0, 0)) && ThrowsArg(() => SectionText.ApplyExtras(AreasBaseSection(), "", "", 0, 0, -1, 0, 0)), "cuneta no creciente y tierra vegetal negativa");
         }
     }
 }
