@@ -407,6 +407,8 @@ namespace CoreTests
             Run("Áreas: superficie mínima y factores (spec 038, RF-5)", TestAreasMinimumAndFactors);
             Run("Áreas: geología y tierra vegetal (spec 038, RF-6)", TestAreasGeology);
             Run("Áreas: vectores de la plataforma (spec 038, RF-7)", TestAreasPlatform);
+            Run("Áreas: Mediciones de Transversales frente a el programa de referencia (spec 038, RF-8 y RF-10)", TestAreasTransversals);
+            Run("Áreas: Mediciones de Taludes frente a el programa de referencia (spec 038, RF-9)", TestAreasSlopes);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
             Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);
