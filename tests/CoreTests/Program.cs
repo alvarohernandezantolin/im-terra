@@ -388,6 +388,9 @@ namespace CoreTests
             Run("Mediciones de Firmes: listado (spec 032b2, RF-5)", TestMedicionesListing);
             Run("Mediciones de Firmes: segmento de Ejemplo10 (spec 032b2, RF-1)", TestMedicionesSegment);
             Run("Dibujo de transversales: líneas de capa de firme (spec 032b2, RF-6)", TestCrossDrawLayers);
+            Run("Unidades de obra: lector BC3 sintético (spec 032c, RF-1)", TestBc3Small);
+            Run("Unidades de obra: bases BC3 reales de MDT (spec 032c, RF-1)", TestBc3Real);
+            Run("Unidades de obra: base de ACV (spec 032c, RF-2)", TestAcv);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
