@@ -165,6 +165,38 @@ namespace CoreTests
             var raw = AreaMeasure.Measure(pf, new AreaOptions { MinArea = 0 });
             Check(Math.Abs(af.Fill - raw.Fill * 0.9) < 1e-9, "factor de terraplén");
         }
+        /// <summary>Perfil rectangular: plataforma de 10 m a la rasante 5 sobre la subrasante 4, caras de firme y subrasante plana a 4 entre −6 y 6.</summary>
+        static ProjectProfile BoxProfile(double terrainLeft, double terrainRight)
+        {
+            var grade = new List<double[]> { new[] { -6.0, 4 }, new[] { -5.0, 5 }, new[] { 0.0, 5 }, new[] { 5.0, 5 }, new[] { 6.0, 4 } };
+            var sub = new List<double[]> { new[] { -6.0, 4 }, new[] { -5.0, 4 }, new[] { 0.0, 4 }, new[] { 5.0, 4 }, new[] { 6.0, 4 } };
+            var ter = new List<double[]> { new[] { -6.0, terrainLeft }, new[] { 6.0, terrainRight } };
+            return ProjectProfile.FromPolylines(0, grade, sub, ter, 0, 0);
+        }
+
+        /// <summary>T2.3 (RF-6): geología (tierra, tránsito, roca) y tierra vegetal con perfiles de resultado analítico.</summary>
+        static void TestAreasGeology()
+        {
+            var flat = AreaMeasure.Measure(BoxProfile(10, 10), new AreaOptions { MinArea = 0 }, 1, 2, 0.3);
+            Check(Math.Abs(flat.Cut - 72) < 1e-9 && Math.Abs(flat.Earth - 12) < 1e-9 && Math.Abs(flat.Transit - 24) < 1e-9 && Math.Abs(flat.Rock - 36) < 1e-9, "desmonte plano de 6 m de profundidad: 12 + 24 + 36 = 72");
+            Check(Math.Abs(flat.Topsoil - 0.3 * 12) < 1e-9, "tierra vegetal = espesor × anchura de la huella");
+            // terreno inclinado: profundidad de 2 a 8 m (cruces de los límites de tierra y de tránsito dentro del perfil)
+            var slope = AreaMeasure.Measure(BoxProfile(6, 12), new AreaOptions { MinArea = 0 }, 1, 2, 0);
+            Check(Math.Abs(slope.Cut - 60) < 1e-9 && Math.Abs(slope.Earth - 12) < 1e-9 && Math.Abs(slope.Transit - 23) < 1e-9 && Math.Abs(slope.Rock - 25) < 1e-9, "terreno inclinado: tierra 12, tránsito 23, roca 25");
+            Check(Math.Abs(slope.Earth + slope.Transit + slope.Rock - slope.Cut) < 1e-9, "tierra + tránsito + roca = desmonte");
+            // con factor: las tres partes y el total se multiplican igual
+            var f = AreaMeasure.Measure(BoxProfile(6, 12), new AreaOptions(1.1, 1) { MinArea = 0 }, 1, 2, 0);
+            Check(Math.Abs(f.Earth + f.Transit + f.Rock - f.Cut) < 1e-9 && Math.Abs(f.Cut - 66) < 1e-9, "el factor de desmonte afecta a las tres partes");
+            // sin geología todo es roca; espesor de tierra mayor que la profundidad: solo tierra
+            var rock = AreaMeasure.Measure(BoxProfile(10, 10), new AreaOptions { MinArea = 0 });
+            Check(rock.Earth == 0 && rock.Transit == 0 && Math.Abs(rock.Rock - 72) < 1e-9, "sin geología: todo roca");
+            var earth = AreaMeasure.Measure(BoxProfile(10, 10), new AreaOptions { MinArea = 0 }, 20, 5, 0);
+            Check(Math.Abs(earth.Earth - 72) < 1e-9 && earth.Transit == 0 && earth.Rock == 0, "tierra más gruesa que el desmonte: solo tierra");
+            // en terraplén no hay geología ni desmonte
+            var fill = AreaMeasure.Measure(BoxProfile(0, 0), new AreaOptions { MinArea = 0 }, 1, 2, 0.3);
+            Check(fill.Cut == 0 && fill.Earth == 0 && Math.Abs(fill.Fill - 48) < 1e-9 && Math.Abs(fill.FillBaseWidth - 12) < 1e-9, "terraplén de 4 m sobre 12 m: 48 m2");
+        }
+
         /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
         static void TestAreasSolverDitch()
         {

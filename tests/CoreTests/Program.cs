@@ -405,6 +405,7 @@ namespace CoreTests
             Run("Áreas: perfil de proyecto (spec 038, RF-1)", TestAreasProfile);
             Run("Áreas: Listado de Áreas frente a el programa de referencia (spec 038, RF-4 y RF-5)", TestAreasListingOracle);
             Run("Áreas: superficie mínima y factores (spec 038, RF-5)", TestAreasMinimumAndFactors);
+            Run("Áreas: geología y tierra vegetal (spec 038, RF-6)", TestAreasGeology);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
             Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);
