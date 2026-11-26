@@ -196,6 +196,77 @@ namespace CoreTests
             finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
 
+        /// <summary>T9.1 (RF-7): sección de la bocina, taludes por lado y peralte por la polilínea de referencia.</summary>
+        static void TestJunctionSection()
+        {
+            var sl = JunctionSection.Default(true);
+            Check(sl.Right.Count == 1 && sl.Right[0].Kind == PlatformKind.Lane && Math.Abs(sl.Right[0].Dx - 2.5) < 1e-12 && sl.Left.Count == 1 && sl.Left[0].Kind == PlatformKind.Shoulder && Math.Abs(sl.Left[0].Dx - 1.5) < 1e-12, "abanico izquierdo: carril de 2,5 a la derecha y arcén de 1,5 a la izquierda");
+            Check(sl.SlopeSides == SlopeSide.Left && sl.FirmThickness == 0 && sl.Left[0].Superelevated && sl.Right[0].Superelevated, "taludes solo a la izquierda (exterior), sin firme y peraltable");
+            var sr = JunctionSection.Default(false, 3, 1);
+            Check(sr.Left[0].Kind == PlatformKind.Lane && sr.Left[0].Dx == 3 && sr.Right[0].Kind == PlatformKind.Shoulder && sr.Right[0].Dx == 1 && sr.SlopeSides == SlopeSide.Right, "abanico derecho: al revés, con anchuras dadas");
+            sl.Validate(); sr.Validate();
+            Check(ThrowsArg(() => JunctionSection.Default(true, 0)) && ThrowsArg(() => JunctionSection.Default(true, 2.5, -1)), "anchuras no válidas");
+            // .ITSEC con y sin la línea de taludes
+            string t = SectionFile.ToText(sl);
+            Check(t.Contains("taludes_lado=izquierda") && SectionFile.Parse(t).SlopeSides == SlopeSide.Left && SectionFile.ToText(SectionFile.Parse(t)) == t, "taludes_lado se escribe y se lee");
+            var both = TypicalSection.Solera();
+            Check(!SectionFile.ToText(both).Contains("taludes_lado") && SectionFile.Parse(SectionFile.ToText(both)).SlopeSides == SlopeSide.Both, "un .ITSEC anterior no cambia");
+            Check(ThrowsFormat(() => SectionFile.Parse(t.Replace("taludes_lado=izquierda", "taludes_lado=arriba"))), "valor no válido");
+
+            // el solver: con SlopeSides solo hay talud en un lado y sin firme el pie es el borde
+            var flat = TinBuilder.Build(new List<XYZ> { new XYZ(-100, -100, 98), new XYZ(100, -100, 98), new XYZ(100, 100, 98), new XYZ(-100, 100, 98) }, new TinBuildOptions(), out int dup);
+            var terr = SectionTerrain.Transversal(flat, 0, 0, 0, 60);
+            var sec = JunctionSection.Default(true);
+            var ps = SectionSolver.Solve(sec, 0, 100, -2, 2, 0, 0, terr, false);
+            // izquierda: arcén de 1,5 a −2 %; derecha: carril de 2,5 a +2 %
+            var pl = ps.Points.Where(p => p.Offset < 0).OrderBy(p => p.Offset).ToList(); var pr = ps.Points.Where(p => p.Offset > 0).OrderBy(p => p.Offset).ToList();
+            Check(pl.Any(p => p.Code == "119") && !pr.Any(p => p.Code == "119" || p.Code == "139"), "talud de terraplén solo en el lado izquierdo (exterior)");
+            Check(Math.Abs(pr.Last().Offset - 2.5) < 1e-9 && Math.Abs(pr.Last().Elevation - (100 + 0.02 * 2.5)) < 1e-9 && pr.Last().Code == "80", "la derecha acaba en el borde de la plataforma (sin firme)");
+            double footZ = 100 - 0.02 * 1.5;
+            var foot = pl.First(p => p.Code == "80");
+            Check(Math.Abs(foot.Offset + 1.5) < 1e-9 && Math.Abs(foot.Elevation - footZ) < 1e-9, "el pie del talud izquierdo es el borde del arcén");
+            var toe = pl.First(p => p.Code == "119");
+            double ratio = 0.6666667; // terraplén por defecto
+            Check(Math.Abs((footZ - toe.Elevation) * ratio - (-toe.Offset - 1.5)) < 1e-4, "talud de terraplén x/y de 0,667: " + toe.Offset + " / " + toe.Elevation);
+
+            // peralte por una polilínea de referencia: el eje en la línea recta del norte y una polilínea a la derecha que sube un 4 % respecto de una rasante plana
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 0 }, new[] { 0.0, 100 }, null, 0, false);
+            var grade = new GradeLine(); grade.Vertices.Add(new GradeVertex(0, 100)); grade.Vertices.Add(new GradeVertex(100, 100));
+            var refRight = new List<double[]> { new[] { 5.0, -10, 100.2 }, new[] { 5.0, 110, 100.2 } }; // a 5 m a la derecha, 20 cm más alta = +4 %
+            var per = JunctionSection.Superelevation(axis, grade, refRight);
+            Check(per.Rows.Count == 101 && per.Rows.All(r => Math.Abs(r.Right - 4) < 1e-6 && Math.Abs(r.Left + 4) < 1e-6), "polilínea a la derecha 20 cm más alta a 5 m: derecha +4 % e izquierda −4 % en 101 filas");
+            var refLeft = new List<double[]> { new[] { -4.0, -10, 99.88 }, new[] { -4.0, 110, 99.88 } }; // a la izquierda 12 cm más baja a 4 m = −3 % hacia fuera → t = +3 hacia la derecha
+            var perL = JunctionSection.Superelevation(axis, grade, refLeft);
+            Check(perL.Rows.All(r => Math.Abs(r.Right - 3) < 1e-6 && Math.Abs(r.Left + 3) < 1e-6), "polilínea a la izquierda más baja: el plano sube hacia la derecha (+3 %)");
+            // pendiente variable de la polilínea y huecos
+            var refVar = new List<double[]> { new[] { 5.0, 20, 100.0 }, new[] { 5.0, 80, 100.3 } };
+            var perV = JunctionSection.Superelevation(axis, grade, refVar);
+            Check(Math.Abs(perV.Rows[0].Right - 0) < 1e-6 && Math.Abs(perV.Rows[100].Right - 6) < 1e-6 && Math.Abs(perV.Rows[50].Right - 3) < 1e-6, "los PK sin corte repiten el valor más cercano y los demás interpolan (0 %, 3 % y 6 %)");
+            // errores
+            var flat2D = new List<double[]> { new[] { 5.0, 0 }, new[] { 5.0, 100 } };
+            var zeros = new List<double[]> { new[] { 5.0, 0, 0 }, new[] { 5.0, 100, 0 } };
+            Check(ThrowsArg(() => JunctionSection.Superelevation(axis, grade, flat2D)) && ThrowsArg(() => JunctionSection.Superelevation(axis, grade, zeros)), "polilínea que no está en 3D");
+            try { JunctionSection.Superelevation(axis, null, refRight); Check(false, "debía fallar"); } catch (ArgumentException ex) { Check(ex.Message.StartsWith(JunctionSection.NoGrade), "sin rasante: «" + ex.Message + "»"); }
+            var farRef = new List<double[]> { new[] { 300.0, 0, 100 }, new[] { 300.0, 100, 101 } };
+            try { JunctionSection.Superelevation(axis, grade, farRef); Check(false, "debía fallar"); } catch (ArgumentException ex) { Check(ex.Message.StartsWith(JunctionSection.NoCrossing), "polilínea sin corte: «" + ex.Message + "»"); }
+            Check(ThrowsArg(() => JunctionSection.Superelevation(null, grade, refRight)) && ThrowsArg(() => JunctionSection.Superelevation(axis, grade, refRight, 0)), "argumentos no válidos");
+            // con el peralte calculado, la sección de la bocina da la plataforma inclinada al 4 %
+            var sp = new SectionParameters { Per = per };
+            Check(Math.Abs(sp.RightPercent(30) - 4) < 1e-9 && Math.Abs(sp.LeftPercent(30) + 4) < 1e-9, "SectionParameters lee el peralte calculado");
+            // se guardan en el segmento
+            string dir = Path.Combine(Path.GetTempPath(), "itjs_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string path = JunctionSegment.Create(dir, "Eje1-Eje2-Final-Izquierda", axis, false);
+                var seg = JunctionSection.Save(path, sl, per);
+                Check(seg.Find(SegmentComponentKind.Seccion) != null && seg.Find(SegmentComponentKind.Peraltes) != null, "sección y peralte incorporados al segmento");
+                var data = SegmentFiles.Load(SegmentText.Read(path), Path.GetDirectoryName(path));
+                Check(data.Section != null && data.Section.SlopeSides == SlopeSide.Left && data.Per != null && data.Per.Rows.Count == 101, "se vuelven a leer");
+                Check(ThrowsArg(() => JunctionSection.Save(path, null, per)), "sin sección");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
         /// <summary>T3.1 (RF-3): segmento de la bocina.</summary>
         static void TestJunctionSegment()
         {
