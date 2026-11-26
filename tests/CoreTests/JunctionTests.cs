@@ -121,6 +121,81 @@ namespace CoreTests
             return StraightRoad(name, x0, y0, x1, y1, z0, z1);
         }
 
+        /// <summary>Terreno inclinado z = 100 + 0,05 x + 0,02 y sobre un cuadro de ±400 m.</summary>
+        static Tin SlopedTerrain(double x0 = -400, double x1 = 400, double y0 = -400, double y1 = 700)
+        {
+            Func<double, double, double> z = (x, y) => 100 + 0.05 * x + 0.02 * y;
+            int d;
+            return TinBuilder.Build(new List<XYZ> { new XYZ(x0, y0, z(x0, y0)), new XYZ(x1, y0, z(x1, y0)), new XYZ(x1, y1, z(x1, y1)), new XYZ(x0, y1, z(x0, y1)) }, new TinBuildOptions(), out d);
+        }
+
+        static JunctionGeometry SampleJunction(out JunctionRoad main, out JunctionRoad sec)
+        {
+            main = StraightRoad("Eje1", 0, 0, 0, 1000, 100, 110);
+            sec = StraightRoad("Eje2", 400, 300, 0, 300, 105, 105);
+            return JunctionAxis.Build(main, new JunctionHook(250, 5), sec, new JunctionHook(100, -5), new JunctionOptions { Radius = 20 });
+        }
+
+        /// <summary>T8.1 (RF-6): transversales del enlace recortados por las fronteras.</summary>
+        static void TestJunctionTransversals()
+        {
+            JunctionRoad m, s;
+            var j = SampleJunction(out m, out s);
+            var terrain = SlopedTerrain();
+            var o = new JunctionTransOptions { Left = 15, Right = 15, Interval = 2 };
+            var doc = JunctionTransversals.Generate(j.Axis, terrain, o, null);
+            Check(doc.Profiles.Count >= (int)(j.Axis.Length / 2) && doc.Profiles[0].Pk == 0 && Math.Abs(doc.Profiles[doc.Profiles.Count - 1].Pk - j.Axis.Length) < 1e-6, "perfiles cada 2 m y en los extremos: " + doc.Profiles.Count);
+            bool full = doc.Profiles.All(p => Math.Abs(p.Points.First().Offset + 15) < 1e-6 && Math.Abs(p.Points.Last().Offset - 15) < 1e-6);
+            Check(full, "sin fronteras cada perfil llega a ±15 m");
+            // la cota de cada vértice es la del terreno en su punto
+            bool z = true;
+            foreach (var p in doc.Profiles.Take(20))
+            {
+                var ap = AxisQuery.PointAt(j.Axis, p.Pk); double a = AxisMath.GonToRad(ap.Azimuth);
+                foreach (var q in p.Points)
+                {
+                    double zt; terrain.TryGetZ(ap.X + q.Offset * Math.Cos(a), ap.Y - q.Offset * Math.Sin(a), out zt);
+                    if (Math.Abs(zt - q.Elevation) > 1e-6) z = false;
+                }
+            }
+            Check(z, "las cotas son las del terreno inclinado en cada punto");
+            // fronteras: una vertical a la derecha del primer tramo (x = 10) y otra a la izquierda (x = −3)
+            var bR = new List<double[]> { new[] { 10.0, 0 }, new[] { 10.0, 400 } };
+            var bL = new List<double[]> { new[] { -3.0, 0 }, new[] { -3.0, 400 } };
+            var dc = JunctionTransversals.Generate(j.Axis, terrain, o, new List<IList<double[]>> { bR, bL });
+            var p0 = dc.Profiles[0];
+            Check(Math.Abs(p0.Points.First().Offset - (-8)) < 1e-6 && Math.Abs(p0.Points.Last().Offset - 5) < 1e-6, "primer perfil recortado a −8 m (x = −3) y +5 m (x = 10): " + p0.Points.First().Offset + " / " + p0.Points.Last().Offset);
+            double zEnd; terrain.TryGetZ(10, 0 + 250 * 0 + AxisQuery.PointAt(j.Axis, 0).Y, out zEnd);
+            Check(Math.Abs(p0.Points.Last().Elevation - zEnd) < 1e-6 && p0.Points.Last().Layer == "REF", "vértice de corte con la cota del terreno interpolada");
+            Check(dc.Profiles.All(p => p.Points.Count >= 2 && p.Points.First().Offset >= -15 - 1e-9 && p.Points.Last().Offset <= 15 + 1e-9), "todos los perfiles dentro de ±15");
+            // solo frontera a la derecha: la izquierda queda completa
+            var dr = JunctionTransversals.Generate(j.Axis, terrain, o, new List<IList<double[]>> { bR });
+            Check(Math.Abs(dr.Profiles[0].Points.First().Offset + 15) < 1e-6 && Math.Abs(dr.Profiles[0].Points.Last().Offset - 5) < 1e-6, "con una sola frontera el otro lado queda completo");
+            // frontera lejana: no recorta
+            var far = new List<double[]> { new[] { 500.0, 0 }, new[] { 500.0, 400 } };
+            Check(JunctionTransversals.Generate(j.Axis, terrain, o, new List<IList<double[]>> { far }).Profiles.All(p => Math.Abs(p.Points.Last().Offset - 15) < 1e-6), "una frontera fuera del alcance no recorta");
+            // errores
+            var away = SlopedTerrain(1000, 1100, 1000, 1100);
+            try { JunctionTransversals.Generate(j.Axis, away, o, null); Check(false, "debía fallar"); }
+            catch (ArgumentException ex) { Check(ex.Message.StartsWith(JunctionTransversals.NoCut), "superficie lejana: «" + ex.Message + "»"); }
+            Check(ThrowsArg(() => JunctionTransversals.Generate(null, terrain, o, null)) && ThrowsArg(() => JunctionTransversals.Generate(j.Axis, null, o, null)) && ThrowsArg(() => JunctionTransversals.Generate(j.Axis, terrain, new JunctionTransOptions { Left = 0 }, null)) && ThrowsArg(() => JunctionTransversals.Generate(j.Axis, terrain, new JunctionTransOptions { Interval = 0 }, null)), "argumentos no válidos");
+            // rendimiento: 500 perfiles
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var many = JunctionTransversals.Generate(j.Axis, terrain, new JunctionTransOptions { Left = 15, Right = 15, Interval = 0.6, CurveInterval = 0.6 }, null);
+            Check(many.Profiles.Count >= 500 && sw.Elapsed.TotalSeconds < 2, many.Profiles.Count + " perfiles en " + sw.Elapsed.TotalSeconds.ToString("0.00") + " s");
+            // se guardan en el segmento
+            string dir = Path.Combine(Path.GetTempPath(), "itjt_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string path = JunctionSegment.Create(dir, "Eje1-Eje2-Final-Derecha", j.Axis, false);
+                var seg = JunctionTransversals.Save(doc, path, "Eje.EJE", "Sup.SUP");
+                Check(seg.Find(SegmentComponentKind.Transversales) != null && File.Exists(Path.Combine(dir, "Eje1-Eje2-Final-Derecha", "Eje1-Eje2-Final-Derecha.TRA")), "los transversales se guardan en el segmento");
+                var back = TraFile.Read(Path.Combine(dir, "Eje1-Eje2-Final-Derecha", "Eje1-Eje2-Final-Derecha.TRA"));
+                Check(back.Profiles.Count == doc.Profiles.Count && back.Profiles[0].Points.Count == doc.Profiles[0].Points.Count, ".TRA releído igual");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
         /// <summary>T3.1 (RF-3): segmento de la bocina.</summary>
         static void TestJunctionSegment()
         {
