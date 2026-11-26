@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -18,6 +18,153 @@ namespace CoreTests
             return s;
         }
 
+        static string A038(string file) { return Pruebas25(Path.Combine("areas_038", file)); }
+
+        /// <summary>Perfil del volcado de el programa de referencia (spec 038, §53): PK, subrasante (RASDEF), rasante (FIRMESALVA), terreno y eje, en coordenadas del dibujo.</summary>
+        sealed class AreasDumpProfile
+        {
+            public double Pk, Eje;
+            public List<double[]> Subgrade = new List<double[]>(), Grade = new List<double[]>(), Terrain = new List<double[]>();
+        }
+
+        static List<AreasDumpProfile> LoadAreasDump(string file)
+        {
+            var res = new List<AreasDumpProfile>();
+            AreasDumpProfile cur = null; List<double[]> target = null;
+            var inv = CultureInfo.InvariantCulture;
+            foreach (string l in File.ReadAllLines(file))
+            {
+                if (l.StartsWith("PERTRAN-TEXTO;T;P.K.="))
+                {
+                    string t = l.Substring("PERTRAN-TEXTO;T;P.K.=".Length).Trim();
+                    cur = new AreasDumpProfile { Pk = double.Parse(t.Substring(0, t.IndexOf(' ')), inv) };
+                    res.Add(cur); target = null;
+                }
+                else if (l.StartsWith("PERTRAN-RASDEF;P")) target = cur.Subgrade;
+                else if (l.StartsWith("PERTRAN-FIRMESALVA;P")) target = cur.Grade;
+                else if (l.StartsWith("PERTRAN-TERRENO;P")) target = cur.Terrain;
+                else if (l.StartsWith("PERTRAN-EJE;L;")) { cur.Eje = double.Parse(l.Substring("PERTRAN-EJE;L;".Length).Split(',')[0], inv); target = null; }
+                else if (target != null && l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
+                {
+                    string[] f = l.Split(',');
+                    target.Add(new[] { double.Parse(f[0], inv), double.Parse(f[1], inv) });
+                }
+            }
+            res.Sort((a, b) => a.Pk.CompareTo(b.Pk));
+            return res;
+        }
+
+        static List<double[]> Rel(List<double[]> line, double eje) { return line.Select(p => new[] { p[0] - eje, p[1] }).ToList(); }
+
+        static ProjectProfile ProfileOf(AreasDumpProfile d)
+        {
+            return ProjectProfile.FromPolylines(d.Pk, Rel(d.Grade, d.Eje), Rel(d.Subgrade, d.Eje), Rel(d.Terrain, d.Eje), 2, 0);
+        }
+
+        /// <summary>T2.1 (RF-1): perfil de proyecto desde los 115 perfiles del volcado de el programa de referencia y desde el solver.</summary>
+        static void TestAreasProfile()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump != null && File.Exists(dump))
+            {
+                var all = LoadAreasDump(dump);
+                Check(all.Count == 115 && all[0].Pk == 0 && Math.Abs(all[114].Pk - 505) < 1e-9, "115 perfiles de 0 a 505");
+                var p0 = ProfileOf(all[0]);
+                Check(Math.Abs(p0.PlanWidth - 27.581) < 0.002, "anchura en planta del PK 0 = 27,581 (la del listado de coronación)");
+                Check(Math.Abs(ProfileOf(all[1]).PlanWidth - 27.873) < 0.002, "anchura del PK 5 = 27,873");
+                var expected = new[] { StretchKind.CutSlope, StretchKind.Ditch, StretchKind.Ditch, StretchKind.FirmFace, StretchKind.Lane, StretchKind.Lane, StretchKind.FirmFace, StretchKind.FillSlope };
+                Check(p0.Kinds.SequenceEqual(expected), "tramos del PK 0: " + string.Join(",", p0.Kinds));
+                // todos: los tramos suman la anchura, hay dos carriles y las caras de firme son dos
+                foreach (var d in all)
+                {
+                    var p = ProfileOf(d);
+                    double sum = 0; for (int i = 0; i < p.StretchCount; i++) sum += p.Vertices[i + 1].X - p.Vertices[i].X;
+                    Check(Math.Abs(sum - p.PlanWidth) < 1e-9 && p.Kinds.Count(k => k == StretchKind.Lane) == 2 && p.Kinds.Count(k => k == StretchKind.FirmFace) == 2, "estructura del PK " + d.Pk);
+                }
+            }
+            // desde el solver: secciones con cuneta y taludes a cada lado, terreno plano a 102 (desmonte)
+            var s = AreasBaseSection();
+            foreach (var v in s.Left.Concat(s.Right)) { v.SlopePercent = 0; v.Superelevated = false; }
+            s.DitchLeft.Add(new DitchPoint(0.8, -0.5)); s.DitchLeft.Add(new DitchPoint(1.8, 0.1));
+            var prof = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, SecFlat(102, 60));
+            Check(prof.Kinds.SequenceEqual(new[] { StretchKind.CutSlope, StretchKind.Ditch, StretchKind.Ditch, StretchKind.FirmFace, StretchKind.Lane, StretchKind.Lane, StretchKind.FirmFace, StretchKind.CutSlope }), "tramos desde el solver: " + string.Join(",", prof.Kinds));
+            int ie = prof.Vertices.FindIndex(v => Math.Abs(v.X) < 1e-9);
+            Check(ie > 0 && Math.Abs(prof.Vertices[ie].ZTop - 100) < 1e-9 && Math.Abs(prof.Vertices[ie].ZBottom - (100 - 0.4)) < 1e-9, "en el eje la rasante está 0,4 por encima de la subrasante");
+            Check(Math.Abs(prof.Vertices.First().ZTop - prof.Vertices.First().ZBottom) < 1e-12, "fuera de la plataforma la cota es única");
+            var fill = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, SecFlat(95, 60));
+            Check(fill.Kinds[0] == StretchKind.FillSlope && fill.Kinds[fill.StretchCount - 1] == StretchKind.FillSlope && !fill.Kinds.Contains(StretchKind.Ditch), "en terraplén, taludes de terraplén y sin cuneta");
+            Check(ThrowsArg(() => ProjectProfile.FromPolylines(0, new List<double[]> { new[] { 0.0, 1 }, new[] { 1.0, 1 } }, new List<double[]> { new[] { 0.0, 1 }, new[] { 1.0, 1 } }, null, 0, 0)), "sin plataforma");
+        }
+
+        /// <summary>Filas del Listado de Áreas de el programa de referencia (PK, T.Vegetal, Terraplén, Des.Tierra, Des.Tránsito, Des.Roca, Ocupación, Asiento).</summary>
+        static List<double[]> LoadAreasOracle(string file)
+        {
+            var rows = new List<double[]>();
+            var inv = CultureInfo.InvariantCulture;
+            foreach (string l in File.ReadAllLines(file, System.Text.Encoding.Default))
+            {
+                string[] f = l.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                double v;
+                if (f.Length == 8 && double.TryParse(f[0], NumberStyles.Float, inv, out v)) rows.Add(f.Select(x => double.Parse(x, inv)).ToArray());
+            }
+            return rows;
+        }
+
+        /// <summary>T2.2 (RF-4, RF-5): Listado de Áreas de Ejemplo10 con los perfiles del volcado.</summary>
+        static void TestAreasListingOracle()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump == null || !File.Exists(dump) || !File.Exists(A038("areas_ej10.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de areas_038)"); return; }
+            var all = LoadAreasDump(dump);
+            var oracle = LoadAreasOracle(A038("areas_ej10.txt"));
+            Check(oracle.Count == 116, "116 filas del listado");
+            var f = new AreaOptions(1.1, 0.9);
+            var m = all.Select(d => AreaMeasure.Measure(ProfileOf(d), f)).ToList();
+            double maxCut = 0, maxFill = 0, maxOcc = 0, maxSet = 0; double worstCutPk = 0, worstFillPk = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var o = oracle.First(r => Math.Abs(r[0] - all[i].Pk) < 1e-6);
+                if (Math.Abs(m[i].Cut - o[5]) > maxCut) { maxCut = Math.Abs(m[i].Cut - o[5]); worstCutPk = all[i].Pk; }
+                if (Math.Abs(m[i].Fill - o[2]) > maxFill) { maxFill = Math.Abs(m[i].Fill - o[2]); worstFillPk = all[i].Pk; }
+                if (i > 0)
+                {
+                    double dpk = all[i].Pk - all[i - 1].Pk;
+                    maxOcc = Math.Max(maxOcc, Math.Abs((m[i].PlanWidth + m[i - 1].PlanWidth) / 2 * dpk - o[6]));
+                    maxSet = Math.Max(maxSet, Math.Abs((m[i].FillBaseWidth + m[i - 1].FillBaseWidth) / 2 * dpk - o[7]));
+                }
+            }
+            Check(maxCut < 0.003 && maxFill < 0.003, "desmonte y terraplén de los 115 PK a 0,003 m2 (factores 1,1 y 0,9, superficie mínima 0,2): " + maxCut.ToString("0.000") + " y " + maxFill.ToString("0.000"));
+            Check(maxOcc < 0.003, "ocupación = media de las anchuras en planta × distancia: " + maxOcc.ToString("0.000"));
+            Check(maxSet < 0.01, "asiento = media de las bases del terraplén × distancia: " + maxSet.ToString("0.000"));
+            Check(m.All(x => x.Topsoil == 0 && x.Earth == 0 && x.Transit == 0 && Math.Abs(x.Rock - x.Cut) < 1e-9), "sin geología ni tierra vegetal todo el desmonte es roca");
+            double totOcc = 0, totSet = 0;
+            for (int i = 1; i < all.Count; i++) { double dpk = all[i].Pk - all[i - 1].Pk; totOcc += (m[i].PlanWidth + m[i - 1].PlanWidth) / 2 * dpk; totSet += (m[i].FillBaseWidth + m[i - 1].FillBaseWidth) / 2 * dpk; }
+            double oracleOcc = oracle.Where(r => r[0] > 0 && r[0] <= 505 + 1e-6).Sum(r => r[6]), oracleSet = oracle.Where(r => r[0] > 0 && r[0] <= 505 + 1e-6).Sum(r => r[7]);
+            Check(Math.Abs(totOcc - oracleOcc) < 0.05 && Math.Abs(totSet - oracleSet) < 0.05, "totales de ocupación y asiento hasta el PK 505");
+        }
+
+        /// <summary>T2.2 (RF-5): superficie mínima por tramo elemental y factores, con un perfil construido.</summary>
+        static void TestAreasMinimumAndFactors()
+        {
+            var s = AreasBaseSection();
+            foreach (var v in s.Left.Concat(s.Right)) { v.SlopePercent = 0; v.Superelevated = false; }
+            var ter = new List<TraPoint> { new TraPoint { Offset = -60, Elevation = 102 }, new TraPoint { Offset = 60, Elevation = 102 } };
+            var p = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, ter);
+            var a = AreaMeasure.Measure(p, new AreaOptions { MinArea = 0 });
+            // desmonte a mano: terreno a 102 sobre la subrasante (la cota baja del firme 0,4 y 4 % hacia fuera), con taludes de desmonte
+            Check(a.Cut > 0 && a.Fill == 0 && a.FillBaseWidth == 0, "perfil en desmonte: sin terraplén");
+            var f = AreaMeasure.Measure(p, new AreaOptions(1.1, 0.9) { MinArea = 0 });
+            Check(Math.Abs(f.Cut - a.Cut * 1.1) < 1e-9, "factor de desmonte");
+            var big = AreaMeasure.Measure(p, new AreaOptions { MinArea = 1e6 });
+            Check(big.Cut == 0, "con una superficie mínima enorme se descarta todo");
+            // terraplén: terreno a 95
+            var tf = new List<TraPoint> { new TraPoint { Offset = -60, Elevation = 95 }, new TraPoint { Offset = 60, Elevation = 95 } };
+            var pf = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, tf);
+            var af = AreaMeasure.Measure(pf, new AreaOptions(1.1, 0.9) { MinArea = 0 });
+            Check(af.Cut == 0 && af.Fill > 0 && Math.Abs(af.FillBaseWidth - pf.PlanWidth) < 1e-9, "perfil en terraplén: toda la anchura es base del terraplén");
+            var raw = AreaMeasure.Measure(pf, new AreaOptions { MinArea = 0 });
+            Check(Math.Abs(af.Fill - raw.Fill * 0.9) < 1e-9, "factor de terraplén");
+        }
         /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
         static void TestAreasSolverDitch()
         {
@@ -80,3 +227,4 @@ namespace CoreTests
         }
     }
 }
+
