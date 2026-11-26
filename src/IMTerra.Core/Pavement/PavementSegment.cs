@@ -48,6 +48,21 @@ namespace IMTerra.Core
             return Measure(d, o, out pks);
         }
 
+        /// <summary>
+        /// Líneas de separación de capas de un P.K. del segmento para el dibujo de transversales (spec 032b2, RF-6): desplazamiento al eje y cota absoluta de cada extremo.
+        /// Vacío si el P.K. no está en el eje, no hay rasante o la sección no tiene capas.
+        /// </summary>
+        public static List<LayerSegment> LayerLinesAt(SegmentData d, double pk)
+        {
+            var none = new List<LayerSegment>();
+            if (d == null || d.Axis == null || d.Grade == null || d.Section == null) return none;
+            if (pk < d.Axis.StartPk - 1e-6 || pk > d.Axis.EndPk + 1e-6) return none;
+            double z = GradeQuery.ElevationAt(d.Grade, pk);
+            if (double.IsNaN(z)) return none;
+            var sp = new SectionParameters { Per = d.Per, Sob = d.Sob };
+            return PavementGeometry.Build(d.Section, pk, z, sp.LeftPercent(pk), sp.RightPercent(pk), sp.LeftWidening(pk), sp.RightWidening(pk)).Boundaries;
+        }
+
         /// <summary>«Mediciones de Firmes» del segmento (spec 032b2): eje, rasante y sección tipo obligatorios; sin capas el volumen es el del firme completo.</summary>
         public static MedicionesResult Mediciones(RoadSegment seg, string folder, PavementSegmentOptions o, out List<double> pks)
         {
