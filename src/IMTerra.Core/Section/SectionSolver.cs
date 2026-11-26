@@ -84,8 +84,9 @@ namespace IMTerra.Core
 
             // pie de firme: el talud de firme desde el borde corta la subrasante
             double den = 1 + qs * f;
-            double t = den > 1e-9 ? (zb - zs(ub)) / den : -1;
-            if (t <= 1e-9)
+            double t = e <= 0 ? 0 : (den > 1e-9 ? (zb - zs(ub)) / den : -1); // sin firme (espesor 0): el pie es el borde de la plataforma (spec 032d)
+            if (e > 0 && t <= 1e-9)
+
             {
                 res.Warnings.Add("PK " + F(pk) + ", " + lado + ": la plataforma queda por debajo de la subrasante; no hay pie de firme");
                 return pts;
@@ -119,6 +120,7 @@ namespace IMTerra.Core
                 return pts;
             }
             pts.Add(new SectionPoint { Offset = s * up, Elevation = zp, Code = "80" });
+            if (sec.SlopeSides != SlopeSide.Both && (sec.SlopeSides == SlopeSide.Left) != (s < 0)) return pts; // sin talud en este lado (bocina: solo en el exterior)
             bool cut = diff > 0;
             var table = cut ? sec.Cut : sec.Fill;
             double ratio = Ratio(table, 0);

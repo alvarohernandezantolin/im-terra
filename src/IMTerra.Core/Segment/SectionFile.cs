@@ -28,6 +28,7 @@ namespace IMTerra.Core
             sb.Append("desmonte=").Append(SectionText.FormatSlopes(s.Cut)).Append("\r\n");
             sb.Append("terraplen=").Append(SectionText.FormatSlopes(s.Fill)).Append("\r\n");
             sb.Append("distancia_maxima=").Append(F(s.MaxDistance)).Append("\r\n");
+            if (s.SlopeSides != SlopeSide.Both) sb.Append("taludes_lado=").Append(s.SlopeSides == SlopeSide.Left ? "izquierda" : "derecha").Append("\r\n"); // spec 032d: opcional
             // Bloque opcional de capas de firme (spec 032b1): un campo por vector (separados por «|»), cada capa «nombre,material,espesor» separada por «;»
             if (s.Left.Any(v => v.Layers.Count > 0)) sb.Append("capas_izquierda=").Append(FormatLayers(s.Left)).Append("\r\n");
             if (s.Right.Any(v => v.Layers.Count > 0)) sb.Append("capas_derecha=").Append(FormatLayers(s.Right)).Append("\r\n");
@@ -110,6 +111,12 @@ namespace IMTerra.Core
                 return v;
             };
             var sec = SectionText.Build(get("izquierda"), get("derecha"), num("firme"), num("subrasante"), num("talud_firme"), get("desmonte"), get("terraplen"), num("distancia_maxima"));
+            string sideText;
+            if (d.TryGetValue("taludes_lado", out sideText))
+            {
+                string st = sideText.Trim().ToLowerInvariant();
+                if (st == "izquierda") sec.SlopeSides = SlopeSide.Left; else if (st == "derecha") sec.SlopeSides = SlopeSide.Right; else if (st == "ambos") sec.SlopeSides = SlopeSide.Both; else throw new FormatException("«taludes_lado» debe ser «izquierda», «derecha» o «ambos».");
+            }
             string layersL, layersR;
             if (d.TryGetValue("capas_izquierda", out layersL)) ParseLayers(layersL, sec.Left, "capas_izquierda");
             if (d.TryGetValue("capas_derecha", out layersR)) ParseLayers(layersR, sec.Right, "capas_derecha");

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
+    /// <summary>Lados de la sección con talud: los dos, solo el izquierdo o solo el derecho.</summary>
+    public enum SlopeSide { Both, Left, Right }
+
     /// <summary>Tipo de vector de plataforma: carril (código 30), arcén (45) o berma (48).</summary>
     public enum PlatformKind { Lane, Shoulder, Verge }
 
@@ -56,6 +59,8 @@ namespace IMTerra.Core
         public readonly List<SlopeRow> Fill = new List<SlopeRow> { new SlopeRow(0, 0.6666667) };
         /// <summary>Distancia horizontal máxima del talud al borde de la plataforma (m).</summary>
         public double MaxDistance = 60;
+        /// <summary>Lados que llevan talud de desmonte y terraplén (spec 032d, RF-7: la bocina solo lo lleva en su lado exterior); por defecto los dos.</summary>
+        public SlopeSide SlopeSides = SlopeSide.Both;
 
         /// <summary>Comprueba la sección: vectores con anchura positiva, firme y taludes válidos y tablas ordenadas por altura.</summary>
         /// <exception cref="ArgumentException">La sección no es coherente.</exception>
