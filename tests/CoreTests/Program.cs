@@ -401,6 +401,7 @@ namespace CoreTests
             Run("Unidades de obra: capas de un segmento (spec 032c, RF-6)", TestWorkUnitSegment);
             Run("Unidades de obra: cuadro de capas (spec 032c, RF-11)", TestWorkUnitLayersModel);
             Run("Áreas: .ITSEC con cuneta, geología, tierra vegetal y muro (spec 038, RF-2)", TestAreasSectionFile);
+            Run("Áreas: cuneta en el solver (spec 038, RF-2)", TestAreasSolverDitch);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
             Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);

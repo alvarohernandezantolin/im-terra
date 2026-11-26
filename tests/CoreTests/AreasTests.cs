@@ -18,6 +18,34 @@ namespace CoreTests
             return s;
         }
 
+        /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
+        static void TestAreasSolverDitch()
+        {
+            var s = AreasBaseSection();
+            foreach (var v in s.Left.Concat(s.Right)) { v.SlopePercent = 0; v.Superelevated = false; }
+            // terreno plano a 102 (desmonte): pie de firme y talud calculados a mano (firme 0,4, talud de firme 1,5, subrasante 4 %, talud de desmonte 0,5 x/y)
+            var plain = SectionSolver.Solve(s, 0, 100, 0, 0, 0, 0, SecFlat(102, 60), false);
+            double t = (100 - (100 - 0.4 - 0.04 * 3.5)) / (1 - 0.04 * 1.5), up = 3.5 + 1.5 * t, zp = 100 - t;
+            var pie = plain.Points.Last(p => p.Code == "80");
+            Check(Math.Abs(pie.Offset - up) < 1e-6 && Math.Abs(pie.Elevation - zp) < 1e-6, "pie de firme sin cuneta");
+            var end0 = plain.Points[plain.Points.Count - 1];
+            Check(end0.Code == "139" && Math.Abs(end0.Offset - (up + (102 - zp) * 0.5)) < 1e-6, "talud de desmonte sin cuneta desde el pie");
+            Check(plain.Points.All(p => p.Code != "150"), "sin cuneta no hay puntos 150");
+
+            s.DitchRight.Add(new DitchPoint(0.8, -0.5)); s.DitchRight.Add(new DitchPoint(1.8, 0.1));
+            var res = SectionSolver.Solve(s, 0, 100, 0, 0, 0, 0, SecFlat(102, 60), false);
+            var d = res.Points.Where(p => p.Code == "150").ToList();
+            Check(d.Count == 2 && Math.Abs(d[0].Offset - (up + 0.8)) < 1e-6 && Math.Abs(d[0].Elevation - (zp - 0.5)) < 1e-6 && Math.Abs(d[1].Offset - (up + 1.8)) < 1e-6 && Math.Abs(d[1].Elevation - (zp + 0.1)) < 1e-6, "dos vértices de cuneta a la derecha desde el pie");
+            var end = res.Points[res.Points.Count - 1];
+            double su = up + 1.8, sz = zp + 0.1;
+            Check(end.Code == "139" && Math.Abs(end.Offset - (su + (102 - sz) * 0.5)) < 1e-6 && Math.Abs(end.Elevation - 102) < 1e-6, "el talud arranca del borde exterior de la cuneta");
+            var left = res.Points.First();
+            Check(left.Code == "139" && Math.Abs(left.Offset + (up + (102 - zp) * 0.5)) < 1e-6, "el lado izquierdo, sin cuneta, no cambia");
+            // en terraplén la cuneta no se inserta
+            var fill = SectionSolver.Solve(s, 0, 100, 0, 0, 0, 0, SecFlat(95, 60), false);
+            Check(fill.Points.All(p => p.Code != "150") && fill.Points[fill.Points.Count - 1].Code == "119", "en terraplén no hay cuneta");
+        }
+
         /// <summary>T1.1 (RF-2): cuneta, geología, tierra vegetal y muro en la sección tipo y en el .ITSEC.</summary>
         static void TestAreasSectionFile()
         {
