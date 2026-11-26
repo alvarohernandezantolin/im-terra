@@ -114,9 +114,8 @@ namespace IMTerra.Core
                 double len = Len(pc.Xb - pc.Xa, pc.Zb - pc.Za, developed);
                 if (k == StretchKind.FillSlope) { if (left) v.FillLeft += len; else v.FillRight += len; continue; }
                 if (left) v.CutLeft += len; else v.CutRight += len;
-                v.Earth += len * Frac(pc.DepthA, pc.DepthB, 0, earth);
-                v.Transit += len * Frac(pc.DepthA, pc.DepthB, earth, earth + transit);
-                v.Rock += len * Frac(pc.DepthA, pc.DepthB, earth + transit, double.PositiveInfinity);
+                double le = len * Frac(pc.DepthA, pc.DepthB, 0, earth), lt = len * Frac(pc.DepthA, pc.DepthB, earth, earth + transit);
+                v.Earth += le; v.Transit += lt; v.Rock += len - le - lt; // lo que no es tierra ni tránsito es roca (suman el talud entero)
             }
             return v;
         }
@@ -139,5 +138,6 @@ namespace IMTerra.Core
         }
     }
 }
+
 
 
