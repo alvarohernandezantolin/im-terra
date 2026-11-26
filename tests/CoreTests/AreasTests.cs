@@ -197,6 +197,40 @@ namespace CoreTests
             Check(fill.Cut == 0 && fill.Earth == 0 && Math.Abs(fill.Fill - 48) < 1e-9 && Math.Abs(fill.FillBaseWidth - 12) < 1e-9, "terraplén de 4 m sobre 12 m: 48 m2");
         }
 
+        /// <summary>T2.4 (RF-7): anchuras de los vectores de la plataforma, planta y desarrollada.</summary>
+        static void TestAreasPlatform()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump != null && File.Exists(dump) && File.Exists(A038("plataforma_planta_ej10.txt")))
+            {
+                var all = LoadAreasDump(dump);
+                var inv = CultureInfo.InvariantCulture;
+                var rows = File.ReadAllLines(A038("plataforma_planta_ej10.txt"), System.Text.Encoding.Default).Select(l => l.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)).Where(f => f.Length == 2 && f[0].Contains(".") && f[1].Contains(".")).ToList();
+                double maxDiff = 0; int n = 0;
+                for (int i = 0; i + 1 < all.Count; i++)
+                {
+                    var w = PlatformMeasure.Widths(ProfileOf(all[i]));
+                    Check(w.Count == 2 && w.All(x => x.Kind == PlatformKind.Lane), "dos carriles en el PK " + all[i].Pk);
+                    double tramo = w.Sum(x => x.Plan) * (all[i + 1].Pk - all[i].Pk);
+                    var row = rows.First(r => Math.Abs(double.Parse(r[0], inv) - all[i].Pk) < 1e-6);
+                    maxDiff = Math.Max(maxDiff, Math.Abs(tramo - double.Parse(row[1], inv))); n++;
+                    Check(Math.Abs(w.Sum(x => x.Developed) - w.Sum(x => x.Plan)) < 1e-9, "alzado = planta en la plataforma plana de Ejemplo10 (PK " + all[i].Pk + ")");
+                }
+                Check(n == 114 && maxDiff < 0.0015, "114 tramos de plataforma a 1,5 mm (el listado redondea los PK a 3 decimales): " + maxDiff.ToString("0.0000"));
+            }
+            // vectores con pendiente y arcén: carril 3 con −2 %... construido a mano (dx 3, dz 0,06) y arcén 1 con dz −0,2 (alzado distinto de planta)
+            var grade = new List<double[]> { new[] { -6.0, 3.8 }, new[] { -5.0, 4.0 }, new[] { -2.0, 4.06 }, new[] { 0.0, 4.06 }, new[] { 3.0, 4.0 }, new[] { 4.0, 3.8 }, new[] { 5.0, 3.8 } };
+            var sub = grade.Select(v => new[] { v[0], v[1] - 0.5 }).ToList();
+            sub[0][1] = grade[0][1]; sub[6][1] = grade[6][1];
+            var prof = ProjectProfile.FromPolylines(0, grade, sub, new List<double[]> { new[] { -9.0, 3 }, new[] { 9.0, 3 } }, 0, 0);
+            var w2 = PlatformMeasure.Widths(prof);
+            Check(w2.Count == 4, "cuatro vectores: " + w2.Count);
+            var arcenIzq = w2[3];
+            Check(Math.Abs(arcenIzq.Plan - 1) < 1e-9 && Math.Abs(arcenIzq.Developed - Math.Sqrt(1 + 0.04)) < 1e-9, "vector de 1 m con desnivel 0,2: desarrollada = hipotenusa");
+            Check(Math.Abs(w2[0].Developed - Math.Sqrt(9 + 0.0036)) < 1e-9 && w2[0].Side == -1 && w2[3].Side == 1, "vector de 3 m con desnivel 0,06 a la izquierda");
+            Check(w2.Select(x => x.Name).Distinct().Count() == 4 && w2[1].Name == "Carril izq. 1" && w2[0].Name == "Carril izq. 2" && w2[2].Name == "Carril der. 1", "nombres distintos: " + string.Join(", ", w2.Select(x => x.Name)));
+        }
+
         /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
         static void TestAreasSolverDitch()
         {
