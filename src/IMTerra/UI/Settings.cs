@@ -1305,6 +1305,8 @@ namespace IMTerra.UI
         public SegmentSettings Segmentos { get; set; } = new SegmentSettings();
         /// <summary>Capas de firme (spec 032b1); sección opcional de config.xml.</summary>
         public PavementSettings Firmes { get; set; } = new PavementSettings();
+        /// <summary>Unidades de obra (spec 032c); sección opcional de config.xml.</summary>
+        public WorkUnitSettings UnidadesObra { get; set; } = new WorkUnitSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();

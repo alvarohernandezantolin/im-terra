@@ -78,6 +78,24 @@ namespace IMTerra.Core
             return res;
         }
 
+        /// <summary>Elementos de las capas con unidades de obra de un segmento (eje, rasante y sección tipo con asignaciones), con los P.K., el peralte y el sobreancho del segmento.</summary>
+        public static List<WorkUnitElement> ForSegment(SegmentData d, PavementSegmentOptions o, out List<double> pks)
+        {
+            o = o ?? new PavementSegmentOptions();
+            if (d.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
+            if (d.Grade == null) throw new InvalidOperationException("El segmento no tiene rasante.");
+            if (d.Section == null) throw new InvalidOperationException("El segmento no tiene sección tipo (.ITSEC).");
+            pks = PavementSegment.Pks(d, o);
+            var sp = new SectionParameters { Per = d.Per, Sob = d.Sob };
+            var grade = d.Grade;
+            return Layers(d.Section, pks, pk =>
+            {
+                double z = GradeQuery.ElevationAt(grade, pk);
+                if (double.IsNaN(z)) throw new InvalidOperationException("La rasante no cubre el P.K. " + pk.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ".");
+                return PavementGeometry.Build(d.Section, pk, z, sp.LeftPercent(pk), sp.RightPercent(pk), sp.LeftWidening(pk), sp.RightWidening(pk));
+            });
+        }
+
         /// <summary>Elemento de una línea o polilínea: longitud (3D si hay cotas) de sus vértices.</summary>
         public static WorkUnitElement Polyline(string name, WorkUnitAssignment assignment, IList<double[]> vertices, bool closed)
         {
