@@ -27,6 +27,17 @@ namespace IMTerra.Cad
             if (!ok) bad++;
         }
 
+        static void EraseAll(Database db)
+        {
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var ids = new List<ObjectId>();
+                foreach (ObjectId id in CadUtil.ModelSpace(tr, db, OpenMode.ForRead)) ids.Add(id);
+                foreach (var id in ids) { var e = tr.GetObject(id, OpenMode.ForWrite) as Entity; if (e != null && !e.IsErased) e.Erase(); }
+                tr.Commit();
+            }
+        }
+
         /// <summary>Escribe un vial de prueba (eje recto, rasante lineal) como segmento .ITSEG y devuelve su ruta.</summary>
         static string WriteRoad(string dir, string name, double x0, double y0, double x1, double y1, double z0, double z1)
         {
@@ -98,6 +109,45 @@ namespace IMTerra.Cad
                 try { oc.MainPk = 5000; JunctionCommands.RunCreate(oc, out gc, out segC); } catch (ArgumentException ex) { far = ex.Message.Contains("no proyecta"); }
                 Check(sb, ref bad, "Tangencia fuera del eje: «El punto de tangencia no proyecta en el eje principal»", far, "");
 
+                // ---- Parte 032d2: transversales, sección con peralte y terreno modificado (sobre una malla ESRI ASCII plana a 98 m)
+                string asc = Path.Combine(tmp, "terreno.asc");
+                var ascText = new StringBuilder();
+                ascText.Append("ncols 81\nnrows 61\nxllcorner -300\nyllcorner -100\ncellsize 10\nNODATA_value -9999\n");
+                for (int rr = 0; rr < 61; rr++) ascText.Append(string.Join(" ", Enumerable.Repeat("98", 81))).Append('\n');
+                File.WriteAllText(asc, ascText.ToString());
+                var bR = new List<double[]> { new[] { 10.0, 0, 0 }, new[] { 10.0, 400, 0 } }; var bL = new List<double[]> { new[] { -12.0, 0, 0 }, new[] { -12.0, 400, 0 } };
+                TraDocument tdoc;
+                string m5 = JunctionCommands.RunTrans(new JunctionTransCadOptions { SegmentFile = seg, SurfaceFile = asc, Left = 15, Right = 15, Interval = 2, UseBoundaries = true }, new List<IList<double[]>> { bL, bR }, out tdoc);
+                var p0 = tdoc.Profiles[0];
+                Check(sb, ref bad, "ITENLACETRANS: perfiles recortados por las dos fronteras y .TRA incorporado al segmento", tdoc.Profiles.Count > 100 && p0.Points.First().Offset > -15 + 1e-6 && p0.Points.Last().Offset < 15 - 1e-6 && SegmentText.Read(seg).Find(SegmentComponentKind.Transversales) != null, m5.Split('\n')[0] + " (" + p0.Points.First().Offset.ToString("0.###", inv) + " a " + p0.Points.Last().Offset.ToString("0.###", inv) + ")");
+                bool noCut = false;
+                try { File.WriteAllText(Path.Combine(tmp, "lejos.asc"), ascText.ToString().Replace("xllcorner -300", "xllcorner 5000")); JunctionCommands.RunTrans(new JunctionTransCadOptions { SegmentFile = seg, SurfaceFile = Path.Combine(tmp, "lejos.asc"), UseBoundaries = false }, null, out tdoc); } catch (ArgumentException ex) { noCut = ex.Message.StartsWith("El eje de enlace no corta con la superficie"); }
+                Check(sb, ref bad, "ITENLACETRANS con una superficie lejana: «El eje de enlace no corta con la superficie»", noCut, "");
+                var refPoly = new List<double[]> { new[] { 6.0, 0, 103.2 }, new[] { 6.0, 400, 103.2 } };
+                string m6 = JunctionCommands.RunSection(new JunctionSectionCadOptions { SegmentFile = seg, LaneWidth = 2.5, ShoulderWidth = 1.5, UseReference = true }, refPoly);
+                var segSec = SegmentFiles.Load(SegmentText.Read(seg), Path.GetDirectoryName(seg));
+                Check(sb, ref bad, "ITENLACESECCION: sección con taludes solo a la izquierda y peralte de la polilínea de referencia (una fila por metro) incorporados al segmento", segSec.Section != null && segSec.Section.SlopeSides == SlopeSide.Left && segSec.Per != null && segSec.Per.Rows.Count > 300, m6);
+                bool no3d = false;
+                try { JunctionCommands.RunSection(new JunctionSectionCadOptions { SegmentFile = seg, UseReference = true }, new List<double[]> { new[] { 6.0, 0, 0 }, new[] { 6.0, 400, 0 } }); } catch (ArgumentException ex) { no3d = ex.Message.StartsWith("La polilínea de referencia debe de encontrarse en 3D"); }
+                Check(sb, ref bad, "ITENLACESECCION con una polilínea plana: «debe de encontrarse en 3D»", no3d, "");
+                List<KeyValuePair<PlanAxis, List<ProjectSection>>> dr;
+                string m7 = JunctionCommands.RunDraw(new JunctionDrawCadOptions { SegmentFile = seg, SurfaceFile = asc, Interval = 2 }, out dr);
+                Check(sb, ref bad, "ITENLACEDIBUJAR: terreno modificado de la bocina con su .TRA", dr.Count == 1 && dr[0].Value.Count > 100 && File.Exists(Path.Combine(Path.GetDirectoryName(seg), "Eje1-Eje2-Final-Izquierda_modificado.TRA")), m7.Split('\n')[0]);
+                int faces;
+                using (CadUtil.Doc.LockDocument()) using (var tr = db.TransactionManager.StartTransaction()) { faces = SectionService.DrawSurface(tr, db, dr[0].Key, dr[0].Value, "ITENLACE-SUPERFICIE"); tr.Commit(); }
+                Check(sb, ref bad, "Superficie de proyecto: caras 3D en la capa ITENLACE-SUPERFICIE", faces > 100, faces + " caras");
+                EraseAll(db);
+                // la otra bocina (derecha, de la misma intersección) con rasante y sección; unión de las dos superficies
+                GradeLine gC;
+                JunctionCommands.RunGrade(new JunctionGradeOptions { SegmentFile = segC }, out gC);
+                oc.MainPk = 250;
+                JunctionCommands.RunSection(new JunctionSectionCadOptions { SegmentFile = segC, UseReference = false }, null);
+                string m8 = JunctionCommands.RunDraw(new JunctionDrawCadOptions { SegmentFile = seg, OtherSegmentFile = segC, SurfaceFile = asc, Interval = 2 }, out dr);
+                Check(sb, ref bad, "ITENLACEDIBUJAR con la otra bocina: dos terrenos modificados y superficie unida", dr.Count == 2 && m8.Contains("superficie unida"), m8.Replace("\n", " | "));
+                bool same = false;
+                try { JunctionCommands.RunDraw(new JunctionDrawCadOptions { SegmentFile = seg, OtherSegmentFile = seg, SurfaceFile = asc, Interval = 2 }, out dr); } catch (InvalidOperationException ex) { same = ex.Message.StartsWith("Los enlaces seleccionados no pertenecen a la misma intersección"); }
+                Check(sb, ref bad, "Dos veces la misma bocina: «Los enlaces seleccionados no pertenecen a la misma intersección»", same, "");
+
                 // Dibujo de la alineación
                 int before = 0;
                 using (var tr = db.TransactionManager.StartOpenCloseTransaction()) { foreach (ObjectId id in CadUtil.ModelSpace(tr, db, OpenMode.ForRead)) before++; tr.Commit(); }
@@ -123,7 +173,7 @@ namespace IMTerra.Cad
                 var st = AppSettings.Current.Enlaces;
                 var copy = AppSettings.Clone(st);
                 Check(sb, ref bad, "Ajustes: la sección Enlaces se copia", st != null && st.Create != null && st.Grade != null && copy.Create.Radius == st.Create.Radius, "");
-                foreach (var ty in new[] { typeof(JunctionCreateOptions), typeof(JunctionGradeOptions) })
+                foreach (var ty in new[] { typeof(JunctionCreateOptions), typeof(JunctionGradeOptions), typeof(JunctionTransCadOptions), typeof(JunctionSectionCadOptions), typeof(JunctionDrawCadOptions) })
                     foreach (var tipo in new[] { TipoEnlace.RectaCurvaRecta, TipoEnlace.ClotoideCurvaClotoide })
                     {
                         string png = Path.Combine(outDir, "enlace_preview_" + ty.Name + "_" + tipo + ".png");
