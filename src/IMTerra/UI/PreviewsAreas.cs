@@ -49,7 +49,7 @@ namespace IMTerra.UI
             Prepare(g, r);
             var p = AreasSampleProfile();
             var ter = p.TerrainLine();
-            double xMin = -20, xMax = 20;
+            double xMin = -13, xMax = 13;
             double zMin = p.Vertices.Min(v => Math.Min(v.ZTop, v.ZBottom)) - 1, zMax = Math.Max(p.Vertices.Max(v => v.ZTop), 100.2 + 2) + 0.5;
             float pad = 30, top = r.Top + 62, w = r.Width - 2 * pad, h = r.Height - 200;
             float sc = (float)Math.Min(w / (xMax - xMin), h / (zMax - zMin));
