@@ -385,6 +385,8 @@ namespace CoreTests
             Run("Firmes: modelo del cuadro de capas (spec 032b1, RF-9)", TestPavementLayersModel);
             Run("Mediciones de Firmes: cargadores de los oráculos (spec 032b2, T0.1)", TestMedicionesOracleFiles);
             Run("Mediciones de Firmes: tabla frente a tcpMDT y propiedades (spec 032b2, RF-1 a RF-4)", TestMedicionesTable);
+            Run("Mediciones de Firmes: listado (spec 032b2, RF-5)", TestMedicionesListing);
+            Run("Mediciones de Firmes: segmento de Ejemplo10 (spec 032b2, RF-1)", TestMedicionesSegment);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
