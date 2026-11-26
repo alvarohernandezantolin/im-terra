@@ -1309,6 +1309,8 @@ namespace IMTerra.UI
         public WorkUnitSettings UnidadesObra { get; set; } = new WorkUnitSettings();
         /// <summary>Intersecciones de viales en bocina (spec 032d); sección opcional de config.xml.</summary>
         public JunctionSettings Enlaces { get; set; } = new JunctionSettings();
+        /// <summary>Mediciones de áreas (spec 038); sección opcional de config.xml.</summary>
+        public AreasSettings Areas { get; set; } = new AreasSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
