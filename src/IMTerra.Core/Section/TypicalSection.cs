@@ -11,6 +11,8 @@ namespace IMTerra.Core
     {
         public string Name = "", Material = "";
         public double Thickness;
+        /// <summary>Unidades de obra asignadas a la capa (spec 032c, RF-4); null = ninguna.</summary>
+        public WorkUnitAssignment Assignment;
         public PavementLayer() { }
         public PavementLayer(string name, string material, double thickness) { Name = name; Material = material; Thickness = thickness; }
     }

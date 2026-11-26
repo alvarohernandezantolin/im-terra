@@ -391,6 +391,8 @@ namespace CoreTests
             Run("Unidades de obra: lector BC3 sintético (spec 032c, RF-1)", TestBc3Small);
             Run("Unidades de obra: bases BC3 reales de REF (spec 032c, RF-1)", TestBc3Real);
             Run("Unidades de obra: base de ACV (spec 032c, RF-2)", TestAcv);
+            Run("Unidades de obra: texto de la asignación (spec 032c, RF-3)", TestWorkUnitText);
+            Run("Unidades de obra: .ITSEC con asignaciones (spec 032c, RF-4)", TestWorkUnitSectionFile);
             Run("Esviados: oráculo A de el programa de referencia (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de el programa de referencia (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);

@@ -83,6 +83,61 @@ namespace CoreTests
             }
         }
 
+        /// <summary>T3.1 (RF-3): modelo de asignación y su texto.</summary>
+        static void TestWorkUnitText()
+        {
+            var a = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.Volume, 2.4, 0.05) };
+            a.Complementary.Add(new WorkUnitUse("211.0000", WorkUnitMeasure.TopSurface));
+            a.Complementary.Add(new WorkUnitUse("800.0010", WorkUnitMeasure.Length, 1, 3));
+            string t = a.ToText();
+            Check(t == "202.0020,V,2.4,0.05~211.0000,SS,1,1~800.0010,L,1,3", "texto: " + t);
+            var b = WorkUnitAssignment.Parse(t);
+            Check(b.Principal.Code == "202.0020" && b.Principal.Measure == WorkUnitMeasure.Volume && b.Principal.Density == 2.4 && b.Principal.Dotation == 0.05 && b.Complementary.Count == 2 && b.Complementary[1].Measure == WorkUnitMeasure.Length && b.Complementary[1].Dotation == 3, "ida y vuelta");
+            Check(b.ToText() == t && b.Clone().ToText() == t && b.All().Count() == 3, "texto estable, copia y lista de unidades");
+            foreach (var m in new[] { WorkUnitMeasure.Volume, WorkUnitMeasure.TopSurface, WorkUnitMeasure.BottomSurface, WorkUnitMeasure.Length, WorkUnitMeasure.Unit })
+                Check(WorkUnitAssignment.Parse(new WorkUnitAssignment { Principal = new WorkUnitUse("X", m) }.ToText()).Principal.Measure == m, "medición " + m);
+            Check(WorkUnitAssignment.Parse("") == null && WorkUnitAssignment.Parse("  ") == null && WorkUnitAssignment.Parse(null) == null && new WorkUnitAssignment().IsEmpty, "vacío = sin asignación");
+            Check(WorkUnitAssignment.Parse("x,v,1,1").Principal.Measure == WorkUnitMeasure.Volume && WorkUnitAssignment.Parse("x,v,1,1").Principal.Code == "x", "la medición no distingue mayúsculas");
+            // errores de formato
+            foreach (string bad in new[] { "x", "x,V,1", "x,Q,1,1", "x,V,a,1", "x,V,1,b", ",V,1,1", "x,V,0,1", "x,V,1,-2", "x,V,1,1~", "x,V,1,1,5" })
+                Check(ThrowsFormat(() => WorkUnitAssignment.Parse(bad)), "formato no válido: «" + bad + "»");
+            // validación
+            Check(ThrowsArg(() => new WorkUnitAssignment { Principal = new WorkUnitUse("a,b", WorkUnitMeasure.Volume) }.Validate()), "separador en el código");
+            Check(ThrowsArg(() => new WorkUnitAssignment { Principal = new WorkUnitUse("", WorkUnitMeasure.Volume) }.Validate()) && ThrowsArg(() => new WorkUnitAssignment { Principal = new WorkUnitUse("a", WorkUnitMeasure.Volume, double.NaN) }.Validate()), "código vacío y factor no finito");
+            var onlyComp = new WorkUnitAssignment(); onlyComp.Complementary.Add(new WorkUnitUse("a", WorkUnitMeasure.Unit));
+            Check(ThrowsArg(() => onlyComp.Validate()), "complementarias sin principal");
+            Check(WorkUnitAssignment.MeasureUnit(WorkUnitMeasure.Volume) == "m3" && WorkUnitAssignment.MeasureUnit(WorkUnitMeasure.TopSurface) == "m2" && WorkUnitAssignment.MeasureUnit(WorkUnitMeasure.Length) == "m" && WorkUnitAssignment.MeasureUnit(WorkUnitMeasure.Unit) == "ud", "unidades de la medición");
+        }
+
+        /// <summary>T4.1 (RF-4): unidades de obra de las capas en el .ITSEC.</summary>
+        static void TestWorkUnitSectionFile()
+        {
+            var s = SectionWithLayers();
+            s.Left[0].Layers[0].Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("211.0000", WorkUnitMeasure.Volume, 2.4, 1) };
+            s.Left[0].Layers[2].Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.Volume) };
+            s.Left[0].Layers[2].Assignment.Complementary.Add(new WorkUnitUse("800.0010", WorkUnitMeasure.Length));
+            s.Right[1].Layers[0].Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("330.0020", WorkUnitMeasure.TopSurface) };
+            string text = SectionFile.ToText(s);
+            Check(text.Contains("uo_izquierda=211.0000,V,2.4,1;;202.0020,V,1,1~800.0010,L,1,1||") && text.Contains("uo_derecha=|330.0020,SS,1,1|"), "bloque de unidades de obra: " + text);
+            var back = SectionFile.Parse(text);
+            Check(back.Left[0].Layers[0].Assignment.Principal.Code == "211.0000" && back.Left[0].Layers[1].Assignment == null && back.Left[0].Layers[2].Assignment.Complementary.Count == 1
+                && back.Right[1].Layers[0].Assignment.Principal.Measure == WorkUnitMeasure.TopSurface && back.Right[0].Layers[0].Assignment == null, "ida y vuelta de las asignaciones");
+            Check(SectionFile.ToText(back) == text, "escribir de nuevo da el mismo texto");
+            // sin asignaciones: el texto es el de la 032b (sin líneas uo_)
+            var noUo = SectionWithLayers();
+            string plain = SectionFile.ToText(noUo);
+            Check(!plain.Contains("uo_") && SectionFile.ToText(SectionFile.Parse(plain)) == plain, "sin unidades de obra no se escribe el bloque y un .ITSEC de la 032b se escribe idéntico");
+            noUo.Left[0].Layers[0].Assignment = new WorkUnitAssignment();
+            Check(SectionFile.ToText(noUo) == plain, "una asignación vacía no se escribe");
+            // errores
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("uo_izquierda=211.0000,V,2.4,1;;", "uo_izquierda=211.0000,V,2.4,1;"))), "menos capas que las de la sección");
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("uo_derecha=|330.0020,SS,1,1|", "uo_derecha=330.0020,SS,1,1"))), "menos vectores que los de la sección");
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("330.0020,SS,1,1", "330.0020,QQ,1,1"))), "medición desconocida");
+            Check(ThrowsFormat(() => SectionFile.Parse(text.Replace("uo_derecha=|330.0020,SS,1,1|", "uo_derecha=|330.0020,SS,1,1|a,V,1,1"))), "unidades de obra en un vector sin capas");
+            // sin capas no hay unidades de obra
+            Check(ThrowsFormat(() => SectionFile.Parse(plain.Replace("capas_izquierda=", "capasx=") + "uo_izquierda=a,V,1,1||\r\n")), "unidades de obra sin capas");
+        }
+
         /// <summary>T2.1 (RF-2): lector de la base de ACV.</summary>
         static void TestAcv()
         {
