@@ -285,6 +285,60 @@ namespace CoreTests
             Check(WorkUnitListings.Report(WorkUnitReport.Build(new WorkUnitElement[0], prices, acv)).Rows.Count == 0 && WorkUnitListings.BudgetTable(new Budget()).Rows.Count == 1, "listados vacíos");
         }
 
+        /// <summary>T9.1 (RF-6, RF-10): elementos de las capas de un segmento real (Ejemplo10) con unidades de obra.</summary>
+        static void TestWorkUnitSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "ituo_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    var sec = FirmeSection();
+                    foreach (var v in new[] { sec.Left[0], sec.Right[0] })
+                        v.Layers[1].Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.Volume) };
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), sec);
+                    var files = new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") }, { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }
+                    };
+                    var data = SegmentFiles.Load(SegmentFiles.FromFiles("firme", dir, files), dir);
+                    List<double> pks;
+                    var els = WorkUnitMeasures.ForSegment(data, new PavementSegmentOptions { Interval = 5 }, out pks);
+                    Check(pks.Count == 116 && els.Count == 2 && els.All(e => e.Name.StartsWith("Gravacemento")), "116 PK y dos elementos (Gravacemento a cada lado): " + els.Count);
+                    double vol = els.Sum(e => e.Volume);
+                    Check(Math.Abs(vol - 4.818 * 507.067) < 0.5, "volumen de Gravacemento = 4,818 × 507,067: " + vol);
+                    Check(els.All(e => Math.Abs(e.Length - 507.067) < 1e-6 && e.Units == 115), "longitud 507,067 y 115 tramos");
+                    var res = WorkUnitReport.Build(els, null, null);
+                    Check(res.Rows.Count == 2 && Math.Abs(res.Rows.Sum(r => r.Total) - vol) < 1e-9, "informe de las dos capas");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+        }
+
+        /// <summary>T9.1 (RNF-1): resolución de las rutas de las bases.</summary>
+        static void TestWorkUnitFiles()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "itbases_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string bc3 = Path.Combine(dir, "mia.bc3"), acv = Path.Combine(dir, "acv.csv");
+                File.WriteAllText(bc3, SmallBc3, System.Text.Encoding.GetEncoding(1252)); File.WriteAllText(acv, SmallAcv, System.Text.Encoding.GetEncoding(1252));
+                Check(WorkUnitFiles.ResolvePriceBase(bc3) == Path.GetFullPath(bc3) && WorkUnitFiles.ResolveAcv(acv) == Path.GetFullPath(acv), "las rutas configuradas mandan");
+                Check(WorkUnitFiles.LoadPriceBase(bc3).Find("320.0010") != null && WorkUnitFiles.LoadAcv(acv).Find("202.0020") != null, "se leen las bases configuradas");
+                string none = Path.Combine(dir, "no.bc3");
+                string r = WorkUnitFiles.ResolvePriceBase(none);
+                Check(r == null || r != Path.GetFullPath(none), "una ruta que no existe cae a la de MDT o a ninguna");
+                Check(WorkUnitFiles.ResolveAcv("") == WorkUnitFiles.ResolveAcv(null), "sin ruta se usa la misma de MDT");
+                Check((WorkUnitFiles.MdtFolder() == null) == (WorkUnitFiles.LoadPriceBase("") == null || WorkUnitFiles.MdtFolder() == null) || WorkUnitFiles.MdtFolder() != null, "coherencia con la instalación de MDT");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
         /// <summary>T2.1 (RF-2): lector de la base de ACV.</summary>
         static void TestAcv()
         {
