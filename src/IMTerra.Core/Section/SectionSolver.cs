@@ -124,20 +124,28 @@ namespace IMTerra.Core
             bool cut = diff > 0;
             var table = cut ? sec.Cut : sec.Fill;
             double ratio = Ratio(table, 0);
+            // cuneta (spec 038, RF-2): solo en desmonte; el talud arranca del borde exterior de la cuneta
+            double su = up, sz = zp;
+            var ditch = s < 0 ? sec.DitchLeft : sec.DitchRight;
+            if (cut && ditch.Count > 0)
+            {
+                foreach (var dp in ditch) pts.Add(new SectionPoint { Offset = s * (up + dp.Dx), Elevation = zp + dp.Dz, Code = "150" });
+                su = up + ditch[ditch.Count - 1].Dx; sz = zp + ditch[ditch.Count - 1].Dz;
+            }
             double uc = double.NaN, zc = double.NaN;
             for (int iter = 0; iter < 4; iter++)
             {
-                if (!Intersect(ter, up, zp, cut, ratio, sec.MaxDistance, out uc, out zc)) { uc = double.NaN; break; }
+                if (!Intersect(ter, su, sz, cut, ratio, sec.MaxDistance, out uc, out zc)) { uc = double.NaN; break; }
                 double nr = Ratio(table, Math.Abs(zc - zp));
                 if (Math.Abs(nr - ratio) < 1e-12) break;
                 ratio = nr;
             }
             if (double.IsNaN(uc))
             {
-                res.Warnings.Add("PK " + F(pk) + ", " + lado + ": el talud de " + (cut ? "desmonte" : "terraplén") + " no corta el terreno" + (uEnd > up + sec.MaxDistance ? " dentro de " + F(sec.MaxDistance) + " m" : ""));
+                res.Warnings.Add("PK " + F(pk) + ", " + lado + ": el talud de " + (cut ? "desmonte" : "terraplén") + " no corta el terreno" + (uEnd > su + sec.MaxDistance ? " dentro de " + F(sec.MaxDistance) + " m" : ""));
                 // cierra en el último punto del terreno sobre la línea del talud
-                double ue = Math.Min(uEnd, up + sec.MaxDistance);
-                pts.Add(new SectionPoint { Offset = s * ue, Elevation = zp + (cut ? 1 : -1) * (ue - up) / ratio, Code = "100" });
+                double ue = Math.Min(uEnd, su + sec.MaxDistance);
+                pts.Add(new SectionPoint { Offset = s * ue, Elevation = sz + (cut ? 1 : -1) * (ue - su) / ratio, Code = "100" });
                 return pts;
             }
             pts.Add(new SectionPoint { Offset = s * uc, Elevation = zc, Code = cut ? "139" : "119" });
