@@ -21,6 +21,8 @@ namespace IMTerra.Core
         public double Top, Bottom; // profundidad de la cara superior e inferior
         public readonly List<double[]> Polygon = new List<double[]>(); // (desplazamiento, cota)
         public double Area;
+        /// <summary>Ancho horizontal de la cara superior e inferior de la capa (m), con la prolongación del talud en el borde exterior (spec 032c, RF-6).</summary>
+        public double TopWidth, BottomWidth;
         /// <summary>Tipo del vector (carril, arcén o berma).</summary>
         public PlatformKind Kind;
     }
@@ -78,6 +80,8 @@ namespace IMTerra.Core
                     shape.Polygon.Add(new[] { xb, zb - t1 });
                     shape.Polygon.Add(new[] { xa, za - t1 });
                     shape.Area = PolygonArea(shape.Polygon);
+                    shape.TopWidth = Math.Abs(xb - xa) + (outermost ? f * t0 : 0);
+                    shape.BottomWidth = Math.Abs(xb - xa) + (outermost ? f * t1 : 0);
                     res.Layers.Add(shape);
                     // línea de separación con la capa siguiente
                     if (k + 1 < vectors[i].Layers.Count)
