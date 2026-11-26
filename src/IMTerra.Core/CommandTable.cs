@@ -174,7 +174,9 @@ namespace IMTerra.Core
                 B("Asignar unidades de obra", "ITUOASIGNAR", 0xEB13, "Asignar a líneas, polilíneas y bloques una unidad de obra principal y complementarias de una base de precios BC3"),
                 B("Informe de unidades de obra", "ITUOINFORME", 0xEA59, "Una fila por unidad de obra de las capas de firme de un segmento y de las entidades del dibujo, con la medición, la densidad y la dotación"),
                 B("Consumos y emisiones", "ITUOCONSUMOS", 0xEA66, "Emisiones de CO2, consumos de combustible, agua y energía y residuos (ACV) de las unidades de obra"),
-                B("Presupuesto de ejecución", "ITUOPRESUPUESTO", 0xEB6F, "Presupuesto de ejecución material por unidad de obra y capítulo, con exportación a BC3")),
+                B("Presupuesto de ejecución", "ITUOPRESUPUESTO", 0xEB6F, "Presupuesto de ejecución material por unidad de obra y capítulo, con exportación a BC3"),
+                B("Crear enlace de intersección", "ITENLACECREAR", 0xEB13, "Crear el eje de una bocina entre un vial principal y uno secundario (recta–curva–recta o clotoide–curva–clotoide) y su segmento"),
+                B("Rasante del enlace", "ITENLACERASANTE", 0xEA5A, "Crear la rasante de la bocina con las cotas de los dos viales en los extremos, en los cruces y en el punto intermedio")),
 
             P("Transversales", 3,
                 B("Obtener transversales", "ITTRAOBTENER", 0xEA76, "Cortar la superficie con perpendiculares al eje (malla de PK, curvas y puntos singulares) y guardar los perfiles en un .TRA de el programa de referencia"),
