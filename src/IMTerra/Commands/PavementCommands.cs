@@ -61,7 +61,7 @@ namespace IMTerra.Commands
                 Cfg.Layers = o;
                 FirmCatalog cat; MaterialLibrary lib;
                 var model = OpenLayers(o, out cat, out lib);
-                if (!PavementLayersForm.Edit(model, cat, lib)) return;
+                if (!PavementLayersForm.Edit(model, cat, lib, WorkUnitFiles.LoadPriceBase(AppSettings.Current.UnidadesObra.Assign.PriceBaseFile))) return;
                 string saved = model.Save();
                 int n = model.Section.Left.Concat(model.Section.Right).Count(v => v.Layers.Count > 0);
                 CadUtil.Msg("Capas de firme guardadas en " + saved + " (" + n + " vectores con capas; copia .BAK).");

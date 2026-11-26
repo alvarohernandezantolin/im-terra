@@ -319,6 +319,43 @@ namespace CoreTests
             });
         }
 
+        /// <summary>T11.1 (RF-11): lógica del cuadro de capas con unidades de obra (sin ventana).</summary>
+        static void TestWorkUnitLayersModel()
+        {
+            var m = new PavementLayersModel(FirmeSection());
+            Check(m.GetAssignment(-1, 0, 0) == null, "sin asignación al empezar");
+            var a = new WorkUnitAssignment { Principal = new WorkUnitUse("211.0000", WorkUnitMeasure.Volume, 2.4, 1) };
+            m.SetAssignment(-1, 0, 0, a);
+            Check(m.GetAssignment(-1, 0, 0).Principal.Code == "211.0000" && m.GetAssignment(1, 0, 0) == null, "asignación de una capa de un lado");
+            // editar la capa no quita las unidades de obra; mover la capa se las lleva
+            m.Replace(-1, 0, 0, new PavementLayer("Mezcla bituminosa", "MB", 0.18));
+            Check(m.GetAssignment(-1, 0, 0) != null && m.Layers(-1, 0)[0].Name == "Mezcla bituminosa", "al editar la capa se conservan las unidades de obra");
+            m.Move(-1, 0, 0, 1);
+            Check(m.GetAssignment(-1, 0, 1).Principal.Code == "211.0000" && m.GetAssignment(-1, 0, 0) == null, "las unidades de obra se mueven con la capa");
+            // se guardan en el .ITSEC y se leen
+            string dir = Path.Combine(Path.GetTempPath(), "itlu_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string f = Path.Combine(dir, "s.itsec");
+                var model = new PavementLayersModel(FirmeSection());
+                SectionFile.Write(f, FirmeSection());
+                var m2 = PavementLayersModel.Open(f);
+                m2.SetAssignment(1, 0, 2, new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.BottomSurface) });
+                m2.Save();
+                Check(SectionFile.Read(f).Right[0].Layers[2].Assignment.Principal.Code == "202.0020" && File.ReadAllText(f).Contains("uo_derecha="), "se guarda en el .ITSEC");
+                m2.SetAssignment(1, 0, 2, null);
+                m2.Save();
+                Check(SectionFile.Read(f).Right[0].Layers[2].Assignment == null && !File.ReadAllText(f).Contains("uo_"), "quitar la asignación borra la línea uo_");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            // validación y rangos
+            Check(ThrowsArg(() => m.SetAssignment(-1, 0, 9, a)) && ThrowsArg(() => m.GetAssignment(1, 5, 0)), "índices fuera de rango");
+            Check(ThrowsArg(() => m.SetAssignment(-1, 0, 0, new WorkUnitAssignment { Principal = new WorkUnitUse("a,b", WorkUnitMeasure.Unit) })), "una asignación no válida se rechaza");
+            m.SetAssignment(-1, 0, 1, new WorkUnitAssignment());
+            Check(m.GetAssignment(-1, 0, 1) == null, "una asignación vacía equivale a quitarla");
+        }
+
         /// <summary>T9.1 (RNF-1): resolución de las rutas de las bases.</summary>
         static void TestWorkUnitFiles()
         {

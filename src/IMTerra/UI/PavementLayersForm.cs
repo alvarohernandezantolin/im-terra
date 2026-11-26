@@ -23,9 +23,11 @@ namespace IMTerra.UI
         readonly Label _status = new Label { AutoSize = false, Height = 38, Dock = DockStyle.Bottom, ForeColor = Color.Firebrick };
         readonly List<int[]> _map = new List<int[]>(); // (lado, índice) de cada elemento de _vectors
 
-        public PavementLayersForm(PavementLayersModel model, FirmCatalog catalog, MaterialLibrary library)
+        readonly PriceBase _prices;
+
+        public PavementLayersForm(PavementLayersModel model, FirmCatalog catalog, MaterialLibrary library, PriceBase prices = null)
         {
-            _model = model; _catalog = catalog; _library = library;
+            _model = model; _catalog = catalog; _library = library; _prices = prices;
             Text = "Capas de firme de la sección tipo";
             Width = 720; Height = 470;
             StartPosition = FormStartPosition.CenterParent;
@@ -41,7 +43,7 @@ namespace IMTerra.UI
             top.Controls.Add(_vectors, 1, 0);
 
             _list.View = View.Details; _list.FullRowSelect = true; _list.GridLines = true; _list.HideSelection = false; _list.MultiSelect = false; _list.Dock = DockStyle.Fill;
-            _list.Columns.Add("Capa", 200); _list.Columns.Add("Material", 90); _list.Columns.Add("Espesor (m)", 100, HorizontalAlignment.Right);
+            _list.Columns.Add("Capa", 180); _list.Columns.Add("Material", 80); _list.Columns.Add("Espesor (m)", 90, HorizontalAlignment.Right); _list.Columns.Add("Unidad de obra", 110);
             _list.DoubleClick += (s, e) => EditSelected();
 
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Right, Width = 112, FlowDirection = FlowDirection.TopDown, Padding = new Padding(4, 6, 4, 4) };
@@ -50,6 +52,7 @@ namespace IMTerra.UI
             buttons.Controls.Add(MakeButton("Borrar", (s, e) => DeleteSelected()));
             buttons.Controls.Add(MakeButton("Subir", (s, e) => MoveSelected(-1)));
             buttons.Controls.Add(MakeButton("Bajar", (s, e) => MoveSelected(1)));
+            buttons.Controls.Add(MakeButton("Unidades de obra…", (s, e) => EditWorkUnits()));
 
             var cat = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 36, Padding = new Padding(8, 4, 8, 0) };
             if (_catalog != null)
@@ -91,11 +94,29 @@ namespace IMTerra.UI
             var c = Current;
             if (c == null) return;
             foreach (var l in _model.Layers(c[0], c[1]))
-                _list.Items.Add(new ListViewItem(new[] { l.Name, l.Material, l.Thickness.ToString("0.###", CultureInfo.CurrentCulture) }));
+                _list.Items.Add(new ListViewItem(new[] { l.Name, l.Material, l.Thickness.ToString("0.###", CultureInfo.CurrentCulture), WorkUnitText(l.Assignment) }));
             if (select >= 0 && select < _list.Items.Count) _list.Items[select].Selected = true;
             string err = _model.Check();
             _status.ForeColor = err == null ? Color.DimGray : Color.Firebrick;
             _status.Text = err ?? "Suma de las capas de este vector: " + _model.Sum(c[0], c[1]).ToString("0.###", CultureInfo.CurrentCulture) + " m de " + _model.Section.FirmThickness.ToString("0.###", CultureInfo.CurrentCulture) + " m de firme.";
+        }
+
+        /// <summary>Texto de la columna «Unidad de obra»: la principal y cuántas complementarias hay.</summary>
+        static string WorkUnitText(WorkUnitAssignment a)
+        {
+            if (a == null || a.Principal == null) return "";
+            return a.Principal.Code + (a.Complementary.Count > 0 ? " +" + a.Complementary.Count : "");
+        }
+
+        void EditWorkUnits()
+        {
+            var c = Current; int i = Selected;
+            if (c == null || i < 0) { _status.Text = "Seleccione una capa."; return; }
+            var a = _model.GetAssignment(c[0], c[1], i);
+            if (!WorkUnitForm.Edit("Unidades de obra de la capa «" + _model.Layers(c[0], c[1])[i].Name + "»", ref a, _prices)) return;
+            try { _model.SetAssignment(c[0], c[1], i, a); }
+            catch (ArgumentException ex) { _status.Text = ex.Message; return; }
+            Fill(i);
         }
 
         void AddLayer()
@@ -143,9 +164,9 @@ namespace IMTerra.UI
         }
 
         /// <summary>Muestra el cuadro sobre el modelo; true si se acepta (el modelo ya tiene las capas editadas).</summary>
-        public static bool Edit(PavementLayersModel model, FirmCatalog catalog, MaterialLibrary library)
+        public static bool Edit(PavementLayersModel model, FirmCatalog catalog, MaterialLibrary library, PriceBase prices = null)
         {
-            using (var f = new PavementLayersForm(model, catalog, library))
+            using (var f = new PavementLayersForm(model, catalog, library, prices))
                 return Autodesk.AutoCAD.ApplicationServices.Application.ShowModalDialog(null, f, false) == DialogResult.OK;
         }
     }

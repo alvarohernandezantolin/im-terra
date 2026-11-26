@@ -59,7 +59,25 @@ namespace IMTerra.Core
         {
             var l = Vec(side, vector).Layers;
             if (index < 0 || index >= l.Count) throw new ArgumentException("La capa " + (index + 1) + " no existe.");
+            if (layer.Assignment == null) layer.Assignment = l[index].Assignment; // editar el nombre, el material o el espesor no quita las unidades de obra
             l[index] = layer;
+        }
+
+        /// <summary>Unidades de obra de una capa (spec 032c, RF-11); null si no tiene.</summary>
+        public WorkUnitAssignment GetAssignment(int side, int vector, int index)
+        {
+            var l = Vec(side, vector).Layers;
+            if (index < 0 || index >= l.Count) throw new ArgumentException("La capa " + (index + 1) + " no existe.");
+            return l[index].Assignment;
+        }
+
+        /// <summary>Asigna (o quita, con null) las unidades de obra de una capa; las valida.</summary>
+        public void SetAssignment(int side, int vector, int index, WorkUnitAssignment a)
+        {
+            var l = Vec(side, vector).Layers;
+            if (index < 0 || index >= l.Count) throw new ArgumentException("La capa " + (index + 1) + " no existe.");
+            if (a != null) a.Validate();
+            l[index].Assignment = a == null || a.IsEmpty ? null : a;
         }
 
         public void Remove(int side, int vector, int index)
