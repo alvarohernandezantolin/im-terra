@@ -213,6 +213,53 @@ namespace CoreTests
             Check(sw.Elapsed.TotalSeconds < 2 && big.Rows.Count == 10000 && big.ConsumptionRows.Count == 10000, "10 000 filas en " + sw.Elapsed.TotalSeconds.ToString("0.00") + " s");
         }
 
+        /// <summary>T7.1 (RF-9): presupuesto de ejecución material y exportación a BC3 (se vuelve a leer).</summary>
+        static void TestWorkUnitBudget()
+        {
+            var prices = Bc3File.Parse(SmallBc3 + "~C|202.0020|t|CEMENTO|67.15|190101|0|\r\n", "p.bc3");
+            var e1 = new WorkUnitElement { Kind = "Capa", Name = "A", Volume = 100, TopSurface = 50, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("320.0010", WorkUnitMeasure.Volume, 1, 1) } };
+            e1.Assignment.Complementary.Add(new WorkUnitUse("414.0010", WorkUnitMeasure.Length, 1, 2));
+            e1.Length = 10;
+            var e2 = new WorkUnitElement { Kind = "Entidad", Name = "B", Length = 25, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("320.0010", WorkUnitMeasure.Length, 2, 1) } };
+            var e3 = new WorkUnitElement { Kind = "Entidad", Name = "C", Length = 4, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.Length) } };
+            var e4 = new WorkUnitElement { Kind = "Entidad", Name = "D", Units = 3, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("777", WorkUnitMeasure.Unit) } };
+            var res = WorkUnitReport.Build(new[] { e1, e2, e3, e4 }, prices, null);
+            var b = WorkUnitBudget.Build(res);
+            Check(b.Chapters.Select(c => c.Code).SequenceEqual(new[] { "01", "02", "SC" }), "capítulos ordenados: " + string.Join(",", b.Chapters.Select(c => c.Code)));
+            var l1 = b.Lines.First(l => l.Code == "320.0010");
+            Check(Math.Abs(l1.Quantity - (100 + 50)) < 1e-12 && Math.Abs(l1.Price - 2.5) < 1e-12 && Math.Abs(l1.Amount - 375) < 1e-9 && l1.Description == "EXCAVACIÓN EN DESMONTE" && l1.Unit == "m3", "las filas de una misma unidad se suman: 100 + 25 × 2 = 150; importe 150 × 2,5");
+            var l2 = b.Lines.First(l => l.Code == "414.0010");
+            Check(Math.Abs(l2.Quantity - 20) < 1e-12 && Math.Abs(l2.Amount - 20 * 20.4) < 1e-9 && b.Chapters[1].Name == "DRENAJE" && Math.Abs(b.Chapters[1].Subtotal - 408) < 1e-9, "complementaria con dotación 2: 10 × 2 = 20 m; subtotal del capítulo 02");
+            var l4 = b.Lines.First(l => l.Code == "777");
+            Check(l4.Chapter == WorkUnitBudget.NoChapter && l4.Unit == "ud" && l4.Price == 0 && l4.Amount == 0 && b.Chapters[2].Lines.Count == 2, "unidad que no está en la base: «Sin capítulo», unidad de la medición y precio 0");
+            double total = 375 + 408 + 4 * 67.15;
+            Check(Math.Abs(b.Total - total) < 1e-9 && Math.Abs(b.Chapters.Sum(c => c.Subtotal) - b.Total) < 1e-12, "total general = suma de subtotales: " + b.Total);
+            // BC3
+            DateTime day = new DateTime(2026, 11, 26);
+            string text = Bc3Writer.ToText(b, "Presupuesto de prueba", day);
+            Check(text.StartsWith("~V|IM-Terra|FIEBDC-3/2012|") && text.Contains("~C|PRESUPUESTO##||Presupuesto de prueba|") && text.Contains("261126"), "cabecera, raíz y fecha");
+            var back = Bc3File.Parse(text, "salida.bc3");
+            Check(back.ChapterCount == 3 && back.Find("PRESUPUESTO##").IsRoot && Math.Abs(back.Find("PRESUPUESTO##").Price - total) < 1e-6, "capítulos y total releídos: " + back.ChapterCount + " / " + back.Find("PRESUPUESTO##").Price);
+            var c1 = back.Find("320.0010");
+            Check(c1 != null && c1.Unit == "m3" && Math.Abs(c1.Price - 2.5) < 1e-9 && c1.ChapterCode == "01" && c1.Summary == "EXCAVACIÓN EN DESMONTE", "unidad releída con capítulo, unidad, resumen y precio");
+            var ch01 = back.Find("01#");
+            Check(Math.Abs(ch01.Price - 375) < 1e-9 && ch01.Children.Count == 1 && ch01.Children[0].Code == "320.0010" && Math.Abs(ch01.Children[0].Quantity - 150) < 1e-9, "descomposición del capítulo: 320.0010 con medición 150");
+            Check(back.Find("202.0020") != null && back.Find("202.0020").ChapterCode == "SC" && back.Find("PRESUPUESTO##").Children.Count == 3, "unidad sin capítulo en «SC» y tres capítulos bajo la raíz");
+            // el texto es seguro: nada de «|» ni «~» en las descripciones y se escribe en cp1252
+            var bad = new Budget(); var ch = new BudgetChapter { Code = "A B", Name = "Cap|ítu~lo" }; ch.Lines.Add(new BudgetLine { Code = "X.1", Description = "a|b~c\r\nd", Unit = "m", Quantity = 1, Price = 2 }); bad.Chapters.Add(ch);
+            var back2 = Bc3File.Parse(Bc3Writer.ToText(bad, "", day), "x.bc3");
+            Check(back2.Find("X.1").Summary == "a b c d" && back2.Find("A_B#") != null && back2.Find("A_B#").Summary == "Cap ítu lo", "caracteres reservados sustituidos");
+            string tmp = Path.Combine(Path.GetTempPath(), "bud_" + Guid.NewGuid().ToString("N") + ".bc3");
+            try
+            {
+                Bc3Writer.Write(tmp, b, "", day);
+                Check(Bc3File.Read(tmp).Find("320.0010").Summary == "EXCAVACIÓN EN DESMONTE", "se escribe en cp1252 y se relee con tildes");
+            }
+            finally { try { File.Delete(tmp); } catch (IOException) { } }
+            Check(ThrowsArg(() => WorkUnitBudget.Build(null)) && ThrowsArg(() => Bc3Writer.ToText(null, "", day)), "argumentos no válidos");
+            Check(WorkUnitBudget.Build(WorkUnitReport.Build(new WorkUnitElement[0], prices, null)).Total == 0, "sin elementos el total es 0");
+        }
+
         /// <summary>T2.1 (RF-2): lector de la base de ACV.</summary>
         static void TestAcv()
         {
