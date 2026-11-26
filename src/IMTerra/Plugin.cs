@@ -173,6 +173,7 @@ namespace IMTerra
             new[] { "ITSEGREVISAR", "Revisar el segmento en un PK: eje, rasante, peralte, sobreancho y transversal más próximo" },
             new[] { "ITFIRMECAPAS", "Capas de firme de la sección tipo (.ITSEC): nombre, material y espesor por vector, a mano o con el catálogo de firmes de REF" },
             new[] { "ITFIRMEMEDIR", "Medir las capas de firme de un segmento: superficie y volumen por PK, listado por PK o por material" },
+            new[] { "ITFIRMEMEDICIONES", "Mediciones de Firmes de un segmento por tramos: bandas, superficies de calzada y arcén y volumen de firme, con acumulado y totales" },
             new[] { "TRANSVERSALES", "" },
             new[] { "ITTRAOBTENER", "Obtener transversales de un eje y una superficie a un .TRA de el programa de referencia (malla de PK, curvas, puntos singulares, extremos)" },
             new[] { "ITTRAESVIADOS", "Obtener perfiles esviados a un .TRE de el programa de referencia (grupos de PK con su esviaje; lista .TED)" },

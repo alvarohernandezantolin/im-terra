@@ -40,6 +40,13 @@ namespace IMTerra.UI
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string AxisFile { get; set; } = "";
 
+        [Category("1. Fichero"), DisplayName("Segmento (.ITSEG) para las capas de firme"), Description("Opcional (spec 032b2). Segmento con eje, rasante y una sección tipo con capas de firme; se usa solo con «Dibujar capas de firme».")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string SegmentFile { get; set; } = "";
+
+        [Category("1. Fichero"), DisplayName("Dibujar capas de firme"), Description("Añade a cada perfil las líneas de separación de las capas de firme del segmento, en la capa CAPASFIRME, partidas en el eje, en los bordes de cada vector y en la prolongación del talud (como «Dibujar Capas de Firme» de el programa de referencia).")]
+        public bool DrawLayers { get; set; } = false;
+
         [Category("1. Fichero"), DisplayName("Título"), Description("Título de la matriz (arriba a la izquierda); sirve para buscarla y borrarla. Vacío: el nombre del fichero.")]
         public string Title { get; set; } = "";
 

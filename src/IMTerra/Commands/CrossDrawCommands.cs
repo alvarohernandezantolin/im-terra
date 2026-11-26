@@ -66,6 +66,17 @@ namespace IMTerra.Commands
             // Un .TRE se dibuja con la disposición de esviados de el programa de referencia (spec 037a, RF-7; §48.2)
             core.SkewLayout = CrossFiles.IsSkewFile(tra);
             if (!core.SkewLayout) core.ShowSkew = false;
+            // Capas de firme del segmento (spec 032b2, RF-6): las líneas se calculan con la sección y la rasante del segmento
+            if (o.DrawLayers)
+            {
+                string folder;
+                var seg = SegmentCommands.LoadSegment(Require(o.SegmentFile, "segmento (.ITSEG) con las capas de firme"), out folder);
+                var data = SegmentFiles.Load(seg, folder);
+                if (data.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
+                if (data.Grade == null) throw new InvalidOperationException("El segmento no tiene rasante.");
+                if (data.Section == null || !data.Section.Left.Concat(data.Section.Right).Any(v => v.Layers.Count > 0)) throw new InvalidOperationException(PavementSegment.NoLayers);
+                core.LayerLines = pk => PavementSegment.LayerLinesAt(data, pk);
+            }
             if (!string.IsNullOrWhiteSpace(o.SaveStyle)) CrossStyleFile.Write(Path.GetFullPath(o.SaveStyle.Trim()), core);
             string title = !string.IsNullOrWhiteSpace(core.Title) ? core.Title.Trim() : Path.GetFileNameWithoutExtension(tra);
             string axisPath = !string.IsNullOrWhiteSpace(o.AxisFile) ? Path.GetFullPath(o.AxisFile.Trim()) : (doc.EjePath ?? "");

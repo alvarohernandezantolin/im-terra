@@ -91,10 +91,36 @@ namespace IMTerra.UI
         public string OutputFile { get; set; } = "";
     }
 
+    /// <summary>«Mediciones de Firmes» de un segmento (ITFIRMEMEDICIONES): bandas, superficies de calzada y arcén y volumen de firme por tramo.</summary>
+    public class PavementMedicionesOptions
+    {
+        [Category("1. Segmento"), DisplayName("Fichero .ITSEG"), Description("Segmento con eje, rasante y una sección tipo (.ITSEC); las capas de firme dan el volumen y, sin ellas, se usa el espesor del firme. El peralte y el sobreancho se toman de sus .PER y .SOB.")]
+        [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
+        public string SegmentFile { get; set; } = "";
+
+        [Category("2. P.K."), DisplayName("P.K. inicial"), Description("Primer P.K. del listado (m). Menor que el del eje: se toma el del eje.")]
+        public double PkStart { get; set; } = 0;
+
+        [Category("2. P.K."), DisplayName("P.K. final"), Description("Último P.K. (m). 0: el final del eje. El último P.K. no tiene fila: cada fila es el tramo hasta el P.K. siguiente.")]
+        public double PkEnd { get; set; } = 0;
+
+        [Category("2. P.K."), DisplayName("Intervalo (m)"), Description("Distancia entre P.K. del listado. 0: solo los puntos singulares.")]
+        [Limits(0, 100000)]
+        public double Interval { get; set; } = 5;
+
+        [Category("2. P.K."), DisplayName("Puntos singulares"), Description("Añade los P.K. donde cambia el eje (cada elemento) y las filas del peralte y del sobreancho.")]
+        public bool Singular { get; set; } = true;
+
+        [Category("3. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato del listado de el programa de referencia) o CSV (.csv). Vacío: solo el resumen y los totales en la línea de comandos.")]
+        [Editor(typeof(FirmListingSaveEditor), typeof(UITypeEditor))]
+        public string OutputFile { get; set; } = "";
+    }
+
     /// <summary>Opciones de los comandos de firmes (sección opcional «Firmes» de config.xml).</summary>
     public class PavementSettings
     {
         public PavementLayersOptions Layers { get; set; } = new PavementLayersOptions();
         public PavementMeasureCadOptions Measure { get; set; } = new PavementMeasureCadOptions();
+        public PavementMedicionesOptions Mediciones { get; set; } = new PavementMedicionesOptions();
     }
 }
