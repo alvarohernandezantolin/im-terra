@@ -130,6 +130,11 @@ namespace IMTerra.Core
                 double ah = o.Grid != DrawGrid.None ? 2 * AxisHalf : AxisHalf;   // con rejilla la línea de eje mide 35 en lugar de 17,5 [APP §44.3]
                 plan.Add(DrawPrim.Line(lEje, new XYZ(c.AxisX, yE - ah, 0), new XYZ(c.AxisX, yE + ah, 0)));
 
+                // Líneas de las capas de firme del segmento (spec 032b2, RF-6): misma transformación que el perfil
+                if (o.LayerLines != null)
+                    foreach (var seg in o.LayerLines(p.Pk))
+                        plan.Add(DrawPrim.Line(CrossDrawOptions.LayerLinesLayerName, new XYZ(c.AxisX + seg.X0, Y(seg.Z0), 0), new XYZ(c.AxisX + seg.X1, Y(seg.Z1), 0)));
+
                 // Texto del perfil: P.K. y número
                 string head = "";
                 if (o.ShowPk) head = o.PkPrefix + "  " + F(p.Pk, o.TextDecimals);

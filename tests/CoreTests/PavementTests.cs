@@ -614,6 +614,77 @@ namespace CoreTests
             Check(sw.Elapsed.TotalSeconds < 5 && big.Rows.Count == 9999, "10 000 PK en " + sw.Elapsed.TotalSeconds.ToString("0.00") + " s");
         }
 
+        static string RelKey(double dx0, double dy0, double dx1, double dy1)
+        {
+            // segmento sin orientación y a 1 cm (rejilla de 5 mm para no depender de los redondeos)
+            Func<double, string> q = v => Math.Round(v * 100).ToString("0", CultureInfo.InvariantCulture);
+            string a = q(dx0) + "," + q(dy0), b = q(dx1) + "," + q(dy1);
+            return string.CompareOrdinal(a, b) <= 0 ? a + ">" + b : b + ">" + a;
+        }
+
+        /// <summary>T4.1 (RF-6): las líneas de capa de CAPASFIRME del dibujo de el programa de referencia (3 perfiles de Ejemplo10) a 1 cm, referidas al eje y al terreno de cada perfil.</summary>
+        static void TestCrossDrawLayers()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                string csv = F032("dib_capas_ej10.csv");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.TRA")) || !File.Exists(csv)) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itdib_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), FirmeSection());
+                    var files = new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") }, { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }
+                    };
+                    var data = SegmentFiles.Load(SegmentFiles.FromFiles("firme", dir, files), dir);
+                    var tra = TraFile.Read(Path.Combine(ej, "firme.TRA"));
+                    var doc = new TraDocument();
+                    foreach (var p in tra.Profiles.Where(p => p.Pk <= 10.0001)) doc.Profiles.Add(p);
+                    Check(doc.Profiles.Count == 3, "tres perfiles (PK 0, 5 y 10): " + doc.Profiles.Count);
+                    var o = new CrossDrawOptions { PkStart = 0, PkEnd = 10, Title = "firme" };
+                    var without = CrossDrawer.Build(doc, o, new XYZ(0, 0, 0), "firme");
+                    // La TRA y la RAS de la copia de Ejemplo10 no son las del .SEG con que el programa de referencia dibujó el volcado (terreno 368 frente a 202): la cabeza del firme se coloca
+                    // a la altura relativa sobre el terreno del eje que da el oráculo en cada perfil (la rasante del .SEG no está en los ficheros), con la geometría de capas de IM-Terra.
+                    var want = ReadDrawnLayers(csv);
+                    var sectionOracle = FirmeSection();
+                    o.LayerLines = pk =>
+                    {
+                        var prof = doc.Profiles.First(q => Math.Abs(q.Pk - pk) < 1e-6);
+                        double zE = CrossDrawer.ElevationAt(prof.Points.OrderBy(t => t.Offset).ToList(), 0);
+                        int idx = doc.Profiles.IndexOf(prof);
+                        double zHigh = want[idx].Lines.Max(l => l[1]) - want[idx].TerrainAxisY; // la línea de 0,20 de profundidad, relativa al terreno del eje
+                        return PavementGeometry.Build(sectionOracle, pk, zE + zHigh + 0.20, 0, 0, 0, 0).Boundaries;
+                    };
+                    var plan = CrossDrawer.Build(doc, o, new XYZ(0, 0, 0), "firme");
+                    var layer = plan.Items.Where(i => i.Layer == "CAPASFIRME").ToList();
+                    Check(layer.Count == 24 && layer.All(i => i.Kind == DrawKind.Line), "24 líneas en CAPASFIRME: " + layer.Count);
+                    Check(plan.Items.Count == without.Items.Count + 24 && without.Items.All(i => i.Layer != "CAPASFIRME"), "sin la función la salida es la de la 034b");
+
+                    var axes = plan.Items.Where(i => i.Layer == "PERTRAN-EJE").ToList();
+                    var terrains = plan.Items.Where(i => i.Layer == "PERTRAN-TERRENO").ToList();
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double ax = axes[k].Points[0].X;
+                        var t = terrains[k].Points; double ty = double.NaN;
+                        for (int j = 0; j + 1 < t.Count; j++) if (t[j].X <= ax && ax <= t[j + 1].X) { ty = t[j].Y + (t[j + 1].Y - t[j].Y) * (ax - t[j].X) / (t[j + 1].X - t[j].X); break; }
+                        var got = layer.Where(i => i.ProfileNumber == k + 1).Select(i => RelKey(i.Points[0].X - ax, i.Points[0].Y - ty, i.Points[1].X - ax, i.Points[1].Y - ty)).OrderBy(s => s).ToList();
+                        var exp = want[k].Lines.Select(l => RelKey(l[0] - want[k].AxisX, l[1] - want[k].TerrainAxisY, l[2] - want[k].AxisX, l[3] - want[k].TerrainAxisY)).OrderBy(s => s).ToList();
+                        Check(got.Count == 8 && got.SequenceEqual(exp), "perfil " + (k + 1) + ": líneas de capa a 1 cm. Obtenido: " + string.Join(" ", got) + " | esperado: " + string.Join(" ", exp));
+                    }
+                    Check(PavementSegment.LayerLinesAt(data, 9999).Count == 0, "fuera del eje no hay líneas");
+                    // el proveedor del segmento coloca las líneas a la cota de la rasante menos la profundidad acumulada (0,20 y 0,42)
+                    var seglines = PavementSegment.LayerLinesAt(data, 50);
+                    double zr = GradeQuery.ElevationAt(data.Grade, 50);
+                    Check(seglines.Count == 8 && seglines.All(l => Math.Abs(l.Z0 - (zr - 0.2)) < 1e-9 || Math.Abs(l.Z0 - (zr - 0.42)) < 1e-9), "LayerLinesAt: cotas = rasante − 0,20 y − 0,42 (rasante " + zr.ToString("0.###", CultureInfo.InvariantCulture) + ")");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+        }
+
         /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
         static void TestPavementListing()
         {

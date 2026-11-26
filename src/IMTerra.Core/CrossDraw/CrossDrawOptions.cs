@@ -75,6 +75,11 @@ namespace IMTerra.Core
         public TextMode TextPlacement = TextMode.Individual;
         public string TextStyle = "STANDARD";
 
+        // Capas de firme (spec 032b2, RF-6): función opcional PK → líneas de separación de capas (desplazamiento al eje y cota); null = no se dibujan. No se guarda en config.xml.
+        public Func<double, List<LayerSegment>> LayerLines;
+        /// <summary>Capa de las líneas de capa (fija en el programa de referencia: no lleva el prefijo de las demás) [APP §49.2].</summary>
+        public const string LayerLinesLayerName = "CAPASFIRME";
+
         public CrossDrawOptions Clone() { return (CrossDrawOptions)MemberwiseClone(); }
     }
 }
