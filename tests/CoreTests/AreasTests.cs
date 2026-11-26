@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using IMTerra.Core;
+
+namespace CoreTests
+{
+    // Spec 038: mediciones de áreas (Listado de Áreas y Mediciones de Plataforma, de Transversales y de Taludes).
+    static partial class Program
+    {
+        static TypicalSection AreasBaseSection()
+        {
+            var s = new TypicalSection();
+            s.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5, SlopePercent = -2, Superelevated = true });
+            s.Right.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5, SlopePercent = -2, Superelevated = true });
+            return s;
+        }
+
+        /// <summary>T1.1 (RF-2): cuneta, geología, tierra vegetal y muro en la sección tipo y en el .ITSEC.</summary>
+        static void TestAreasSectionFile()
+        {
+            var s = AreasBaseSection();
+            Check(s.DitchLeft.Count == 0 && s.DitchRight.Count == 0 && s.EarthThickness == 0 && s.TransitThickness == 0 && s.TopsoilThickness == 0 && s.WallLeft == 0 && s.WallRight == 0, "por defecto no hay cuneta, geología, tierra vegetal ni muro");
+            string plain = SectionFile.ToText(s);
+            Check(!plain.Contains("cuneta") && !plain.Contains("geologia") && !plain.Contains("tierra_vegetal") && !plain.Contains("muro"), "una sección sin esos datos se escribe igual que antes");
+            Check(SectionFile.ToText(SectionFile.Parse(plain)) == plain, "un .ITSEC anterior sale idéntico");
+
+            s.DitchLeft.Add(new DitchPoint(0.8135, -0.6325)); s.DitchLeft.Add(new DitchPoint(1.8079, 0.1807));
+            s.EarthThickness = 0.5; s.TransitThickness = 1.25; s.TopsoilThickness = 0.3; s.WallRight = 2;
+            string text = SectionFile.ToText(s);
+            Check(text.Contains("cuneta_izquierda=0.8135:-0.6325;1.8079:0.1807") && !text.Contains("cuneta_derecha"), "la cuneta se escribe «dx:dz» separada por «;»");
+            Check(text.Contains("geologia=tierra:0.5;transito:1.25") && text.Contains("tierra_vegetal=0.3") && text.Contains("muro_derecha=2") && !text.Contains("muro_izquierda"), "geología, tierra vegetal y muro");
+            var back = SectionFile.Parse(text);
+            Check(back.DitchLeft.Count == 2 && Math.Abs(back.DitchLeft[1].Dx - 1.8079) < 1e-9 && Math.Abs(back.DitchLeft[1].Dz - 0.1807) < 1e-9 && back.DitchRight.Count == 0, "la cuneta vuelve igual");
+            Check(back.EarthThickness == 0.5 && back.TransitThickness == 1.25 && back.TopsoilThickness == 0.3 && back.WallLeft == 0 && back.WallRight == 2, "los demás datos vuelven iguales");
+            Check(SectionFile.ToText(back) == text, "ida y vuelta idéntica");
+
+            // errores de formato
+            string baseText = plain;
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "cuneta_izquierda=1:2:3\r\n")), "cuneta con tres campos");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "cuneta_izquierda=1:-0.5;0.5:0\r\n")), "cuneta con dx que no crece");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "cuneta_derecha=0:-0.5\r\n")), "cuneta con dx no positivo");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "geologia=tierra:-1;transito:0\r\n")), "espesor de tierra negativo");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "geologia=roca:1\r\n")), "capa de geología desconocida");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "tierra_vegetal=-0.1\r\n")), "tierra vegetal negativa");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "muro_izquierda=-2\r\n")), "muro negativo");
+            Check(ThrowsFormat(() => SectionFile.Parse(baseText + "muro_izquierda=abc\r\n")), "muro no numérico");
+            Check(ThrowsArg(() => { var t = AreasBaseSection(); t.TopsoilThickness = -1; t.Validate(); }), "Validate: tierra vegetal negativa");
+            Check(ThrowsArg(() => { var t = AreasBaseSection(); t.DitchLeft.Add(new DitchPoint(1, 0)); t.DitchLeft.Add(new DitchPoint(0.5, 0)); t.Validate(); }), "Validate: cuneta con dx que no crece");
+        }
+    }
+}
