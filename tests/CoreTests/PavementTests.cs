@@ -374,6 +374,168 @@ namespace CoreTests
 
         static bool ThrowsInvalid(Action a) { try { a(); return false; } catch (InvalidOperationException) { return true; } }
 
+        /// <summary>Una fila del listado «Mediciones de Firmes» de el programa de referencia (<c>med_firmes_ej10.txt</c>); NaN = celda vacía.</summary>
+        sealed class MedRow
+        {
+            public double Pk = double.NaN;      // NaN en las filas de acumulado
+            public double[] V = new double[8];  // LBII, LBID, LBEI, LBED, S.CALZADA, S.ARCEN I, S.ARCEN D, VOL.FIRME
+        }
+
+        /// <summary>Lee el listado exportado: columnas de ancho fijo según la línea de guiones; devuelve las filas y la tabla de totales (clave → valor).</summary>
+        static List<MedRow> ReadMed(string path, Dictionary<string, double> totals)
+        {
+            var rows = new List<MedRow>();
+            var inv = CultureInfo.InvariantCulture;
+            var lines = File.ReadAllLines(path, new System.Text.UTF8Encoding(false));
+            int dash = Array.FindIndex(lines, l => l.TrimStart().StartsWith("-------", StringComparison.Ordinal));
+            var cols = new List<int[]>();
+            for (int i = 0, s = -1; i <= lines[dash].Length; i++)
+            {
+                bool d = i < lines[dash].Length && lines[dash][i] == '-';
+                if (d && s < 0) s = i;
+                if (!d && s >= 0) { cols.Add(new[] { s, i - s }); s = -1; }
+            }
+            Func<string, int, double> cell = (l, c) =>
+            {
+                int a = cols[c][0], n = cols[c][1];
+                if (l.Length <= a) return double.NaN;
+                string t = l.Substring(a, Math.Min(n, l.Length - a)).Trim();
+                return t.Length == 0 ? double.NaN : double.Parse(t, inv);
+            };
+            int k = dash + 1;
+            for (; k < lines.Length && lines[k].Trim().Length > 0; k++)
+            {
+                var r = new MedRow { Pk = cell(lines[k], 0) };
+                for (int c = 0; c < 8; c++) r.V[c] = cell(lines[k], c + 1);
+                rows.Add(r);
+            }
+            for (k++; k < lines.Length; k++)
+            {
+                string l = lines[k].Trim();
+                if (l.Length == 0 || l.StartsWith("TOTALES") || l.StartsWith("---")) continue;
+                int sp = l.LastIndexOf(' ');
+                totals[l.Substring(0, sp).Trim()] = double.Parse(l.Substring(sp + 1), inv);
+            }
+            return rows;
+        }
+
+        /// <summary>Un perfil del volcado de dibujo con capas: x del eje, cota del terreno en el eje (y del dibujo) y las líneas de CAPASFIRME.</summary>
+        sealed class DrawnFirmLayers
+        {
+            public double AxisX, TerrainAxisY;
+            public List<double[]> Lines = new List<double[]>();
+        }
+
+        static List<DrawnFirmLayers> ReadDrawnLayers(string csv)
+        {
+            var res = new List<DrawnFirmLayers>();
+            var inv = CultureInfo.InvariantCulture;
+            var axes = new List<double>(); var terrains = new List<List<double[]>>(); var layerLines = new List<double[]>();
+            foreach (string l in File.ReadAllLines(csv, System.Text.Encoding.GetEncoding(1252)))
+            {
+                string[] f = l.Split(';');
+                if (f.Length < 5) continue;
+                if (f[0] == "LINE" && f[1] == "PERTRAN-EJE") axes.Add(double.Parse(f[3].Split(',')[0], inv));
+                else if (f[0] == "LINE" && f[1] == "CAPASFIRME") layerLines.Add(new[] { double.Parse(f[3].Split(',')[0], inv), double.Parse(f[3].Split(',')[1], inv), double.Parse(f[4].Split(',')[0], inv), double.Parse(f[4].Split(',')[1], inv) });
+                else if (f[0] == "POLYLINE" && f[1] == "PERTRAN-TERRENO") terrains.Add(f[5].Split('|').Select(p => p.Split(',')).Select(p => new[] { double.Parse(p[0], inv), double.Parse(p[1], inv) }).ToList());
+            }
+            for (int i = 0; i < axes.Count; i++)
+            {
+                var d = new DrawnFirmLayers { AxisX = axes[i] };
+                var t = terrains[i];
+                for (int j = 0; j + 1 < t.Count; j++)
+                    if (t[j][0] <= d.AxisX && d.AxisX <= t[j + 1][0]) { d.TerrainAxisY = t[j][1] + (t[j + 1][1] - t[j][1]) * (d.AxisX - t[j][0]) / (t[j + 1][0] - t[j][0]); break; }
+                d.Lines.AddRange(layerLines.Skip(i * 8).Take(8));
+                res.Add(d);
+            }
+            return res;
+        }
+
+        /// <summary>T0.1 (spec 032b2): los cargadores de los oráculos de Mediciones de Firmes y del dibujo de capas.</summary>
+        static void TestMedicionesOracleFiles()
+        {
+            RunRoadData(() =>
+            {
+                string f = F032("med_firmes_ej10.txt");
+                if (Pruebas25Dir == null || !File.Exists(f)) return;
+                var totals = new Dictionary<string, double>();
+                var rows = ReadMed(f, totals);
+                var tramos = rows.Where(r => !double.IsNaN(r.Pk)).ToList();
+                Check(tramos.Count == 115 && rows.Count == 230, "115 tramos con su fila de acumulado (116 PK sin el último): " + tramos.Count + " / " + rows.Count);
+                Check(Math.Abs(tramos[0].V[4] - 104.859) < 1e-9 && Math.Abs(tramos[0].V[7] - 66.252) < 1e-9, "primer tramo: calzada 104,859 y firme 66,252");
+                var last = tramos[tramos.Count - 1];
+                Check(last.Pk == 505 && double.IsNaN(last.V[4]) && Math.Abs(last.V[7] - 27.389) < 1e-9, "último tramo: superficies vacías y volumen 27,389");
+                Check(Math.Abs(rows[rows.Count - 1].V[4] - 10634.136) < 1e-9 && Math.Abs(rows[rows.Count - 1].V[7] - 6718.818) < 1e-9, "acumulado final 10634,136 y 6718,818");
+                Check(Math.Abs(totals["Superficie de Calzada"] - 10634.136) < 1e-9 && Math.Abs(totals["Volumen de Firme"] - 6718.818) < 1e-9 && totals.Count == 8, "tabla de totales: " + totals.Count + " filas");
+            });
+            RunRoadData(() =>
+            {
+                string f = F032("dib_capas_ej10.csv");
+                if (Pruebas25Dir == null || !File.Exists(f)) return;
+                var d = ReadDrawnLayers(f);
+                Check(d.Count == 3 && d.All(x => x.Lines.Count == 8), "tres perfiles con ocho líneas cada uno");
+                Check(Math.Abs(d[0].AxisX - 36.1113) < 1e-9 && Math.Abs(d[0].TerrainAxisY - 201.9203) < 1e-9, "primer perfil: eje 36,1113 y terreno 201,9203 en el eje");
+            });
+        }
+
+        static Func<double, MedicionesSection> MedSections(TypicalSection sec) { return pk => PavementMediciones.Section(sec, pk, 202.5071, 0, 0, 0, 0); }
+
+        /// <summary>T1.1 (RF-1 a RF-4): Mediciones de Firmes frente a el programa de referencia en Ejemplo10, propiedades y bandas con arcén.</summary>
+        static void TestMedicionesTable()
+        {
+            RunRoadData(() =>
+            {
+                string f = F032("med_firmes_ej10.txt");
+                if (Pruebas25Dir == null || !File.Exists(f)) return;
+                var totals = new Dictionary<string, double>();
+                var want = ReadMed(f, totals);
+                var pks = ReadFir(F032("med_capas_ej10_porPK_defecto.fir"), out double unused).Select(r => r.Pk).Distinct().OrderBy(p => p).ToList();
+                var res = PavementMediciones.Build(pks, MedSections(FirmeSection()));
+                var tramos = want.Where(r => !double.IsNaN(r.Pk)).ToList();
+                Check(res.Rows.Count == tramos.Count && res.Rows.Count == 115, "115 tramos: " + res.Rows.Count);
+                for (int i = 0; i < tramos.Count; i++)
+                {
+                    var r = res.Rows[i]; var w = tramos[i]; var wa = want[2 * i + 1];
+                    Check(Math.Abs(r.Pk - w.Pk) < 0.0015, "PK del tramo " + i);
+                    Check(double.IsNaN(w.V[4]) ? double.IsNaN(r.Tramo[4]) : Math.Abs(r.Tramo[4] - w.V[4]) < 1.5e-3, "calzada del tramo " + w.Pk + ": " + r.Tramo[4] + " frente a " + w.V[4]);
+                    Check(Math.Abs(r.Acc[4] - wa.V[4]) < 0.002 + 6e-4 * (i + 1), "calzada acumulada en " + w.Pk + ": " + r.Acc[4] + " frente a " + wa.V[4]);
+                    Check(r.Tramo.Skip(0).Take(4).All(x => double.IsNaN(x) || x == 0) && (double.IsNaN(r.Tramo[5]) || r.Tramo[5] == 0), "bandas y arcenes a 0 sin arcén");
+                    // volumen de firme: diferencia declarada del 10 % con el programa de referencia (D-2)
+                    Check(Math.Abs(r.Tramo[7] / w.V[7] - 1) < 0.12 && r.Tramo[7] > w.V[7], "volumen de firme en " + w.Pk + " dentro del 12 % por encima: " + r.Tramo[7] + " frente a " + w.V[7]);
+                }
+                Check(double.IsNaN(res.Rows[res.Rows.Count - 1].Tramo[4]) && res.Rows[res.Rows.Count - 1].Tramo[7] > 0, "último tramo con celdas de superficie vacías y volumen");
+                Check(Math.Abs(res.Totals[4] - totals["Superficie de Calzada"]) < 0.08, "calzada total 10634,136: " + res.Totals[4]);
+            });
+            // propiedades con una sección construida: carril 3,5 + arcén 1,5 a cada lado, tres capas, firme 0,5
+            var s = new TypicalSection { FirmThickness = 0.5, FirmRatio = 1.5 };
+            foreach (var side in new[] { s.Left, s.Right })
+            {
+                side.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5, SlopePercent = -2, Superelevated = true });
+                side.Add(new PlatformVector { Kind = PlatformKind.Shoulder, Dx = 1.5, SlopePercent = -4 });
+                side[0].Layers.Add(new PavementLayer("Mezcla B.", "MB", 0.2)); side[0].Layers.Add(new PavementLayer("Zahorra", "ZA", 0.3));
+                side[1].Layers.Add(new PavementLayer("Zahorra", "ZA", 0.3));
+            }
+            var pk4 = new List<double> { 0, 10, 25, 30 };
+            var m = PavementMediciones.Build(pk4, MedSections(s));
+            Check(m.Rows.Count == 3 && Math.Abs(m.Rows[0].Tramo[2] - 10) < 1e-9 && Math.Abs(m.Rows[1].Tramo[3] - 15) < 1e-9 && m.Rows[0].Tramo[0] == 0 && m.Rows[0].Tramo[1] == 0, "bandas exteriores = distancia; las interiores 0");
+            Check(Math.Abs(m.Rows[0].Tramo[4] - 7 * 10) < 1e-9 && Math.Abs(m.Rows[0].Tramo[5] - 15) < 1e-9 && Math.Abs(m.Rows[0].Tramo[6] - 15) < 1e-9, "calzada 7 × 10 y arcenes 1,5 × 10");
+            double sumTramos = m.Rows.Take(2).Sum(r => r.Tramo[4]) + 7 * 5; // el último tramo tiene la celda vacía
+            Check(Math.Abs(sumTramos - m.Totals[4]) < 1e-9 && Math.Abs(m.Rows[2].Acc[4] - m.Totals[4]) < 1e-9, "suma de tramos = acumulado final");
+            // sin capas: el firme completo (trapecio con talud) = una sola capa de todo el espesor
+            var plain = new TypicalSection { FirmThickness = 0.5, FirmRatio = 1.5 };
+            plain.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 }); plain.Right.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 });
+            var one = new TypicalSection { FirmThickness = 0.5, FirmRatio = 1.5 };
+            one.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 }); one.Right.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 });
+            one.Left[0].Layers.Add(new PavementLayer("Firme", "FI", 0.5)); one.Right[0].Layers.Add(new PavementLayer("Firme", "FI", 0.5));
+            Check(Math.Abs(PavementMediciones.Section(plain, 0, 0, -2, -2, 0, 0).FirmArea - PavementMediciones.Section(one, 0, 0, -2, -2, 0, 0).FirmArea) < 1e-9, "sin capas = una capa de todo el espesor");
+            var flat = new TypicalSection { FirmThickness = 0.5, FirmRatio = 1e-9 };
+            flat.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3 }); flat.Right.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 3 });
+            Check(Math.Abs(PavementMediciones.Section(flat, 0, 0, 0, 0, 0, 0).FirmArea - 3.0) < 1e-6, "talud 0: rectángulo 6 × 0,5");
+            // sobreancho: suma al último carril
+            Check(Math.Abs(PavementMediciones.Section(s, 0, 0, -2, -2, 0.5, 0).CalzadaWidth - 7.5) < 1e-9, "sobreancho de 0,5 en la calzada");
+            Check(ThrowsArg(() => PavementMediciones.Build(new List<double> { 1 }, MedSections(s))) && ThrowsArg(() => PavementMediciones.Section(null, 0, 0, 0, 0, 0, 0)), "un solo P.K. y sección nula");
+        }
+
         /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
         static void TestPavementListing()
         {

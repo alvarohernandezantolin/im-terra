@@ -383,6 +383,8 @@ namespace CoreTests
             Run("Firmes: catálogo aplicado a un vector (spec 032b1, RF-3)", TestPavementCatalogApply);
             Run("Firmes: medición de un segmento (spec 032b1, RF-6 y RF-9)", TestPavementSegment);
             Run("Firmes: modelo del cuadro de capas (spec 032b1, RF-9)", TestPavementLayersModel);
+            Run("Mediciones de Firmes: cargadores de los oráculos (spec 032b2, T0.1)", TestMedicionesOracleFiles);
+            Run("Mediciones de Firmes: tabla frente a el programa de referencia y propiedades (spec 032b2, RF-1 a RF-4)", TestMedicionesTable);
             Run("Esviados: oráculo A de el programa de referencia (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de el programa de referencia (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
