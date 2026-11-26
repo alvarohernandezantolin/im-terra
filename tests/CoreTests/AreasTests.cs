@@ -374,6 +374,70 @@ namespace CoreTests
             Check(ThrowsArg(() => AreasTables.Slopes(pks, profiles.Take(3).ToList(), AreaCalc.Plan, 0, 0)), "perfiles que no coinciden con los PK");
         }
 
+        /// <summary>T4.1 (RF-1, RF-12): mediciones de áreas de un segmento con el eje y la rasante reales de Ejemplo10, avisos y rendimiento.</summary>
+        static void TestAreasSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE")) || !File.Exists(Path.Combine(ej, "firme.TRA"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itareas_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS", "TRA" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), FirmeSection());
+                    var files = new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") },
+                        { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }, { SegmentComponentKind.Transversales, Path.Combine(dir, "firme.TRA") }
+                    };
+                    var seg = SegmentFiles.FromFiles("firme", dir, files);
+                    var d = SegmentFiles.Load(seg, dir);
+                    AreasProfiles info;
+                    var plat = AreasSegment.Platform(d, new AreasSegmentOptions(), false, null, out info);
+                    Check(info.Pks.Count == 116 && plat.Rows.Count == 115 && Math.Abs(plat.Totals.Sum() - 10634.136) < 0.08, "plataforma del segmento: 116 PK y 10 634,136: " + plat.Totals.Sum().ToString("0.000", CultureInfo.InvariantCulture));
+                    var ar = AreasSegment.Areas(d, new AreasSegmentOptions { Area = new AreaOptions(1.1, 0.9) }, out info);
+                    Check(ar.Rows.Count == 116 && ar.OccupationTotal > 1000, "listado de áreas del segmento: " + ar.Rows.Count + " filas");
+                    var tr = AreasSegment.Transversals(d, new AreasSegmentOptions(), AreaCalc.Plan, out info);
+                    var tl = AreasSegment.Slopes(d, new AreasSegmentOptions(), AreaCalc.Developed, out info);
+                    Check(tr.Rows.Count == 115 && tl.Rows.Count == 115 && tr.Totals[0] + tr.Totals[1] > 0, "Transversales y Taludes del segmento");
+                    Check(AreasSegment.Transversals(d, new AreasSegmentOptions { Subgrade = true }, AreaCalc.Plan, out info).Rows.Count == 115, "con la subrasante");
+                    // sin transversales del terreno solo funciona Plataforma
+                    var noTra = SegmentFiles.Load(seg, dir); noTra.Tra = null;
+                    Check(Throws(() => { AreasProfiles x; AreasSegment.Areas(noTra, new AreasSegmentOptions(), out x); }), "sin .TRA no hay áreas");
+                    Check(AreasSegment.Platform(noTra, new AreasSegmentOptions(), false, null, out info).Rows.Count == 115, "sin .TRA la plataforma sí se mide");
+                    var noGrade = SegmentFiles.Load(seg, dir); noGrade.Grade = null;
+                    Check(Throws(() => { AreasProfiles x; AreasSegment.Platform(noGrade, new AreasSegmentOptions(), false, null, out x); }), "sin rasante");
+                    var noSec = SegmentFiles.Load(seg, dir); noSec.Section = null;
+                    Check(Throws(() => { AreasProfiles x; AreasSegment.Platform(noSec, new AreasSegmentOptions(), false, null, out x); }), "sin sección");
+                    Check(ThrowsArg(() => { AreasProfiles x; AreasSegment.Platform(d, new AreasSegmentOptions { PkStart = 400, PkEnd = 300 }, false, null, out x); }), "rango no válido");
+                    Check(AreasSegment.VectorNames(d.Section).SequenceEqual(new[] { "Carril der. 1", "Carril izq. 1" }), "nombres de los vectores: " + string.Join(", ", AreasSegment.VectorNames(d.Section)));
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+            // interpolación del terreno entre transversales y límites
+            var tra = new TraDocument();
+            var p0 = new TraProfile { Pk = 0 }; p0.Points.Add(new TraPoint { Offset = -10, Elevation = 100 }); p0.Points.Add(new TraPoint { Offset = 10, Elevation = 100 });
+            var p1 = new TraProfile { Pk = 100 }; p1.Points.Add(new TraPoint { Offset = -20, Elevation = 110 }); p1.Points.Add(new TraPoint { Offset = 20, Elevation = 110 });
+            tra.Profiles.Add(p0); tra.Profiles.Add(p1);
+            var warn = new List<string>();
+            var mid = AreasSegment.TerrainAt(tra, 25, warn);
+            Check(warn.Count == 1 && mid.All(p => Math.Abs(p.Elevation - 102.5) < 1e-9) && mid.First().Offset == -20 && mid.Last().Offset == 20, "terreno interpolado a la cuarta parte: 102,5 y los desplazamientos de los dos perfiles");
+            Check(AreasSegment.TerrainAt(tra, 100, warn).Count == 2 && warn.Count == 1, "PK con transversal: sin interpolar ni avisar");
+            Check(Throws(() => AreasSegment.TerrainAt(tra, 150, null)) && Throws(() => AreasSegment.TerrainAt(tra, -5, null)) && Throws(() => AreasSegment.TerrainAt(new TraDocument(), 5, null)), "PK fuera de las transversales o sin .TRA");
+            // rendimiento: 10 000 PK de un segmento sintético (eje recto, rasante plana y terreno interpolado)
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 50000 }, new[] { 0.0, 0 }, null, 0, false);
+            var g = new GradeLine { Name = "g" }; g.Vertices.Add(new GradeVertex { Pk = 0, Elevation = 100 }); g.Vertices.Add(new GradeVertex { Pk = 50000, Elevation = 100 });
+            var big = new TraDocument();
+            foreach (double pk in new[] { 0.0, 50000 }) { var tp = new TraProfile { Pk = pk }; tp.Points.Add(new TraPoint { Offset = -40, Elevation = 101 + pk / 50000 }); tp.Points.Add(new TraPoint { Offset = 40, Elevation = 101 + pk / 50000 }); big.Profiles.Add(tp); }
+            var data = new SegmentData { Axis = axis, Grade = g, Section = AreasBaseSection(), Tra = big };
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            AreasProfiles inf;
+            var table = AreasSegment.Transversals(data, new AreasSegmentOptions { Interval = 5, Singular = false }, AreaCalc.Plan, out inf);
+            Check(table.Rows.Count == 10000 && sw.Elapsed.TotalSeconds < 5, "10 000 tramos en " + sw.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
+        }
+
         /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
         static void TestAreasSolverDitch()
         {
