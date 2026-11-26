@@ -48,6 +48,29 @@ namespace IMTerra.Core
             return Measure(d, o, out pks);
         }
 
+        /// <summary>«Mediciones de Firmes» del segmento (spec 032b2): eje, rasante y sección tipo obligatorios; sin capas el volumen es el del firme completo.</summary>
+        public static MedicionesResult Mediciones(RoadSegment seg, string folder, PavementSegmentOptions o, out List<double> pks)
+        {
+            return Mediciones(SegmentFiles.Load(seg, folder), o, out pks);
+        }
+
+        public static MedicionesResult Mediciones(SegmentData d, PavementSegmentOptions o, out List<double> pks)
+        {
+            o = o ?? new PavementSegmentOptions();
+            if (d.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
+            if (d.Grade == null) throw new InvalidOperationException("El segmento no tiene rasante.");
+            if (d.Section == null) throw new InvalidOperationException("El segmento no tiene sección tipo (.ITSEC).");
+            pks = Pks(d, o);
+            var sp = new SectionParameters { Per = d.Per, Sob = d.Sob };
+            var sec = d.Section; var grade = d.Grade;
+            return PavementMediciones.Build(pks, pk =>
+            {
+                double z = GradeQuery.ElevationAt(grade, pk);
+                if (double.IsNaN(z)) throw new InvalidOperationException("La rasante no cubre el P.K. " + pk.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ".");
+                return PavementMediciones.Section(sec, pk, z, sp.LeftPercent(pk), sp.RightPercent(pk), sp.LeftWidening(pk), sp.RightWidening(pk));
+            });
+        }
+
         public static PavementMeasurement Measure(SegmentData d, PavementSegmentOptions o, out List<double> pks)
         {
             o = o ?? new PavementSegmentOptions();

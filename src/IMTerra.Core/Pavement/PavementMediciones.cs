@@ -83,7 +83,7 @@ namespace IMTerra.Core
             var acc = new double[8];
             for (int i = 0; i + 1 < pks.Count; i++)
             {
-                double d = pks[i + 1] - pks[i];
+                double d = Math.Round(pks[i + 1], 3) - Math.Round(pks[i], 3); // el programa de referencia calcula con los P.K. redondeados al milímetro (§50)
                 var s = sectionAt(pks[i]);
                 var t = new[]
                 {

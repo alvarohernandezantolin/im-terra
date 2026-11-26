@@ -536,6 +536,84 @@ namespace CoreTests
             Check(ThrowsArg(() => PavementMediciones.Build(new List<double> { 1 }, MedSections(s))) && ThrowsArg(() => PavementMediciones.Section(null, 0, 0, 0, 0, 0, 0)), "un solo P.K. y sección nula");
         }
 
+        /// <summary>T2.1 (RF-5): listado de Mediciones de Firmes con el formato de el programa de referencia.</summary>
+        static void TestMedicionesListing()
+        {
+            var sec = FirmeSection();
+            var res = PavementMediciones.Build(new List<double> { 0, 5, 10, 12.5 }, MedSections(sec));
+            string t = PavementMedicionesListing.Text(res);
+            string[] lines = t.Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(lines[0].Trim() == "Listado de Mediciones de Firmes" && lines[1].Contains("S.CALZADA") && lines[2].StartsWith("------- --------"), "cabecera");
+            Check(lines.Count(l => l.Length > 0 && l.TrimStart().Length > 0 && char.IsDigit(l.TrimStart()[0])) == 6, "dos filas por tramo (tres tramos)");
+            Check(t.Contains("TOTALES") && t.Contains("Volumen de Firme") && t.Contains("Superficie Arcén Derecho"), "tabla de totales");
+            // el texto se lee con el mismo cargador que el listado de el programa de referencia (ancho fijo)
+            string tmp = Path.Combine(Path.GetTempPath(), "med_" + Guid.NewGuid().ToString("N") + ".txt");
+            try
+            {
+                File.WriteAllText(tmp, t, new System.Text.UTF8Encoding(false));
+                var totals = new Dictionary<string, double>();
+                var back = ReadMed(tmp, totals);
+                Check(back.Count == 6 && Math.Abs(back[0].V[4] - res.Rows[0].Tramo[4]) < 1e-3 && Math.Abs(back[5].V[4] - res.Totals[4]) < 1e-3, "ida y vuelta de las filas: " + back.Count + " " + (back.Count > 5 ? back[0].V[4] + " vs " + res.Rows[0].Tramo[4] + "; " + back[5].V[4] + " vs " + res.Totals[4] : "")); 
+                Check(double.IsNaN(back[4].V[4]) && !double.IsNaN(back[4].V[7]), "último tramo con las superficies vacías");
+                Check(totals.Count == 8 && Math.Abs(totals["Volumen de Firme"] - res.Totals[7]) < 1e-3, "ida y vuelta de los totales");
+            }
+            finally { try { File.Delete(tmp); } catch (IOException) { } }
+            // la cabecera es idéntica a la de el programa de referencia
+            RunRoadData(() =>
+            {
+                string f = F032("med_firmes_ej10.txt");
+                if (Pruebas25Dir == null || !File.Exists(f)) return;
+                string[] want = File.ReadAllLines(f, new System.Text.UTF8Encoding(false));
+                Check(lines[0] == want[0] && lines[1] == want[1] && lines[2] == want[2], "cabecera idéntica al listado exportado por el programa de referencia");
+            });
+            string csv = PavementMedicionesListing.Csv(res);
+            Check(csv.StartsWith("PK;L.B.I.I.;") && csv.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries).Length == 5 && csv.Contains("TOTALES;"), "CSV: cabecera, tres tramos y totales");
+            var table = PavementMedicionesListing.Table(res);
+            Check(table.Rows.Count == 3 && table.Columns.Count == 17, "tabla de listado");
+        }
+
+        /// <summary>T3.1 (RF-1): Mediciones de Firmes del segmento de Ejemplo10 (eje + rasante + sección con capas) frente al listado de el programa de referencia; 10 000 PK en ≤ 5 s.</summary>
+        static void TestMedicionesSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                string f = F032("med_firmes_ej10.txt");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE")) || !File.Exists(f)) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itmed_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), FirmeSection());
+                    var files = new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") }, { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }
+                    };
+                    var seg = SegmentFiles.FromFiles("firme", dir, files);
+                    List<double> pks;
+                    var res = PavementSegment.Mediciones(seg, dir, new PavementSegmentOptions { Interval = 5 }, out pks);
+                    var totals = new Dictionary<string, double>();
+                    var want = ReadMed(f, totals).Where(r => !double.IsNaN(r.Pk)).ToList();
+                    Check(pks.Count == 116 && res.Rows.Count == 115 && want.Count == 115, "116 PK y 115 tramos: " + pks.Count + " / " + res.Rows.Count);
+                    int wrong = 0;
+                    for (int i = 0; i < want.Count; i++)
+                        if (Math.Abs(res.Rows[i].Pk - want[i].Pk) > 0.0015 || (!double.IsNaN(want[i].V[4]) && Math.Abs(res.Rows[i].Tramo[4] - want[i].V[4]) > 1.5e-3)) wrong++;
+                    Check(wrong == 0, "PK y calzada de cada tramo coinciden con el programa de referencia (" + wrong + " diferencias)");
+                    Check(Math.Abs(res.Totals[4] - totals["Superficie de Calzada"]) < 0.08, "calzada total: " + res.Totals[4]);
+                    // sin capas el segmento también se mide (firme completo)
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), new TypicalSection { FirmThickness = 0.67, FirmRatio = 1.5, Left = { new PlatformVector { Kind = PlatformKind.Lane, Dx = 12.0227 } }, Right = { new PlatformVector { Kind = PlatformKind.Lane, Dx = 8.9492 } } });
+                    var plain = PavementSegment.Mediciones(seg, dir, new PavementSegmentOptions { Interval = 5 }, out pks);
+                    Check(Math.Abs(plain.Totals[7] - res.Totals[7]) < 1e-6, "sin capas el volumen de firme es el del firme completo (= suma de capas de 0,67)");
+                    Check(ThrowsArg(() => PavementSegment.Mediciones(seg, dir, new PavementSegmentOptions { PkStart = 400, PkEnd = 300 }, out pks)), "rango no válido");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var big = PavementMediciones.Build(PavementMeasure.PkList(0, 49995, 5, null), MedSections(FirmeSection()));
+            Check(sw.Elapsed.TotalSeconds < 5 && big.Rows.Count == 9999, "10 000 PK en " + sw.Elapsed.TotalSeconds.ToString("0.00") + " s");
+        }
+
         /// <summary>T4.1 (RF-7): listados por P.K. y por material.</summary>
         static void TestPavementListing()
         {
