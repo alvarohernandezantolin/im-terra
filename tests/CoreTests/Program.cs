@@ -400,6 +400,9 @@ namespace CoreTests
             Run("Unidades de obra: rutas de las bases (spec 032c, RNF-1)", TestWorkUnitFiles);
             Run("Unidades de obra: capas de un segmento (spec 032c, RF-6)", TestWorkUnitSegment);
             Run("Unidades de obra: cuadro de capas (spec 032c, RF-11)", TestWorkUnitLayersModel);
+            Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
+            Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
+            Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
