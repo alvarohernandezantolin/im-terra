@@ -138,6 +138,81 @@ namespace CoreTests
             Check(ThrowsFormat(() => SectionFile.Parse(plain.Replace("capas_izquierda=", "capasx=") + "uo_izquierda=a,V,1,1||\r\n")), "unidades de obra sin capas");
         }
 
+        /// <summary>T5.1 (RF-5, RF-6): mediciones geométricas de las capas (con la sección de Ejemplo10) y de entidades.</summary>
+        static void TestWorkUnitMeasures()
+        {
+            var sec = FirmeSection();
+            foreach (var v in new[] { sec.Left[0], sec.Right[0] })
+            {
+                v.Layers[0].Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("211.0000", WorkUnitMeasure.Volume) };
+                v.Layers[2].Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.BottomSurface) };
+            }
+            var pks = new List<double> { 0, 5, 10, 12.5004 };
+            Func<double, PavementSection> at = pk => PavementGeometry.Build(sec, pk, 202.5071, 0, 0, 0, 0);
+            var els = WorkUnitMeasures.Layers(sec, pks, at);
+            Check(els.Count == 4 && els.All(e => e.Kind == "Capa") && els[0].Name == "Mezcla B. (izquierda 1)", "cuatro capas con asignación: " + els.Count);
+            double dist = 12.5004 - 0; // los PK se redondean al milímetro: 12,500
+            double d = 12.5;
+            var mbL = els[0]; var mbR = els[2]; var scL = els[1];
+            Check(Math.Abs(mbL.Length - d) < 1e-9 && mbL.Units == 3 && Math.Abs(mbR.Length - d) < 1e-9, "longitud = distancia y una unidad por tramo: " + mbL.Length + " " + mbL.Units);
+            Check(Math.Abs(mbL.TopSurface - 12.0227 * d) < 1e-6 && Math.Abs(mbR.TopSurface - 8.9492 * d) < 1e-6, "superficie superior de Mezcla B. = ancho × distancia");
+            Check(Math.Abs(mbL.BottomSurface - (12.0227 + 1.5 * 0.2) * d) < 1e-6, "superficie inferior de Mezcla B. con el talud del borde: " + mbL.BottomSurface);
+            Check(Math.Abs(scL.TopSurface - (12.0227 + 1.5 * 0.42) * d) < 1e-6 && Math.Abs(scL.BottomSurface - (12.0227 + 1.5 * 0.67) * d) < 1e-6, "Suelocemento: cara superior a 0,42 y cara inferior a 0,67");
+            // el volumen de las capas es el de PavementMediciones
+            var all = WorkUnitMeasures.Layers(sec, pks, at);
+            double totalVol = all.Where(e => e.Name.StartsWith("Mezcla")).Sum(e => e.Volume) + all.Where(e => e.Name.StartsWith("Suelocemento")).Sum(e => e.Volume);
+            var full = FirmeSection();
+            double expected = PavementMediciones.Build(pks, MedSections(full)).Rows.Sum(r => r.Tramo[7]); // las tres capas
+            double gc = (4.818) * d; // Gravacemento sin asignación no entra
+            Check(Math.Abs(totalVol + gc - expected) < 0.02, "MB + SC + GC = volumen de firme de las mediciones: " + (totalVol + gc) + " frente a " + expected);
+            Check(Math.Abs(mbL.Get(WorkUnitMeasure.Volume) - mbL.Volume) < 1e-12 && mbL.Get(WorkUnitMeasure.Unit) == 3 && mbL.Get(WorkUnitMeasure.Length) == mbL.Length, "Get por tipo de medición");
+            // sin asignaciones no hay elementos; errores
+            Check(WorkUnitMeasures.Layers(FirmeSection(), pks, at).Count == 0, "sin asignaciones no hay elementos");
+            Check(ThrowsArg(() => WorkUnitMeasures.Layers(null, pks, at)) && ThrowsArg(() => WorkUnitMeasures.Layers(sec, new List<double> { 1 }, at)) && ThrowsArg(() => WorkUnitMeasures.Layers(sec, pks, null)), "argumentos no válidos");
+            // entidades
+            var a = new WorkUnitAssignment { Principal = new WorkUnitUse("800.0010", WorkUnitMeasure.Length) };
+            var line = WorkUnitMeasures.Polyline("L1", a, new List<double[]> { new[] { 0.0, 0, 0 }, new[] { 3.0, 4, 0 }, new[] { 3.0, 4, 12 } }, false);
+            Check(Math.Abs(line.Length - 17) < 1e-12 && line.Units == 1 && line.Kind == "Entidad" && line.Assignment == a, "longitud 3D de una polilínea: " + line.Length);
+            var closed = WorkUnitMeasures.Polyline("C", a, new List<double[]> { new[] { 0.0, 0 }, new[] { 4.0, 0 }, new[] { 4.0, 3 } }, true);
+            Check(Math.Abs(closed.Length - 12) < 1e-12, "polilínea cerrada de vértices 2D: " + closed.Length);
+            Check(WorkUnitMeasures.Block("B", a).Units == 1 && WorkUnitMeasures.Block("B", a).Length == 0 && ThrowsArg(() => WorkUnitMeasures.Polyline("x", a, new List<double[]> { new[] { 0.0, 0 } }, false)), "bloque: una unidad; una línea necesita dos vértices");
+            Check(dist > 12.5, "aviso: la distancia sin redondear es mayor");
+        }
+
+        /// <summary>T6.1 (RF-7, RF-8): informe de unidades de obra y de consumos y emisiones.</summary>
+        static void TestWorkUnitReport()
+        {
+            var prices = Bc3File.Parse(SmallBc3 + "~C|202.0020|t|CEMENTO|67.15|190101|0|\r\n~C|211.0000|t|BETÚN|433.96|190101|0|\r\n", "p.bc3");
+            var acv = AcvFile.Parse(SmallAcv, "acv.csv");
+            var assign = new WorkUnitAssignment { Principal = new WorkUnitUse("202.0020", WorkUnitMeasure.Volume, 2.4, 0.05) };
+            assign.Complementary.Add(new WorkUnitUse("320.0010", WorkUnitMeasure.TopSurface, 1, 2));
+            assign.Complementary.Add(new WorkUnitUse("999.9999", WorkUnitMeasure.Length));
+            var el = new WorkUnitElement { Kind = "Capa", Name = "Suelocemento", Assignment = assign, Volume = 100, TopSurface = 50, Length = 10, Units = 3 };
+            var second = new WorkUnitElement { Kind = "Entidad", Name = "Línea 1", Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse("211.0000", WorkUnitMeasure.Length, 1, 1) }, Length = 7.5, Units = 1 };
+            var r = WorkUnitReport.Build(new[] { el, second, new WorkUnitElement { Name = "sin asignación" } }, prices, acv);
+            Check(r.Rows.Count == 4, "una fila por unidad (principal, dos complementarias y la de la entidad): " + r.Rows.Count);
+            var p = r.Rows[0];
+            Check(p.IsPrincipal && p.Code == "202.0020" && p.Measure == WorkUnitMeasure.Volume && p.Geometric == 100 && Math.Abs(p.Total - 100 * 2.4 * 0.05) < 1e-12 && p.MeasureUnit == "m3" && p.Unit == "t" && Math.Abs(p.Price - 67.15) < 1e-12 && p.Description == "CEMENTO", "fila principal: Total = 100 × 2,4 × 0,05 = 12");
+            var c1 = r.Rows[1];
+            Check(!c1.IsPrincipal && c1.Geometric == 50 && Math.Abs(c1.Total - 100) < 1e-12 && c1.Chapter == "01 EXPLANACIONES" && c1.MeasureUnit == "m2", "complementaria con superficie superior y capítulo: " + c1.Chapter);
+            var c2 = r.Rows[2];
+            Check(c2.Code == "999.9999" && c2.Description == "" && c2.Price == 0 && c2.Chapter == "" && c2.Geometric == 10 && r.Warnings.Count == 1 && r.Warnings[0].Contains("999.9999"), "unidad que no está en la base: aviso y fila sin descripción ni precio");
+            Check(r.Rows[3].Name == "Línea 1" && r.Rows[3].Geometric == 7.5 && Math.Abs(r.Rows[3].Amount - 433.96 * 7.5) < 1e-9, "fila de una entidad: importe = precio × Total");
+            // consumos y emisiones
+            Check(Math.Abs(p.Co2 - 12 * 740.816) < 1e-9 && Math.Abs(p.Fuel - 12 * 10.5) < 1e-9 && Math.Abs(p.EnergyMJ - 12 * 3790.027) < 1e-9 && Math.Abs(p.EnergyKWh - 12 * 792.794) < 1e-9 && Math.Abs(p.Water - 12 * 0.35) < 1e-9 && Math.Abs(p.Waste - 12 * 0.03) < 1e-9, "consumos = Total × factor");
+            Check(double.IsNaN(c1.Co2) && r.ConsumptionRows.Count == 2, "sin ACV no hay consumos y no entra en el informe: " + r.ConsumptionRows.Count);
+            Check(Math.Abs(r.SumAcv(x => x.Co2) - (12 * 740.816 + 7.5 * 206.059)) < 1e-9, "total de emisiones de CO2");
+            // sin base de precios ni de ACV
+            var bare = WorkUnitReport.Build(new[] { el }, null, null);
+            Check(bare.Rows.Count == 3 && bare.Warnings.Count == 3 && bare.ConsumptionRows.Count == 0 && bare.Rows[0].Total == p.Total, "sin bases: filas con aviso y sin consumos");
+            Check(ThrowsArg(() => WorkUnitReport.Build(null, prices, acv)), "sin elementos");
+            // rendimiento (RNF-3): 10 000 filas
+            var many = Enumerable.Range(0, 10000).Select(i => new WorkUnitElement { Kind = "Entidad", Name = "E" + i, Assignment = new WorkUnitAssignment { Principal = new WorkUnitUse(i % 2 == 0 ? "202.0020" : "211.0000", WorkUnitMeasure.Length) }, Length = i + 1 }).ToList();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var big = WorkUnitReport.Build(many, prices, acv);
+            Check(sw.Elapsed.TotalSeconds < 2 && big.Rows.Count == 10000 && big.ConsumptionRows.Count == 10000, "10 000 filas en " + sw.Elapsed.TotalSeconds.ToString("0.00") + " s");
+        }
+
         /// <summary>T2.1 (RF-2): lector de la base de ACV.</summary>
         static void TestAcv()
         {

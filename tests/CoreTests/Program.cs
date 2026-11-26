@@ -393,6 +393,8 @@ namespace CoreTests
             Run("Unidades de obra: base de ACV (spec 032c, RF-2)", TestAcv);
             Run("Unidades de obra: texto de la asignación (spec 032c, RF-3)", TestWorkUnitText);
             Run("Unidades de obra: .ITSEC con asignaciones (spec 032c, RF-4)", TestWorkUnitSectionFile);
+            Run("Unidades de obra: mediciones geométricas (spec 032c, RF-5 y RF-6)", TestWorkUnitMeasures);
+            Run("Unidades de obra: informe y consumos (spec 032c, RF-7 y RF-8)", TestWorkUnitReport);
             Run("Esviados: oráculo A de tcpMDT (spec 037, RF-3)", TestSkewOracleA);
             Run("Esviados: oráculo B de tcpMDT (spec 037, RF-3)", TestSkewOracleB);
             Run("Esviados: esviaje 0 es el corte normal (spec 037, RF-4)", TestSkewZeroIsNormal);
