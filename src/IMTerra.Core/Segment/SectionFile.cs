@@ -31,12 +31,40 @@ namespace IMTerra.Core
             // Bloque opcional de capas de firme (spec 032b1): un campo por vector (separados por «|»), cada capa «nombre,material,espesor» separada por «;»
             if (s.Left.Any(v => v.Layers.Count > 0)) sb.Append("capas_izquierda=").Append(FormatLayers(s.Left)).Append("\r\n");
             if (s.Right.Any(v => v.Layers.Count > 0)) sb.Append("capas_derecha=").Append(FormatLayers(s.Right)).Append("\r\n");
+            // Bloque opcional de unidades de obra de las capas (spec 032c): misma estructura que las capas, con la asignación de cada capa (vacía si no tiene)
+            if (HasAssignments(s.Left)) sb.Append("uo_izquierda=").Append(FormatAssignments(s.Left)).Append("\r\n");
+            if (HasAssignments(s.Right)) sb.Append("uo_derecha=").Append(FormatAssignments(s.Right)).Append("\r\n");
             return sb.ToString();
         }
 
         static string FormatLayers(IList<PlatformVector> vectors)
         {
             return string.Join("|", vectors.Select(v => string.Join(";", v.Layers.Select(l => l.Name + "," + l.Material + "," + F(l.Thickness)))));
+        }
+
+        static bool HasAssignments(IList<PlatformVector> vectors)
+        {
+            return vectors.Any(v => v.Layers.Any(l => l.Assignment != null && !l.Assignment.IsEmpty));
+        }
+
+        static string FormatAssignments(IList<PlatformVector> vectors)
+        {
+            return string.Join("|", vectors.Select(v => string.Join(";", v.Layers.Select(l => l.Assignment == null || l.Assignment.IsEmpty ? "" : l.Assignment.ToText()))));
+        }
+
+        /// <summary>Interpreta las unidades de obra de las capas de un lado (un campo por vector y una asignación por capa, separadas por «;»).</summary>
+        static void ParseAssignments(string text, IList<PlatformVector> vectors, string key)
+        {
+            string[] perVector = text.Split('|');
+            if (perVector.Length != vectors.Count) throw new FormatException("«" + key + "» tiene " + perVector.Length + " vectores y la sección " + vectors.Count + ".");
+            for (int i = 0; i < vectors.Count; i++)
+            {
+                var layers = vectors[i].Layers;
+                if (layers.Count == 0) { if (perVector[i].Trim().Length > 0) throw new FormatException("«" + key + "» da unidades de obra al vector " + (i + 1) + ", que no tiene capas."); continue; }
+                string[] perLayer = perVector[i].Split(';');
+                if (perLayer.Length != layers.Count) throw new FormatException("«" + key + "» tiene " + perLayer.Length + " capas en el vector " + (i + 1) + " y la sección " + layers.Count + ".");
+                for (int k = 0; k < layers.Count; k++) layers[k].Assignment = WorkUnitAssignment.Parse(perLayer[k]);
+            }
         }
 
         /// <summary>Interpreta el texto de capas de un lado (un campo por vector) y lo deja en los vectores; un campo vacío = sin capas.</summary>
@@ -85,6 +113,9 @@ namespace IMTerra.Core
             string layersL, layersR;
             if (d.TryGetValue("capas_izquierda", out layersL)) ParseLayers(layersL, sec.Left, "capas_izquierda");
             if (d.TryGetValue("capas_derecha", out layersR)) ParseLayers(layersR, sec.Right, "capas_derecha");
+            string uoL, uoR;
+            if (d.TryGetValue("uo_izquierda", out uoL)) ParseAssignments(uoL, sec.Left, "uo_izquierda");
+            if (d.TryGetValue("uo_derecha", out uoR)) ParseAssignments(uoR, sec.Right, "uo_derecha");
             if (layersL != null || layersR != null)
                 try { PavementCheck.Validate(sec); } catch (ArgumentException ex) { throw new FormatException(ex.Message); }
             return sec;
