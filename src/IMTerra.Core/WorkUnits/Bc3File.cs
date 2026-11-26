@@ -16,8 +16,18 @@ namespace IMTerra.Core
         public int Type;
         /// <summary>Capítulo de primer nivel al que pertenece (código sin «#» y resumen); vacío si no cuelga de ninguno.</summary>
         public string ChapterCode = "", ChapterName = "";
+        /// <summary>Descomposición (~D): hijos con factor y rendimiento; la cantidad de un hijo es factor × rendimiento.</summary>
+        public readonly List<PriceChild> Children = new List<PriceChild>();
         public bool IsChapter { get { return Code.EndsWith("#", StringComparison.Ordinal); } }
         public bool IsRoot { get { return Code.EndsWith("##", StringComparison.Ordinal); } }
+    }
+
+    /// <summary>Un hijo de la descomposición de un concepto (~D): código sin «#», factor y rendimiento.</summary>
+    public sealed class PriceChild
+    {
+        public string Code = "";
+        public double Factor = 1, Yield = 1;
+        public double Quantity { get { return Factor * Yield; } }
     }
 
     /// <summary>Base de precios leída de un fichero BC3 (FIEBDC-3).</summary>
@@ -89,6 +99,7 @@ namespace IMTerra.Core
         {
             var pb = new PriceBase();
             var parents = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            var childrenOf = new Dictionary<string, List<PriceChild>>(StringComparer.OrdinalIgnoreCase);
             var records = new List<KeyValuePair<int, string>>();
             var sb = new StringBuilder();
             int startLine = 0, ln = 0;
@@ -137,6 +148,12 @@ namespace IMTerra.Core
                         List<string> list;
                         if (!parents.TryGetValue(child, out list)) { list = new List<string>(); parents[child] = list; }
                         list.Add(parent);
+                        List<PriceChild> kids;
+                        if (!childrenOf.TryGetValue(parent, out kids)) { kids = new List<PriceChild>(); childrenOf[parent] = kids; }
+                        double fac = 1, yld = 1;
+                        if (i + 1 < ch.Length && ch[i + 1].Trim().Length > 0) fac = Number(ch[i + 1], fileName, rec.Key, "factor");
+                        if (i + 2 < ch.Length && ch[i + 2].Trim().Length > 0) yld = Number(ch[i + 2], fileName, rec.Key, "rendimiento");
+                        kids.Add(new PriceChild { Code = child, Factor = fac, Yield = yld });
                     }
                 }
             }
@@ -161,6 +178,8 @@ namespace IMTerra.Core
             };
             foreach (var c in pb.Concepts)
             {
+                List<PriceChild> kids;
+                if (childrenOf.TryGetValue(c.Code.TrimEnd('#'), out kids)) c.Children.AddRange(kids);
                 if (c.IsRoot) continue;
                 var t = top(c.Code.TrimEnd('#'));
                 if (t != null) { c.ChapterCode = t.Code.TrimEnd('#'); c.ChapterName = t.Summary; }
