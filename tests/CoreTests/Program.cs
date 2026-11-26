@@ -402,6 +402,9 @@ namespace CoreTests
             Run("Unidades de obra: cuadro de capas (spec 032c, RF-11)", TestWorkUnitLayersModel);
             Run("Áreas: .ITSEC con cuneta, geología, tierra vegetal y muro (spec 038, RF-2)", TestAreasSectionFile);
             Run("Áreas: cuneta en el solver (spec 038, RF-2)", TestAreasSolverDitch);
+            Run("Áreas: perfil de proyecto (spec 038, RF-1)", TestAreasProfile);
+            Run("Áreas: Listado de Áreas frente a tcpMDT (spec 038, RF-4 y RF-5)", TestAreasListingOracle);
+            Run("Áreas: superficie mínima y factores (spec 038, RF-5)", TestAreasMinimumAndFactors);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
             Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);
