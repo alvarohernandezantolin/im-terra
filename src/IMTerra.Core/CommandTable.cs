@@ -170,7 +170,11 @@ namespace IMTerra.Core
                 B("Revisar segmento", "ITSEGREVISAR", 0xEB25, "Ver en un PK la posición, la cota, el peralte, el sobreancho y el transversal más próximo"),
                 B("Capas de firme", "ITFIRMECAPAS", 0xEA5A, "Definir las capas del firme (nombre, material y espesor) de cada vector de la sección tipo, a mano o con el catálogo de firmes de REF"),
                 B("Medir capas de firme", "ITFIRMEMEDIR", 0xEA59, "Superficie y volumen de cada capa de firme de un segmento por PK, con listado por PK o por material"),
-                B("Mediciones de firmes", "ITFIRMEMEDICIONES", 0xEB41, "Listado de mediciones de un segmento por tramos: bandas, superficies de calzada y arcén y volumen de firme")),
+                B("Mediciones de firmes", "ITFIRMEMEDICIONES", 0xEB41, "Listado de mediciones de un segmento por tramos: bandas, superficies de calzada y arcén y volumen de firme"),
+                B("Asignar unidades de obra", "ITUOASIGNAR", 0xEB13, "Asignar a líneas, polilíneas y bloques una unidad de obra principal y complementarias de una base de precios BC3"),
+                B("Informe de unidades de obra", "ITUOINFORME", 0xEA59, "Una fila por unidad de obra de las capas de firme de un segmento y de las entidades del dibujo, con la medición, la densidad y la dotación"),
+                B("Consumos y emisiones", "ITUOCONSUMOS", 0xEA66, "Emisiones de CO2, consumos de combustible, agua y energía y residuos (ACV) de las unidades de obra"),
+                B("Presupuesto de ejecución", "ITUOPRESUPUESTO", 0xEB6F, "Presupuesto de ejecución material por unidad de obra y capítulo, con exportación a BC3")),
 
             P("Transversales", 3,
                 B("Obtener transversales", "ITTRAOBTENER", 0xEA76, "Cortar la superficie con perpendiculares al eje (malla de PK, curvas y puntos singulares) y guardar los perfiles en un .TRA de el programa de referencia"),
