@@ -267,6 +267,56 @@ namespace CoreTests
             finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
 
+        /// <summary>T10.1 (RF-8): terreno modificado de la bocina, fusión y comprobación de la intersección.</summary>
+        static void TestJunctionTerrain()
+        {
+            JunctionRoad m, s;
+            var j = SampleJunction(out m, out s);
+            string dir = Path.Combine(Path.GetTempPath(), "itjtr_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                // segmento completo de la bocina con rasante plana a 100, sección por defecto y peralte plano
+                string path = JunctionSegment.Create(dir, "Eje1-Eje2-Final-Izquierda", j.Axis, false);
+                var g = new GradeLine(); g.Vertices.Add(new GradeVertex(0, 100)); g.Vertices.Add(new GradeVertex(j.Axis.Length, 100));
+                JunctionGrade.Save(g, path, true);
+                var per = new PerDocument(); per.Rows.Add(new PerRow { Pk = 0, Left = -2, Right = 2 }); per.Rows.Add(new PerRow { Pk = j.Axis.Length, Left = -2, Right = 2 });
+                JunctionSection.Save(path, JunctionSection.Default(true), per);
+                var data = SegmentFiles.Load(SegmentText.Read(path), Path.GetDirectoryName(path));
+                // terreno plano a 98 (la plataforma en terraplén) y a 102 (desmonte)
+                Func<double, Tin> flat = z0 => { int d; return TinBuilder.Build(new List<XYZ> { new XYZ(-300, -100, z0), new XYZ(500, -100, z0), new XYZ(500, 500, z0), new XYZ(-300, 500, z0) }, new TinBuildOptions(), out d); };
+                var fill = JunctionTerrain.Modify(data, flat(98), 5);
+                Check(fill.Sections.Count >= j.Axis.Length / 5 && fill.Modified.Profiles.Count == fill.Sections.Count && fill.ProjectSurface.TriangleCount > 0, "secciones cada 5 m y su superficie de proyecto: " + fill.Sections.Count + " / " + fill.ProjectSurface.TriangleCount);
+                var sec0 = fill.Sections[0];
+                var left = sec0.Points.Where(p => p.Offset < 0).OrderBy(p => p.Offset).ToList(); var right = sec0.Points.Where(p => p.Offset > 0).OrderBy(p => p.Offset).ToList();
+                // el primer perfil (PK 0, eje norte): izquierda = oeste (−x): arcén de 1,5 a −2 % → pie a la cota 100 − 0,03 y talud de terraplén hasta 98
+                var toe = left.First(p => p.Code == "119");
+                Check(Math.Abs(toe.Elevation - 98) < 1e-6 && Math.Abs(-toe.Offset - (1.5 + (100 - 0.03 - 98) * 0.6666667)) < 1e-3, "terraplén: el talud izquierdo corta el terreno a 98: " + toe.Offset);
+                Check(!right.Any(p => p.Code == "119" || p.Code == "139") && right.Last().Code == "80" && Math.Abs(right.Last().Offset - 2.5) < 1e-9, "sin talud en el lado derecho (solo el exterior lo lleva)");
+                var cut = JunctionTerrain.Modify(data, flat(102), 5);
+                var tc = cut.Sections[0].Points.First(p => p.Code == "139");
+                Check(Math.Abs(tc.Elevation - 102) < 1e-6 && Math.Abs(-tc.Offset - (1.5 + (102 - (100 - 0.03)) * 0.5)) < 1e-3, "desmonte: talud 2/1 hasta el terreno a 102: " + tc.Offset);
+                // .TRA del modificado y superficie
+                string tra = JunctionTerrain.SaveModified(fill, path, "Eje.EJE", "Sup.SUP");
+                Check(File.Exists(tra) && Path.GetFileName(tra) == "Eje1-Eje2-Final-Izquierda_modificado.TRA" && TraFile.Read(tra).Profiles.Count == fill.Sections.Count, ".TRA del terreno modificado junto al segmento");
+                // fusión de dos bocinas
+                var merged = JunctionTerrain.Merge(new[] { fill.ProjectSurface, cut.ProjectSurface });
+                Check(merged.TriangleCount == fill.ProjectSurface.TriangleCount + cut.ProjectSurface.TriangleCount && merged.VertexCount == fill.ProjectSurface.VertexCount + cut.ProjectSurface.VertexCount, "unión de superficies de proyecto");
+                Check(ThrowsArg(() => JunctionTerrain.Merge(null)) && ThrowsArg(() => JunctionTerrain.Merge(new Tin[] { null })), "unir sin superficies");
+                // errores
+                var noSec = new SegmentData { Axis = data.Axis, Grade = data.Grade };
+                var noGrade = new SegmentData { Axis = data.Axis, Section = data.Section };
+                Check(ThrowsArg(() => JunctionTerrain.Modify(noSec, flat(98), 5)) && ThrowsArg(() => JunctionTerrain.Modify(noGrade, flat(98), 5)) && ThrowsArg(() => JunctionTerrain.Modify(null, flat(98), 5)) && ThrowsArg(() => JunctionTerrain.Modify(data, null, 5)) && ThrowsArg(() => JunctionTerrain.Modify(data, flat(98), 0)), "sin sección, sin rasante, sin superficie e intervalo nulo");
+                // misma intersección
+                var fa = new JunctionFile { MainSegment = "../viales/Eje1.ITSEG", SecondarySegment = "../viales/Eje2.ITSEG", LeftSide = true };
+                var fb = new JunctionFile { MainSegment = "../viales/Eje1.ITSEG", SecondarySegment = "../viales/Eje2.ITSEG", LeftSide = false };
+                string sa = Path.Combine(dir, "A", "A.ITSEG"), sb2 = Path.Combine(dir, "B", "B.ITSEG");
+                Directory.CreateDirectory(Path.Combine(dir, "A")); Directory.CreateDirectory(Path.Combine(dir, "B"));
+                Check(JunctionTerrain.SameIntersection(sa, fa, sb2, fb), "mismo principal y secundario y lados distintos: misma intersección");
+                Check(!JunctionTerrain.SameIntersection(sa, fa, sa, fa) && !JunctionTerrain.SameIntersection(sa, fa, sb2, new JunctionFile { MainSegment = "../viales/Eje1.ITSEG", SecondarySegment = "../viales/Otro.ITSEG", LeftSide = false }), "dos veces la misma bocina o viales distintos: no lo son");
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+
         /// <summary>T3.1 (RF-3): segmento de la bocina.</summary>
         static void TestJunctionSegment()
         {
