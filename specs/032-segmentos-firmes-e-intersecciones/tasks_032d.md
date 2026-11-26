@@ -27,4 +27,20 @@
 - [x] T7.1 `VALIDACION_032d1.md` RF por RF; reservas (sin oráculo de entrada, enganche, reglas de la alineación, rasante por defecto); estado en `ORDEN.md` y `specs/README.md`; copia a `specs/` con commit propio.
 
 ## Parte 032d2 — transversales, sección y terreno modificado (RF-6 a RF-9)
-Se detalla al terminar la 032d1 (T8 transversales, T9 sección y peralte, T10 terreno modificado, T11 comandos, T12 integración y sonda, T13 validación), una vez revisadas las reservas de la primera parte.
+### T8. Transversales del enlace (RF-6)
+- [x] T8.1 Pruebas rojas `JunctionTransversals` (terreno plano e inclinado: perfiles normales al eje de la bocina con la longitud y el intervalo dados, recorte por una o dos líneas de frontera con vértice interpolado en el corte, lado sin frontera completo, error «El eje de enlace no corta con la superficie», 500 perfiles ≤ 2 s) con esqueleto de `JunctionTransversals`.
+- [x] T8.2 `JunctionTransversals.Generate` y su incorporación al segmento (`.TRA`). *Hecho cuando:* en verde.
+### T9. Sección y peralte (RF-7)
+- [x] T9.1 Pruebas rojas `JunctionSection`: sección por defecto del ejemplo (carril 2,5 + arcén 1,5, sin firme, taludes solo en el lado exterior, ambos peraltables), `TypicalSection.SlopeSide` y su línea opcional del `.ITSEC` (un `.ITSEC` anterior idéntico), peralte por la polilínea 3D de referencia (pendiente conocida; izquierda = −derecha; lado de la polilínea; sin corte), errores de la polilínea 2D y del segmento sin rasante.
+- [x] T9.2 `TypicalSection.SlopeSide` con `SectionSolver` y `SectionFile`, y `JunctionSection` (sección, peralte `.PER` y componentes del segmento). *Hecho cuando:* en verde y las pruebas de la 007 y 032 intactas.
+### T10. Terreno modificado (RF-8)
+- [x] T10.1 Pruebas rojas `JunctionTerrain`: terreno plano con la bocina en terraplén y en desmonte (taludes solo en el lado exterior, cota del pie y del talud analíticas), `.TRA` del modificado, superficie de proyecto, aviso de enlaces de intersecciones distintas, unión de las superficies de las dos bocinas.
+- [x] T10.2 `JunctionTerrain` (terreno modificado con `SectionProject.SolveAll`, `SectionTra`/`SectionSurface` y comprobación de la intersección). *Hecho cuando:* en verde.
+### T11. Comandos (RF-9)
+- [x] T11.1 Opciones, cuadros y vista previa de `ITENLACETRANS`, `ITENLACESECCION` e `ITENLACEDIBUJAR`.
+- [x] T11.2 Los tres comandos (fronteras y polilínea de referencia designadas en el dibujo). *Hecho cuando:* compilan en ambas etapas.
+### T12. Integración (RF-10)
+- [x] T12.1 `ITAYUDA`, botones del panel, fila del README y cuentas de `MenuTests`.
+- [x] T12.2 Ampliar la sonda `ITPRUEBAENLACE` (transversales con fronteras, sección con peralte, terreno modificado y superficie de proyecto) y ejecutarla en BricsCAD V25. *Hecho cuando:* informe sin fallos y copia en esta carpeta.
+### T13. Validación
+- [x] T13.1 `VALIDACION_032d2.md` RF por RF; reservas (sin oráculo, reglas propias del peralte y de las fronteras, fusión de bocinas reducida); estado en `ORDEN.md` y `specs/README.md`; copia a `specs/` con commit propio.

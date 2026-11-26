@@ -115,7 +115,7 @@ namespace IMTerra.Cad
                 ascText.Append("ncols 81\nnrows 61\nxllcorner -300\nyllcorner -100\ncellsize 10\nNODATA_value -9999\n");
                 for (int rr = 0; rr < 61; rr++) ascText.Append(string.Join(" ", Enumerable.Repeat("98", 81))).Append('\n');
                 File.WriteAllText(asc, ascText.ToString());
-                var bR = new List<double[]> { new[] { 10.0, 0, 0 }, new[] { 10.0, 400, 0 } }; var bL = new List<double[]> { new[] { -12.0, 0, 0 }, new[] { -12.0, 400, 0 } };
+                var bR = new List<double[]> { new[] { 8.0, 0, 0 }, new[] { 8.0, 400, 0 } }; var bL = new List<double[]> { new[] { -12.0, 0, 0 }, new[] { -12.0, 400, 0 } };
                 TraDocument tdoc;
                 string m5 = JunctionCommands.RunTrans(new JunctionTransCadOptions { SegmentFile = seg, SurfaceFile = asc, Left = 15, Right = 15, Interval = 2, UseBoundaries = true }, new List<IList<double[]>> { bL, bR }, out tdoc);
                 var p0 = tdoc.Profiles[0];
