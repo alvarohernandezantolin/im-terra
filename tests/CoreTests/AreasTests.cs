@@ -322,6 +322,58 @@ namespace CoreTests
             Check(fv.CutLeft == 0 && fv.FillLeft > 0 && Math.Abs(fv.FillLeft - fv.FillRight) < 1e-9 && fv.Earth == 0, "en terraplén solo taludes de terraplén");
         }
 
+        /// <summary>T3.1 (RF-3, RF-11): las cuatro tablas y sus listados con los 115 perfiles de Ejemplo10.</summary>
+        static void TestAreasTablesAndListings()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump == null || !File.Exists(dump)) { Console.WriteLine("       (omitida: faltan los oráculos de areas_038)"); return; }
+            var all = LoadAreasDump(dump);
+            var pks = all.Select(d => d.Pk).Concat(new[] { 507.067 }).ToList();
+            var profiles = all.Select(ProfileOf).ToList(); profiles.Add(profiles[profiles.Count - 1]); // el volcado no trae el perfil del PK final: se repite el último
+            var inv = CultureInfo.InvariantCulture;
+            // Mediciones de Plataforma: 10 634,136 en total y los dos carriles como columnas
+            var plat = AreasTables.Platform(pks, profiles, false, null);
+            Check(plat.Rows.Count == 115 && plat.Columns.Length == 2 && Math.Abs(plat.Totals.Sum() - 10634.136) < 0.05, "plataforma: 115 tramos y 10 634,136 en total: " + plat.Totals.Sum().ToString("0.000", inv));
+            var one = AreasTables.Platform(pks, profiles, false, n => n == "Carril der. 1");
+            Check(one.Columns.Length == 1 && Math.Abs(one.Totals[0] - 8.9492 * 507.067) < 0.05, "un solo vector elegido: " + one.Totals[0].ToString("0.000", inv));
+            // Transversales y Taludes: totales del pie de tcpMDT (planta) con la tolerancia de los PK redondeados
+            var tr = AreasTables.Transversals(pks, profiles, AreaCalc.Plan, true);
+            double[] want = { 4879.805, 9669.648, 550.911, 1756.750, 0, 0, 888.482, 0 };
+            for (int c = 0; c < 8; c++) Check(Math.Abs(tr.Totals[c] - want[c]) < (c < 2 ? 1.0 : 0.4), "transversales, total " + tr.Columns[c] + ": " + tr.Totals[c].ToString("0.000", inv));
+            Check(tr.Extras.Count == 4 && Math.Abs(tr.Extras[0].Value - 482.067) < 0.01 && tr.Extras[1].Value == 0 && tr.Extras[2].Value == 0 && tr.Extras[3].Value == 0, "longitud de cuneta izquierda en planta 482,067: " + tr.Extras[0].Value.ToString("0.000", inv));
+            var sl = AreasTables.Slopes(pks, profiles, AreaCalc.Developed, 0, 0);
+            Check(Math.Abs(sl.Totals[1] - 368.810) < 0.1 && Math.Abs(sl.Totals[2] - 2341.266) < 0.4 && sl.Totals[0] == 0 && Math.Abs(sl.Totals[6] - sl.Totals[2]) < 1e-6, "taludes desarrollados: 368,810 y 2341,266, todo roca: " + string.Join(" ", sl.Totals.Select(x => x.ToString("0.000", inv))));
+            var ln = AreasTables.Transversals(pks, profiles, AreaCalc.Length, true);
+            Check(Math.Abs(ln.Totals[3] - 398.345) < 0.1, "transversales en longitudes: " + ln.Totals[3].ToString("0.000", inv));
+            // Listado de Áreas: 116 filas, la primera sin ocupación ni asiento
+            var ar = AreasTables.Areas(pks, profiles, new AreaOptions(1.1, 0.9), 0, 0, 0);
+            Check(ar.Rows.Count == 116 && ar.Rows[0].Occupation == 0 && ar.Rows[0].Settlement == 0 && Math.Abs(ar.Rows[1].Occupation - 138.636) < 0.005, "listado de áreas: 116 filas y ocupación del PK 5 = 138,636");
+            Check(Math.Abs(ar.OccupationTotal - 14543.255) < 1.5 && Math.Abs(ar.SettlementTotal - 3273.369) < 1.5, "totales de ocupación y asiento (el último perfil se repite): " + ar.OccupationTotal.ToString("0.000", inv) + " y " + ar.SettlementTotal.ToString("0.000", inv));
+            // propiedades: suma de tramos = acumulado final; planta ≤ desarrollada
+            foreach (var t in new[] { plat, tr, sl })
+                for (int c = 0; c < t.Columns.Length; c++)
+                    Check(Math.Abs(t.Rows.Sum(r => r.Tramo[c]) - t.Rows[t.Rows.Count - 1].Acc[c]) < 1e-6 && Math.Abs(t.Rows[t.Rows.Count - 1].Acc[c] - t.Totals[c]) < 1e-9, "suma de tramos = acumulado: " + t.Title + " / " + t.Columns[c]);
+            var trDev = AreasTables.Transversals(pks, profiles, AreaCalc.Developed, true);
+            Check(trDev.Totals[0] + trDev.Totals[1] >= tr.Totals[0] + tr.Totals[1] - 1e-9, "desarrollada ≥ planta");
+            // formatos
+            string text = AreasListing.Text(tr);
+            Check(text.Contains("Listado de Mediciones de Transversales en Planta - Superficie") && text.Contains("C.Terraplén") && text.Contains("Coronación de Terraplén (m2)") && text.Contains("Longitud de cuneta izquierda en planta (m)"), "texto de Transversales con cabecera, columnas y pie");
+            Check(AreasListing.Text(ln).Contains("Listado de Mediciones de Transversales en Planta - Longitud") && AreasListing.Text(ln).Contains("Coronación de Terraplén (m)"), "texto de Transversales en longitudes");
+            Check(AreasListing.Text(sl).Contains("Terraplén Izquierdo") && AreasListing.Text(sl).Contains("Roca") && AreasListing.Text(sl).Contains("Superficie"), "texto de Taludes");
+            Check(AreasListing.Text(plat).Contains("Vectores de Plataforma") && AreasListing.Text(plat).Contains("Carril izq. 1") && AreasListing.Text(plat).Contains("Plataforma: Superficie en planta"), "texto de Plataforma");
+            string at = AreasListing.Text(ar);
+            Check(at.Contains("Superficie Ocupación") && at.Contains("Asiento de Terraplén") && at.Contains("Des. Tránsito"), "texto del Listado de Áreas");
+            string[] lines = AreasListing.Csv(tr).TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(lines.Length == 1 + 115 + 1 + 4 && lines[0].StartsWith("PK;C.Terraplén;") && lines[116].StartsWith("TOTALES;"), "CSV de Transversales: cabecera, 115 tramos, totales y 4 extras");
+            Check(AreasListing.Csv(ar).TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None).Length == 1 + 116 + 1, "CSV del Listado de Áreas");
+            var lt = AreasListing.Table(tr);
+            Check(lt.Rows.Count == 115 && lt.Columns.Count == 1 + 16, "ListingTable de Transversales: " + lt.Rows.Count + " filas y " + lt.Columns.Count + " columnas");
+            Check(AreasListing.Table(ar).Rows.Count == 116, "ListingTable del Listado de Áreas");
+            // errores
+            Check(ThrowsArg(() => AreasTables.Platform(new[] { 0.0 }, new[] { profiles[0] }, false, null)), "un solo PK");
+            Check(ThrowsArg(() => AreasTables.Slopes(pks, profiles.Take(3).ToList(), AreaCalc.Plan, 0, 0)), "perfiles que no coinciden con los PK");
+        }
+
         /// <summary>T1.2 (RF-2): cuneta en el solver, solo en desmonte; sin cuneta el resultado no cambia.</summary>
         static void TestAreasSolverDitch()
         {

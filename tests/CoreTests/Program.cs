@@ -409,6 +409,7 @@ namespace CoreTests
             Run("Áreas: vectores de la plataforma (spec 038, RF-7)", TestAreasPlatform);
             Run("Áreas: Mediciones de Transversales frente a tcpMDT (spec 038, RF-8 y RF-10)", TestAreasTransversals);
             Run("Áreas: Mediciones de Taludes frente a tcpMDT (spec 038, RF-9)", TestAreasSlopes);
+            Run("Áreas: tablas y listados (spec 038, RF-3 y RF-11)", TestAreasTablesAndListings);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
             Run("Intersecciones: eje con clotoides y designado (spec 032d, RF-1 y RF-2)", TestJunctionAxisClothoid);
