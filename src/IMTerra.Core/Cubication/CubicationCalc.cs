@@ -34,7 +34,7 @@ namespace IMTerra.Core
         public SidedValue VolCut = new SidedValue(), VolFill = new SidedValue(), VolVeg = new SidedValue(), VolVegCut = new SidedValue(), VolVegFill = new SidedValue();
         public SidedValue AccCut = new SidedValue(), AccFill = new SidedValue(), AccVeg = new SidedValue();
         /// <summary>Superficie de desbroce del tramo anterior (m²) y su parte bajo el desmonte y bajo el terraplén.</summary>
-        public double Clearing, ClearingCut, ClearingFill;
+        public double Clearing, ClearingCut, ClearingFill, ClearingLeft, ClearingRight;
     }
 
     /// <summary>Resultado de la cubicación de un segmento: filas por PK y totales (spec 039).</summary>
@@ -43,7 +43,7 @@ namespace IMTerra.Core
         public readonly List<CubicationRow> Rows = new List<CubicationRow>();
         public SidedValue TotalCut = new SidedValue(), TotalFill = new SidedValue(), TotalVeg = new SidedValue();
         public double TotalVegCut, TotalVegFill;
-        public double Clearing, ClearingCut, ClearingFill;
+        public double Clearing, ClearingCut, ClearingFill, ClearingLeft, ClearingRight;
         public double Net { get { return TotalCut.Total - TotalFill.Total; } }
         public double NetLeft { get { return TotalCut.Left - TotalFill.Left; } }
         public double NetRight { get { return TotalCut.Right - TotalFill.Right; } }
@@ -104,10 +104,11 @@ namespace IMTerra.Core
                         row.Clearing = (p.PlanWidth + a.PlanWidth) / 2 * d;
                         row.ClearingFill = (p.FillBaseWidth + a.FillBaseWidth) / 2 * d;
                         row.ClearingCut = row.Clearing - row.ClearingFill;
+                        row.ClearingLeft = (p.PlanLeft + a.PlanLeft) / 2 * d; row.ClearingRight = (p.PlanRight + a.PlanRight) / 2 * d;
                     }
                     acc.AccCut.Add(row.VolCut); acc.AccFill.Add(row.VolFill); acc.AccVeg.Add(row.VolVeg);
                     res.TotalVegCut += row.VolVegCut.Total; res.TotalVegFill += row.VolVegFill.Total;
-                    res.Clearing += row.Clearing; res.ClearingCut += row.ClearingCut; res.ClearingFill += row.ClearingFill;
+                    res.Clearing += row.Clearing; res.ClearingCut += row.ClearingCut; res.ClearingFill += row.ClearingFill; res.ClearingLeft += row.ClearingLeft; res.ClearingRight += row.ClearingRight;
                 }
                 row.AccCut = Copy(acc.AccCut);
                 row.AccFill = Copy(acc.AccFill);

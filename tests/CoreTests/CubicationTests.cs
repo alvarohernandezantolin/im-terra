@@ -163,6 +163,67 @@ namespace CoreTests
             Check(ThrowsArg(() => CubicationTables.Volumes(null)), "entrada nula");
         }
 
+
+        /// <summary>Compara un texto generado con el exportado por el programa de referencia línea a línea: mismas palabras y números a la tolerancia dada. Devuelve el primer desacuerdo o null.</summary>
+        static string CompareListing(string mine, string oracleFile, double tol)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            string[] a = mine.TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None).Select(l => l.Trim()).ToArray();
+            string[] b = File.ReadAllLines(oracleFile, System.Text.Encoding.UTF8).Select(l => l.Trim()).ToList().ToArray();
+            while (b.Length > 0 && b[b.Length - 1].Length == 0) b = b.Take(b.Length - 1).ToArray();
+            if (a.Length != b.Length) return "líneas: " + a.Length + " frente a " + b.Length;
+            for (int i = 0; i < a.Length; i++)
+            {
+                string[] ta = a[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), tb = b[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (ta.Length != tb.Length) return "línea " + (i + 1) + ": «" + a[i] + "» frente a «" + b[i] + "»";
+                for (int k = 0; k < ta.Length; k++)
+                {
+                    double x, y;
+                    bool nx = double.TryParse(ta[k], NumberStyles.Float, inv, out x), ny = double.TryParse(tb[k], NumberStyles.Float, inv, out y);
+                    if (nx != ny || (!nx && ta[k] != tb[k]) || (nx && Math.Abs(x - y) > tol)) return "línea " + (i + 1) + ": «" + a[i] + "» frente a «" + b[i] + "»";
+                }
+            }
+            return null;
+        }
+
+        /// <summary>T1.4 (RF-7): texto, CSV y tabla de los cinco listados frente a los exportados por el programa de referencia.</summary>
+        static void TestCubicationListings()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump == null || !File.Exists(dump) || !File.Exists(C039("volumenes_ej10.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de cubica_039)"); return; }
+            var all = LoadAreasDump(dump);
+            List<double[]> lados, tr0;
+            LoadCubicaSides(C039("cubica_lados_am_ej10.txt"), out lados, out tr0);
+            var areas = CubicaAreas116(all, lados);
+            var pks = all.Select(d => d.Pk).Concat(new[] { 507.067 }).ToList();
+            var am = CubicationCalc.Build(pks, areas, new CubicationOptions(), 0);
+            var pr = CubicationCalc.Build(pks, areas, new CubicationOptions { Method = SegmentVolumeMethod.Prismatoid }, 0);
+            var cases = new[]
+            {
+                new { Name = "normal áreas medias", Text = CubicationListing.Text(am, "firme.SEG", CubicationLayout.Normal, 3), File = "cubica_normal_am_ej10.txt", Tol = 0.2 },
+                new { Name = "normal prismatoide", Text = CubicationListing.Text(pr, "firme.SEG", CubicationLayout.Normal, 3), File = "cubica_normal_prisma_ej10.txt", Tol = 0.2 },
+                new { Name = "acumulado", Text = CubicationListing.Text(am, "firme.SEG", CubicationLayout.Accumulated, 3), File = "cubica_acum_am_ej10.txt", Tol = 0.2 },
+                new { Name = "por lados", Text = CubicationListing.Text(am, "firme.SEG", CubicationLayout.BySides, 3), File = "cubica_lados_am_ej10.txt", Tol = 0.2 },
+                new { Name = "volúmenes", Text = CubicationListing.Text(CubicationTables.Volumes(am), 3), File = "volumenes_ej10.txt", Tol = 0.2 }
+            };
+            foreach (var c in cases)
+            {
+                string diff = CompareListing(c.Text, C039(c.File), c.Tol);
+                Check(diff == null, "texto «" + c.Name + "» frente al de el programa de referencia: " + diff);
+            }
+            // CSV y tabla
+            string[] csv = CubicationListing.Csv(am, CubicationLayout.Accumulated, 3).TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(csv.Length == 1 + 116 + 115 + 5 && csv[0].StartsWith("P.K.;Sup.Des.;") && csv[csv.Length - 5].StartsWith("Volumen Desmonte;"), "CSV acumulado: cabecera, 116 PK, 115 tramos y 5 totales: " + csv.Length);
+            Check(CubicationListing.Csv(am, CubicationLayout.Normal, 2).TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None).Length == 1 + 116 + 5, "CSV normal");
+            string[] csvV = CubicationListing.Csv(CubicationTables.Volumes(am), 3).TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(csvV.Length == 1 + 115 + 5 && csvV[0] == "PK;Terraplén;Desmonte;T.Vegetal;Veg.Des;Veg.Ter;Cajeo", "CSV de volúmenes");
+            Check(CubicationListing.Table(am, CubicationLayout.Normal, 3).Rows.Count == 116 && CubicationListing.Table(am, CubicationLayout.BySides, 3).Rows.Count == 116 + 115 && CubicationListing.Table(am, CubicationLayout.BySides, 3).Columns.Count == 13, "ListingTable de cubicación");
+            Check(CubicationListing.Table(CubicationTables.Volumes(am), 3).Rows.Count == 115 && CubicationListing.Table(CubicationTables.Volumes(am), 3).Columns.Count == 7, "ListingTable de volúmenes");
+            // decimales
+            string t0 = CubicationListing.Text(am, "firme.SEG", CubicationLayout.Normal, 0);
+            Check(t0.Contains(" 27625 ") && !t0.Contains("27624."), "sin decimales: 27625");
+        }
+
         /// <summary>T1.1 (RF-1, RF-4): áreas a cada lado del eje frente al Listado de Cubicación «por lados» de el programa de referencia, sin alterar el total de la 038.</summary>
         static void TestCubicationSides()
         {
