@@ -44,15 +44,34 @@ namespace IMTerra.Core
             double lo = Math.Max(terrain[0][0], actual[0][0]), hi = Math.Min(terrain[terrain.Count - 1][0], actual[actual.Count - 1][0]);
             var xs = new SortedSet<double> { lo, hi, x0, x1 };
             foreach (var l in new[] { terrain, project, actual }) foreach (var p in l) if (p[0] >= Math.Min(lo, x0) && p[0] <= Math.Max(hi, x1)) xs.Add(p[0]);
-            var list = xs.ToList();
-            double min = factors.MinArea, cutT = 0, cutD = 0, fillT = 0, fillD = 0, exCut = 0, exFill = 0;
+            double min = factors.MinArea, cutT = 0, fillT = 0, cutD = 0, fillD = 0, exCut = 0, exFill = 0;
             var ter = terrain as List<double[]> ?? terrain.ToList();
             var act = actual as List<double[]> ?? actual.ToList();
+            // total: piezas por los vértices del terreno y del proyecto (como las áreas de la 038), así no depende del estado actual
+            var xt = new SortedSet<double> { x0, x1 };
+            foreach (var l in new[] { terrain, project }) foreach (var p in l) if (p[0] > x0 && p[0] < x1) xt.Add(p[0]);
+            var lt = xt.ToList();
+            for (int i = 0; i + 1 < lt.Count; i++)
+            {
+                double a = lt[i], b = lt[i + 1];
+                if (b - a < 1e-12) continue;
+                double d0 = AreaMeasure.ZAt(ter, a) - Poly(project, a, b), d1 = AreaMeasure.ZAt(ter, b) - Poly(project, b, a);
+                var cs = new SortedSet<double> { 0, 1 };
+                if (d0 * d1 < 0) cs.Add(d0 / (d0 - d1));
+                var cl = cs.ToList();
+                for (int k = 0; k + 1 < cl.Count; k++)
+                {
+                    double t0 = cl[k], t1 = cl[k + 1], w = (b - a) * (t1 - t0);
+                    double e0 = d0 + (d1 - d0) * t0, e1 = d0 + (d1 - d0) * t1, ar = (Math.Abs(e0) + Math.Abs(e1)) / 2 * w;
+                    if (e0 + e1 > 0) { if (ar >= min) cutT += ar; } else if (ar >= min) fillT += ar;
+                }
+            }
+            // ejecutada: piezas por los vértices de los tres perfiles en toda la anchura común del terreno y del estado actual
+            var list = xs.ToList();
             for (int i = 0; i + 1 < list.Count; i++)
             {
                 double a = list[i], b = list[i + 1];
                 if (b - a < 1e-12) continue;
-                bool inProj = a >= x0 - 1e-9 && b <= x1 + 1e-9;
                 double[] h2 = { AreaMeasure.ZAt(ter, a) - Poly(project, a, b), AreaMeasure.ZAt(ter, b) - Poly(project, b, a) }; // terreno − proyecto (desmonte teórico)
                 double[] h1 = { AreaMeasure.ZAt(ter, a) - AreaMeasure.ZAt(act, a), AreaMeasure.ZAt(ter, b) - AreaMeasure.ZAt(act, b) }; // terreno − actual (desmonte hecho)
                 double[] d12 = { h1[0] - h2[0], h1[1] - h2[1] };
@@ -65,16 +84,12 @@ namespace IMTerra.Core
                     double m2 = At(h2, tm), m1 = At(h1, tm);
                     if (m2 > 0)
                     {
-                        double ar = (At(h2, t0) + At(h2, t1)) / 2 * w;
-                        if (ar >= min && inProj) cutT += ar;
                         double ad = (Math.Max(0, Math.Min(At(h1, t0), At(h2, t0))) + Math.Max(0, Math.Min(At(h1, t1), At(h2, t1)))) / 2 * w;
                         if (m1 > 0 && ad >= min) cutD += ad;
                         exCut += (Math.Max(0, At(h1, t0) - At(h2, t0)) + Math.Max(0, At(h1, t1) - At(h2, t1))) / 2 * w;
                     }
                     else if (m2 < 0)
                     {
-                        double ar = -(At(h2, t0) + At(h2, t1)) / 2 * w;
-                        if (ar >= min && inProj) fillT += ar;
                         double ad = (Math.Max(0, Math.Min(-At(h1, t0), -At(h2, t0))) + Math.Max(0, Math.Min(-At(h1, t1), -At(h2, t1)))) / 2 * w;
                         if (m1 < 0 && ad >= min) fillD += ad;
                         exFill += (Math.Max(0, At(h2, t0) - At(h1, t0)) + Math.Max(0, At(h2, t1) - At(h1, t1))) / 2 * w;
