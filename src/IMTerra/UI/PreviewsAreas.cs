@@ -44,12 +44,10 @@ namespace IMTerra.UI
             }
         }
 
-        static void AreasPreview(Graphics g, Rectangle r, object opt)
+        /// <summary>Dibuja un perfil de proyecto sobre su terreno (compartido con la vista previa de la cubicación, spec 039).</summary>
+        internal static void DrawAreasProfile(Graphics g, Rectangle r, ProjectProfile p, double xMin, double xMax)
         {
-            Prepare(g, r);
-            var p = AreasSampleProfile();
             var ter = p.TerrainLine();
-            double xMin = -13, xMax = 13;
             double zMin = p.Vertices.Min(v => Math.Min(v.ZTop, v.ZBottom)) - 1, zMax = Math.Max(p.Vertices.Max(v => v.ZTop), 100.2 + 2) + 0.5;
             float pad = 30, top = r.Top + 62, w = r.Width - 2 * pad, h = r.Height - 200;
             float sc = (float)Math.Min(w / (xMax - xMin), h / (zMax - zMin));
@@ -69,6 +67,13 @@ namespace IMTerra.UI
                     }
                 g.DrawString("terreno", f, txt, pt(xMin + 0.5, 100.2 + 0.10 * (-xMin)).X, pt(xMin, 100.2 + 0.10 * (-xMin)).Y - 14);
             }
+        }
+
+        static void AreasPreview(Graphics g, Rectangle r, object opt)
+        {
+            Prepare(g, r);
+            var p = AreasSampleProfile();
+            DrawAreasProfile(g, r, p, -13, 13);
             var info = new List<string>();
             if (opt is AreasCadOptions)
             {

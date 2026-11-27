@@ -1311,6 +1311,8 @@ namespace IMTerra.UI
         public JunctionSettings Enlaces { get; set; } = new JunctionSettings();
         /// <summary>Mediciones de áreas (spec 038); sección opcional de config.xml.</summary>
         public AreasSettings Areas { get; set; } = new AreasSettings();
+        /// <summary>Cubicación por segmento (spec 039); sección opcional de config.xml.</summary>
+        public CubicationSettings Cubicacion { get; set; } = new CubicationSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();

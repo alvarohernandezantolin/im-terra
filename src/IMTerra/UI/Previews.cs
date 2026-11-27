@@ -68,6 +68,7 @@ namespace IMTerra.UI
             if (t == typeof(CrossSkewOptions)) return Wrap((g, r, o) => CrossSkewPreview(g, r, o));
             if (t == typeof(PavementLayersOptions) || t == typeof(PavementMeasureCadOptions) || t == typeof(PavementMedicionesOptions)) return Wrap((g, r, o) => PavementPreview(g, r, o));
             if (t == typeof(WorkUnitAssignOptions) || t == typeof(WorkUnitReportOptions) || t == typeof(WorkUnitConsumptionOptions) || t == typeof(WorkUnitBudgetOptions)) return Wrap((g, r, o) => WorkUnitPreview(g, r, o));
+            if (typeof(CubicationBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => CubicationPreview(g, r, o));
             if (typeof(AreasBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => AreasPreview(g, r, o));
             if (t == typeof(JunctionCreateOptions) || t == typeof(JunctionGradeOptions) || t == typeof(JunctionTransCadOptions) || t == typeof(JunctionSectionCadOptions) || t == typeof(JunctionDrawCadOptions)) return Wrap((g, r, o) => JunctionPreview(g, r, o));
             if (t == typeof(ProfileEditorSettings) || t == typeof(CrossReviewOptions)) return Wrap((g, r, o) => ProfileEditorPreview(g, r, o is ProfileEditorSettings ? o : AppSettings.Current.RevisorPerfiles));

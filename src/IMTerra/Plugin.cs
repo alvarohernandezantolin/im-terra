@@ -178,6 +178,8 @@ namespace IMTerra
             new[] { "ITMEDPLATAFORMA", "Mediciones de plataforma: superficie en planta o desarrollada de cada vector de la plataforma de un segmento por tramos" },
             new[] { "ITMEDTRANSVERSALES", "Mediciones de transversales: coronación en terraplén y desmonte, taludes, muros y cunetas de un segmento, en superficies o longitudes" },
             new[] { "ITMEDTALUDES", "Mediciones de taludes: taludes de terraplén y desmonte por lado y tramo, con el desmonte por tierra, tránsito y roca" },
+            new[] { "ITSEGCUBICAR", "Listado de cubicación de un segmento por PK: superficies y volúmenes acumulados de desmonte, terraplén y tierra vegetal; áreas medias o prismatoides, acumulado, por lados" },
+            new[] { "ITSEGVOLUMENES", "Listado de volúmenes de un segmento: volumen de cada tramo de terraplén, desmonte y tierra vegetal, con los totales" },
             new[] { "ITUOASIGNAR", "Asignar unidades de obra (de una base de precios BC3) a líneas, polilíneas y bloques: principal y complementarias, con medición, densidad y dotación" },
             new[] { "ITUOINFORME", "Informe de unidades de obra de las capas de firme de un segmento y de las entidades del dibujo: Total = medición × densidad × dotación" },
             new[] { "ITUOCONSUMOS", "Informe de consumos y emisiones (ACV) de las unidades de obra: CO2, combustible, agua, energía y residuos" },
