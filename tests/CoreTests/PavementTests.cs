@@ -505,6 +505,11 @@ namespace CoreTests
                 }
                 Check(double.IsNaN(res.Rows[res.Rows.Count - 1].Tramo[4]) && res.Rows[res.Rows.Count - 1].Tramo[7] > 0, "último tramo con celdas de superficie vacías y volumen");
                 Check(Math.Abs(res.Totals[4] - totals["Superficie de Calzada"]) < 0.08, "calzada total 10634,136: " + res.Totals[4]);
+                // factor de volumen 0,9 (spec 032b2, D-5): el volumen de cada tramo cuadra con el programa de referencia a 0,15 % y el total a 1 m3
+                var f9 = PavementMediciones.Build(pks, MedSections(FirmeSection()), 0.9);
+                for (int i = 0; i < tramos.Count; i++) Check(Math.Abs(f9.Rows[i].Tramo[7] - tramos[i].V[7]) <= 0.0015 * tramos[i].V[7] + 0.001, "volumen con factor 0,9 en " + tramos[i].Pk + ": " + f9.Rows[i].Tramo[7] + " frente a " + tramos[i].V[7]);
+                Check(Math.Abs(f9.Totals[7] - totals["Volumen de Firme"]) < 1.0, "volumen total con factor 0,9: " + f9.Totals[7] + " frente a " + totals["Volumen de Firme"]);
+                Check(Math.Abs(PavementMediciones.Build(pks, MedSections(FirmeSection()), 0).Totals[7]) < 1e-12 && ThrowsArg(() => PavementMediciones.Build(pks, MedSections(FirmeSection()), -1)), "factor 0 anula el volumen y uno negativo se rechaza");
             });
             // propiedades con una sección construida: carril 3,5 + arcén 1,5 a cada lado, tres capas, firme 0,5
             var s = new TypicalSection { FirmThickness = 0.5, FirmRatio = 1.5 };

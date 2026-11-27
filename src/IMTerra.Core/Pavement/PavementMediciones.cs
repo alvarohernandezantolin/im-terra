@@ -75,10 +75,11 @@ namespace IMTerra.Core
         }
 
         /// <summary>Tabla de mediciones de una lista de P.K. (ordenados, ≥ 2): una fila por tramo, sin fila para el último P.K.</summary>
-        public static MedicionesResult Build(IList<double> pks, Func<double, MedicionesSection> sectionAt)
+        public static MedicionesResult Build(IList<double> pks, Func<double, MedicionesSection> sectionAt, double volumeFactor = 1)
         {
             if (pks == null || pks.Count < 2) throw new ArgumentException("hacen falta al menos dos P.K.");
             if (sectionAt == null) throw new ArgumentException("falta la sección");
+            if (!(volumeFactor >= 0) || double.IsInfinity(volumeFactor)) throw new ArgumentException("El factor de volumen no puede ser negativo.");
             var res = new MedicionesResult();
             var acc = new double[8];
             for (int i = 0; i + 1 < pks.Count; i++)
@@ -90,7 +91,7 @@ namespace IMTerra.Core
                     0.0, 0.0,                                  // sin mediana en el modelo (D-3)
                     s.BandLeft ? d : 0, s.BandRight ? d : 0,
                     s.CalzadaWidth * d, s.ShoulderLeft * d, s.ShoulderRight * d,
-                    s.FirmArea * d
+                    s.FirmArea * d * volumeFactor // factor de volumen (spec 032b2, D-5)
                 };
                 for (int c = 0; c < 8; c++) acc[c] += t[c];
                 var row = new MedicionesRow { Pk = pks[i], Distance = d };

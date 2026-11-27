@@ -151,6 +151,9 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Mediciones de Firmes: 115 tramos entre 0 y 507,067 y la calzada total del listado de el programa de referencia (±0,08)", med.Rows.Count == 115 && Math.Abs(med.Totals[4] - 10634.136) < 0.08, mm.Split('\n')[0]);
                 bool oracleHeader = !File.Exists(medOracle) || File.ReadAllLines(medOracle, new UTF8Encoding(false)).Take(3).SequenceEqual(File.ReadAllLines(medTxt, new UTF8Encoding(false)).Take(3));
                 Check(sb, ref bad, "Mediciones de Firmes: la cabecera del texto es la del listado exportado por el programa de referencia", oracleHeader, "");
+                MedicionesResult med9;
+                PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, VolumeFactor = 0.9 }, out med9);
+                Check(sb, ref bad, "Mediciones de Firmes con factor de volumen 0,9: el volumen total cuadra con el de el programa de referencia (6718,818 ±1)", Math.Abs(med9.Totals[7] - 6718.818) < 1.0 && Math.Abs(med9.Totals[7] - med.Totals[7] * 0.9) < 1e-6, med9.Totals[7].ToString("0.000", Inv));
                 PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, OutputFile = medCsv }, out med);
                 Check(sb, ref bad, "Mediciones de Firmes: CSV con cabecera, 115 tramos y totales", File.ReadAllLines(medCsv).Length == 117, "");
 
