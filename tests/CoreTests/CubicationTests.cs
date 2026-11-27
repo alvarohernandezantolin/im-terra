@@ -106,6 +106,63 @@ namespace CoreTests
             Check(Math.Abs(init.TotalCut.Left - plain.TotalCut.Left) < 1e-9, "los volúmenes de partida no entran en los lados");
             Check(ThrowsArg(() => CubicationCalc.Build(new[] { 0.0 }, areas.Take(1).ToList(), new CubicationOptions(), 0)) && ThrowsArg(() => CubicationCalc.Build(pks, areas.Take(3).ToList(), new CubicationOptions(), 0)) && ThrowsArg(() => CubicationCalc.Build(pks, areas, new CubicationOptions(), -1)), "errores de entrada");
         }
+
+        /// <summary>T1.3 (RF-3, RF-4, RF-5): Listado de Volúmenes de Ejemplo10 y tierra vegetal con perfiles construidos.</summary>
+        static void TestCubicationVolumesTable()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump != null && File.Exists(dump) && File.Exists(C039("volumenes_ej10.txt")))
+            {
+                var all = LoadAreasDump(dump);
+                List<double[]> lados, tr0;
+                LoadCubicaSides(C039("cubica_lados_am_ej10.txt"), out lados, out tr0);
+                var areas = CubicaAreas116(all, lados);
+                var pks = all.Select(d => d.Pk).Concat(new[] { 507.067 }).ToList();
+                var res = CubicationCalc.Build(pks, areas, new CubicationOptions(), 0);
+                var vt = CubicationTables.Volumes(res);
+                var inv = CultureInfo.InvariantCulture;
+                var rows = new List<double[]>();
+                foreach (string l in File.ReadAllLines(C039("volumenes_ej10.txt"), System.Text.Encoding.Default))
+                {
+                    string[] f = l.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    double dummy;
+                    if (f.Length == 7 && double.TryParse(f[0], NumberStyles.Float, inv, out dummy)) rows.Add(f.Select(x => double.Parse(x, inv)).ToArray());
+                }
+                Check(rows.Count == 115 && vt.Rows.Count == 115, "115 filas de tramo: " + rows.Count + " y " + vt.Rows.Count);
+                double maxFill = 0, maxCut = 0;
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    Check(Math.Abs(rows[i][0] - vt.Rows[i].Pk) < 1e-6, "PK " + rows[i][0]);
+                    maxFill = Math.Max(maxFill, Math.Abs(vt.Rows[i].Fill - rows[i][1])); maxCut = Math.Max(maxCut, Math.Abs(vt.Rows[i].Cut - rows[i][2]));
+                    Check(rows[i][3] == 0 && rows[i][4] == 0 && rows[i][5] == 0 && rows[i][6] == 0 && vt.Rows[i].Topsoil == 0 && vt.Rows[i].Boxing == 0, "tierra vegetal, vegetal en desmonte y terraplén y cajeo valen 0 sin tierra vegetal");
+                }
+                Console.WriteLine("       Listado de Volúmenes: tramo máx terraplén {0:0.000}, desmonte {1:0.000}; totales {2:0.000} y {3:0.000} (listado 2089.823 y 27624.477)", maxFill, maxCut, vt.TotalFill, vt.TotalCut);
+                Check(maxFill < 0.01 && maxCut < 0.01, "volúmenes de cada tramo a 0,01: " + maxFill.ToString("0.000") + " y " + maxCut.ToString("0.000"));
+                Check(Math.Abs(vt.TotalFill - 2089.823) < 0.05 && Math.Abs(vt.TotalCut - 27624.477) < 0.15 && vt.Clearing == 0, "totales del pie");
+            }
+            // tierra vegetal por el manual con perfiles construidos: 0,3 de espesor
+            var pk2 = new List<double> { 0, 10 };
+            var cutBox = BoxProfile(10, 10);
+            var fillBox = BoxProfile(0, 0);
+            var o = new CubicationOptions { Area = new AreaOptions { MinArea = 0 } };
+            var rc = CubicationCalc.Build(pk2, new List<ProjectProfile> { cutBox, cutBox }, o, 0, 0, 0.3);
+            Check(Math.Abs(rc.Rows[1].SupVeg.Total - 3.6) < 1e-9 && Math.Abs(rc.Rows[1].VolVeg.Total - 36) < 1e-9 && Math.Abs(rc.Rows[1].VolVegCut.Total - 36) < 1e-9 && rc.Rows[1].VolVegFill.Total == 0, "tierra vegetal bajo desmonte: 0,3 × 12 m × 10 m = 36");
+            Check(Math.Abs(rc.Clearing - 120) < 1e-9 && Math.Abs(rc.ClearingCut - 120) < 1e-9 && rc.ClearingFill == 0 && Math.Abs(rc.TotalVeg.Total - 36) < 1e-9, "superficie de desbroce = huella × distancia: 120");
+            Check(Math.Abs(rc.Rows[1].SupVeg.Left - 1.8) < 1e-9 && Math.Abs(rc.Rows[1].SupVeg.Right - 1.8) < 1e-9, "tierra vegetal por lados: 1,8 y 1,8");
+            var rf = CubicationCalc.Build(pk2, new List<ProjectProfile> { fillBox, fillBox }, o, 0, 0, 0.3);
+            Check(Math.Abs(rf.Rows[1].VolVegFill.Total - 36) < 1e-9 && rf.Rows[1].VolVegCut.Total == 0 && Math.Abs(rf.ClearingFill - 120) < 1e-9, "tierra vegetal bajo terraplén");
+            var vtc = CubicationTables.Volumes(rc);
+            Check(vtc.Rows.Count == 1 && Math.Abs(vtc.TotalTopsoil - 36) < 1e-9 && Math.Abs(vtc.TotalTopsoilCut - 36) < 1e-9 && vtc.TotalTopsoilFill == 0 && Math.Abs(vtc.Clearing - 120) < 1e-9 && vtc.TotalBoxing == 0, "Listado de Volúmenes con tierra vegetal");
+            // mixto: la mitad izquierda en desmonte y la derecha en terraplén (terreno de 4 a 4 menos...): perfil inclinado de 6 a 12 sobre la subrasante 4 es todo desmonte; con 0 a 8 cruza
+            var mixed = BoxProfile(0, 8);
+            var rm = CubicationCalc.Build(pk2, new List<ProjectProfile> { mixed, mixed }, o, 0, 0, 0.3);
+            Check(Math.Abs(rm.Rows[1].VolVegCut.Total + rm.Rows[1].VolVegFill.Total - rm.Rows[1].VolVeg.Total) < 1e-9 && rm.Rows[1].VolVegCut.Total > 0 && rm.Rows[1].VolVegFill.Total > 0, "tierra vegetal bajo desmonte y bajo terraplén suman el total");
+            Check(Math.Abs(rm.ClearingCut + rm.ClearingFill - rm.Clearing) < 1e-9, "desbroce bajo desmonte + bajo terraplén = total");
+            // sin tierra vegetal no hay desbroce
+            Check(CubicationCalc.Build(pk2, new List<ProjectProfile> { cutBox, cutBox }, o, 0, 0, 0).Clearing == 0, "sin espesor no hay desbroce");
+            Check(ThrowsArg(() => CubicationTables.Volumes(null)), "entrada nula");
+        }
+
         /// <summary>T1.1 (RF-1, RF-4): áreas a cada lado del eje frente al Listado de Cubicación «por lados» de tcpMDT, sin alterar el total de la 038.</summary>
         static void TestCubicationSides()
         {
