@@ -287,5 +287,72 @@ namespace CoreTests
             Check(ExecutedTables.Volumes(new ExecutedResult()).Rows.Count == 0 && ExecutedTables.Surfaces(new ExecutedResult()).Percent == 0, "resultado vacío: sin filas ni división por cero");
             Check(ThrowsArgNull(() => ExecutedTables.Surfaces(null)) && ThrowsArgNull(() => ExecutedTables.Volumes(null)), "entrada nula");
         }
+
+        /// <summary>Tabla de obra ejecutada con los valores de las filas y del pie de un listado de el programa de referencia, tal cual (para comparar el texto).</summary>
+        static ExecutedTable TableFromOracle(List<ObraRow> rows, Dictionary<string, double> tt, bool volumes)
+        {
+            var t = new ExecutedTable { Volumes = volumes };
+            foreach (var r in rows)
+            {
+                var x = new ExecutedTableRow { Pk = r.Pk, Percent = r.Percent, HasCut = !r.Single || !r.SingleFill, HasFill = !r.Single || r.SingleFill };
+                if (x.HasCut) { x.CutTotal = r.CutTotal; x.CutDone = r.CutDone; x.CutMissing = r.CutMissing; }
+                if (x.HasFill)
+                {
+                    x.FillTotal = r.Single ? r.CutTotal : r.FillTotal; x.FillDone = r.Single ? r.CutDone : r.FillDone; x.FillMissing = r.Single ? r.CutMissing : r.FillMissing;
+                }
+                t.Rows.Add(x);
+            }
+            t.CutDone = tt["cutDone"]; t.CutMissing = tt["cutMissing"]; t.FillDone = tt["fillDone"]; t.FillMissing = tt["fillMissing"];
+            return t;
+        }
+
+        /// <summary>Líneas del pie que solo difieren en la última cifra del valor (el programa de referencia suma sin redondear; aquí se parte de los valores redondeados a 0,001).</summary>
+        static bool SameFooter(string x, string y)
+        {
+            if (!x.StartsWith("            ") || !y.StartsWith("            ")) return false;
+            string[] fx = x.Trim().Split(' '), fy = y.Trim().Split(' ');
+            double vx, vy;
+            if (!double.TryParse(fx[fx.Length - 1], NumberStyles.Float, CultureInfo.InvariantCulture, out vx) || !double.TryParse(fy[fy.Length - 1], NumberStyles.Float, CultureInfo.InvariantCulture, out vy)) return false;
+            return Math.Abs(vx - vy) <= 0.0015 && x.Substring(0, x.Length - 12).Trim().Length > 0 && x.Length == y.Length;
+        }
+
+        /// <summary>T1.4 (RF-6): texto, CSV y tabla de los listados de superficies y de volúmenes; el texto coincide línea a línea con el exportado por el programa de referencia.</summary>
+        static void TestExecutedListing()
+        {
+            if (Pruebas25Dir == null || !File.Exists(O040("obra_sup_e50.txt")) || !File.Exists(O040("obra_vol_e50.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de obra_040)"); return; }
+            var files = new[] { Tuple.Create("obra_sup_e0.txt", false), Tuple.Create("obra_sup_e25.txt", false), Tuple.Create("obra_sup_e50.txt", false), Tuple.Create("obra_sup_e100.txt", false), Tuple.Create("obra_vol_e50.txt", true) };
+            foreach (var f in files)
+            {
+                Dictionary<string, double> tt;
+                var rows = LoadObraRows(O040(f.Item1), out tt);
+                var table = TableFromOracle(rows, tt, f.Item2);
+                string mine = ExecutedListing.Text(table, 3);
+                string[] a = mine.Split(new[] { "\r\n" }, StringSplitOptions.None), b = File.ReadAllText(O040(f.Item1), System.Text.Encoding.UTF8).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                int diff = 0; string first = null;
+                for (int i = 0; i < Math.Max(a.Length, b.Length); i++)
+                    if (i >= a.Length || i >= b.Length || (a[i] != b[i] && !SameFooter(a[i], b[i]))) { diff++; if (first == null) first = "línea " + (i + 1) + ": «" + (i < a.Length ? a[i] : "(falta)") + "» frente a «" + (i < b.Length ? b[i] : "(falta)") + "»"; }
+                Check(diff == 0, f.Item1 + ": el texto coincide línea a línea; " + diff + " distintas, " + first);
+                // CSV: cabecera, una fila por PK y nueve totales
+                string[] csv = ExecutedListing.Csv(table, 3).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+                Check(csv.Length == 1 + rows.Count + 9 && csv[0] == "P.K.;Porcent (%);Total;Ejecutada;Falta Ej.;Total;Ejecutada;Falta Ej." && csv[1].Split(';').Length == 8, f.Item1 + ": CSV " + csv.Length + " líneas");
+                var lt = ExecutedListing.Table(table, 3);
+                Check(lt.Columns.Count == 8 && lt.Rows.Count == rows.Count && lt.Title == (f.Item2 ? "Obra Ejecutada - Listado de Volúmenes" : "Obra Ejecutada - Listado de Superficies"), f.Item1 + ": tabla");
+            }
+            // tipos ausentes: solo desmonte
+            var cutOnly = new ExecutedTable();
+            cutOnly.Rows.Add(new ExecutedTableRow { Pk = 0, Percent = 50, HasCut = true, CutTotal = 10, CutDone = 5, CutMissing = 5 });
+            cutOnly.Rows.Add(new ExecutedTableRow { Pk = 5, Percent = 100, HasCut = true, CutTotal = 8, CutDone = 8, CutMissing = 0 });
+            cutOnly.CutDone = 13; cutOnly.CutMissing = 5;
+            string txt = ExecutedListing.Text(cutOnly, 2);
+            Check(txt.Contains("   P.K. Porcent (%) Total Ejecutada Falta Ej. ") && !txt.Contains("  Total Ejecutada Falta Ej.  Total"), "sin terraplén no se listan sus columnas");
+            Check(ExecutedListing.Table(cutOnly, 2).Columns.Count == 5 && ExecutedListing.Csv(cutOnly, 2).StartsWith("P.K.;Porcent (%);Total;Ejecutada;Falta Ej.\r\n"), "tabla y CSV sin terraplén");
+            var mixed = new ExecutedTable();
+            mixed.Rows.Add(new ExecutedTableRow { Pk = 0, Percent = 50, HasCut = true, CutTotal = 10, CutDone = 5, CutMissing = 5 });
+            mixed.Rows.Add(new ExecutedTableRow { Pk = 5, Percent = 20, HasFill = true, FillTotal = 8, FillDone = 2, FillMissing = 6 });
+            var cells = ExecutedListing.Table(mixed, 3).Format(false);
+            Check(cells[0][5] == "" && cells[1][2] == "" && cells[1][5] == "8.000", "celdas del tipo ausente vacías en la tabla");
+            Check(ExecutedListing.Text(new ExecutedTable(), 3).Contains("TOTALES") && ExecutedListing.Text(cutOnly, 0).Contains("Desmonte. Ejecutado"), "tabla vacía y sin decimales");
+            Check(ThrowsArgNull(() => ExecutedListing.Text(null, 3)) && ThrowsArgNull(() => ExecutedListing.Csv(null, 3)) && ThrowsArgNull(() => ExecutedListing.Table(null, 3)), "entrada nula");
+        }
     }
 }
