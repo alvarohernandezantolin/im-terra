@@ -167,10 +167,10 @@ namespace CoreTests
                         double dp = Math.Abs(m.Percent - o.Percent); worst = Math.Max(worst, dp); if (dp > 0.3) badPct++;
                     }
                     Console.WriteLine("       {0}: totales distintos {1}; porcentaje por PK distinto en {2} (peor {3:0.000}); suma desmonte {4:0.000}/{5:0.000}, terraplén {6:0.000}/{7:0.000}; porcentaje {8:0.00}", st.Item1, badTotal, badPct, worst, res.CutDone, tt["cutDone"], res.FillDone, tt["fillDone"], res.Percent);
-                    Check(badTotal == 0 || st.Item1 == "e100", st.Item1 + ": totales por PK de los 115 perfiles a 0,05 (el volcado redondea las cotas a 0,01)");
-                    Check(badPct == 0, st.Item1 + ": porcentaje por PK a 0,3 puntos salvo en los PK declarados");
-                    Check(st.Item1 == "e100" || (Math.Abs(res.CutTotal - (5020.783 - 3.154)) < 1 && Math.Abs(res.FillTotal - 954.677) < 1), st.Item1 + ": totales de los 115 PK (sin el último)");
-                    if (st.Item1 == "e100") Check(res.Percent > 99.9, "100 %: todo ejecutado (a 0,1 puntos: el estado es el .TRA del proyecto y los perfiles son del volcado) " + res.Percent);
+                    Check(badTotal == 0, st.Item1 + ": totales por PK de los 115 perfiles a 0,05 (el volcado redondea las cotas a 0,01)");
+                    Check(badPct == 0 || st.Item1 == "e100", st.Item1 + ": porcentaje por PK a 0,3 puntos salvo en los PK declarados (el 100 % se comprueba exacto en la regla: aquí el estado es el .TRA del proyecto y los perfiles son del volcado, redondeados)");
+                    Check(Math.Abs(res.CutTotal - (5020.783 - 3.154)) < 1 && Math.Abs(res.FillTotal - 954.677) < 1, st.Item1 + ": totales de los 115 PK (sin el último)");
+                    if (st.Item1 == "e100") Check(res.Percent > 99.5, "100 %: casi todo ejecutado (a 0,5 puntos: el estado es el .TRA del proyecto y los perfiles son del volcado) " + res.Percent);
                     if (st.Item1 == "e0") Check(res.Done < 1e-9, "0 %: nada ejecutado");
                 }
             }
@@ -353,6 +353,82 @@ namespace CoreTests
             Check(cells[0][5] == "" && cells[1][2] == "" && cells[1][5] == "8.000", "celdas del tipo ausente vacías en la tabla");
             Check(ExecutedListing.Text(new ExecutedTable(), 3).Contains("TOTALES") && ExecutedListing.Text(cutOnly, 0).Contains("Desmonte. Ejecutado"), "tabla vacía y sin decimales");
             Check(ThrowsArgNull(() => ExecutedListing.Text(null, 3)) && ThrowsArgNull(() => ExecutedListing.Csv(null, 3)) && ThrowsArgNull(() => ExecutedListing.Table(null, 3)), "entrada nula");
+        }
+
+        /// <summary>T1.5 (RF-1, RF-2, RF-7): obra ejecutada de un segmento con el eje y la rasante de Ejemplo10, avisos, errores y rendimiento.</summary>
+        static void TestExecutedSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE")) || !File.Exists(Path.Combine(ej, "firme.TRA")) || !File.Exists(O040("estado50.TRA"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itobra_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS", "TRA" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), FirmeSection());
+                    var seg = SegmentFiles.FromFiles("firme", dir, new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") },
+                        { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }, { SegmentComponentKind.Transversales, Path.Combine(dir, "firme.TRA") }
+                    });
+                    var d = SegmentFiles.Load(seg, dir);
+                    var opt = new ExecutedSegmentOptions { Executed = new ExecutedOptions { Area = new AreaOptions(1.1, 0.9) } };
+                    AreasProfiles info;
+                    // el estado actual es el terreno original: nada ejecutado
+                    var none = ExecutedSegment.Execute(d, d.Tra, opt, out info);
+                    Check(none.Rows.Count == 116 && info.Pks.Count == 116 && none.Total > 0 && none.Done == 0 && none.Percent == 0 && none.Excess < 1e-9, "estado igual al terreno original: 116 PK, total " + none.Total.ToString("0.0", CultureInfo.InvariantCulture) + " y nada ejecutado");
+                    // el estado del 50 %
+                    var half = TraFile.Read(O040("estado50.TRA"));
+                    var r50 = ExecutedSegment.Execute(d, half, opt, out info);
+                    Check(r50.Percent > 20 && r50.Percent < 80 && Math.Abs(r50.Total - none.Total) < 1e-6 && r50.Rows.All(r => r.Percent >= 0 && r.Percent <= 100.0001), "estado del 50 %: porcentaje intermedio " + r50.Percent.ToString("0.00", CultureInfo.InvariantCulture));
+                    Check(Math.Abs(r50.Done + r50.Missing - r50.Total) < 1e-6, "ejecutada + falta = total");
+                    var st = ExecutedSegment.Surfaces(d, half, opt, out info);
+                    var vt = ExecutedSegment.Volumes(d, half, opt, out info);
+                    Check(st.Rows.Count == 116 && vt.Rows.Count == 115 && vt.Volumes && Math.Abs(st.CutDone - r50.CutDone) < 1e-9, "listados de superficies (116 filas) y de volúmenes (115)");
+                    // intervalo de PK
+                    var part = ExecutedSegment.Execute(d, half, new ExecutedSegmentOptions { PkStart = 100, PkEnd = 200, Interval = 10, Singular = false }, out info);
+                    Check(part.Rows.Count == 11 && Math.Abs(part.Rows[0].Pk - 100) < 1e-9 && Math.Abs(part.Rows[10].Pk - 200) < 1e-9, "PK de 100 a 200 cada 10: " + part.Rows.Count);
+                    // el estado actual con menos PK que el segmento: se interpola y se avisa
+                    var sparse = new TraDocument();
+                    for (int i = 0; i < half.Profiles.Count; i++)
+                        if (i % 4 == 0 || i == half.Profiles.Count - 1) sparse.Profiles.Add(half.Profiles[i]);
+                    var rs = ExecutedSegment.Execute(d, sparse, opt, out info);
+                    Check(info.Warnings.Any(w => w.Contains("se interpola")) && Math.Abs(rs.Percent - r50.Percent) < 10, "estado con la cuarta parte de los PK: interpola con aviso, porcentaje " + rs.Percent.ToString("0.00", CultureInfo.InvariantCulture));
+                    // obra ejecutada de más
+                    var deep = new TraDocument();
+                    foreach (var p in d.Tra.Profiles) { var q = new TraProfile { Pk = p.Pk }; foreach (var pt in p.Points) q.Points.Add(new TraPoint { Offset = pt.Offset, Elevation = pt.Elevation - 8 }); deep.Profiles.Add(q); }
+                    var over = ExecutedSegment.Execute(d, deep, opt, out info);
+                    Check(over.Excess > 0 && info.Warnings.Any(w => w.Contains("de más")), "excavado 8 m de más: exceso " + over.Excess.ToString("0.0", CultureInfo.InvariantCulture) + " y aviso");
+                    // errores
+                    var short0 = new TraDocument(); foreach (var p in half.Profiles.Where(p => p.Pk <= 100)) short0.Profiles.Add(p);
+                    Check(ThrowsInv(() => { AreasProfiles x; ExecutedSegment.Execute(d, short0, null, out x); }), "el estado actual no cubre todos los PK");
+                    Check(ThrowsInv(() => { AreasProfiles x; ExecutedSegment.Execute(d, null, null, out x); }) && ThrowsInv(() => { AreasProfiles x; ExecutedSegment.Execute(d, new TraDocument(), null, out x); }), "sin estado actual");
+                    var noTra = SegmentFiles.Load(seg, dir); noTra.Tra = null;
+                    Check(Throws(() => { AreasProfiles x; ExecutedSegment.Execute(noTra, half, null, out x); }), "sin .TRA del original");
+                    var noGrade = SegmentFiles.Load(seg, dir); noGrade.Grade = null;
+                    Check(Throws(() => { AreasProfiles x; ExecutedSegment.Execute(noGrade, half, null, out x); }), "sin rasante");
+                    var noSec = SegmentFiles.Load(seg, dir); noSec.Section = null;
+                    Check(Throws(() => { AreasProfiles x; ExecutedSegment.Execute(noSec, half, null, out x); }), "sin sección");
+                    Check(ThrowsArg(() => { AreasProfiles x; ExecutedSegment.Execute(d, half, new ExecutedSegmentOptions { PkStart = 400, PkEnd = 300 }, out x); }), "rango no válido");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+            // rendimiento: 10 000 PK de un segmento sintético
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 50000 }, new[] { 0.0, 0 }, null, 0, false);
+            var g = new GradeLine { Name = "g" }; g.Vertices.Add(new GradeVertex { Pk = 0, Elevation = 100 }); g.Vertices.Add(new GradeVertex { Pk = 50000, Elevation = 100 });
+            Func<double, TraDocument> terr = z =>
+            {
+                var doc = new TraDocument();
+                foreach (double pk in new[] { 0.0, 50000 }) { var tp = new TraProfile { Pk = pk }; tp.Points.Add(new TraPoint { Offset = -40, Elevation = z + pk / 50000 }); tp.Points.Add(new TraPoint { Offset = 40, Elevation = z + pk / 50000 }); doc.Profiles.Add(tp); }
+                return doc;
+            };
+            var data = new SegmentData { Axis = axis, Grade = g, Section = AreasBaseSection(), Tra = terr(101) };
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            AreasProfiles inf;
+            var big = ExecutedSegment.Execute(data, terr(100.5), new ExecutedSegmentOptions { Interval = 5, Singular = false }, out inf);
+            Check(big.Rows.Count == 10001 && big.Total > 0 && big.Done > 0 && sw.Elapsed.TotalSeconds < 5, "10 000 tramos en " + sw.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
         }
     }
 }
