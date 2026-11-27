@@ -224,6 +224,61 @@ namespace CoreTests
             Check(t0.Contains(" 27625 ") && !t0.Contains("27624."), "sin decimales: 27625");
         }
 
+
+        /// <summary>T1.5 (RF-6): cubicación de un segmento con el eje y la rasante reales de Ejemplo10, intervalo de PK, avisos y rendimiento.</summary>
+        static void TestCubicationSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE")) || !File.Exists(Path.Combine(ej, "firme.TRA"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itcubica_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS", "TRA" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    var sec = FirmeSection(); sec.TopsoilThickness = 0.3; sec.EarthThickness = 0.5;
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), sec);
+                    var seg = SegmentFiles.FromFiles("firme", dir, new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") },
+                        { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }, { SegmentComponentKind.Transversales, Path.Combine(dir, "firme.TRA") }
+                    });
+                    var d = SegmentFiles.Load(seg, dir);
+                    AreasProfiles info;
+                    var res = CubicationSegment.Cubicate(d, new CubicationSegmentOptions { Cubication = new CubicationOptions { Area = new AreaOptions(1.1, 0.9) } }, out info);
+                    Check(res.Rows.Count == 116 && info.Pks.Count == 116 && res.TotalCut.Total + res.TotalFill.Total > 0 && res.TotalVeg.Total > 0 && res.Clearing > 0, "cubicación del segmento: 116 PK, volumen y desbroce con tierra vegetal");
+                    Check(Math.Abs(res.Rows[res.Rows.Count - 1].AccCut.Total - res.TotalCut.Total) < 1e-9 && res.Rows.Skip(1).All(r => r.Distance > 0), "el acumulado del último PK es el total y cada tramo tiene distancia");
+                    // intervalo de PK
+                    var part = CubicationSegment.Cubicate(d, new CubicationSegmentOptions { PkStart = 100, PkEnd = 200, Interval = 10, Singular = false }, out info);
+                    Check(part.Rows.Count == 11 && Math.Abs(part.Rows[0].Pk - 100) < 1e-9 && Math.Abs(part.Rows[10].Pk - 200) < 1e-9, "PK de 100 a 200 cada 10: " + part.Rows.Count);
+                    var init = CubicationSegment.Cubicate(d, new CubicationSegmentOptions { PkStart = 100, PkEnd = 200, Interval = 10, Singular = false, Cubication = new CubicationOptions { InitialCut = 500 } }, out info);
+                    Check(Math.Abs(init.TotalCut.Total - part.TotalCut.Total - 500) < 1e-9 && init.Rows[0].AccCut.Total == 500, "volumen de partida desde el primer PK");
+                    var vt = CubicationSegment.Volumes(d, new CubicationSegmentOptions { PkStart = 100, PkEnd = 200, Interval = 10, Singular = false }, out info);
+                    Check(vt.Rows.Count == 10 && Math.Abs(vt.TotalCut - part.TotalCut.Total) < 1e-9, "Listado de Volúmenes del segmento");
+                    // errores
+                    var noTra = SegmentFiles.Load(seg, dir); noTra.Tra = null;
+                    Check(Throws(() => { AreasProfiles x; CubicationSegment.Cubicate(noTra, null, out x); }), "sin .TRA no hay cubicación");
+                    var noGrade = SegmentFiles.Load(seg, dir); noGrade.Grade = null;
+                    Check(Throws(() => { AreasProfiles x; CubicationSegment.Cubicate(noGrade, null, out x); }), "sin rasante");
+                    var noSec = SegmentFiles.Load(seg, dir); noSec.Section = null;
+                    Check(Throws(() => { AreasProfiles x; CubicationSegment.Cubicate(noSec, null, out x); }), "sin sección");
+                    Check(ThrowsArg(() => { AreasProfiles x; CubicationSegment.Cubicate(d, new CubicationSegmentOptions { PkStart = 400, PkEnd = 300 }, out x); }), "rango no válido");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+            // rendimiento: 10 000 PK de un segmento sintético
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 50000 }, new[] { 0.0, 0 }, null, 0, false);
+            var g = new GradeLine { Name = "g" }; g.Vertices.Add(new GradeVertex { Pk = 0, Elevation = 100 }); g.Vertices.Add(new GradeVertex { Pk = 50000, Elevation = 100 });
+            var big = new TraDocument();
+            foreach (double pk in new[] { 0.0, 50000 }) { var tp = new TraProfile { Pk = pk }; tp.Points.Add(new TraPoint { Offset = -40, Elevation = 101 + pk / 50000 }); tp.Points.Add(new TraPoint { Offset = 40, Elevation = 101 + pk / 50000 }); big.Profiles.Add(tp); }
+            var data = new SegmentData { Axis = axis, Grade = g, Section = AreasBaseSection(), Tra = big };
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            AreasProfiles inf;
+            var table = CubicationSegment.Cubicate(data, new CubicationSegmentOptions { Interval = 5, Singular = false }, out inf);
+            Check(table.Rows.Count == 10001 && sw.Elapsed.TotalSeconds < 5, "10 000 tramos en " + sw.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
+        }
+
         /// <summary>T1.1 (RF-1, RF-4): áreas a cada lado del eje frente al Listado de Cubicación «por lados» de el programa de referencia, sin alterar el total de la 038.</summary>
         static void TestCubicationSides()
         {
