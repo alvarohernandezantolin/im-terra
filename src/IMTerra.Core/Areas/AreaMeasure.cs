@@ -25,6 +25,8 @@ namespace IMTerra.Core
         public double Topsoil;
         /// <summary>Anchura en planta de toda la polilínea de proyecto (m) y de la zona donde la subrasante queda sobre el terreno, la base del terraplén (m).</summary>
         public double PlanWidth, FillBaseWidth;
+        /// <summary>Lo mismo a cada lado del eje (spec 039, RF-4): desmonte y terraplén con factores, anchura en planta y base del terraplén; izquierda + derecha = total.</summary>
+        public double CutLeft, CutRight, FillLeft, FillRight, PlanLeft, PlanRight, FillBaseLeft, FillBaseRight;
     }
 
     /// <summary>Medición de áreas de un perfil de proyecto (spec 038, RF-4 a RF-6).</summary>
@@ -46,7 +48,7 @@ namespace IMTerra.Core
             var xs = new SortedSet<double>();
             foreach (var v in poly) xs.Add(v[0]);
             foreach (var t in ter) if (t[0] > x0 && t[0] < x1) xs.Add(t[0]);
-            double cut = 0, fill = 0, e = 0, tr = 0, rock = 0, fillBase = 0;
+            double cut = 0, fill = 0, e = 0, tr = 0, rock = 0, fillBase = 0, cutL = 0, cutR = 0, fillL = 0, fillR = 0, baseL = 0;
             double? prev = null;
             foreach (double x in xs)
             {
@@ -57,20 +59,20 @@ namespace IMTerra.Core
                     double w = x - a;
                     foreach (var piece in Pieces(d0, d1, w))
                     {
-                        double s0 = piece[0], s1 = piece[1], sw = piece[2]; // diferencia (terreno menos proyecto) en los extremos y anchura de la pieza
+                        double s0 = piece[0], s1 = piece[1], sw = piece[2], sx = a + piece[3]; // diferencia (terreno menos proyecto) en los extremos y anchura de la pieza
                         double area = (Math.Abs(s0) + Math.Abs(s1)) / 2 * sw;
                         if (s0 + s1 > 0)
                         {
                             if (area < factors.MinArea) continue; // superficie minima por tramo elemental
-                            cut += area;
+                            cut += area; double l1, r1; Split(s0, s1, sw, sx, out l1, out r1); cutL += l1; cutR += r1;
                             e += Clamped(s0, s1, sw, 0, earth);
                             tr += Clamped(s0, s1, sw, earth, earth + transit);
                             rock += Clamped(s0, s1, sw, earth + transit, double.PositiveInfinity);
                         }
                         else
                         {
-                            fillBase += sw;
-                            if (area >= factors.MinArea) fill += area;
+                            fillBase += sw; baseL += Math.Max(0, Math.Min(sw, -sx));
+                            if (area >= factors.MinArea) { fill += area; double l2, r2; Split(s0, s1, sw, sx, out l2, out r2); fillL += l2; fillR += r2; }
                         }
                     }
                 }
@@ -78,7 +80,9 @@ namespace IMTerra.Core
             }
             res.Cut = cut * factors.Cut; res.Fill = fill * factors.Fill;
             res.Earth = e * factors.Cut; res.Transit = tr * factors.Cut; res.Rock = rock * factors.Cut;
-            res.FillBaseWidth = fillBase;
+            res.FillBaseWidth = fillBase; res.FillBaseLeft = baseL; res.FillBaseRight = fillBase - baseL;
+            res.CutLeft = cutL * factors.Cut; res.CutRight = cutR * factors.Cut; res.FillLeft = fillL * factors.Fill; res.FillRight = fillR * factors.Fill;
+            res.PlanLeft = Math.Max(0, -x0); res.PlanRight = Math.Max(0, x1);
             res.Topsoil = topsoil * p.PlanWidth;
             return res;
         }
@@ -114,14 +118,24 @@ namespace IMTerra.Core
             return poly[poly.Count - 1][1];
         }
 
-        /// <summary>Parte un tramo con diferencia lineal d(x) (terreno − proyecto) en piezas de un solo signo: {d al inicio, d al final, anchura}.</summary>
+        /// <summary>Reparte el área de una pieza (profundidad lineal |s0| a |s1| sobre un ancho sw que empieza en el desplazamiento sx) entre los dos lados del eje.</summary>
+        static void Split(double s0, double s1, double sw, double sx, out double left, out double right)
+        {
+            double a0 = Math.Abs(s0), a1 = Math.Abs(s1);
+            if (sw <= 0) { left = right = 0; return; }
+            double wl = Math.Max(0, Math.Min(sw, -sx));
+            double dl = a0 + (a1 - a0) * wl / sw;
+            left = (a0 + dl) / 2 * wl; right = (dl + a1) / 2 * (sw - wl);
+        }
+
+        /// <summary>Parte un tramo con diferencia lineal d(x) (terreno − proyecto) en piezas de un solo signo: {d al inicio, d al final, anchura, desplazamiento del inicio dentro del tramo}.</summary>
         static List<double[]> Pieces(double d0, double d1, double w)
         {
             var l = new List<double[]>();
-            if (d0 * d1 >= 0) { l.Add(new[] { d0, d1, w }); return l; }
+            if (d0 * d1 >= 0) { l.Add(new[] { d0, d1, w, 0 }); return l; }
             double t = d0 / (d0 - d1), wa = w * t;
-            l.Add(new[] { d0, 0, wa });
-            l.Add(new[] { 0, d1, w - wa });
+            l.Add(new[] { d0, 0, wa, 0 });
+            l.Add(new[] { 0, d1, w - wa, wa });
             return l;
         }
 
