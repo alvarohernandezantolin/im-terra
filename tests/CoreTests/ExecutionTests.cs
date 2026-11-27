@@ -18,7 +18,8 @@ namespace CoreTests
         {
             public double Pk, Percent;
             public double CutTotal = double.NaN, CutDone = double.NaN, CutMissing = double.NaN, FillTotal = double.NaN, FillDone = double.NaN, FillMissing = double.NaN;
-            public bool Single; // fila con un solo tipo: no se sabe por el texto si es desmonte o terraplén
+            public bool Single; // fila con un solo tipo
+            public bool SingleFill; // el tipo de una fila con un solo tipo, por su posición en el texto: terraplén
         }
 
         static List<ObraRow> LoadObraRows(string file, out Dictionary<string, double> totals)
@@ -44,7 +45,7 @@ namespace CoreTests
                 var r = new ObraRow { Pk = v, Percent = double.Parse(f[1], inv) };
                 double[] x = f.Skip(2).Select(s => double.Parse(s, inv)).ToArray();
                 if (x.Length == 6) { r.CutTotal = x[0]; r.CutDone = x[1]; r.CutMissing = x[2]; r.FillTotal = x[3]; r.FillDone = x[4]; r.FillMissing = x[5]; }
-                else if (x.Length == 3) { r.CutTotal = x[0]; r.CutDone = x[1]; r.CutMissing = x[2]; r.Single = true; }
+                else if (x.Length == 3) { r.CutTotal = x[0]; r.CutDone = x[1]; r.CutMissing = x[2]; r.Single = true; r.SingleFill = System.Text.RegularExpressions.Regex.Matches(l, @"\S+")[2].Index >= 40; }
                 else continue;
                 rows.Add(r);
             }
@@ -206,6 +207,85 @@ namespace CoreTests
             Check(ThrowsArg(() => ExecutedWork.Build(new[] { 0.0 }, pf, pk => FlatActual(99), null)), "perfiles y PK de distinta longitud");
             Check(ThrowsInv(() => ExecutedWork.Build(pk2, pf, pk => null, null)), "estado actual sin transversal en un PK");
             Check(ThrowsArgNull(() => ExecutedWork.Build(null, pf, pk => FlatActual(99), null)), "sin PK");
+        }
+
+        /// <summary>Resultado de obra ejecutada reconstruido con las filas de un listado de el programa de referencia (para probar las tablas con independencia de la regla de la superficie).</summary>
+        static ExecutedResult ResultFromRows(List<ObraRow> rows)
+        {
+            var res = new ExecutedResult();
+            foreach (var r in rows)
+            {
+                var a = new ExecutedAreas();
+                if (!r.Single || !r.SingleFill) { a.CutTotal = r.CutTotal; a.CutDone = r.CutDone; }
+                if (!r.Single) { a.FillTotal = r.FillTotal; a.FillDone = r.FillDone; }
+                else if (r.SingleFill) { a.FillTotal = r.CutTotal; a.FillDone = r.CutDone; }
+                res.Rows.Add(new ExecutedRow { Pk = r.Pk, Areas = a });
+                res.CutTotal += a.CutTotal; res.CutDone += a.CutDone; res.FillTotal += a.FillTotal; res.FillDone += a.FillDone;
+            }
+            return res;
+        }
+
+        /// <summary>T1.3 (RF-3, RF-4): totales del pie y Listado de Volúmenes por áreas medias, con las filas de los listados de el programa de referencia como entrada.</summary>
+        static void TestExecutedTables()
+        {
+            if (Pruebas25Dir == null || !File.Exists(O040("obra_sup_e50.txt")) || !File.Exists(O040("obra_vol_e50.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de obra_040)"); return; }
+            foreach (string e in new[] { "e0", "e25", "e50", "e100" })
+            {
+                Dictionary<string, double> tt;
+                var rows = LoadObraRows(O040("obra_sup_" + e + ".txt"), out tt);
+                var table = ExecutedTables.Surfaces(ResultFromRows(rows));
+                Check(table.Rows.Count == 116 && !table.Volumes, e + ": 116 filas de superficies");
+                bool flags = true; double pctMax = 0;
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    bool hasCut = !rows[i].Single || !rows[i].SingleFill, hasFill = !rows[i].Single || rows[i].SingleFill;
+                    if (table.Rows[i].HasCut != hasCut || table.Rows[i].HasFill != hasFill) flags = false;
+                    pctMax = Math.Max(pctMax, Math.Abs(table.Rows[i].Percent - rows[i].Percent));
+                }
+                Check(flags, e + ": los tipos ausentes de cada fila coinciden con el listado");
+                Check(pctMax < 0.05, e + ": porcentaje por fila a 0,05 (entradas redondeadas a 0,001): " + pctMax.ToString("0.0000", CultureInfo.InvariantCulture));
+                Check(Math.Abs(table.CutDone - tt["cutDone"]) < 0.05 && Math.Abs(table.CutMissing - tt["cutMissing"]) < 0.05 && Math.Abs(table.FillDone - tt["fillDone"]) < 0.05 && Math.Abs(table.FillMissing - tt["fillMissing"]) < 0.05, e + ": totales de desmonte y terraplén del pie");
+                Check(Math.Abs(table.CutPercent - tt["cutPct"]) < 0.002 && Math.Abs(table.FillPercent - tt["fillPct"]) < 0.002 && Math.Abs(table.Percent - tt["pct"]) < 0.002 && Math.Abs(table.Done - tt["done"]) < 0.05 && Math.Abs(table.Missing - tt["missing"]) < 0.05, e + ": porcentajes y totales del pie");
+            }
+            // listado de volúmenes del 50 %
+            Dictionary<string, double> ts, tv;
+            var sup = LoadObraRows(O040("obra_sup_e50.txt"), out ts);
+            var vol = LoadObraRows(O040("obra_vol_e50.txt"), out tv);
+            var vt = ExecutedTables.Volumes(ResultFromRows(sup));
+            Check(vt.Volumes && vt.Rows.Count == 115 && vol.Count == 115, "volúmenes: 115 filas (el último PK no tiene): " + vt.Rows.Count);
+            double dCut = 0, dFill = 0, dPct = 0; bool vflags = true;
+            for (int i = 0; i < 115; i++)
+            {
+                var o = vol[i]; var m = vt.Rows[i];
+                Check(Math.Abs(o.Pk - m.Pk) < 1e-6, "PK de la fila " + i);
+                bool hasCut = !o.Single || !o.SingleFill, hasFill = !o.Single || o.SingleFill;
+                if (m.HasCut != hasCut || m.HasFill != hasFill) { vflags = false; Console.WriteLine("       tipos de la fila {0}: mío {1}/{2}, el programa de referencia {3}/{4}", o.Pk, m.HasCut, m.HasFill, hasCut, hasFill); }
+                if (hasCut) { dCut = Math.Max(dCut, Math.Max(Math.Abs(m.CutDone - o.CutDone), Math.Abs(m.CutMissing - o.CutMissing))); }
+                if (hasFill)
+                {
+                    double fd = o.Single ? o.CutDone : o.FillDone, fm = o.Single ? o.CutMissing : o.FillMissing;
+                    dFill = Math.Max(dFill, Math.Max(Math.Abs(m.FillDone - fd), Math.Abs(m.FillMissing - fm)));
+                }
+                dPct = Math.Max(dPct, Math.Abs(m.Percent - o.Percent));
+                Check(m.CutTotal == 0 && m.FillTotal == 0, "la columna Total de los volúmenes sale a 0 (el programa de referencia)");
+            }
+            Console.WriteLine("       volúmenes del 50 %: diferencia máxima desmonte {0:0.0000}, terraplén {1:0.0000}, porcentaje {2:0.0000}; totales {3:0.000}/{4:0.000} (el programa de referencia {5:0.000}/{6:0.000})", dCut, dFill, dPct, vt.CutDone, vt.FillDone, tv["cutDone"], tv["fillDone"]);
+            Check(vflags, "volúmenes: tipos ausentes de cada fila como en el listado");
+            Check(dCut < 0.01 && dFill < 0.01 && dPct < 0.05, "volúmenes por fila a 0,01 y porcentaje a 0,05 (entradas redondeadas a 0,001)");
+            Check(Math.Abs(vt.Rows[0].CutDone - 62.939) < 0.003 && Math.Abs(vt.Rows[0].CutMissing - 19.634) < 0.003, "PK 0: 62,939 y 19,634 de desmonte: " + vt.Rows[0].CutDone.ToString("0.000", CultureInfo.InvariantCulture) + " y " + vt.Rows[0].CutMissing.ToString("0.000", CultureInfo.InvariantCulture));
+            Check(Math.Abs(vt.CutDone - tv["cutDone"]) < 0.5 && Math.Abs(vt.CutMissing - tv["cutMissing"]) < 0.5 && Math.Abs(vt.FillDone - tv["fillDone"]) < 0.5 && Math.Abs(vt.FillMissing - tv["fillMissing"]) < 0.5, "totales del pie del listado de volúmenes");
+            Check(Math.Abs(vt.CutPercent - tv["cutPct"]) < 0.01 && Math.Abs(vt.FillPercent - tv["fillPct"]) < 0.01 && Math.Abs(vt.Percent - tv["pct"]) < 0.01, "porcentajes del pie del listado de volúmenes");
+            // casos analíticos: dos PK a 10 m con 10 y 20 m² de desmonte (6 y 8 hechos)
+            var res = new ExecutedResult();
+            res.Rows.Add(new ExecutedRow { Pk = 0, Areas = new ExecutedAreas { CutTotal = 10, CutDone = 6 } });
+            res.Rows.Add(new ExecutedRow { Pk = 10, Areas = new ExecutedAreas { CutTotal = 20, CutDone = 8 } });
+            var v2 = ExecutedTables.Volumes(res);
+            Check(v2.Rows.Count == 1 && Math.Abs(v2.Rows[0].CutDone - 70) < 1e-9 && Math.Abs(v2.Rows[0].CutMissing - 80) < 1e-9 && !v2.Rows[0].HasFill && Math.Abs(v2.Percent - 70 / 150.0 * 100) < 1e-9, "volumen por áreas medias: (6+8)/2·10 = 70 hecho y (4+12)/2·10 = 80 falta");
+            res.CutTotal = 30; res.CutDone = 14;
+            var s2 = ExecutedTables.Surfaces(res);
+            Check(s2.Rows.Count == 2 && Math.Abs(s2.CutDone - 14) < 1e-9 && Math.Abs(s2.CutMissing - 16) < 1e-9 && Math.Abs(s2.CutPercent - 14 / 30.0 * 100) < 1e-9 && s2.FillPercent == 0, "superficies: totales como suma de filas");
+            Check(ExecutedTables.Volumes(new ExecutedResult()).Rows.Count == 0 && ExecutedTables.Surfaces(new ExecutedResult()).Percent == 0, "resultado vacío: sin filas ni división por cero");
+            Check(ThrowsArgNull(() => ExecutedTables.Surfaces(null)) && ThrowsArgNull(() => ExecutedTables.Volumes(null)), "entrada nula");
         }
     }
 }
