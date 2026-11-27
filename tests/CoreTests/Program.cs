@@ -415,6 +415,7 @@ namespace CoreTests
             Run("Cubicación: Listado de Volúmenes y tierra vegetal (spec 039, RF-5)", TestCubicationVolumesTable);
             Run("Cubicación: listados en texto, CSV y tabla (spec 039, RF-7)", TestCubicationListings);
             Run("Cubicación: segmento (spec 039, RF-6)", TestCubicationSegment);
+            Run("Obra ejecutada: regla de la superficie ejecutada (spec 040, RF-2)", TestExecutionRule);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
