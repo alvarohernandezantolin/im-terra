@@ -111,7 +111,7 @@ namespace IMTerra.Commands
             string folder;
             var seg = SegmentCommands.LoadSegment(o.SegmentFile, out folder);
             List<double> pks;
-            result = PavementSegment.Mediciones(seg, folder, new PavementSegmentOptions { PkStart = o.PkStart, PkEnd = o.PkEnd, Interval = o.Interval, Singular = o.Singular }, out pks);
+            result = PavementSegment.Mediciones(seg, folder, new PavementSegmentOptions { PkStart = o.PkStart, PkEnd = o.PkEnd, Interval = o.Interval, Singular = o.Singular, VolumeFactor = o.VolumeFactor }, out pks);
             string saved = "";
             if (!string.IsNullOrWhiteSpace(o.OutputFile))
             {

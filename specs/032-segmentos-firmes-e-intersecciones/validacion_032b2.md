@@ -30,3 +30,6 @@
 6. **Fuera de alcance:** polilíneas `PERTRAN-RASDEF` y `PERTRAN-FIRMESALVA` del dibujo con segmento, refuerzos, texturas, «Considerar Estructuras».
 7. **Vista previa de `ITFIRMEMEDICIONES`:** compila y comparte código con las otras dos, pero la sonda no la dibuja a PNG; los cuadros no se han recorrido a mano.
 8. **AutoCAD:** no probado.
+
+## Corrección del volumen de firme (27/11/2026, a petición de Samuel)
+La reserva 1 queda **resuelta**: la razón ≈ 0,9 es un **factor de volumen** (el factor de terraplén de la configuración de volúmenes de tcpMDT, deducido al estudiar las áreas de la spec 038, `Funciones_probadas.md` §53). IM-Terra lo ofrece como opción **«Factor de volumen»** (1 por defecto) en `PavementMediciones.Build`, `PavementSegmentOptions.VolumeFactor` e `ITFIRMEMEDICIONES`; la spec 032b2 se actualizó antes (RF-4b y D-5). Con **0,9**: el volumen de cada tramo cuadra con tcpMDT a **0,15 %** (+ 0,001 de redondeo) y el total sale 6719,688 frente a 6718,818 (0,013 %); sin factor el comportamiento es el de antes. `CoreTests` sin más fallos que los 5 conocidos; sonda `ITPRUEBAFIRME` en BricsCAD V25: 17 comprobaciones correctas, incluida la nueva (`firme_probe_032b2_factor.txt`). Queda por saber de dónde sale el factor en tcpMDT (configuración de volúmenes) y si afecta a más volúmenes (cubicación, capas de `ITFIRMEMEDIR`, que siguen sin factor).

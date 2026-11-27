@@ -111,7 +111,11 @@ namespace IMTerra.UI
         [Category("2. P.K."), DisplayName("Puntos singulares"), Description("Añade los P.K. donde cambia el eje (cada elemento) y las filas del peralte y del sobreancho.")]
         public bool Singular { get; set; } = true;
 
-        [Category("3. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato del listado de tcpMDT) o CSV (.csv). Vacío: solo el resumen y los totales en la línea de comandos.")]
+        [Category("3. Cálculo"), DisplayName("Factor de volumen"), Description("Multiplica el volumen de firme del listado. 1: sin factor. El listado de Ejemplo10 de tcpMDT cuadra con 0,9 (parece el factor de terraplén de su configuración de volúmenes).")]
+        [Limits(0, 1000)]
+        public double VolumeFactor { get; set; } = 1;
+
+        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato del listado de tcpMDT) o CSV (.csv). Vacío: solo el resumen y los totales en la línea de comandos.")]
         [Editor(typeof(FirmListingSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
     }

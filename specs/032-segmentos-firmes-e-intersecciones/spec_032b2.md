@@ -1,6 +1,6 @@
 # Spec interna 032b2 — Mediciones de Firmes y dibujo de las capas de firme
 
-**Estado:** Aprobada (26/11/2026; cumplida con reservas, ver validacion_032b2.md) · **Fase:** E2 · **Depende de:** 032b1 (capas, `PavementGeometry`, `PavementMeasure`, `PavementSegment`), 032a (`.ITSEG`), 034b (`CrossDrawer`, `ITTRADIBUJAR`), 009/016 (`ListingTable`) · **Estimación:** M (3-4 días)
+**Estado:** Aprobada (26/11/2026) · **Fase:** E2 · **Depende de:** 032b1 (capas, `PavementGeometry`, `PavementMeasure`, `PavementSegment`), 032a (`.ITSEG`), 034b (`CrossDrawer`, `ITTRADIBUJAR`), 009/016 (`ListingTable`) · **Estimación:** M (3-4 días)
 
 ## Contexto y objetivo
 La 032b1 mide las capas de firme (superficie y volumen por PK). Faltan dos funciones de tcpMDT que la spec 032b dejó para esta parte (RF-8 y RF-10): el listado **«Mediciones de Firmes»** (longitudes de bandas, superficies de calzada y arcén y volumen de firme por PK) y el **dibujo de las capas** en los perfiles transversales. El Paso 0 de esta parte (`Funciones_probadas.md` §50) da un oráculo completo del dibujo y un oráculo parcial del listado.
@@ -18,6 +18,7 @@ La 032b1 mide las capas de firme (superficie y volumen por PK). Faltan dos funci
 - RF-2: LA SUPERFICIE de calzada del tramo será **ancho horizontal de la plataforma en la cabeza del firme × distancia al PK siguiente** y el último PK no tendrá tramo; el acumulado del último tramo incluirá su valor aunque la celda del tramo se deje vacía como en tcpMDT [APP §50].
 - RF-3: LAS BANDAS y los arcenes seguirán la definición del manual: LBEI/LBED = longitud de la línea de separación entre el último carril y el arcén de cada lado; LBI = longitud de las líneas de los extremos de mediana; Sup.Ar. = superficie del arcén exterior; **sin oráculo** (valen 0 en Ejemplo10) [REF; D-3].
 - RF-4: EL VOLUMEN de firme del tramo será la **suma de las superficies de las capas × distancia** (D-2); si la sección no tiene capas, **espesor del firme × ancho con talud** (la sección del firme completo).
+- RF-4b (27/11/2026): EL VOLUMEN de firme del listado se multiplicará por un **factor de volumen** configurable (1 por defecto, sin efecto); con **0,9** reproduce el de tcpMDT en Ejemplo10 (13,2504 ≈ 0,9 × 14,724) [APP §50, §53; D-5].
 - RF-5: EL LISTADO tendrá las filas de tramo y de acumulado de tcpMDT, la tabla de TOTALES y salida en texto, CSV y `ListingTable`.
 ### Dibujo
 - RF-6: `ITTRADIBUJAR` tendrá la opción **«Dibujar capas de firme»** (con un segmento `.ITSEG` cuya sección tenga capas): añadirá a cada perfil las líneas de separación entre capas, en la capa `CAPASFIRME`, partidas en el eje, en los bordes de cada vector y en la prolongación del talud, en las coordenadas del perfil dibujado, y coincidirán con el volcado de tcpMDT a 1 cm [APP §49.2].
@@ -38,11 +39,12 @@ La 032b1 mide las capas de firme (superficie y volumen por PK). Faltan dos funci
 ## Decisiones tomadas
 - **D-1 (partes):** 032b2 cubre Mediciones de Firmes y el dibujo de capas; «Dibujar Texturas», refuerzos y «Considerar Estructuras» quedan fuera.
 - **D-2 (volumen de firme, 26/11/2026):** suma de las capas × distancia, igual que `ITFIRMEMEDIR`; **diferencia declarada** con tcpMDT (≈ 10 % en Ejemplo10, 13,2504 m² frente a 14,724 m²).
+- **D-5 (factor de volumen, 27/11/2026, de Samuel «corregir 032b2»):** la diferencia del 10 % de D-2 es un factor: al deducir las áreas de la 038 (`Funciones_probadas.md` §53) salió que tcpMDT multiplica por 0,9 (factor de terraplén de su configuración). IM-Terra lo hace **opción** (`Factor de volumen`, 1 por defecto) y no lo fija en el código; con 0,9 el volumen cuadra con el listado (≤ 0,01 %).
 - **D-3 (bandas, 26/11/2026):** se implementan según el manual, sin oráculo, con reserva declarada.
 - **D-4 (oráculo):** el listado de Ejemplo10 se exportó con el control de la ventana de tcpMDT concedido por Samuel; `Solera.SEG` no abre la ventana.
 
 ## Dudas abiertas
-1. **VOL.FIRME de tcpMDT** (13,2504 m² de sección) sin explicar; ¿otro espesor, otra regla de talud, descuento de solapes?
+1. ~~VOL.FIRME de tcpMDT sin explicar~~ **Resuelta el 27/11/2026 (D-5):** factor 0,9; queda por saber de dónde sale en tcpMDT (configuración de volúmenes) y si afecta también al resto de volúmenes.
 2. **Bandas y arcenes** sin observar; falta un `.SEG` con arcenes que abra el listado (probar con otro ejemplo, p. ej. de MDT 25).
 3. **Dibujo de capas con peralte o arcén:** el oráculo es plano y sin arcén; la regla de las capas paralelas a cada vector no se ha observado.
 4. **Último tramo vacío:** ¿error de tcpMDT o regla (último tramo sin superficies)? Se reproduce igual y se declara.

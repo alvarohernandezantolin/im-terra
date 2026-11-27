@@ -16,6 +16,8 @@ namespace IMTerra.Core
         /// <summary>Incluye los P.K. singulares: elementos del eje y filas del peralte y del sobreancho (tcpMDT no añade los vértices de la rasante: Ejemplo10, §49).</summary>
         public bool Singular = true;
         public PavementMeasureOptions Measure = new PavementMeasureOptions();
+        /// <summary>Factor de volumen de «Mediciones de Firmes» (spec 032b2, D-5); 1 = sin factor; con 0,9 coincide con tcpMDT en Ejemplo10.</summary>
+        public double VolumeFactor = 1;
     }
 
     /// <summary>Medición de capas de un segmento propio: eje, rasante, peralte y sobreancho del segmento y las capas de su sección tipo (<c>.ITSEC</c>).</summary>
@@ -83,7 +85,7 @@ namespace IMTerra.Core
                 double z = GradeQuery.ElevationAt(grade, pk);
                 if (double.IsNaN(z)) throw new InvalidOperationException("La rasante no cubre el P.K. " + pk.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ".");
                 return PavementMediciones.Section(sec, pk, z, sp.LeftPercent(pk), sp.RightPercent(pk), sp.LeftWidening(pk), sp.RightWidening(pk));
-            });
+            }, o.VolumeFactor);
         }
 
         public static PavementMeasurement Measure(SegmentData d, PavementSegmentOptions o, out List<double> pks)
