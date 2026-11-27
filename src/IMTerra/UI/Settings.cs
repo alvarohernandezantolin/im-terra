@@ -1313,6 +1313,8 @@ namespace IMTerra.UI
         public AreasSettings Areas { get; set; } = new AreasSettings();
         /// <summary>Cubicación por segmento (spec 039); sección opcional de config.xml.</summary>
         public CubicationSettings Cubicacion { get; set; } = new CubicationSettings();
+        /// <summary>Obra ejecutada (spec 040); sección opcional de config.xml.</summary>
+        public ExecutedSettings ObraEjecutada { get; set; } = new ExecutedSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
