@@ -10,6 +10,7 @@ namespace CoreTests
     // Spec 040: obra ejecutada. Oráculos de tcpMDT 25 en _pruebas\obra_040 (§55): terreno original (firme.TRA), proyecto (mod_tierra.TRA) y estados del 25 y 50 %.
     static partial class Program
     {
+        static bool ThrowsInv(Action a) { try { a(); return false; } catch (InvalidOperationException) { return true; } }
         static string O040(string file) { return Pruebas25(Path.Combine("obra_040", file)); }
 
         /// <summary>Fila de un listado «Obra Ejecutada - Listado de Superficies»: PK, porcentaje y, por tipo, total, ejecutada y falta (NaN si el tipo no está en la fila).</summary>
@@ -107,6 +108,104 @@ namespace CoreTests
                 Check(Math.Abs(sumCutT - 5020.783) < 0.01 && Math.Abs(sumFillT - 954.677) < 0.01, st.Item1 + ": totales 5020,783 y 954,677: " + sumCutT.ToString("0.000", CultureInfo.InvariantCulture) + " y " + sumFillT.ToString("0.000", CultureInfo.InvariantCulture));
                 if (diag) Console.WriteLine("DIAG {0} suma ejecutado desmonte mía {1:0.000} tcpMDT {2:0.000}; terraplén mía {3:0.000} tcpMDT {4:0.000}", st.Item1, sumCutDone, tt["cutDone"], sumFillDone, tt["fillDone"]);
             }
+        }
+
+        static IList<TraPoint> ActualOf(TraDocument d, double pk)
+        {
+            var p = d.Profiles.FirstOrDefault(q => Math.Abs(q.Pk - pk) < 1e-3);
+            return p == null ? null : p.Points;
+        }
+
+        /// <summary>Perfil plano de prueba: terreno a <paramref name="ground"/> y rasante a <paramref name="project"/> y subrasante 0,3 m por debajo, de -10 a 10.</summary>
+        static ProjectProfile FlatCutProfile(double pk, double ground, double project)
+        {
+            var terrain = new List<double[]> { new[] { -20.0, ground }, new[] { 20.0, ground } };
+            var grade = new List<double[]> { new[] { -10.0, project }, new[] { 10.0, project } };
+            var sub = new List<double[]> { new[] { -10.0, project - 0.3 }, new[] { 10.0, project - 0.3 } };
+            return ProjectProfile.FromPolylines(pk, grade, sub, terrain, 0, 0);
+        }
+
+        static IList<TraPoint> FlatActual(double z)
+        {
+            return new List<TraPoint> { new TraPoint { Offset = -10, Elevation = z }, new TraPoint { Offset = 10, Elevation = z } };
+        }
+
+        /// <summary>T1.2 (RF-1, RF-3): ExecutedWork con los perfiles del volcado y los cuatro estados de tcpMDT, y casos analíticos.</summary>
+        static void TestExecutedWork()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump != null && File.Exists(dump) && File.Exists(O040("obra_sup_e50.txt")))
+            {
+                var all = LoadAreasDump(dump);
+                var pks = all.Select(d => d.Pk).ToList();
+                var orig = TraFile.Read(O040("firme.TRA"));
+                // el volcado dibuja cada perfil a otra altura: se desplaza la cota hasta que su terreno coincida con el del .TRA y se toma el terreno del .TRA
+                var profiles = all.Select(d =>
+                {
+                    var rel = Rel(d.Terrain, d.Eje); var line = TraLine(orig, d.Pk);
+                    double delta = ZAtLine(line, 0) - ZAtLine(rel.OrderBy(q => q[0]).ToList(), 0);
+                    Func<List<double[]>, List<double[]>> sh = l => Rel(l, d.Eje).Select(q => new[] { q[0], q[1] + delta }).ToList();
+                    return ProjectProfile.FromPolylines(d.Pk, sh(d.Grade), sh(d.Subgrade), line, 2, 0);
+                }).ToList();
+                var states = new[] { Tuple.Create("e0", TraFile.Read(O040("firme.TRA"))), Tuple.Create("e25", TraFile.Read(O040("estado25.TRA"))), Tuple.Create("e50", TraFile.Read(O040("estado50.TRA"))), Tuple.Create("e100", TraFile.Read(O040("mod_tierra.TRA"))) };
+                var declared = new HashSet<double> { 0, 475, 480, 500 };
+                foreach (var st in states)
+                {
+                    Dictionary<string, double> tt;
+                    var rows = LoadObraRows(O040("obra_sup_" + st.Item1 + ".txt"), out tt);
+                    var res = ExecutedWork.Build(pks, profiles, pk => ActualOf(st.Item2, pk), new ExecutedOptions { Area = new AreaOptions(1.1, 0.9) });
+                    Check(res.Rows.Count == 115, st.Item1 + ": 115 filas");
+                    int badTotal = 0, badPct = 0; double worst = 0;
+                    for (int i = 0; i < 115; i++)
+                    {
+                        var o = rows.First(r => Math.Abs(r.Pk - pks[i]) < 1e-6); var m = res.Rows[i];
+                        double oc = double.IsNaN(o.CutTotal) ? 0 : o.CutTotal, of = double.IsNaN(o.FillTotal) ? 0 : o.FillTotal;
+                        if (!o.Single) { if (Math.Abs(m.Areas.CutTotal - oc) > 0.05 || Math.Abs(m.Areas.FillTotal - of) > 0.05) badTotal++; }
+                        else if (Math.Abs(m.Areas.CutTotal + m.Areas.FillTotal - oc) > 0.05) badTotal++;
+                        if (declared.Contains(pks[i])) continue;
+                        double dp = Math.Abs(m.Percent - o.Percent); worst = Math.Max(worst, dp); if (dp > 0.3) badPct++;
+                    }
+                    Console.WriteLine("       {0}: totales distintos {1}; porcentaje por PK distinto en {2} (peor {3:0.000}); suma desmonte {4:0.000}/{5:0.000}, terraplén {6:0.000}/{7:0.000}; porcentaje {8:0.00}", st.Item1, badTotal, badPct, worst, res.CutDone, tt["cutDone"], res.FillDone, tt["fillDone"], res.Percent);
+                    Check(badTotal == 0 || st.Item1 == "e100", st.Item1 + ": totales por PK de los 115 perfiles a 0,05 (el volcado redondea las cotas a 0,01)");
+                    Check(badPct == 0, st.Item1 + ": porcentaje por PK a 0,3 puntos salvo en los PK declarados");
+                    Check(st.Item1 == "e100" || (Math.Abs(res.CutTotal - (5020.783 - 3.154)) < 1 && Math.Abs(res.FillTotal - 954.677) < 1), st.Item1 + ": totales de los 115 PK (sin el último)");
+                    if (st.Item1 == "e100") Check(res.Percent > 99.9, "100 %: todo ejecutado (a 0,1 puntos: el estado es el .TRA del proyecto y los perfiles son del volcado) " + res.Percent);
+                    if (st.Item1 == "e0") Check(res.Done < 1e-9, "0 %: nada ejecutado");
+                }
+            }
+            // casos analíticos: terreno 100, proyecto 98 de -10 a 10 (desmonte 40 m²)
+            var pf = new[] { FlatCutProfile(0, 100, 98), FlatCutProfile(10, 100, 98) };
+            var pk2 = new[] { 0.0, 10.0 };
+            var half = ExecutedWork.Build(pk2, pf, pk => FlatActual(99), null);
+            Check(Math.Abs(half.CutTotal - 80) < 1e-9 && Math.Abs(half.CutDone - 40) < 1e-9 && Math.Abs(half.CutMissing - 40) < 1e-9 && Math.Abs(half.Percent - 50) < 1e-9, "estado a media altura: la mitad. total " + half.CutTotal + " hecho " + half.CutDone);
+            Check(half.FillTotal == 0 && half.FillPercent == 0 && half.Excess == 0, "sin terraplén: porcentaje 0 sin dividir por cero");
+            var none = ExecutedWork.Build(pk2, pf, pk => FlatActual(100), null);
+            Check(none.CutDone == 0 && none.Percent == 0, "estado igual al terreno: nada ejecutado");
+            var all100 = ExecutedWork.Build(pk2, pf, pk => FlatActual(98), null);
+            Check(Math.Abs(all100.CutDone - 80) < 1e-9 && Math.Abs(all100.Percent - 100) < 1e-9, "estado en el proyecto: todo ejecutado");
+            var over = ExecutedWork.Build(pk2, pf, pk => FlatActual(97), null);
+            Check(Math.Abs(over.CutDone - 80) < 1e-9 && Math.Abs(over.Excess - 40) < 1e-9 && Math.Abs(over.Percent - 100) < 1e-9, "excavado de más: hecho 80, exceso 40 (1 m por 20 m por PK); exceso " + over.Excess);
+            var fp = new[] { FlatCutProfile(0, 100, 102) };
+            var fill = ExecutedWork.Build(new[] { 0.0 }, fp, pk => FlatActual(101), null);
+            Check(Math.Abs(fill.FillTotal - 40) < 1e-9 && Math.Abs(fill.FillDone - 20) < 1e-9 && fill.CutTotal == 0 && Math.Abs(fill.FillPercent - 50) < 1e-9, "terraplén a medias");
+            // como tcpMDT, lo ejecutado cuenta toda la anchura común del terreno y del estado actual, también fuera del proyecto (el total solo dentro)
+            var wide = ExecutedWork.Build(new[] { 0.0 }, new[] { pf[0] }, pk => new List<TraPoint> { new TraPoint { Offset = -20, Elevation = 99 }, new TraPoint { Offset = 20, Elevation = 99 } }, null);
+            Check(Math.Abs(wide.CutTotal - 40) < 1e-9 && Math.Abs(wide.CutDone - 40) < 1e-9, "estado más ancho que el proyecto: se cuenta fuera de él (replica de tcpMDT); total " + wide.CutTotal + " hecho " + wide.CutDone);
+            var fac = ExecutedWork.Build(pk2, pf, pk => FlatActual(99), new ExecutedOptions { Area = new AreaOptions(1.1, 0.9) });
+            Check(Math.Abs(fac.CutTotal - 88) < 1e-9 && Math.Abs(fac.CutDone - 44) < 1e-9, "factor de desmonte 1,1");
+            var thin = ExecutedWork.Build(new[] { 0.0 }, new[] { FlatCutProfile(0, 100, 99.99) }, pk => FlatActual(99.995), null);
+            Check(thin.CutTotal > 0 && thin.CutDone == 0, "superficie mínima: la mitad ejecutada (0,1 m²) queda por debajo de 0,2 y no cuenta; hecho " + thin.CutDone);
+            double prev = -1;
+            foreach (double z in new[] { 100.0, 99.5, 99, 98.5, 98 })
+            {
+                var r = ExecutedWork.Build(pk2, pf, pk => FlatActual(z), null);
+                Check(Math.Abs(r.Done + r.Missing - r.Total) < 1e-9 && r.Done >= prev - 1e-12 && r.Percent >= 0 && r.Percent <= 100 + 1e-9, "propiedades con el estado a " + z);
+                prev = r.Done;
+            }
+            Check(Math.Abs(ExecutedWork.Build(new[] { 0.0 }, new[] { FlatCutProfile(0, 100, 98) }, pk => FlatActual(99), new ExecutedOptions { Subgrade = true }).CutTotal - 46) < 1e-9, "capa subrasante: 0,3 m más honda, 46 m²");
+            Check(ThrowsArg(() => ExecutedWork.Build(new[] { 0.0 }, pf, pk => FlatActual(99), null)), "perfiles y PK de distinta longitud");
+            Check(ThrowsInv(() => ExecutedWork.Build(pk2, pf, pk => null, null)), "estado actual sin transversal en un PK");
+            Check(ThrowsArgNull(() => ExecutedWork.Build(null, pf, pk => FlatActual(99), null)), "sin PK");
         }
     }
 }

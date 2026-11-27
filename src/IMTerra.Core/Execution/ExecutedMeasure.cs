@@ -8,6 +8,8 @@ namespace IMTerra.Core
     public sealed class ExecutedAreas
     {
         public double CutTotal, CutDone, FillTotal, FillDone;
+        /// <summary>Obra ejecutada de más (el estado actual por debajo del proyecto en desmonte o por encima en terraplén); no suma a lo ejecutado (m², con factores).</summary>
+        public double Excess;
         public double CutMissing { get { return CutTotal - CutDone; } }
         public double FillMissing { get { return FillTotal - FillDone; } }
         /// <summary>(desmonte + terraplén ejecutados) / (desmonte + terraplén totales) en %; 0 si no hay total.</summary>
@@ -43,7 +45,7 @@ namespace IMTerra.Core
             var xs = new SortedSet<double> { lo, hi, x0, x1 };
             foreach (var l in new[] { terrain, project, actual }) foreach (var p in l) if (p[0] >= Math.Min(lo, x0) && p[0] <= Math.Max(hi, x1)) xs.Add(p[0]);
             var list = xs.ToList();
-            double min = factors.MinArea, cutT = 0, cutD = 0, fillT = 0, fillD = 0;
+            double min = factors.MinArea, cutT = 0, cutD = 0, fillT = 0, fillD = 0, exCut = 0, exFill = 0;
             var ter = terrain as List<double[]> ?? terrain.ToList();
             var act = actual as List<double[]> ?? actual.ToList();
             for (int i = 0; i + 1 < list.Count; i++)
@@ -67,6 +69,7 @@ namespace IMTerra.Core
                         if (ar >= min && inProj) cutT += ar;
                         double ad = (Math.Max(0, Math.Min(At(h1, t0), At(h2, t0))) + Math.Max(0, Math.Min(At(h1, t1), At(h2, t1)))) / 2 * w;
                         if (m1 > 0 && ad >= min) cutD += ad;
+                        exCut += (Math.Max(0, At(h1, t0) - At(h2, t0)) + Math.Max(0, At(h1, t1) - At(h2, t1))) / 2 * w;
                     }
                     else if (m2 < 0)
                     {
@@ -74,11 +77,13 @@ namespace IMTerra.Core
                         if (ar >= min && inProj) fillT += ar;
                         double ad = (Math.Max(0, Math.Min(-At(h1, t0), -At(h2, t0))) + Math.Max(0, Math.Min(-At(h1, t1), -At(h2, t1)))) / 2 * w;
                         if (m1 < 0 && ad >= min) fillD += ad;
+                        exFill += (Math.Max(0, At(h2, t0) - At(h1, t0)) + Math.Max(0, At(h2, t1) - At(h1, t1))) / 2 * w;
                     }
                 }
             }
             res.CutTotal = cutT * factors.Cut; res.CutDone = cutD * factors.Cut;
             res.FillTotal = fillT * factors.Fill; res.FillDone = fillD * factors.Fill;
+            res.Excess = exCut * factors.Cut + exFill * factors.Fill;
             return res;
         }
 
