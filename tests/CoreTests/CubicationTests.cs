@@ -29,6 +29,83 @@ namespace CoreTests
             }
         }
 
+
+        /// <summary>Áreas medidas de los 116 PK de Ejemplo10 (el último con las superficies por lados del listado de tcpMDT, que el volcado no trae).</summary>
+        static List<ProfileAreas> CubicaAreas116(List<AreasDumpProfile> all, List<double[]> lados)
+        {
+            var f = new AreaOptions(1.1, 0.9);
+            var res = all.Select(d => AreaMeasure.Measure(ProfileOf(d), f)).ToList();
+            var last = lados.First(r => Math.Abs(r[0] - 507.067) < 1e-6);
+            var lastProfile = AreaMeasure.Measure(ProfileOf(all[all.Count - 1]), f);
+            lastProfile.CutLeft = last[1]; lastProfile.CutRight = last[2]; lastProfile.FillLeft = last[3]; lastProfile.FillRight = last[4];
+            lastProfile.Cut = last[1] + last[2]; lastProfile.Fill = last[3] + last[4];
+            res.Add(lastProfile);
+            return res;
+        }
+
+        /// <summary>Filas con PK del Listado de Cubicación normal o acumulado (PK + 6 columnas), filas de tramo (3 columnas) y totales del pie.</summary>
+        static void LoadCubicaNormal(string file, out List<double[]> pkRows, out List<double[]> tramoRows, out Dictionary<string, double> totals)
+        {
+            pkRows = new List<double[]>(); tramoRows = new List<double[]>(); totals = new Dictionary<string, double>();
+            var inv = CultureInfo.InvariantCulture;
+            foreach (string l in File.ReadAllLines(file, System.Text.Encoding.Default))
+            {
+                string t = l.Trim();
+                if (t.StartsWith("Volumen Desmonte")) totals["des"] = double.Parse(t.Split(' ').Last(), inv);
+                else if (t.StartsWith("Volumen Terrapl")) totals["ter"] = double.Parse(t.Split(' ').Last(), inv);
+                else if (t.StartsWith("Volumen Tierra Vegetal")) totals["veg"] = double.Parse(t.Split(' ').Last(), inv);
+                else if (t.StartsWith("Volumen Neto")) totals["neto"] = double.Parse(t.Split(' ').Last(), inv);
+                if (l.Length < 20) continue;
+                string[] f = t.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                double dummy;
+                if (!double.TryParse(f[0], NumberStyles.Float, inv, out dummy)) continue;
+                bool hasPk = l.Substring(0, 7).Trim().Length > 0;
+                if (hasPk && f.Length == 7) pkRows.Add(f.Select(x => double.Parse(x, inv)).ToArray());
+                else if (!hasPk && f.Length == 3) tramoRows.Add(f.Select(x => double.Parse(x, inv)).ToArray());
+            }
+        }
+
+        /// <summary>T1.2 (RF-2): volúmenes acumulados del Listado de Cubicación de Ejemplo10 con áreas medias y prismatoide.</summary>
+        static void TestCubicationVolumes()
+        {
+            string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
+            if (dump == null || !File.Exists(dump) || !File.Exists(C039("cubica_normal_am_ej10.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de cubica_039)"); return; }
+            var all = LoadAreasDump(dump);
+            List<double[]> lados, tr0;
+            LoadCubicaSides(C039("cubica_lados_am_ej10.txt"), out lados, out tr0);
+            var areas = CubicaAreas116(all, lados);
+            var pks = all.Select(d => d.Pk).Concat(new[] { 507.067 }).ToList();
+            foreach (var m in new[] { new { File = "cubica_normal_am_ej10.txt", Method = SegmentVolumeMethod.AverageAreas }, new { File = "cubica_normal_prisma_ej10.txt", Method = SegmentVolumeMethod.Prismatoid } })
+            {
+                List<double[]> rows, tramos; Dictionary<string, double> totals;
+                LoadCubicaNormal(C039(m.File), out rows, out tramos, out totals);
+                Check(rows.Count == 116 && totals.Count == 4, m.File + ": 116 filas y 4 totales");
+                var res = CubicationCalc.Build(pks, areas, new CubicationOptions { Method = m.Method }, 0);
+                double maxSup = 0, maxCut = 0, maxFill = 0;
+                for (int i = 0; i < res.Rows.Count; i++)
+                {
+                    var o = rows[i]; var r = res.Rows[i];
+                    Check(Math.Abs(o[0] - r.Pk) < 1e-6, "PK " + o[0]);
+                    maxSup = Math.Max(maxSup, Math.Max(Math.Abs(r.SupCut.Total - o[1]), Math.Abs(r.SupFill.Total - o[2])));
+                    maxCut = Math.Max(maxCut, Math.Abs(r.AccCut.Total - o[4])); maxFill = Math.Max(maxFill, Math.Abs(r.AccFill.Total - o[5]));
+                }
+                Console.WriteLine("       {0}: superficies máx {1:0.000}; volumen acumulado máx desmonte {2:0.000}, terraplén {3:0.000}; totales {4:0.000} / {5:0.000} (listado {6:0.000} / {7:0.000})", m.File, maxSup, maxCut, maxFill, res.TotalCut.Total, res.TotalFill.Total, totals["des"], totals["ter"]);
+                Check(maxSup < 0.003, m.File + ": superficies a 0,003");
+                Check(maxCut < 0.15 && maxFill < 0.05, m.File + ": volúmenes acumulados de los 116 PK: " + maxCut.ToString("0.000") + " y " + maxFill.ToString("0.000"));
+                Check(Math.Abs(res.TotalCut.Total - totals["des"]) < 0.2 && Math.Abs(res.TotalFill.Total - totals["ter"]) < 0.1 && Math.Abs(res.Net - totals["neto"]) < 0.3 && res.TotalVeg.Total == 0, m.File + ": totales del pie");
+            }
+            // casos analíticos
+            Check(Math.Abs(CubicationCalc.Volume(5, 29.508, 26.462, SegmentVolumeMethod.AverageAreas) - 139.925) < 1e-9, "áreas medias del PK 5 de tcpMDT");
+            Check(Math.Abs(CubicationCalc.Volume(5, 29.508, 26.462, SegmentVolumeMethod.Prismatoid) - 139.8551) < 1e-3, "prismatoide del PK 5 de tcpMDT");
+            Check(Math.Abs(CubicationCalc.Volume(6, 0, 9, SegmentVolumeMethod.Prismatoid) - 18) < 1e-12 && Math.Abs(CubicationCalc.Volume(6, 0, 9, SegmentVolumeMethod.AverageAreas) - 27) < 1e-12, "con una superficie 0 el prismatoide es L/3·S y las áreas medias L·S/2");
+            Check(CubicationCalc.Volume(6, 4, 4, SegmentVolumeMethod.Prismatoid) == CubicationCalc.Volume(6, 4, 4, SegmentVolumeMethod.AverageAreas), "superficies iguales: los dos métodos coinciden");
+            // volúmenes de partida: se suman al total y a los acumulados
+            var init = CubicationCalc.Build(pks, areas, new CubicationOptions { InitialCut = 100, InitialFill = 50, InitialTopsoil = 7 }, 0);
+            var plain = CubicationCalc.Build(pks, areas, new CubicationOptions(), 0);
+            Check(Math.Abs(init.TotalCut.Total - plain.TotalCut.Total - 100) < 1e-9 && Math.Abs(init.TotalFill.Total - plain.TotalFill.Total - 50) < 1e-9 && Math.Abs(init.TotalVeg.Total - 7) < 1e-9 && init.Rows[0].AccCut.Total == 100, "volúmenes de partida");
+            Check(Math.Abs(init.TotalCut.Left - plain.TotalCut.Left) < 1e-9, "los volúmenes de partida no entran en los lados");
+            Check(ThrowsArg(() => CubicationCalc.Build(new[] { 0.0 }, areas.Take(1).ToList(), new CubicationOptions(), 0)) && ThrowsArg(() => CubicationCalc.Build(pks, areas.Take(3).ToList(), new CubicationOptions(), 0)) && ThrowsArg(() => CubicationCalc.Build(pks, areas, new CubicationOptions(), -1)), "errores de entrada");
+        }
         /// <summary>T1.1 (RF-1, RF-4): áreas a cada lado del eje frente al Listado de Cubicación «por lados» de tcpMDT, sin alterar el total de la 038.</summary>
         static void TestCubicationSides()
         {
