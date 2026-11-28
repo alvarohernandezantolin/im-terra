@@ -194,6 +194,8 @@ namespace IMTerra
             new[] { "ITREPPKDESP", "Coordenadas, azimut de la perpendicular y radio de parejas de PK y desplazamiento (a mano o de un .PKD)" },
             new[] { "ITREPPUNTOS", "Replanteo de puntos del dibujo o de un fichero: coordenadas y, con bases, azimut y distancia" },
             new[] { "ITREPPUNTOSEJE", "PK y desplazamiento de unos puntos respecto a un eje, con azimut y distancia desde bases" },
+            new[] { "ITSUPCONJUNTO", "Definir las superficies del trabajo (de ficheros o la actual), con su nombre, función y color, guardadas en el dibujo" },
+            new[] { "ITCOMPARAR", "Varias superficies en un mismo perfil transversal o longitudinal, con relleno de desmonte y terraplén, áreas, volúmenes y un .TRA por superficie" },
             new[] { "ITCERTRAPIDA", "Certificación rápida: obra ejecutada de un segmento a partir de puntos medidos sobre el eje (cota teórica y medida por P.K., superficie o volumen ejecutado y por ejecutar, porcentaje y totales)" },
             new[] { "ITOBRAEJECUTADA", "Obra ejecutada: superficie o volumen de desmonte y terraplén ejecutado y por ejecutar de un segmento frente al terreno de un estado actual (.TRA), con porcentaje y totales" },
             new[] { "ITUOASIGNAR", "Asignar unidades de obra (de una base de precios BC3) a líneas, polilíneas y bloques: principal y complementarias, con medición, densidad y dotación" },
