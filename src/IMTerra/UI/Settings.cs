@@ -1317,6 +1317,8 @@ namespace IMTerra.UI
         public ExecutedSettings ObraEjecutada { get; set; } = new ExecutedSettings();
         /// <summary>Certificación rápida (spec 041); sección opcional de config.xml.</summary>
         public CertificationSettings CertRapida { get; set; } = new CertificationSettings();
+        /// <summary>Bases de replanteo y replanteo por eje, por PK y por puntos (spec 027a); sección opcional de config.xml.</summary>
+        public StakeSettings Replanteo { get; set; } = new StakeSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
