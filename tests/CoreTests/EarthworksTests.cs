@@ -772,6 +772,20 @@ namespace CoreTests
             Check(two.Mesh.Validate(false).Count == 0 && two.Mesh.TryGetZ(-70, -70, out z) && Math.Abs(z - 95) < 1e-9 && two.Mesh.TryGetZ(35, 35, out z) && Math.Abs(z - 105) < 1e-9, "fusión de una segunda plataforma");
         }
 
+        /// <summary>T5.2 (RF-8): vaciar y fundir lo vaciado con la superficie real de Ejemplo12 (polilínea no alineada con la malla).</summary>
+        static void TestSurfaceMergeEjemplo12()
+        {
+            var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
+            var poly = Explanada1();
+            var hole = SurfaceClip.Clip(sm.Mesh, poly, true, null);
+            var piece = SurfaceClip.Clip(sm.Mesh, poly, false, null);
+            Check(hole.Mesh.Validate(false).Count == 0 && piece.Mesh.Validate(false).Count == 0, "Ejemplo12: vaciado interior y exterior válidos");
+            var back = SurfaceMerge.Merge(hole.Mesh, piece.Mesh, null);
+            double v0 = PrismVolume(sm.Mesh), v1 = PrismVolume(back.Mesh), vh = PrismVolume(hole.Mesh), vp = PrismVolume(piece.Mesh);
+            Check(Math.Abs(vh + vp - v0) < 1e-6 * v0, "Ejemplo12: interior + exterior suman el volumen original");
+            Check(back.Mesh.Validate(false).Count == 0 && Math.Abs(v1 - v0) < 1e-6 * v0, "Ejemplo12: fundir lo vaciado devuelve el volumen original (" + v1.ToString("0.0", CultureInfo.InvariantCulture) + " frente a " + v0.ToString("0.0", CultureInfo.InvariantCulture) + ")");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;

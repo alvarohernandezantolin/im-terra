@@ -203,7 +203,7 @@ namespace IMTerra.Core
                     int a = tin.T[3 * t + k], b = tin.T[3 * t + (k + 1) % 3];
                     double ex = tin.X[b] - tin.X[a], ey = tin.Y[b] - tin.Y[a];
                     double den = dx * ey - dy * ex;
-                    if (Math.Abs(den) < 1e-12) continue;
+                    if (Math.Abs(den) < 1e-7 * Math.Sqrt(dx * dx + dy * dy) * Math.Sqrt(ex * ex + ey * ey) + 1e-12) continue;   // paralelas o casi colineales
                     double s = ((tin.X[a] - x1) * ey - (tin.Y[a] - y1) * ex) / den;        // parámetro sobre el segmento
                     double u = ((tin.X[a] - x1) * dy - (tin.Y[a] - y1) * dx) / den;        // parámetro sobre la arista
                     if (s > 1e-9 && s < 1 - 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) ts.Add(s);
