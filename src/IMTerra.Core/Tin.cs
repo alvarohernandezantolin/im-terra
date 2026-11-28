@@ -136,6 +136,27 @@ namespace IMTerra.Core
             return false;
         }
 
+        /// <summary>Añade a <paramref name="into"/> los triángulos cuya caja envolvente puede solapar la caja dada (sin repetir; el llamante filtra).</summary>
+        public void TrianglesInBox(double minx, double miny, double maxx, double maxy, List<int> into)
+        {
+            if (TriangleCount == 0 || Bounds.IsEmpty) return;
+            if (maxx < Bounds.MinX || minx > Bounds.MaxX || maxy < Bounds.MinY || miny > Bounds.MaxY) return;
+            if (++_stampId == int.MaxValue) { Array.Clear(_stamp, 0, _stamp.Length); _stampId = 1; }
+            int cx0 = CellX(minx), cx1 = CellX(maxx), cy0 = CellY(miny), cy1 = CellY(maxy);
+            for (int cy = cy0; cy <= cy1; cy++)
+                for (int cx = cx0; cx <= cx1; cx++)
+                {
+                    int c = cy * _nx + cx;
+                    for (int k = _cellStart[c]; k < _cellStart[c + 1]; k++)
+                    {
+                        int t = _cellItems[k];
+                        if (_stamp[t] == _stampId) continue;
+                        _stamp[t] = _stampId;
+                        into.Add(t);
+                    }
+                }
+        }
+
         /// <summary>Busca el triángulo que contiene el punto. -1 si no hay.</summary>
         public int FindTriangle(double x, double y)
         {

@@ -210,6 +210,111 @@ namespace CoreTests
             }
         }
 
+        /// <summary>TIN regular sintético: rejilla de nx × ny celdas de lado <paramref name="step"/> con dos triángulos por celda.</summary>
+        static Tin GridTin(double x0, double y0, int nx, int ny, double step, Func<double, double, double> z)
+        {
+            int w = nx + 1;
+            var xs = new double[w * (ny + 1)]; var ys = new double[xs.Length]; var zs = new double[xs.Length];
+            for (int j = 0; j <= ny; j++)
+                for (int i = 0; i <= nx; i++) { int k = j * w + i; xs[k] = x0 + i * step; ys[k] = y0 + j * step; zs[k] = z(xs[k], ys[k]); }
+            var t = new List<int>();
+            for (int j = 0; j < ny; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    int a = j * w + i, b = a + 1, c = a + w, d = c + 1;
+                    if ((i + j) % 2 == 0) { t.AddRange(new[] { a, b, d, a, d, c }); } else { t.AddRange(new[] { a, b, c, b, d, c }); }
+                }
+            return new Tin(xs, ys, zs, t.ToArray());
+        }
+
+        static double RingArea(List<XYZ> r)
+        {
+            double a = 0;
+            for (int i = 0; i < r.Count; i++) { var p = r[i]; var q = r[(i + 1) % r.Count]; a += p.X * q.Y - q.X * p.Y; }
+            return a / 2;
+        }
+
+        /// <summary>Propiedades que debe cumplir cualquier contacto: sobre aristas del TIN, a la cota del terreno y del techo.</summary>
+        static void CheckContactProperties(Tin tin, EarthContact ct, string what)
+        {
+            int n = 0;
+            var all = new List<XYZ>();
+            foreach (var r in ct.Rings) all.AddRange(r);
+            foreach (var r in ct.OpenLines) all.AddRange(r);
+            foreach (var p in all)
+            {
+                double zt;
+                Check(tin.TryGetZ(p.X, p.Y, out zt) && Math.Abs(zt - p.Z) < 1e-6, what + ": el contacto está a la cota del terreno");
+                double zr = double.NaN; bool ok = false;
+                if (ct.CutRoof != null && ct.CutRoof.TryGetZ(p.X, p.Y, out zr) && Math.Abs(zr - p.Z) < 1e-6) ok = true;
+                if (!ok && ct.FillRoof != null && ct.FillRoof.TryGetZ(p.X, p.Y, out zr) && Math.Abs(zr - p.Z) < 1e-6) ok = true;
+                Check(ok, what + ": el contacto está sobre el techo de taludes (" + p + " techo " + zr + ")");
+                bool onEdge = EarthContact.OnTinEdge(tin, p.X, p.Y);
+                bool isInfl = ct.Inflexion.Any(q => Math.Abs(q.X - p.X) < 1e-3 && Math.Abs(q.Y - p.Y) < 1e-3);
+                Check(onEdge != isInfl, what + ": o está sobre una arista del TIN o es un punto de inflexión");
+                n++;
+            }
+            Check(n > 0, what + ": hay contacto");
+        }
+
+        /// <summary>T2.1 (RF-2): contacto por cota de explanada.</summary>
+        static void TestEarthContactExplanada()
+        {
+            // Terreno llano a 100 m y explanada cuadrada de 100 m a 105 (terraplén): contacto = cuadrado ensanchado 5 × 1,5 = 7,5 m con inglete
+            var flat = GridTin(-200, -200, 20, 20, 20, (x, y) => 100);
+            var sq = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };    // desplazado: las esquinas no caen sobre aristas de la rejilla
+            var fill = EarthContact.ByExplanada(flat, EarthPolygon.Create(sq, 105, SlopePair.Default, null), true, true);
+            Check(fill.Rings.Count == 1 && fill.OpenLines.Count == 0 && fill.CutSegments == 0 && fill.FillSegments > 0, "terraplén sobre terreno llano: un anillo y solo segmentos de terraplén");
+            Check(Math.Abs(RingArea(fill.Rings[0]) - 115 * 115) < 1e-6 && fill.Rings[0].All(p => Math.Abs(p.Z - 100) < 1e-9), "el contacto es un cuadrado de 115 m a la cota 100");
+            CheckContactProperties(flat, fill, "terraplén llano");
+            Check(fill.Inflexion.Count == 4 && fill.Explanada.Count >= 4, "cuatro esquinas de inflexión y la explanada con sus vértices");
+            Check(fill.Explanada.All(p => Math.Abs(p.Z - 105) < 1e-12), "la explanada está a su cota");
+            // desmonte: 5 m por debajo → talud 0,667 → ensanche 3,335
+            var cut = EarthContact.ByExplanada(flat, EarthPolygon.Create(sq, 95, SlopePair.Default, null), true, true);
+            Check(cut.Rings.Count == 1 && cut.FillSegments == 0 && Math.Abs(RingArea(cut.Rings[0]) - Math.Pow(100 + 2 * 5 * 0.667, 2)) < 1e-6, "desmonte sobre terreno llano: cuadrado de 106,67 m");
+            CheckContactProperties(flat, cut, "desmonte llano");
+            // ladera: z = 100 + 0,1·x, explanada a 105: desmonte a un lado, terraplén al otro
+            var hill = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.1 * x);
+            var ex = EarthPolygon.Create(sq, 105, SlopePair.Default, null);
+            var ct = EarthContact.ByExplanada(hill, ex, true, true);
+            Check(ct.Rings.Count == 1 && ct.OpenLines.Count == 0 && ct.CutSegments > 0 && ct.FillSegments > 0, "ladera: un anillo con desmonte y terraplén");
+            CheckContactProperties(hill, ct, "ladera");
+            Check(ct.Rings[0].Count >= 8, "el contacto de la ladera tiene varios vértices (" + ct.Rings[0].Count + ")");
+            // explanada fuera de la superficie: error claro
+            string msg = null;
+            try { EarthContact.ByExplanada(flat, EarthPolygon.Create(new List<XYZ> { new XYZ(5000, 5000, 0), new XYZ(5100, 5000, 0), new XYZ(5100, 5100, 0) }, 100, SlopePair.Default, null), true, true); }
+            catch (SurfaceException e) { msg = e.Message; }
+            Check(msg != null && msg.Contains("La explanada debe intersectar con la cota"), "explanada fuera de la superficie: error");
+            // Oráculo de el programa de referencia (Ejemplo12): Terreno.SUP + Explanada1 a 579,428 → los 79 contactos de Terreno2.SUP
+            var orig = (Tin)SurfaceIO.Load(K043("Terreno.SUP")); var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP"));
+            var e1 = EarthPolygon.Create(Explanada1(), 579.428, SlopePair.Default, null);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var c1 = EarthContact.ByExplanada(orig, e1, true, true);
+            long ms = sw.ElapsedMilliseconds;
+            CheckContactProperties(orig, c1, "Ejemplo12");
+            var key = new HashSet<string>();
+            for (int v = 0; v < orig.VertexCount; v++) key.Add(orig.X[v].ToString("0.000", CultureInfo.InvariantCulture) + "," + orig.Y[v].ToString("0.000", CultureInfo.InvariantCulture));
+            var tc = new List<XYZ>();
+            for (int v = 0; v < t2.VertexCount; v++)
+            {
+                if (key.Contains(t2.X[v].ToString("0.000", CultureInfo.InvariantCulture) + "," + t2.Y[v].ToString("0.000", CultureInfo.InvariantCulture))) continue;
+                if (Math.Abs(t2.Z[v] - 579.428) < 0.0006) continue;
+                tc.Add(new XYZ(t2.X[v], t2.Y[v], t2.Z[v]));
+            }
+            Check(c1.Rings.Count == 1 && c1.OpenLines.Count == 0, "Ejemplo12: un solo anillo cerrado (" + c1.Rings.Count + " anillos, " + c1.OpenLines.Count + " abiertos)");
+            var mine = c1.Rings[0].Where(p => Math.Abs(p.Z - 579.428) > 0.0006).ToList();
+            Check(Math.Abs(mine.Count - tc.Count) <= 3, "vértices de contacto: " + mine.Count + " frente a los " + tc.Count + " de el programa de referencia (± 3)");
+            double worst = 0; int unmatched = 0;
+            foreach (var q in tc)
+            {
+                double dmin = mine.Min(p => Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y)));
+                worst = Math.Max(worst, dmin);
+                if (dmin > 0.01) unmatched++;
+            }
+            Console.WriteLine("       contacto Ejemplo12: {0} vértices propios, {1} de el programa de referencia, {2} sin pareja a 1 cm, distancia máxima {3:0.0000} m, {4} ms", mine.Count, tc.Count, unmatched, worst, ms);
+            Check(unmatched <= 3, "los vértices de contacto de el programa de referencia coinciden con los propios a 1 cm (" + unmatched + " sin pareja)");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;

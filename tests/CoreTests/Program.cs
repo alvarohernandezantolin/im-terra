@@ -442,6 +442,7 @@ namespace CoreTests
             Run("Comparar: perfil longitudinal de varias superficies y .LON (spec 042, RF-6, RF-8)", TestCompareLong);
             RunRoad("Tierras: techo de taludes de cuatro aguas con inglete (spec 043, RF-1)", TestSlopeRoofConvex, true);
             Run("Tierras: taludes por lado, cota por vértice y poligonales cóncavas (spec 043, RF-1)", TestSlopeRoofGeneral);
+            RunRoad("Tierras: contacto de los taludes con el terreno por cota de explanada (spec 043, RF-2)", TestEarthContactExplanada, true);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
