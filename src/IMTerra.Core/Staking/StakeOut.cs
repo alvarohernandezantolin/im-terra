@@ -150,6 +150,39 @@ namespace IMTerra.Core
             return res;
         }
 
+        /// <summary>Bases en orden natural de nombre (BR2 antes que BR10), sin distinguir mayúsculas.</summary>
+        public static List<StakeBase> OrderByName(IEnumerable<StakeBase> bases)
+        {
+            var l = new List<StakeBase>(bases);
+            l.Sort((a, b) => NaturalCompare(a.Name ?? "", b.Name ?? ""));
+            return l;
+        }
+
+        static int NaturalCompare(string a, string b)
+        {
+            int i = 0, j = 0;
+            while (i < a.Length && j < b.Length)
+            {
+                if (char.IsDigit(a[i]) && char.IsDigit(b[j]))
+                {
+                    int si = i, sj = j;
+                    while (i < a.Length && char.IsDigit(a[i])) i++;
+                    while (j < b.Length && char.IsDigit(b[j])) j++;
+                    string x = a.Substring(si, i - si).TrimStart('0'), y = b.Substring(sj, j - sj).TrimStart('0');
+                    if (x.Length != y.Length) return x.Length < y.Length ? -1 : 1;
+                    int c = string.CompareOrdinal(x, y);
+                    if (c != 0) return c;
+                }
+                else
+                {
+                    int c = char.ToUpperInvariant(a[i]).CompareTo(char.ToUpperInvariant(b[j]));
+                    if (c != 0) return c;
+                    i++; j++;
+                }
+            }
+            return (a.Length - i).CompareTo(b.Length - j);
+        }
+
         static string Trim(string s, int max) { s = s ?? ""; return s.Length > max ? s.Substring(0, max) : s; }
     }
 }

@@ -456,6 +456,9 @@ namespace CoreTests
             int skipped;
             var pb = StakeOut.PointsFromBases(new[] { new StakeBase { Name = "B1", X = 1, Y = 2, Z = 3, Code = "C" }, new StakeBase { Name = "B2", X = 1.0003, Y = 2, Z = 4 }, new StakeBase { Name = "B3", X = 9, Y = 9, Z = 5 } }, new[] { new PointRecord { Name = "X", X = 9, Y = 9.0002 } }, out skipped);
             Check(pb.Count == 1 && pb[0].Name == "B1" && pb[0].Code == "C" && pb[0].Z == 3 && skipped == 2, "puntos desde bases: se descartan las bases donde ya hay un punto (también entre sí)");
+            // orden natural de las bases
+            var ord = StakeOut.OrderByName(new[] { new StakeBase { Name = "BR10" }, new StakeBase { Name = "br2" }, new StakeBase { Name = "A1" }, new StakeBase { Name = "BR1" }, new StakeBase { Name = "BR02" }, new StakeBase { Name = "P1607" } });
+            Check(string.Join(" ", ord.Select(b => b.Name)) == "A1 BR1 br2 BR02 BR10 P1607" || string.Join(" ", ord.Select(b => b.Name)) == "A1 BR1 BR02 br2 BR10 P1607", "orden natural: " + string.Join(" ", ord.Select(b => b.Name)));
             // importar
             var mg = StakeOut.Merge(new[] { new StakeBase { Name = "A", X = 1, Y = 1 } }, new[] { new StakeBase { Name = "A", X = 5, Y = 5 }, new StakeBase { Name = "B", X = 1, Y = 1 }, new StakeBase { Name = "C", X = 3, Y = 3 }, new StakeBase { Name = "c", X = 4, Y = 4 } });
             Check(mg.Added.Count == 1 && mg.Added[0].Name == "C" && mg.Skipped.Count == 3, "importar: se añaden las que no repiten nombre (sin mayúsculas) ni posición");
