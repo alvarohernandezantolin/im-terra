@@ -191,7 +191,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Parámetros (0..1, en orden) donde el segmento corta aristas del TIN.</summary>
-        static List<double> TinCrossings(Tin tin, double x1, double y1, double x2, double y2, List<int> tris)
+        internal static List<double> TinCrossings(Tin tin, double x1, double y1, double x2, double y2, List<int> tris)
         {
             double dx = x2 - x1, dy = y2 - y1;
             var ts = new List<double>();
