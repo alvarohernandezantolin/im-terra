@@ -668,6 +668,110 @@ namespace CoreTests
             Check(tgt.Converged && Math.Abs(lt.Difference - 20000) / Math.Max(lt.Cut, lt.Fill) <= 0.01 && tgt.Cota < 579.428, "diferencia deseada de 20 000 m³: la cota baja (" + tgt.Cota.ToString("0.000", CultureInfo.InvariantCulture) + ")");
         }
 
+        /// <summary>Volumen del prisma de la superficie sobre la cota 0 (suma de área × cota media de cada triángulo): sirve para comparar mallas.</summary>
+        static double PrismVolume(TriMesh m)
+        {
+            double v = 0;
+            for (int t = 0; t < m.TriangleCount; t++)
+            {
+                int a = m.V[3 * t], b = m.V[3 * t + 1], c = m.V[3 * t + 2];
+                double area = Math.Abs((m.X[b] - m.X[a]) * (m.Y[c] - m.Y[a]) - (m.X[c] - m.X[a]) * (m.Y[b] - m.Y[a])) / 2;
+                v += area * (m.Z[a] + m.Z[b] + m.Z[c]) / 3;
+            }
+            return v;
+        }
+
+        /// <summary>T5.1 (RF-8): vaciado por áreas.</summary>
+        static void TestSurfaceClip()
+        {
+            var bump = GridTin(-200, -200, 20, 20, 20, (x, y) => 100 + 0.001 * (x * x + y * y));
+            var mesh = TriMesh.FromTin(bump);
+            var poly = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };
+            var inside = SurfaceClip.Clip(mesh, poly, true, null);          // se quita el interior
+            var keep = SurfaceClip.Clip(mesh, poly, false, null);           // se quita el exterior
+            Check(inside.Mesh.Validate(false).Count == 0 && keep.Mesh.Validate(false).Count == 0 && inside.RemovedTriangles > 0 && keep.RemovedTriangles > 0, "vaciado interior y exterior: mallas válidas");
+            double v0 = PrismVolume(mesh), vi = PrismVolume(inside.Mesh), vk = PrismVolume(keep.Mesh);
+            Check(Math.Abs(vi + vk - v0) < 1e-6 * v0, "interior + exterior suman el volumen original (" + (vi + vk).ToString("0.0", CultureInfo.InvariantCulture) + " frente a " + v0.ToString("0.0", CultureInfo.InvariantCulture) + ")");
+            var rnd = new Random(5);
+            int n = 0;
+            for (int k = 0; k < 3000; k++)
+            {
+                double x = -190 + rnd.NextDouble() * 380, y = -190 + rnd.NextDouble() * 380, z0, z1, z2;
+                if (!bump.TryGetZ(x, y, out z0)) continue;
+                bool inPoly = x > 3 && x < 103 && y > 7 && y < 107;
+                bool onEdge = Math.Abs(x - 3) < 1e-3 || Math.Abs(x - 103) < 1e-3 || Math.Abs(y - 7) < 1e-3 || Math.Abs(y - 107) < 1e-3;
+                if (onEdge) continue;
+                bool has = inside.Mesh.TryGetZ(x, y, out z1), has2 = keep.Mesh.TryGetZ(x, y, out z2);
+                if (inPoly) Check(!has && has2 && Math.Abs(z2 - z0) < 1e-9, "dentro de la polilínea: solo está en la superficie que se queda con el interior");
+                else Check(has && !has2 && Math.Abs(z1 - z0) < 1e-9, "fuera de la polilínea: solo está en la que se queda con el exterior y no cambia de cota");
+                n++;
+            }
+            Check(n > 1000, "se compararon puntos dentro y fuera (" + n + ")");
+            // el borde de la zona vaciada queda como rotura en la capa ROT-VACIADO
+            Check(inside.Mesh.Layers.Any(l => l.Name == "ROT-VACIADO") && inside.Mesh.FlaggedEdgeCount > 0, "el borde queda como línea de rotura en ROT-VACIADO");
+            var plain = SurfaceClip.Clip(mesh, poly, true, new SurfaceEditOptions { BoundaryAsBreakline = false });
+            Check(plain.Mesh.FlaggedEdgeCount == 0, "sin rotura en el borde si no se pide");
+            // los vértices nuevos del contorno están sobre la polilínea y sobre el terreno
+            var tin = mesh.ToTin();
+            int onPoly = 0;
+            for (int v = 0; v < inside.Mesh.VertexCount; v++)
+            {
+                double x = inside.Mesh.X[v], y = inside.Mesh.Y[v];
+                bool on = (Math.Abs(x - 3) < 1e-6 || Math.Abs(x - 103) < 1e-6) && y >= 7 - 1e-6 && y <= 107 + 1e-6 || (Math.Abs(y - 7) < 1e-6 || Math.Abs(y - 107) < 1e-6) && x >= 3 - 1e-6 && x <= 103 + 1e-6;
+                if (!on) continue;
+                double zt;
+                Check(tin.TryGetZ(x, y, out zt) && Math.Abs(zt - inside.Mesh.Z[v]) < 1e-9, "los vértices del contorno están a la cota del terreno");
+                onPoly++;
+            }
+            Check(onPoly >= 8, "vértices sobre el contorno (" + onPoly + ")");
+            // errores
+            string m1 = null, m2 = null;
+            try { SurfaceClip.Clip(mesh, new List<XYZ> { new XYZ(0, 0, 0), new XYZ(10, 10, 0), new XYZ(10, 0, 0), new XYZ(0, 10, 0) }, true, null); } catch (SurfaceException e) { m1 = e.Message; }
+            try { SurfaceClip.Clip(mesh, new List<XYZ> { new XYZ(5000, 5000, 0), new XYZ(5100, 5000, 0), new XYZ(5100, 5100, 0) }, true, null); } catch (SurfaceException e) { m2 = e.Message; }
+            Check(m1 != null && m1.Contains("cruza") && m2 != null && m2.Contains("no cae sobre la superficie"), "polilínea con cruce o fuera de la superficie: error");
+            // una polilínea que sobresale de la superficie: avisa y vacía lo que cae dentro
+            var big = new List<XYZ> { new XYZ(100, 100, 0), new XYZ(400, 100, 0), new XYZ(400, 400, 0), new XYZ(100, 400, 0) };
+            var part = SurfaceClip.Clip(mesh, big, true, null);
+            Check(part.Warnings.Any(w => w.Contains("fuera de la superficie")) && part.Mesh.Validate(false).Count == 0 && part.RemovedTriangles > 0, "polilínea que sobresale: aviso y vaciado de lo que cae dentro");
+        }
+
+        /// <summary>T5.2 (RF-8): fusión de superficies.</summary>
+        static void TestSurfaceMerge()
+        {
+            var bump = GridTin(-200, -200, 20, 20, 20, (x, y) => 100 + 0.001 * (x * x + y * y));
+            var mesh = TriMesh.FromTin(bump);
+            var poly = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };
+            // vaciar y fundir lo vaciado devuelve la superficie original
+            var hole = SurfaceClip.Clip(mesh, poly, true, null).Mesh;
+            var piece = SurfaceClip.Clip(mesh, poly, false, null).Mesh;
+            var back = SurfaceMerge.Merge(hole, piece, null);
+            Check(back.Mesh.Validate(false).Count == 0 && Math.Abs(PrismVolume(back.Mesh) - PrismVolume(mesh)) < 1e-6 * PrismVolume(mesh), "vaciar y fundir lo vaciado devuelve el volumen original");
+            var rnd = new Random(6);
+            int n = 0; double worst = 0;
+            for (int k = 0; k < 3000; k++)
+            {
+                double x = -190 + rnd.NextDouble() * 380, y = -190 + rnd.NextDouble() * 380, z0, z1;
+                if (!bump.TryGetZ(x, y, out z0) || !back.Mesh.TryGetZ(x, y, out z1)) continue;
+                worst = Math.Max(worst, Math.Abs(z0 - z1)); n++;
+            }
+            Check(n > 2500 && worst < 1e-9, "la superficie fundida tiene en todas partes la cota original (" + n + " puntos, error " + worst + ")");
+            // una plataforma proyectada se mete en el terreno: dentro vale 105, lejos no cambia
+            var flat = GridTin(-200, -200, 20, 20, 20, (x, y) => 100);
+            var plat = TriMesh.FromTin(GridTin(10, 10, 5, 5, 10, (x, y) => 105));      // cuadrado de 50 m a 105
+            var merged = SurfaceMerge.Merge(TriMesh.FromTin(flat), plat, null);
+            double z;
+            Check(merged.Mesh.Validate(false).Count == 0 && merged.RemovedTriangles > 0, "plataforma en el terreno: malla válida y se quita lo de debajo");
+            Check(merged.Mesh.TryGetZ(35, 35, out z) && Math.Abs(z - 105) < 1e-9 && merged.Mesh.TryGetZ(-100, -100, out z) && Math.Abs(z - 100) < 1e-9 && merged.Mesh.TryGetZ(150, 150, out z) && Math.Abs(z - 100) < 1e-9, "dentro de la plataforma 105 y lejos del contorno el terreno no cambia");
+            // la incluida sale de la base: error
+            string msg = null;
+            try { SurfaceMerge.Merge(TriMesh.FromTin(flat), TriMesh.FromTin(GridTin(150, 150, 5, 5, 20, (x, y) => 105)), null); } catch (SurfaceException e) { msg = e.Message; }
+            Check(msg != null && msg.Contains("sale de la base"), "superficie fuera de la base: error");
+            // fusión sucesiva de dos plataformas
+            var plat2 = TriMesh.FromTin(GridTin(-90, -90, 4, 4, 10, (x, y) => 95));
+            var two = SurfaceMerge.Merge(merged.Mesh, plat2, null);
+            Check(two.Mesh.Validate(false).Count == 0 && two.Mesh.TryGetZ(-70, -70, out z) && Math.Abs(z - 95) < 1e-9 && two.Mesh.TryGetZ(35, 35, out z) && Math.Abs(z - 105) < 1e-9, "fusión de una segunda plataforma");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
