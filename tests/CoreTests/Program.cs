@@ -434,6 +434,7 @@ namespace CoreTests
             Run("Replanteo: PK y desplazamiento de puntos respecto a un eje (spec 027a, RF-7)", TestStakeProjectPoints);
             Run("Replanteo: textos, .PUN, CSV y tabla de los listados (spec 027a, RF-9)", TestStakeListing);
             Run("Replanteo: replanteos y bases frente a el programa de referencia (spec 027a, RF-5 a RF-10)", TestStakeOut);
+            Run("Comparar: conjunto de superficies del trabajo (spec 042, RF-1)", TestSurfaceSet);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
