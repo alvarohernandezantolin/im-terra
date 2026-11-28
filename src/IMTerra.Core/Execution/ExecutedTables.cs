@@ -9,6 +9,8 @@ namespace IMTerra.Core
     {
         public double Pk, Percent;
         public bool HasCut, HasFill;
+        /// <summary>Cotas teórica y medida del PK (solo en la certificación rápida; NaN si no hay).</summary>
+        public double ZTheo = double.NaN, ZMeas = double.NaN;
         public double CutTotal, CutDone, CutMissing, FillTotal, FillDone, FillMissing;
     }
 
@@ -17,6 +19,8 @@ namespace IMTerra.Core
     {
         /// <summary>Verdadero en el listado de volúmenes.</summary>
         public bool Volumes;
+        /// <summary>Listado de la certificación rápida (spec 041): con las columnas de cota teórica y medida y sin las de total.</summary>
+        public bool Levels;
         public readonly List<ExecutedTableRow> Rows = new List<ExecutedTableRow>();
         public double CutDone, CutMissing, FillDone, FillMissing;
         public double CutPercent { get { double t = CutDone + CutMissing; return t <= 0 ? 0 : CutDone / t * 100; } }
@@ -68,6 +72,29 @@ namespace IMTerra.Core
                 t.Rows.Add(row);
                 t.CutDone += row.CutDone; t.CutMissing += row.CutMissing; t.FillDone += row.FillDone; t.FillMissing += row.FillMissing;
             }
+            return t;
+        }
+    }
+
+    /// <summary>Tablas de la certificación rápida (spec 041, RF-5): las de obra ejecutada con las cotas teórica y medida de cada PK.</summary>
+    public static class CertificationTables
+    {
+        public static ExecutedTable Surfaces(CertificationResult r)
+        {
+            if (r == null) throw new ArgumentNullException("r");
+            var t = ExecutedTables.Surfaces(r.ToExecuted());
+            t.Levels = true;
+            for (int i = 0; i < t.Rows.Count; i++) { t.Rows[i].ZTheo = r.Rows[i].ZTheo; t.Rows[i].ZMeas = r.Rows[i].ZMeas; }
+            return t;
+        }
+
+        /// <summary>Volumen de cada tramo por áreas medias (como la 040; sin oráculo): la fila de un PK lleva sus cotas y el volumen del tramo que empieza en él.</summary>
+        public static ExecutedTable Volumes(CertificationResult r)
+        {
+            if (r == null) throw new ArgumentNullException("r");
+            var t = ExecutedTables.Volumes(r.ToExecuted());
+            t.Levels = true;
+            for (int i = 0; i < t.Rows.Count; i++) { t.Rows[i].ZTheo = r.Rows[i].ZTheo; t.Rows[i].ZMeas = r.Rows[i].ZMeas; }
             return t;
         }
     }
