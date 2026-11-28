@@ -315,6 +315,84 @@ namespace CoreTests
             Check(unmatched <= 3, "los vértices de contacto de tcpMDT coinciden con los propios a 1 cm (" + unmatched + " sin pareja)");
         }
 
+        /// <summary>T2.2 (RF-3): contacto por cota de terreno (los taludes bajan o suben hacia dentro hasta la cota).</summary>
+        static void TestEarthContactTerreno()
+        {
+            var flat = GridTin(-200, -200, 20, 20, 20, (x, y) => 100);
+            var sq = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };
+            // desmonte: terreno a 100 y explanada a 95 → la explanada es el cuadrado menos 5 × 0,667 por lado
+            var cut = EarthContact.ByTerreno(flat, sq, 95, SlopePair.Default, null);
+            Check(cut.ExplanadaRings.Count == 1 && cut.Explanada.All(p => Math.Abs(p.Z - 95) < 1e-12), "desmonte: una explanada a su cota");
+            Check(Math.Abs(RingArea(cut.Explanada) - Math.Pow(100 - 2 * 5 * 0.667, 2)) < 1e-6, "desmonte: explanada de 93,33 m de lado (" + RingArea(cut.Explanada) + ")");
+            Check(cut.Rings.Count == 1 && cut.Rings[0].All(p => Math.Abs(p.Z - 100) < 1e-9) && Math.Abs(RingArea(cut.Rings[0]) - 10000) < 1e-6, "el contacto es la poligonal a la cota del terreno");
+            Check(cut.CutRoof != null && cut.FillRoof == null, "solo se usa el talud de desmonte");
+            Check(cut.Hips.Count == 4, "cuatro líneas de inglete (" + cut.Hips.Count + ")");
+            foreach (var h in cut.Hips)
+                Check(Math.Abs(h[0].Z - 100) < 1e-9 && Math.Abs(h[1].Z - 95) < 1e-9, "el inglete va del contacto (terreno) a la explanada");
+            // terraplén: terreno a 100 y explanada a 105 → 5 × 1,5 por lado
+            var fill = EarthContact.ByTerreno(flat, sq, 105, SlopePair.Default, null);
+            Check(Math.Abs(RingArea(fill.Explanada) - Math.Pow(100 - 15, 2)) < 1e-6 && fill.FillRoof != null && fill.CutRoof == null, "terraplén: explanada de 85 m de lado");
+            // taludes por lado: el lado sur (1.º) con desmonte 0,5
+            var per = new List<SlopePair> { new SlopePair(0.5, 1.0), null, null, null };
+            var cutPer = EarthContact.ByTerreno(flat, sq, 95, SlopePair.Default, per);
+            double minY = cutPer.Explanada.Min(p => p.Y), maxY = cutPer.Explanada.Max(p => p.Y);
+            Check(Math.Abs(minY - (7 + 2.5)) < 1e-9 && Math.Abs(maxY - (107 - 3.335)) < 1e-9, "el lado con su propio talud retrocede 2,5 y el opuesto 3,335");
+            // contacto con partes en desmonte y en terraplén: error
+            var hill = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.1 * x);
+            string msg = null;
+            try { EarthContact.ByTerreno(hill, sq, 105, SlopePair.Default, null); } catch (SurfaceException e) { msg = e.Message; }
+            Check(msg != null && msg.Contains("Explanada errónea"), "contacto mixto: «Explanada errónea»");
+            // vértice fuera de la superficie
+            string msg2 = null;
+            try { EarthContact.ByTerreno(flat, new List<XYZ> { new XYZ(5000, 5000, 0), new XYZ(5100, 5000, 0), new XYZ(5100, 5100, 0) }, 95, SlopePair.Default, null); } catch (SurfaceException e) { msg2 = e.Message; }
+            Check(msg2 != null && msg2.Contains("fuera de la superficie"), "vértices fuera de la superficie");
+            // terreno plano inclinado: los cruces con el TIN no cambian el talud (4 lados) pero el contacto los lleva
+            var slope = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.1 * x);
+            var planar = EarthContact.ByTerreno(slope, sq, 90, SlopePair.Default, null);
+            Check(planar.Poly.N == 4 && planar.Rings[0].Count > 4 && planar.Rings[0].All(p => Math.Abs(p.Z - (100 + 0.1 * p.X)) < 1e-9), "terreno plano: el talud se calcula con 4 lados y el contacto lleva los cruces con el TIN (" + planar.Rings[0].Count + ")");
+            // terreno curvo: los lados toman la cota del terreno en cada cruce con una arista del TIN
+            var bump = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.002 * (x * x + y * y));
+            var curved = EarthContact.ByTerreno(bump, sq, 90, SlopePair.Default, null);
+            double zz;
+            Check(curved.Rings[0].Count > 8 && curved.Rings[0].All(p => bump.TryGetZ(p.X, p.Y, out zz) && Math.Abs(p.Z - zz) < 1e-9), "terreno curvo: cruces con aristas del TIN a la cota del terreno (" + curved.Rings[0].Count + " vértices)");
+            Check(curved.Explanada.All(p => Math.Abs(p.Z - 90) < 1e-12) && curved.ExplanadaRings.Count == 1, "la explanada de la ladera está a su cota");
+
+            // Oráculo de tcpMDT (Ejemplo12): Terreno2.SUP (explanada a 579,428) + Explanada2 a 575 → Terreno3.SUP
+            var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP")); var t3 = (Tin)SurfaceIO.Load(K043("Terreno3.SUP"));
+            var ex2 = Explanada2();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var ct = EarthContact.ByTerreno(t2, ex2, 575, SlopePair.Default, null);
+            long ms = sw.ElapsedMilliseconds;
+            Check(ct.Rings.Count == 1 && ct.ExplanadaRings.Count == 1 && ct.OpenLines.Count == 0, "Ejemplo12: un contacto y una explanada");
+            var key = new HashSet<string>();
+            for (int v = 0; v < t2.VertexCount; v++) key.Add(t2.X[v].ToString("0.000", CultureInfo.InvariantCulture) + "," + t2.Y[v].ToString("0.000", CultureInfo.InvariantCulture));
+            var tcExp = new List<XYZ>(); var tcOther = new List<XYZ>();
+            for (int v = 0; v < t3.VertexCount; v++)
+            {
+                if (key.Contains(t3.X[v].ToString("0.000", CultureInfo.InvariantCulture) + "," + t3.Y[v].ToString("0.000", CultureInfo.InvariantCulture))) continue;
+                (Math.Abs(t3.Z[v] - 575) < 0.0006 ? tcExp : tcOther).Add(new XYZ(t3.X[v], t3.Y[v], t3.Z[v]));
+            }
+            double worst = 0; int unmatched = 0;
+            foreach (var q in tcExp)
+            {
+                // los cruces con aristas del TIN pueden caer en sitios distintos: se compara con la polilínea de la explanada, no con sus vértices
+                double dmin = double.MaxValue;
+                for (int i = 0; i < ct.Explanada.Count; i++)
+                {
+                    var a = ct.Explanada[i]; var b = ct.Explanada[(i + 1) % ct.Explanada.Count];
+                    double dx = b.X - a.X, dy = b.Y - a.Y, l2 = dx * dx + dy * dy;
+                    double s = l2 > 0 ? Math.Max(0, Math.Min(1, ((q.X - a.X) * dx + (q.Y - a.Y) * dy) / l2)) : 0;
+                    double qx = a.X + s * dx, qy = a.Y + s * dy;
+                    dmin = Math.Min(dmin, Math.Sqrt((q.X - qx) * (q.X - qx) + (q.Y - qy) * (q.Y - qy)));
+                }
+                worst = Math.Max(worst, dmin);
+                if (dmin > 0.01) unmatched++;
+            }
+            Console.WriteLine("       explanada Ejemplo12: {0} vértices propios, {1} de tcpMDT a 575, {2} fuera de mi polilínea a 1 cm, distancia máxima {3:0.0000} m; contacto: {4} vértices propios, {5} otros nuevos en tcpMDT; {6} ms",
+                ct.Explanada.Count, tcExp.Count, unmatched, worst, ct.Rings[0].Count, tcOther.Count, ms);
+            Check(unmatched == 0, "los vértices de la explanada de tcpMDT caen sobre la explanada propia a 1 cm (" + unmatched + " fuera, máxima " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + " m)");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
