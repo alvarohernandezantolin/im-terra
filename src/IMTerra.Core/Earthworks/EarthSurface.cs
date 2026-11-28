@@ -78,7 +78,12 @@ namespace IMTerra.Core
                 a = Math.Abs(a) / 2;
                 if (a > bestArea) { bestArea = a; loop = r; }
             }
-            if (loop == null) throw new SurfaceException("El contacto no rodea a la explanada: no se puede cambiar la superficie.");
+            if (loop == null)
+            {
+                if (contact.OpenLines.Count > 0 && contact.Rings.Count == 0)
+                    throw new SurfaceException("Esta variante (solo desmonte o solo terraplén) con una explanada que corta el terreno en parte en desmonte y en parte en terraplén todavía no se puede calcular: use el modo con desmonte y terraplén.");
+                throw new SurfaceException("El contacto no rodea a la explanada: no se puede cambiar la superficie.");
+            }
             if (contact.Rings.Count > 1) res.Warnings.Add("Se ignoran " + (contact.Rings.Count - 1) + " anillo(s) de contacto que no rodean a la explanada.");
             if (contact.OpenLines.Count > 0) res.Warnings.Add("El contacto sale de la superficie en " + contact.OpenLines.Count + " tramo(s): se ignoran.");
             res.Contact = loop;

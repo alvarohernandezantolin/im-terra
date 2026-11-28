@@ -44,9 +44,9 @@ namespace IMTerra.Core
             int nv = mesh.VertexCount, nt = mesh.TriangleCount;
 
             // Aristas por orden de aparición (a < b) y triángulo opuesto de cada lado
-            var edgeId = new Dictionary<long, int>(2 * nt);
+            var edgeId = new Dictionary<long, int>(2 * nt, LongKeyComparer.Instance);
             var edges = new List<int[]>(2 * nt);
-            var opposite = new Dictionary<long, int>(3 * nt);   // arista dirigida u→v: vértice w del triángulo (u, v, w)
+            var opposite = new Dictionary<long, int>(3 * nt, LongKeyComparer.Instance);   // arista dirigida u→v: vértice w del triángulo (u, v, w)
             for (int t = 0; t < nt; t++)
                 for (int i = 0; i < 3; i++)
                 {

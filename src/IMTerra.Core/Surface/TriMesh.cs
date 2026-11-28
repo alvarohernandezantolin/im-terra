@@ -46,8 +46,8 @@ namespace IMTerra.Core
         public int TriangleCount;
 
         int[] _vt; // un triángulo incidente en cada vértice (−1 si no tiene)
-        Dictionary<long, int> _flags = new Dictionary<long, int>();
-        Dictionary<long, int> _layerOf = new Dictionary<long, int>();
+        Dictionary<long, int> _flags = new Dictionary<long, int>(LongKeyComparer.Instance);
+        Dictionary<long, int> _layerOf = new Dictionary<long, int>(LongKeyComparer.Instance);
 
         /// <summary>Vértices con la cota bloqueada: «cambiar cotas» no los modifica.</summary>
         public HashSet<int> LockedZ = new HashSet<int>();
@@ -105,8 +105,8 @@ namespace IMTerra.Core
             m.VertexCount = VertexCount; m.TriangleCount = TriangleCount;
             m.X = (double[])X.Clone(); m.Y = (double[])Y.Clone(); m.Z = (double[])Z.Clone();
             m.V = (int[])V.Clone(); m.N = (int[])N.Clone(); m._vt = (int[])_vt.Clone();
-            m._flags = new Dictionary<long, int>(_flags);
-            m._layerOf = new Dictionary<long, int>(_layerOf);
+            m._flags = new Dictionary<long, int>(_flags, LongKeyComparer.Instance);
+            m._layerOf = new Dictionary<long, int>(_layerOf, LongKeyComparer.Instance);
             m.LockedZ = new HashSet<int>(LockedZ);
             foreach (var l in Layers) m.Layers.Add(new BreakLayer { Name = l.Name, Color = l.Color });
             return m;
@@ -118,7 +118,7 @@ namespace IMTerra.Core
             N = new int[3 * TriangleCount];
             _vt = new int[VertexCount];
             for (int i = 0; i < _vt.Length; i++) _vt[i] = -1;
-            var dir = new Dictionary<long, int>(3 * TriangleCount);
+            var dir = new Dictionary<long, int>(3 * TriangleCount, LongKeyComparer.Instance);
             for (int t = 0; t < TriangleCount; t++)
                 for (int i = 0; i < 3; i++)
                 {
@@ -440,7 +440,7 @@ namespace IMTerra.Core
             var err = new List<string>();
             if (VertexCount < 0 || X == null || X.Length < VertexCount || Y.Length < VertexCount || Z.Length < VertexCount) { err.Add("Vectores de vértices incoherentes."); return err; }
             if (V == null || N == null || V.Length < 3 * TriangleCount || N.Length < 3 * TriangleCount) { err.Add("Vectores de triángulos incoherentes."); return err; }
-            var dir = new Dictionary<long, int>(3 * TriangleCount);
+            var dir = new Dictionary<long, int>(3 * TriangleCount, LongKeyComparer.Instance);
             var used = new bool[VertexCount];
             for (int t = 0; t < TriangleCount; t++)
             {
