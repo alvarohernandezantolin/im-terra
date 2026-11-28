@@ -63,6 +63,24 @@ namespace IMTerra.Cad
                         e = br;
                         break;
                     }
+                case DrawKind.Hatch:
+                    {
+                        // relleno sólido con transparencia entre dos perfiles (spec 042); contorno cerrado
+                        if (p.Points.Count < 3) return null;
+                        var h = new Hatch();
+                        h.Layer = p.Layer;
+                        if (p.Color != 256) h.ColorIndex = (short)p.Color;
+                        owner.AppendEntity(h);
+                        tr.AddNewlyCreatedDBObject(h, true);
+                        h.SetHatchPattern(HatchPatternType.PreDefined, "SOLID");
+                        var pts = new Point2dCollection(); var bul = new DoubleCollection();
+                        foreach (var q in p.Points) { pts.Add(new Point2d(q.X, q.Y)); bul.Add(0); }
+                        pts.Add(new Point2d(p.Points[0].X, p.Points[0].Y)); bul.Add(0);
+                        h.AppendLoop(HatchLoopTypes.Default, pts, bul);
+                        h.EvaluateHatch(true);
+                        try { h.Transparency = new Autodesk.AutoCAD.Colors.Transparency(110); } catch { }
+                        return h;
+                    }
                 case DrawKind.Text:
                     {
                         if (string.IsNullOrEmpty(p.Text)) return null;
