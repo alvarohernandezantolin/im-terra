@@ -143,5 +143,50 @@ namespace CoreTests
             try { CompareLine.FromVertices(new[] { 0.0, double.NaN }, new[] { 0.0, 1 }, null); } catch (ArgumentException) { e3 = true; }
             Check(e1 && e2 && e3, "errores: puntos iguales, un solo vértice y vértice no válido");
         }
+
+        /// <summary>T3.1 (RF-4, RF-5, RF-9): áreas y volúmenes entre una superficie de referencia y las demás.</summary>
+        static void TestCompareAreas()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            if (Pruebas25Dir != null && File.Exists(K042("Eje1.EJE")) && File.Exists(K042("topograficoInicial.SUP")) && File.Exists(K042("topograficoFinal.SUP")) && File.Exists(K042("topograficoFinal.TRA")))
+            {
+                var axis = AxisEje.Read(K042("Eje1.EJE")); axis.Name = "Eje1";
+                var ini = SurfaceIO.Load(K042("topograficoInicial.SUP")); var fin = SurfaceIO.Load(K042("topograficoFinal.SUP"));
+                var s = CompareSampling.Sample(axis, new[] { "Inicial", "Final" }, new ISurface[] { ini, fin }, O042(axis), true);
+                var res = CompareAreas.Compute(s, 0, new CrossVolumeOptions());
+                var oracle = CrossVolumeCalc.Run(TraFile.Read(K042("topograficoInicial.TRA")), TraFile.Read(K042("topograficoFinal.TRA")), new CrossVolumeOptions { Axis = axis });
+                var r = res.Pairs[0].Result;
+                Check(res.Pairs.Count == 1 && res.Pairs[0].Reference == "Inicial" && res.Pairs[0].Compared == "Final" && r.Rows.Count > 90, "un par Inicial→Final con " + r.Rows.Count + " filas");
+                double dc = Math.Abs(r.TotalCut - oracle.TotalCut) / Math.Max(1, oracle.TotalCut), df = Math.Abs(r.TotalFill - oracle.TotalFill) / Math.Max(1, oracle.TotalFill);
+                Check(dc < 0.005 && df < 0.005, "volúmenes frente a los de los .TRA de tcpMDT (036) a 0,5 %: desmonte " + r.TotalCut.ToString("0.0", inv) + " frente a " + oracle.TotalCut.ToString("0.0", inv) + ", terraplén " + r.TotalFill.ToString("0.0", inv) + " frente a " + oracle.TotalFill.ToString("0.0", inv));
+                // propiedades: referencia cambiada, desmonte y terraplén se intercambian
+                var back = CompareAreas.Compute(s, 1, new CrossVolumeOptions());
+                Check(Math.Abs(back.Pairs[0].Result.TotalCut - r.TotalFill) < 0.01 * Math.Max(1, r.TotalFill) && Math.Abs(back.Pairs[0].Result.TotalFill - r.TotalCut) < 0.01 * Math.Max(1, r.TotalCut), "con la otra referencia el desmonte y el terraplén se intercambian (1 %)");
+                var tab = CompareTables.Table(res);
+                Check(tab.Rows.Count == r.Rows.Count && tab.Columns.Count == 5 && tab.Columns[1].Header == "Final · Desmonte m²", "tabla por PK con 5 columnas");
+            }
+            // casos construidos: A plana a 10, B a 12 (terraplén), C a 7 (desmonte), anchura 10 m
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 120 }, new[] { 0.0, 0 }, null, 0, false); ax.Name = "E";
+            var a = FlatTin042("A", 0, 120, 10); var b = FlatTin042("B", 0, 120, 12); var c = FlatTin042("C", 0, 120, 7);
+            var o = new CrossGenOptions { Left = 5, Right = 5, Ends = CrossEnds.Cut, Sampling = new CrossSamplerOptions { PkStart = 0, PkEnd = 100, Interval = 20, CurveInterval = 20, Singular = false } };
+            var smp = CompareSampling.Sample(ax, new[] { "A", "B", "C" }, new ISurface[] { a, b, c }, o, true);
+            var cr = CompareAreas.Compute(smp, 0, new CrossVolumeOptions());
+            Check(cr.Pairs.Count == 2 && Math.Abs(cr.Pairs[0].Result.TotalFill - 2000) < 1e-6 && Math.Abs(cr.Pairs[0].Result.TotalCut) < 1e-6, "B 2 m por encima de A en 10 m de ancho y 100 m: 2000 m³ de terraplén");
+            Check(Math.Abs(cr.Pairs[1].Result.TotalCut - 3000) < 1e-6 && Math.Abs(cr.Pairs[1].Result.TotalFill) < 1e-6, "C 3 m por debajo de A: 3000 m³ de desmonte");
+            Check(Math.Abs(cr.Pairs[0].Result.Rows[0].SupFill - 20) < 1e-9 && Math.Abs(cr.Pairs[0].Result.Rows.Last().VolFill - 2000) < 1e-6, "20 m² por PK y 2000 m³ acumulados al final");
+            var same = CompareAreas.Compute(CompareSampling.Sample(ax, new[] { "A", "A2" }, new ISurface[] { a, FlatTin042("A2", 0, 120, 10) }, o, true), 0, new CrossVolumeOptions());
+            Check(Math.Abs(same.Pairs[0].Result.TotalCut) < 1e-9 && Math.Abs(same.Pairs[0].Result.TotalFill) < 1e-9, "dos superficies idénticas: nada que cubicar");
+            var rev = CompareAreas.Compute(smp, 1, new CrossVolumeOptions());
+            Check(Math.Abs(rev.Pairs[0].Result.TotalCut - 2000) < 1e-6 && Math.Abs(rev.Pairs[0].Result.TotalFill) < 1e-6, "con B como referencia, A es desmonte");
+            var tot = CompareTables.Totals(cr);
+            Check(tot.Rows.Count == 2 && (string)tot.Rows[0][0] == "B" && (string)tot.Rows[0][1] == "A" && Math.Abs((double)tot.Rows[0][4] + 2000) < 1e-6 && Math.Abs((double)tot.Rows[1][4] - 3000) < 1e-6, "totales: neto −2000 para B y 3000 para C");
+            var csv = CompareTables.Csv(cr).Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(csv[0].StartsWith("P.K.;B · Desmonte m²;") && csv[1].StartsWith("0.000;") && csv.Any(l => l.StartsWith("Superficie;Contra;")) && csv.Any(l => l.StartsWith("C;A;3000")), "CSV con la tabla y los totales");
+            bool e1 = false, e2 = false, e3 = false;
+            try { CompareAreas.Compute(CompareSampling.Sample(ax, new[] { "A" }, new ISurface[] { a }, o, true), 0, null); } catch (ArgumentException) { e1 = true; }
+            try { CompareAreas.Compute(smp, 5, null); } catch (ArgumentException) { e2 = true; }
+            try { CompareTables.Table(new SurfaceComparison()); } catch (ArgumentException) { e3 = true; }
+            Check(e1 && e2 && e3, "errores: una sola superficie, referencia inexistente y comparación vacía");
+        }
     }
 }
