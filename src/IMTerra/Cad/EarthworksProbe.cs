@@ -149,6 +149,16 @@ namespace IMTerra.Cad
                 int n2; double d2 = MaxDiff(new2, t2, box1, out n2);
                 Check(sb, ref bad, "El volumen objetivo converge a la cota de el programa de referencia (579,428) y la superficie se parece a Terreno2.SUP", msg2.Contains("Volumen objetivo: cota 579") && d2 <= 0.1, "diferencia máxima " + d2.ToString("0.0000", Inv) + " m; " + msg2.Split('\n')[0]);
 
+                // 2b. Variante «Pie de Desmonte» (solo desmonte) con una explanada que corta el terreno: solo se mueve el desmonte
+                EarthSurfaceResult rv; string fv;
+                EarthworksCommands.Run(new EarthworksOptions { Mode = TierrasModo.PieDeDesmonte, Cota = 579.428, Draw = false, AddToSet = false }, ex1, out rv, out fv);
+                var volv = EarthVolume.Summary(tin, rv.Mesh.ToTin(), rv.Contact, new EarthVolumeOptions());
+                EarthSurfaceResult rf2; string ff2;
+                EarthworksCommands.Run(new EarthworksOptions { Mode = TierrasModo.CabezaDeTerraplen, Cota = 579.428, Draw = false, AddToSet = false }, ex1, out rf2, out ff2);
+                var volf = EarthVolume.Summary(tin, rf2.Mesh.ToTin(), rf2.Contact, new EarthVolumeOptions());
+                Check(sb, ref bad, "Pie de Desmonte y Cabeza de Terraplén mueven solo el desmonte o solo el terraplén (volúmenes de el programa de referencia de cada tipo)", Math.Abs(volv.Cut - 88947.6) < 0.005 * 88947.6 && volv.Fill < 1 && Math.Abs(volf.Fill - 88453.7) < 0.005 * 88453.7 && volf.Cut < 1,
+                    "solo desmonte " + volv.Cut.ToString("0.0", Inv) + " / " + volv.Fill.ToString("0.0", Inv) + "; solo terraplén " + volf.Cut.ToString("0.0", Inv) + " / " + volf.Fill.ToString("0.0", Inv));
+
                 // 3. Por cota de terreno sobre Terreno2.SUP (superficie del conjunto) con Explanada2 a 575 frente a Terreno3.SUP de el programa de referencia
                 var set3 = CompareCommands.LoadSet();
                 set3.AddFile(t2f);

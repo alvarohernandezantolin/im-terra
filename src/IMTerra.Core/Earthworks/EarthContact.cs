@@ -30,8 +30,10 @@ namespace IMTerra.Core
         /// <summary>Segmentos de contacto obtenidos con el techo de desmonte y con el de terraplén.</summary>
         public int CutSegments, FillSegments;
         public readonly List<string> Warnings = new List<string>();
+        /// <summary>Movimiento calculado (desmonte y terraplén, solo desmonte o solo terraplén).</summary>
+        public EarthMode Mode = EarthMode.Both;
 
-        class Seg { public double X1, Y1, Z1, X2, Y2, Z2; }
+        internal class Seg { public double X1, Y1, Z1, X2, Y2, Z2; }
 
         /// <summary>
         /// Contacto «por cota de explanada»: la poligonal es la explanada y los taludes salen hacia fuera.
@@ -48,7 +50,7 @@ namespace IMTerra.Core
             if (tin == null || tin.TriangleCount == 0) throw new SurfaceException("No hay superficie.");
             if (poly == null) throw new SurfaceException("No hay polilínea.");
             if (!useCut && !useFill) throw new SurfaceException("Hay que elegir desmonte, terraplén o ambos.");
-            var res = new EarthContact { Poly = poly };
+            var res = new EarthContact { Poly = poly, Mode = useCut && useFill ? EarthMode.Both : (useCut ? EarthMode.CutOnly : EarthMode.FillOnly) };
             var area = tin.Bounds;
             if (useCut) res.CutRoof = SlopeRoof.Build(poly, true, area);
             if (useFill) res.FillRoof = SlopeRoof.Build(poly, false, area);
@@ -115,7 +117,7 @@ namespace IMTerra.Core
             if (mode == EarthMode.FillOnly && !allFill) throw new SurfaceException("Explanada errónea: para mover solo el terraplén, el terreno bajo todo el contacto debe quedar por debajo de la cota.");
             if (!allCut && !allFill) throw new SurfaceException("Explanada errónea: la cota debe quedar por debajo (o por encima) de todo el contacto; no se admite un contacto con partes en desmonte y en terraplén.");
             var poly = EarthPolygon.CreateWithZ(dense, general, denseSlopes, true);
-            var res = new EarthContact { Poly = poly };
+            var res = new EarthContact { Poly = poly, Mode = mode };
             var roof = SlopeRoof.BuildWith(poly, !allCut, allCut ? poly.CutSlope : poly.FillSlope, tin.Bounds);
             if (allCut) res.CutRoof = roof; else res.FillRoof = roof;
             // el contacto es la poligonal (con la cota del terreno) en sentido antihorario
@@ -214,6 +216,16 @@ namespace IMTerra.Core
             return r;
         }
 
+        /// <summary>Verdadero si a los dos lados de la arista (dirección unitaria dx, dy) del punto hay facetas de planos distintos: un pliegue real y no el corte de una faceta en trozos.</summary>
+        static bool IsCrease(SlopeRoof roof, double x, double y, double dx, double dy)
+        {
+            const double e = 1e-3;
+            var f1 = roof.FacetAt(x - dy * e, y + dx * e);
+            var f2 = roof.FacetAt(x + dy * e, y - dx * e);
+            if (f1 == null || f2 == null) return false;
+            return Math.Abs(f1.ZAt(x - dy * e, y + dx * e) - f2.ZAt(x - dy * e, y + dx * e)) > 1e-7 || Math.Abs(f1.ZAt(x + dy * e, y - dx * e) - f2.ZAt(x + dy * e, y - dx * e)) > 1e-7;
+        }
+
         /// <summary>
         /// Líneas de inglete: de cada punto de inflexión al vértice de la poligonal desde el que sale la arista de unión entre facetas que lo contiene.
         /// </summary>
@@ -227,25 +239,23 @@ namespace IMTerra.Core
                     double d = Math.Sqrt((V.X - I.X) * (V.X - I.X) + (V.Y - I.Y) * (V.Y - I.Y));
                     if (d < 1e-6 || d >= bestD) continue;
                     double mx = (V.X + I.X) / 2, my = (V.Y + I.Y) / 2, ux = (I.X - V.X) / d, uy = (I.Y - V.Y) / d;
-                    bool onRidge = false;
-                    foreach (var roof in roofs)
+                    // una línea de inglete sale del vértice hacia dentro del talud: no puede ir a lo largo de un lado de la poligonal que llega a él
+                    bool alongEdge = false;
+                    for (int k = 0; k < Poly.N && !alongEdge; k++)
                     {
-                        foreach (var f in roof.Facets)
-                        {
-                            int m = f.X.Length;
-                            for (int k = 0; k < m && !onRidge; k++)
-                            {
-                                int j = (k + 1) % m;
-                                double ex = f.X[j] - f.X[k], ey = f.Y[j] - f.Y[k], l = Math.Sqrt(ex * ex + ey * ey);
-                                if (l < 1e-9 || Math.Abs(ex / l * uy - ey / l * ux) > 1e-6) continue;       // no es paralela
-                                double s = ((mx - f.X[k]) * ex + (my - f.Y[k]) * ey) / (l * l);
-                                if (s < -1e-9 || s > 1 + 1e-9) continue;
-                                double qx = f.X[k] + s * ex, qy = f.Y[k] + s * ey;
-                                if ((mx - qx) * (mx - qx) + (my - qy) * (my - qy) < 1e-10) onRidge = true;
-                            }
-                            if (onRidge) break;
-                        }
-                        if (onRidge) break;
+                        if (Math.Abs(Poly.X[k] - V.X) > 1e-9 || Math.Abs(Poly.Y[k] - V.Y) > 1e-9) continue;
+                        int pk = (k + Poly.N - 1) % Poly.N;
+                        if (Math.Abs(Poly.Tx[k] * uy - Poly.Ty[k] * ux) < 1e-6 || Math.Abs(Poly.Tx[pk] * uy - Poly.Ty[pk] * ux) < 1e-6) alongEdge = true;
+                    }
+                    if (alongEdge) continue;
+                    // es una línea de inglete si a lo largo de todo el segmento hay facetas de planos distintos a sus dos lados
+                    bool onRidge = true;
+                    foreach (double t in new[] { 0.15, 0.35, 0.5, 0.65, 0.85 })
+                    {
+                        double px = V.X + t * (I.X - V.X), py = V.Y + t * (I.Y - V.Y);
+                        bool crease = false;
+                        foreach (var roof in roofs) if (IsCrease(roof, px, py, ux, uy)) { crease = true; break; }
+                        if (!crease) { onRidge = false; break; }
                     }
                     if (onRidge) { bestD = d; bestV = V; found = true; }
                 }
@@ -340,6 +350,77 @@ namespace IMTerra.Core
                 }
             }
             return count;
+        }
+
+        // ---------- zona modificada de las variantes solo desmonte / solo terraplén ----------
+
+        /// <summary>
+        /// Anillos que limitan la zona modificada en las variantes de solo desmonte o solo terraplén por cota de explanada: los tramos del contacto
+        /// (abiertos, que acaban en la explanada) más la curva de nivel del terreno a la cota de la explanada <b>dentro</b> de la poligonal, que separa
+        /// lo que se mueve de lo que no. La explanada debe tener cota constante.
+        /// </summary>
+        public List<List<XYZ>> VariantRings(Tin tin)
+        {
+            double c = Poly.Z[0];
+            for (int i = 1; i < Poly.N; i++)
+                if (Math.Abs(Poly.Z[i] - c) > 1e-9) throw new SurfaceException("Las variantes de solo desmonte o terraplén necesitan una explanada de cota constante.");
+            var segs = new List<Seg>();
+            Action<IList<XYZ>, bool> add = (line, closed) =>
+            {
+                int n = line.Count;
+                for (int i = 0; i + 1 < n; i++) segs.Add(new Seg { X1 = line[i].X, Y1 = line[i].Y, Z1 = line[i].Z, X2 = line[i + 1].X, Y2 = line[i + 1].Y, Z2 = line[i + 1].Z });
+                if (closed && n > 2) segs.Add(new Seg { X1 = line[n - 1].X, Y1 = line[n - 1].Y, Z1 = line[n - 1].Z, X2 = line[0].X, Y2 = line[0].Y, Z2 = line[0].Z });
+            };
+            foreach (var l in OpenLines) add(l, false);
+            foreach (var r in Rings) add(r, true);
+            foreach (var cl in tin.Contour(c))
+            {
+                bool closedLine = cl.Count > 2 && Math.Abs(cl[0].X - cl[cl.Count - 1].X) < 1e-9 && Math.Abs(cl[0].Y - cl[cl.Count - 1].Y) < 1e-9;
+                foreach (var piece in ClipToPolygon(cl, c, closedLine)) add(piece, false);
+            }
+            List<List<XYZ>> rings, opens;
+            ChainLines(segs, out rings, out opens);
+            if (opens.Count > 0) Warnings.Add("Hay " + opens.Count + " tramo(s) de la zona modificada que no cierran.");
+            return rings;
+        }
+
+        /// <summary>Partes de la polilínea que quedan dentro de la poligonal (cortadas en sus cruces con los lados), con la cota dada.</summary>
+        List<List<XYZ>> ClipToPolygon(IList<XYZ> line, double z, bool closedLine)
+        {
+            var res = new List<List<XYZ>>();
+            List<XYZ> cur = null;
+            for (int i = 0; i + 1 < line.Count; i++)
+            {
+                XYZ a = line[i], b = line[i + 1];
+                double dx = b.X - a.X, dy = b.Y - a.Y;
+                var ts = new List<double> { 0, 1 };
+                for (int k = 0; k < Poly.N; k++)
+                {
+                    int j = (k + 1) % Poly.N;
+                    double ex = Poly.X[j] - Poly.X[k], ey = Poly.Y[j] - Poly.Y[k];
+                    double den = dx * ey - dy * ex;
+                    if (Math.Abs(den) < 1e-12) continue;
+                    double t = ((Poly.X[k] - a.X) * ey - (Poly.Y[k] - a.Y) * ex) / den;
+                    double u = ((Poly.X[k] - a.X) * dy - (Poly.Y[k] - a.Y) * dx) / den;
+                    if (t > 1e-9 && t < 1 - 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) ts.Add(t);
+                }
+                ts.Sort();
+                for (int m = 0; m + 1 < ts.Count; m++)
+                {
+                    if (ts[m + 1] - ts[m] < 1e-12) continue;
+                    var p = new XYZ(a.X + ts[m] * dx, a.Y + ts[m] * dy, z);
+                    var q = new XYZ(a.X + ts[m + 1] * dx, a.Y + ts[m + 1] * dy, z);
+                    bool inside = Poly.Contains((p.X + q.X) / 2, (p.Y + q.Y) / 2);
+                    if (inside)
+                    {
+                        if (cur == null) { cur = new List<XYZ> { p }; }
+                        cur.Add(q);
+                    }
+                    else if (cur != null) { res.Add(cur); cur = null; }
+                }
+            }
+            if (cur != null) res.Add(cur);
+            return res;
         }
 
         // ---------- encadenado de los segmentos en anillos ----------

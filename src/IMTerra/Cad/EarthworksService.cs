@@ -117,8 +117,10 @@ namespace IMTerra.Cad
             foreach (var ring in ct.ExplanadaRings) { AddPoly3d(tr, ms, o.ExplanadaLayer, ring, true); n++; }
             AddPoly3d(tr, ms, o.ContactLayer, sf != null && sf.Contact != null ? sf.Contact : ct.Rings[0], true); n++;
             foreach (var line in ct.OpenLines) { AddPoly3d(tr, ms, o.ContactLayer, line, false); n++; }
-            foreach (var p in ct.Inflexion)
+            var seen = new HashSet<string>();
+            foreach (var p in ct.Hips.Select(h => h[1]))
             {
+                if (!seen.Add(Math.Round(p.X, 4).ToString(CultureInfo.InvariantCulture) + "," + Math.Round(p.Y, 4).ToString(CultureInfo.InvariantCulture))) continue;
                 var pt = new DBPoint(new Point3d(p.X, p.Y, p.Z)) { Layer = o.InflexionLayer };
                 ms.AppendEntity(pt); tr.AddNewlyCreatedDBObject(pt, true);
             }
