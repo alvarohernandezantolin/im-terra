@@ -241,5 +241,40 @@ namespace CoreTests
             Check(CertificationTables.Surfaces(new CertificationResult()).Rows.Count == 0 && CertificationTables.Volumes(new CertificationResult()).Rows.Count == 0, "resultado vacío");
             Check(ThrowsArgNull(() => CertificationTables.Surfaces(null)) && ThrowsArgNull(() => CertificationTables.Volumes(null)), "entrada nula");
         }
+
+        /// <summary>T1.4 (RF-5, RF-7): texto, CSV y tabla del listado de la certificación; el texto coincide línea a línea con el exportado por tcpMDT.</summary>
+        static void TestCertificationListing()
+        {
+            if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("cert_sup_A.txt")))
+            {
+                foreach (string f in new[] { "cert_sup_C.txt", "cert_sup_A.txt" })
+                {
+                    var rows = LoadCertRows(K041(f));
+                    var t = CertificationTables.Surfaces(CertResultFromRows(rows));
+                    for (int i = 0; i < rows.Count; i++) t.Rows[i].Percent = rows[i].Percent; // el porcentaje del listado, tal cual
+                    string[] a = ExecutedListing.Text(t, 3).Split(new[] { "\r\n" }, StringSplitOptions.None), b = File.ReadAllText(K041(f), System.Text.Encoding.UTF8).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                    int diff = 0; string first = null;
+                    for (int i = 0; i < Math.Max(a.Length, b.Length); i++)
+                        if (i >= a.Length || i >= b.Length || (a[i] != b[i] && !SameFooter(a[i], b[i], 0.01))) { diff++; if (first == null) first = "línea " + (i + 1) + ": «" + (i < a.Length ? a[i] : "(falta)") + "» frente a «" + (i < b.Length ? b[i] : "(falta)") + "»"; }
+                    Check(diff == 0, f + ": el texto coincide línea a línea; " + diff + " distintas, " + first);
+                    string[] csv = ExecutedListing.Csv(t, 3).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+                    Check(csv.Length == 1 + rows.Count + 9 && csv[0] == "P.K.;Z.Teorica;Z.Medida;Porcent (%);Ejecutada;Falta Ej.;Ejecutada;Falta Ej." && csv[1].Split(';').Length == 8, f + ": CSV " + csv.Length + " líneas: " + csv[0]);
+                    var lt = ExecutedListing.Table(t, 3);
+                    Check(lt.Columns.Count == 8 && lt.Rows.Count == rows.Count && lt.Title == "Cubicación Rápida - Listado de Superficies", f + ": tabla con " + lt.Columns.Count + " columnas");
+                    var cells = lt.Format(false);
+                    Check(cells[0][1] == rows[0].ZTheo.ToString("0.000", CultureInfo.InvariantCulture) && cells[0][2] == rows[0].ZMeas.ToString("0.000", CultureInfo.InvariantCulture), f + ": celdas de las cotas");
+                }
+            }
+            // volúmenes: título propio y columnas de cotas; sin terraplén no se listan sus columnas
+            var res = new CertificationResult();
+            res.Rows.Add(new CertificationRow { Pk = 0, ZTheo = 100, ZMeas = 101, Areas = new ExecutedAreas { CutTotal = 10, CutDone = 6 } });
+            res.Rows.Add(new CertificationRow { Pk = 10, ZTheo = 99, ZMeas = 99.5, Areas = new ExecutedAreas { CutTotal = 20, CutDone = 8 } });
+            res.CutTotal = 30; res.CutDone = 14;
+            string vol = ExecutedListing.Text(CertificationTables.Volumes(res), 2);
+            Check(vol.Contains("Cubicación Rápida - Listado de Volúmenes") && vol.Contains("Z.Teorica Z.Medida Porcent (%) Ejecutada Falta Ej. \r\n") && !vol.Contains("Total Ejecutada"), "listado de volúmenes de la certificación: título y columnas");
+            Check(ExecutedListing.Text(CertificationTables.Surfaces(res), 2).Contains("Cubicación Rápida - Listado de Superficies"), "título de superficies");
+            Check(ExecutedListing.Table(CertificationTables.Surfaces(res), 2).Columns.Count == 6 && ExecutedListing.Csv(CertificationTables.Surfaces(res), 2).StartsWith("P.K.;Z.Teorica;Z.Medida;Porcent (%);Ejecutada;Falta Ej.\r\n"), "tabla y CSV sin terraplén");
+            Check(ExecutedListing.Text(CertificationTables.Surfaces(new CertificationResult()), 3).Contains("TOTALES"), "tabla vacía");
+        }
     }
 }

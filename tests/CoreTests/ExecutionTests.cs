@@ -307,13 +307,13 @@ namespace CoreTests
         }
 
         /// <summary>Líneas del pie que solo difieren en la última cifra del valor (tcpMDT suma sin redondear; aquí se parte de los valores redondeados a 0,001).</summary>
-        static bool SameFooter(string x, string y)
+        static bool SameFooter(string x, string y, double tol = 0.0015)
         {
             if (!x.StartsWith("            ") || !y.StartsWith("            ")) return false;
             string[] fx = x.Trim().Split(' '), fy = y.Trim().Split(' ');
             double vx, vy;
             if (!double.TryParse(fx[fx.Length - 1], NumberStyles.Float, CultureInfo.InvariantCulture, out vx) || !double.TryParse(fy[fy.Length - 1], NumberStyles.Float, CultureInfo.InvariantCulture, out vy)) return false;
-            return Math.Abs(vx - vy) <= 0.0015 && x.Substring(0, x.Length - 12).Trim().Length > 0 && x.Length == y.Length;
+            return Math.Abs(vx - vy) <= tol && x.Substring(0, x.Length - 12).Trim().Length > 0 && x.Length == y.Length;
         }
 
         /// <summary>T1.4 (RF-6): texto, CSV y tabla de los listados de superficies y de volúmenes; el texto coincide línea a línea con el exportado por tcpMDT.</summary>

@@ -423,6 +423,7 @@ namespace CoreTests
             Run("Certificación rápida: cotas medidas desde los puntos (spec 041, RF-1, RF-2)", TestMeasuredLevels);
             Run("Certificación rápida: total, ejecutada y falta por PK (spec 041, RF-3, RF-4)", TestCertificationWork);
             Run("Certificación rápida: tablas de superficies y volúmenes (spec 041, RF-5)", TestCertificationTables);
+            Run("Certificación rápida: texto, CSV y tabla del listado (spec 041, RF-5, RF-7)", TestCertificationListing);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
