@@ -123,9 +123,12 @@ namespace IMTerra.Cad
             return string.Equals(BlockNameOf(tr, br), BlockName, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Definición del bloque: la dinámica si existe y, si no, la normal (BricsCAD devuelve un id nulo en los bloques no dinámicos).</summary>
+        static ObjectId BlockOf(BlockReference br) { return br.DynamicBlockTableRecord.IsNull ? br.BlockTableRecord : br.DynamicBlockTableRecord; }
+
         static string BlockNameOf(Transaction tr, BlockReference br)
         {
-            var btr = (BlockTableRecord)tr.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead);
+            var btr = (BlockTableRecord)tr.GetObject(BlockOf(br), OpenMode.ForRead);
             return btr.Name;
         }
 
@@ -176,23 +179,22 @@ namespace IMTerra.Cad
             var br = (BlockReference)tr.GetObject(id, OpenMode.ForWrite);
             br.Position = new Point3d(b.X, b.Y, o.Draw3D ? b.Z : 0);
             br.ScaleFactors = new Scale3d(b.Scale);
-            foreach (ObjectId aid in br.AttributeCollection)
-            {
-                var ar = (AttributeReference)tr.GetObject(aid, OpenMode.ForWrite);
-                string text = AttributeText((ar.Tag ?? "").ToUpperInvariant(), b, o);
-                if (text != null) ar.TextString = text;
-            }
-            // los atributos siguen a la inserción y al cambio de escala
-            var btr = (BlockTableRecord)tr.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead);
+            var btr = (BlockTableRecord)tr.GetObject(BlockOf(br), OpenMode.ForRead);
+            var defs = new Dictionary<string, AttributeDefinition>(StringComparer.OrdinalIgnoreCase);
             foreach (ObjectId eid in btr)
             {
                 var ad = tr.GetObject(eid, OpenMode.ForRead) as AttributeDefinition;
-                if (ad == null) continue;
-                foreach (ObjectId aid in br.AttributeCollection)
-                {
-                    var ar = (AttributeReference)tr.GetObject(aid, OpenMode.ForWrite);
-                    if (string.Equals(ar.Tag, ad.Tag, StringComparison.OrdinalIgnoreCase)) ar.SetAttributeFromBlock(ad, br.BlockTransform);
-                }
+                if (ad != null) defs[ad.Tag] = ad;
+            }
+            foreach (ObjectId aid in br.AttributeCollection)
+            {
+                var ar = (AttributeReference)tr.GetObject(aid, OpenMode.ForWrite);
+                string tag = (ar.Tag ?? "").ToUpperInvariant();
+                AttributeDefinition d;
+                // primero se recoloca el atributo con la inserción y la escala nuevas (esto restablece el texto) y luego se escribe el texto
+                if (defs.TryGetValue(tag, out d)) ar.SetAttributeFromBlock(d, br.BlockTransform);
+                string text = AttributeText(tag, b, o);
+                if (text != null) ar.TextString = text;
             }
         }
 

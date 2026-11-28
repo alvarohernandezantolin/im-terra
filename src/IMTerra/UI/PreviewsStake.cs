@@ -25,7 +25,7 @@ namespace IMTerra.UI
             var pts = StakeAxis.PointsAt(axis, new[] { new StakePkOffset { Pk = 40, Offset = 6 } }, null);
             var p = pts[0];
 
-            var plot = new Rectangle(r.X + 8, r.Y + 6, r.Width - 16, Math.Max(60, (int)(r.Height * 0.52)));
+            var plot = new Rectangle(r.X + 8, r.Y + 6, r.Width - 16, Math.Max(60, (int)(r.Height * 0.40)));
             double minX = -8, maxX = 108, minY = -38, maxY = 38;
             float sc = (float)Math.Min(plot.Width / (maxX - minX), plot.Height / (maxY - minY));
             Func<double, double, PointF> T = (x, y) => new PointF(plot.X + (float)((x - minX) * sc), plot.Bottom - (float)((y - minY) * sc));
@@ -90,15 +90,18 @@ namespace IMTerra.UI
                 g.DrawString("eje", font, Brushes.SteelBlue, T(8, 0).X, T(8, 0).Y + 2);
                 // ficha: el valor de cada parámetro
                 var info = new List<string>(lines);
+                var pl = new List<string>();
                 foreach (var pi in opt.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
                 {
                     var dn = pi.GetCustomAttribute<DisplayNameAttribute>();
                     if (dn == null) continue;
                     object v = pi.GetValue(opt, null);
                     string s = v == null ? "" : v is double ? ((double)v).ToString("0.###", inv) : v is bool ? ((bool)v ? "sí" : "no") : v.ToString();
-                    if (s.Length > 46) s = "…" + s.Substring(s.Length - 45);
-                    info.Add(dn.DisplayName + ": " + (s.Length == 0 ? "(vacío)" : s));
+                    if (s.Length > 22) s = "…" + s.Substring(s.Length - 21);
+                    pl.Add(dn.DisplayName + ": " + (s.Length == 0 ? "(vacío)" : s));
                 }
+                // dos parámetros por línea para que quepan todos
+                for (int i = 0; i < pl.Count; i += 2) info.Add(i + 1 < pl.Count ? pl[i] + "   ·   " + pl[i + 1] : pl[i]);
                 Info(g, r, false, info.ToArray());
             }
             Note(g, r, "Azimut en el sentido del reloj desde el norte; el desplazamiento es negativo a la izquierda del eje y positivo a la derecha.");

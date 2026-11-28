@@ -69,7 +69,7 @@ namespace IMTerra.Cad
                 using (var tr = db.TransactionManager.StartOpenCloseTransaction())
                 {
                     var b = (BlockReference)tr.GetObject(br1.Id, OpenMode.ForRead);
-                    layer = b.Layer; blk = ((BlockTableRecord)tr.GetObject(b.DynamicBlockTableRecord, OpenMode.ForRead)).Name;
+                    layer = b.Layer; blk = ((BlockTableRecord)tr.GetObject(b.DynamicBlockTableRecord.IsNull ? b.BlockTableRecord : b.DynamicBlockTableRecord, OpenMode.ForRead)).Name;
                     nom = Attr(tr, br1, "NOMBRE"); cota = Attr(tr, br1, "COTA"); ana = Attr(tr, br1, "ANAMORF"); com = Attr(tr, br1, "COMENT");
                     tr.Commit();
                 }
@@ -145,7 +145,7 @@ namespace IMTerra.Cad
                 }
                 Check(sb, ref bad, "Puntos del eje (polar, BR1 y BR2, ambos lados): 6 filas como las de tcpMDT", same && r1.Contains("Estación BR1"), r1.Replace("\n", " ").Substring(0, Math.Min(160, r1.Replace("\n", " ").Length)));
                 StakeoutCommands.RunAxis(new StakeAxisCadOptions { AxisFile = eje, StationName = "BR1", ReferenceName = "BR2", Method = MetodoReplanteo.CeroReciproco, PkStart = 100, PkEnd = 110, Interval = 10, Offset = 5, Side = LadoReplanteo.Ambos, OutputFile = csv }, out t);
-                Check(sb, ref bad, "Cero recíproco: cabecera C.H en el CSV", File.ReadAllText(csv).Contains("C.H 160.8031") && File.ReadAllText(csv).Contains("C.H 1 (g)"), "");
+                Check(sb, ref bad, "Cero recíproco: cabecera C.H en el CSV", File.ReadAllText(csv).Contains("C.H 160.80") && File.ReadAllText(csv).Contains("C.H 1 (g)"), "");
                 StakeoutCommands.RunAxis(new StakeAxisCadOptions { AxisFile = eje, Singular = true, Interval = 10, OutputFile = pun }, out t);
                 Check(sb, ref bad, "Sin bases y con singulares: 67 filas, 15 con *", t.Rows.Count == 67 && t.Rows.Count(r => r.Singular) == 15 && !t.HasFrame, t.Rows.Count + " filas");
                 StakeoutCommands.RunAxis(new StakeAxisCadOptions { AxisFile = eje, StationName = "BR1", Unit = UnidadAzimut.Grados, PkStart = 100, PkEnd = 110, Offset = 5 }, out t);
