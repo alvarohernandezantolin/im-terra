@@ -163,6 +163,56 @@ namespace CoreTests
             Check(StakeAxis.Offsets(0, StakeSide.Both).Count == 2, "desplazamiento 0 con ambos: dos filas");
         }
 
+        /// <summary>T3.2 (RF-6, RF-8): puntos a PK y desplazamiento (oráculo `pkd_listado.txt`) y lectura del `.PKD`.</summary>
+        static void TestStakePointsAt()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            if (Pruebas25Dir != null && File.Exists(K027("pkd_listado.txt")) && File.Exists(K027("pkd1.PKD")) && File.Exists(K027("firme.EJE")))
+            {
+                var axis = AxisEje.Read(K027("firme.EJE"));
+                var warn = new List<string>();
+                var pairs = PkdFile.Read(K027("pkd1.PKD"), warn);
+                Check(pairs.Count == 6 && warn.Count == 0 && pairs[1].Pk == 110.5 && pairs[2].Offset == 10 && pairs[5].Offset == -2.5, "pkd1.PKD: 6 parejas sin avisos");
+                var w2 = new List<string>();
+                var pts = StakeAxis.PointsAt(axis, pairs, w2);
+                var lines = File.ReadAllLines(K027("pkd_listado.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                Check(pts.Count == 5 && lines.Length == 5 && w2.Count == 1 && w2[0].Contains("600"), "5 puntos (el PK 600 queda fuera del eje, con aviso): " + pts.Count);
+                double mx = 0, ma = 0, mr = 0; int badCode = 0, badOrder = 0;
+                for (int i = 0; i < Math.Min(pts.Count, lines.Length); i++)
+                {
+                    var f = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    double pk = double.Parse(f[0], inv), off = double.Parse(f[1], inv), x = double.Parse(f[2], inv), y = double.Parse(f[3], inv), az = double.Parse(f[5], inv), rad = double.Parse(f[6], inv);
+                    if (Math.Abs(pts[i].Pk - pk) > 0.0006 || Math.Abs(pts[i].Offset - off) > 1e-9) badOrder++;
+                    mx = Math.Max(mx, Math.Max(Math.Abs(pts[i].X - x), Math.Abs(pts[i].Y - y)));
+                    ma = Math.Max(ma, Math.Abs(pts[i].Azimuth - az)); // azimut de la perpendicular del punto al eje (az + 100 a la izquierda, az − 100 a la derecha)
+                    mr = Math.Max(mr, Math.Abs(pts[i].Radius - rad));
+                    if (pts[i].Code != f[7]) badCode++;
+                }
+                Check(badOrder == 0, "los 5 puntos salen ordenados por PK como en tcpMDT");
+                Check(mx < 0.0011 && ma < 0.0011 && mr < 0.0011, "X, Y, azimut y radio a 0,001: " + mx.ToString("0.0000", inv) + ", " + ma.ToString("0.0000", inv) + ", " + mr.ToString("0.0000", inv));
+                Check(badCode == 0, "códigos PK0,0, PK100,-5, PK110,3, PK250,10 y PK507,-2 idénticos");
+            }
+            // eje recto de 0 a 100 hacia el este (azimut 100 gon): la derecha del sentido es el sur
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, null, 0, false);
+            var q = StakeAxis.PointsAt(ax, new[] { new StakePkOffset { Pk = 40, Offset = 3 }, new StakePkOffset { Pk = 10, Offset = -2 } }, null);
+            Check(q.Count == 2 && q[0].Pk == 10 && Math.Abs(q[0].X - 10) < 1e-9 && Math.Abs(q[0].Y - 2) < 1e-9 && Math.Abs(q[1].X - 40) < 1e-9 && Math.Abs(q[1].Y + 3) < 1e-9 && Math.Abs(q[1].AxisAzimuth - 100) < 1e-9 && Math.Abs(q[1].Azimuth) < 1e-9 && Math.Abs(q[0].Azimuth - 200) < 1e-9 && q[1].Radius == 0, "recta al este: derecha (+) al sur e izquierda (−) al norte, y orden por PK");
+            var w = new List<string>();
+            q = StakeAxis.PointsAt(ax, new[] { new StakePkOffset { Pk = -1, Offset = 0 }, new StakePkOffset { Pk = 100.0004, Offset = 0 }, new StakePkOffset { Pk = 100.01, Offset = 0 }, new StakePkOffset { Pk = double.NaN, Offset = 0 } }, w);
+            Check(q.Count == 1 && w.Count == 3, "PK fuera del eje (más de 0,5 mm) o no válido: omitidos con un aviso cada uno");
+            Check(StakeAxis.PointsAt(ax, new StakePkOffset[0], null).Count == 0, "sin parejas: ninguna fila");
+            // filas del replanteo del eje: cada PK con cada desplazamiento
+            var rows = StakeAxis.PointsAtOffsets(ax, StakeAxis.Pks(ax, 0, 100, 50, false), StakeAxis.Offsets(5, StakeSide.Both));
+            Check(rows.Count == 6 && rows[0].Offset == -5 && rows[1].Offset == 5 && rows[0].Pk == 0 && rows[2].Pk == 50 && Math.Abs(rows[3].Y + 5) < 1e-9 && !rows[0].Singular, "PK × desplazamientos: 3 PK × 2 lados");
+            var sing = StakeAxis.PointsAtOffsets(ax, StakeAxis.Pks(ax, 0, 100, 50, true), StakeAxis.Offsets(0, StakeSide.Right));
+            Check(sing.Count == 4 && sing[0].Singular && sing[0].Pk == 0 && !sing[1].Singular && sing[1].Pk == 0, "las filas arrastran la marca de singular");
+            // .PKD
+            var pw = new List<string>();
+            var pd = PkdFile.Parse("# comentario\r\n100 -5\r\n  110,5\t3 \r\n\r\nabc 2\r\n7\r\n250.25 10 extra\r\n; otra\r\n", pw);
+            Check(pd.Count == 3 && pd[0].Pk == 100 && pd[0].Offset == -5 && pd[1].Pk == 110.5 && pd[1].Offset == 3 && pd[2].Pk == 250.25 && pd[2].Offset == 10, "PKD: espacios, tabuladores, comas decimales, comentarios y campos de más");
+            Check(pw.Count == 2 && pw.Any(m => m.Contains("abc")) && pw.Any(m => m.Contains("7")), "PKD: dos líneas ilegibles con aviso: " + string.Join(" | ", pw));
+            Check(PkdFile.Parse("", null).Count == 0 && PkdFile.Format(pd).StartsWith("100.000 -5.000\r\n110.500 3.000\r\n"), "PKD vacío y formato de escritura");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de tcpMDT (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
