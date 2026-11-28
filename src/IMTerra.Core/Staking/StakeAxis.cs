@@ -105,6 +105,38 @@ namespace IMTerra.Core
             return list;
         }
 
+        /// <summary>
+        /// PK y desplazamiento (positivo a la derecha) de cada punto respecto al eje, <b>ordenados por PK</b>; conservan el nombre, la cota y el código del punto.
+        /// Un punto que no proyecta sobre el eje (más allá de un extremo, más de 0,5 mm) o no válido se omite con un aviso [APP §57, REF cap. 16 p. 505].
+        /// </summary>
+        public static List<StakePoint> ProjectPoints(PlanAxis axis, IEnumerable<PointRecord> points, List<string> warnings)
+        {
+            if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("El eje no tiene elementos.");
+            var list = new List<StakePoint>();
+            foreach (var p in points)
+            {
+                string name = string.IsNullOrEmpty(p.Name) ? "(sin nombre)" : p.Name;
+                if (double.IsNaN(p.X) || double.IsNaN(p.Y) || double.IsInfinity(p.X) || double.IsInfinity(p.Y))
+                {
+                    if (warnings != null) warnings.Add("El punto «" + name + "» no tiene coordenadas válidas: se omite.");
+                    continue;
+                }
+                var a = AxisQuery.Project(axis, p.X, p.Y);
+                if (Math.Abs(a.Excess) > Tol)
+                {
+                    if (warnings != null) warnings.Add("El punto «" + name + "» no se proyecta sobre el eje (queda a " + Math.Abs(a.Excess).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " m de un extremo): se omite.");
+                    continue;
+                }
+                list.Add(new StakePoint
+                {
+                    Name = p.Name ?? "", Pk = a.Pk, Offset = a.Offset, X = p.X, Y = p.Y, Z = p.Z,
+                    AxisAzimuth = a.Azimuth, Azimuth = Staking.Normalize(a.Azimuth + (a.Offset < 0 ? 100 : a.Offset > 0 ? -100 : 0)), Radius = a.Radius,
+                    Code = p.Code ?? ""
+                });
+            }
+            return new List<StakePoint>(Ordered(list));
+        }
+
         static StakePoint Make(PlanAxis axis, double pk, double offset, bool singular, List<string> warnings)
         {
             if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("El eje no tiene elementos.");

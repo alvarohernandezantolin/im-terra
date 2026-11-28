@@ -213,6 +213,54 @@ namespace CoreTests
             Check(PkdFile.Parse("", null).Count == 0 && PkdFile.Format(pd).StartsWith("100.000 -5.000\r\n110.500 3.000\r\n"), "PKD vacío y formato de escritura");
         }
 
+        /// <summary>T3.3 (RF-7): PK y desplazamiento de puntos respecto a un eje (oráculo de «Replanteo de Puntos con Respecto a Eje») e ida y vuelta.</summary>
+        static void TestStakeProjectPoints()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            if (Pruebas25Dir != null && File.Exists(K027("bases1.BSE")) && File.Exists(K027("firme.EJE")))
+            {
+                var axis = AxisEje.Read(K027("firme.EJE"));
+                var bases = BaseFile.Read(K027("bases1.BSE"), null);
+                var pts = bases.Select(b => new PointRecord { Name = b.Name, X = b.X, Y = b.Y, Z = b.Z, Code = b.Code }).ToList();
+                var w = new List<string>();
+                var res = StakeAxis.ProjectPoints(axis, pts, w);
+                // el programa de referencia: PK 8,000, 59,999, 100,000 y 495,200 con desplazamiento −5,000 (BR2, BR3, BR1 y BR4), ordenados por PK
+                var exp = new[] { new object[] { "BR2", 8.000, 250.5 }, new object[] { "BR3", 59.999, 0.0 }, new object[] { "BR1", 100.000, 50.0 }, new object[] { "BR4", 495.200, 70.0 } };
+                Check(res.Count == 4 && w.Count == 0, "4 puntos proyectados sin avisos");
+                double mp = 0, mo = 0;
+                for (int i = 0; i < Math.Min(4, res.Count); i++)
+                {
+                    Check(res[i].Name == (string)exp[i][0] && res[i].Z == (double)exp[i][2], "orden por PK y cota del punto: " + res[i].Name);
+                    mp = Math.Max(mp, Math.Abs(res[i].Pk - (double)exp[i][1]));
+                    mo = Math.Max(mo, Math.Abs(res[i].Offset + 5));
+                }
+                Check(mp < 0.0011 && mo < 0.0011, "PK a 0,001 y desplazamiento −5,000 a 0,001: " + mp.ToString("0.0000", inv) + ", " + mo.ToString("0.0000", inv));
+                Check(res[0].Code == "PK8,-5" && res[2].Code == "PK100,-5", "el código del punto se conserva");
+                // ida y vuelta: puntos a PK y desplazamiento → X, Y → PK y desplazamiento (el eje de Ejemplo10 tiene rectas, arcos de 22 m y clotoides)
+                var rnd = new Random(1027);
+                double maxPk = 0, maxOff = 0;
+                var pairs = new List<StakePkOffset>();
+                for (int i = 0; i < 300; i++) pairs.Add(new StakePkOffset { Pk = 0.5 + rnd.NextDouble() * (axis.EndPk - 1), Offset = (rnd.NextDouble() - 0.5) * 20 });
+                var fwd = StakeAxis.PointsAt(axis, pairs, null);
+                var back = StakeAxis.ProjectPoints(axis, fwd.Select(p => new PointRecord { Name = "P", X = p.X, Y = p.Y, Z = 0 }), null);
+                Check(back.Count == fwd.Count, "300 puntos de ida y vuelta");
+                for (int i = 0; i < Math.Min(back.Count, fwd.Count); i++)
+                {
+                    maxPk = Math.Max(maxPk, Math.Abs(back[i].Pk - fwd[i].Pk));
+                    maxOff = Math.Max(maxOff, Math.Abs(back[i].Offset - fwd[i].Offset));
+                }
+                Check(maxPk < 0.001 && maxOff < 0.001, "ida y vuelta PK y desplazamiento ↔ X, Y a 1 mm: " + maxPk.ToString("0.000000", inv) + ", " + maxOff.ToString("0.000000", inv));
+            }
+            // casos construidos: eje recto de 0 a 100 hacia el este
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, null, 0, false);
+            var w2 = new List<string>();
+            var r = StakeAxis.ProjectPoints(ax, new[] { new PointRecord { Name = "B", X = 60, Y = -4, Z = 7 }, new PointRecord { Name = "A", X = 20, Y = 3 }, new PointRecord { Name = "FUERA", X = 120, Y = 0 }, new PointRecord { Name = "ANTES", X = -3, Y = 1 }, new PointRecord { Name = "NAN", X = double.NaN, Y = 0 }, new PointRecord { Name = "FIN", X = 100.0004, Y = 2 } }, w2);
+            Check(r.Count == 3 && r[0].Name == "A" && Math.Abs(r[0].Pk - 20) < 1e-9 && Math.Abs(r[0].Offset + 3) < 1e-9 && double.IsNaN(r[0].Z), "A: PK 20 y desplazamiento −3 (al norte del eje hacia el este = izquierda), sin cota");
+            Check(r[1].Name == "B" && Math.Abs(r[1].Offset - 4) < 1e-9 && r[1].Z == 7 && r[2].Name == "FIN", "B: PK 60 y +4 (al sur = derecha), con cota; el punto en el extremo (0,4 mm) se acepta");
+            Check(w2.Count == 3 && w2.Any(m => m.Contains("FUERA")) && w2.Any(m => m.Contains("ANTES")) && w2.Any(m => m.Contains("NAN")), "los puntos más allá de los extremos o no válidos se omiten con un aviso");
+            Check(StakeAxis.ProjectPoints(ax, new PointRecord[0], null).Count == 0, "sin puntos: ninguna fila");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de el programa de referencia (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {

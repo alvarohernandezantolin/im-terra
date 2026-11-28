@@ -431,6 +431,7 @@ namespace CoreTests
             Run("Replanteo: polar, bisección y cero recíproco (spec 027a, RF-4)", TestStakeFrame);
             Run("Replanteo: PK de replanteo de un eje y lados (spec 027a, RF-5)", TestStakeAxisPks);
             Run("Replanteo: puntos por PK y desplazamiento y fichero .PKD (spec 027a, RF-6, RF-8)", TestStakePointsAt);
+            Run("Replanteo: PK y desplazamiento de puntos respecto a un eje (spec 027a, RF-7)", TestStakeProjectPoints);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
