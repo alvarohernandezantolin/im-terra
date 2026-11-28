@@ -37,32 +37,6 @@ namespace CoreTests
             return rows;
         }
 
-        /// <summary>Exploración (spec 041): el listado de la certificación frente a la obra ejecutada con el .TRA del estado estimado que guarda el programa de referencia.</summary>
-        static void TestCertificationExploration()
-        {
-            if (Pruebas25Dir == null || !File.Exists(K041("cert_sup_C.txt")) || !File.Exists(K041("estadoC.TRA"))) { Console.WriteLine("       (omitida: faltan los oráculos de cert_041)"); return; }
-            var terrain = TraFile.Read(O040("firme.TRA"));
-            var project = TraFile.Read(O040("mod_tierra.TRA"));
-            var state = TraFile.Read(K041("estadoC.TRA"));
-            var rows = LoadCertRows(K041("cert_sup_C.txt"));
-            Console.WriteLine("       filas de cert_sup_C: " + rows.Count);
-            var fac = new AreaOptions(1.1, 0.9);
-            double sumFill = 0, sumFillMine = 0, maxPct = 0, sumPct = 0; int n = 0;
-            foreach (var r in rows)
-            {
-                if (!project.Profiles.Any(p => Math.Abs(p.Pk - r.Pk) < 1e-3) || !state.Profiles.Any(p => Math.Abs(p.Pk - r.Pk) < 1e-3)) { Console.WriteLine("CERT pk {0,8:0.000} sin perfil en el proyecto o el estado", r.Pk); continue; }
-                var shifted = TraLine(project, r.Pk).Select(q => new[] { q[0], Math.Abs(q[1] - r.ZTheo) < 0.0015 ? r.ZMeas : q[1] }).ToList();
-                var m = ExecutedMeasure.Measure(TraLine(terrain, r.Pk), TraLine(project, r.Pk), shifted, new AreaOptions(1.1, 1.0));
-                var mt = ExecutedMeasure.Measure(TraLine(terrain, r.Pk), TraLine(project, r.Pk), shifted, fac);
-                double cutDone = Math.Min(m.CutDone, mt.CutTotal), fillDone = Math.Min(m.FillDone, mt.FillTotal);
-                double pctMine = mt.CutTotal + mt.FillTotal <= 0 ? 0 : (cutDone + fillDone) / (mt.CutTotal + mt.FillTotal) * 100;
-                if (!double.IsNaN(r.FillDone) && r.Pk > 100) { sumFill += r.FillDone; sumFillMine += m.FillDone; maxPct = Math.Max(maxPct, Math.Abs(r.Percent - pctMine)); sumPct += Math.Abs(r.Percent - pctMine); n++; }
-                Console.WriteLine("CERT pk {0,8:0.000} cut {1,7:0.000}+{2,7:0.000} (mío {3,7:0.000}+{4,7:0.000}) fill {5,7:0.000}+{6,7:0.000} (mío {7,7:0.000}+{8,7:0.000}) pct {9,6:0.00} ({10,6:0.00})",
-                    r.Pk, r.CutDone, r.CutMissing, m.CutDone, m.CutMissing, r.FillDone, r.FillMissing, m.FillDone, m.FillMissing, r.Percent, pctMine);
-            }
-            Console.WriteLine("CERTSUM terraplén ejecutado el programa de referencia {0:0.0} mío {1:0.0} ({2:0.0} %); porcentaje: error medio {3:0.00} máx {4:0.00} puntos en {5} PK", sumFill, sumFillMine, (sumFillMine / sumFill - 1) * 100, sumPct / Math.Max(1, n), maxPct, n);
-        }
-
         static PointRecord Pt(double x, double y, double z) { return new PointRecord { X = x, Y = y, Z = z }; }
 
         /// <summary>T1.1 (RF-1, RF-2): cotas medidas por PK desde puntos sobre el eje (oráculo C de el programa de referencia y casos construidos).</summary>
@@ -104,6 +78,92 @@ namespace CoreTests
             var unsorted = MeasuredLevels.FromPoints(ax, new[] { Pt(80, 0, 8), Pt(20, 0, 2), Pt(50, 0, 5) }, 5);
             Check(unsorted.Samples.Count == 3 && Math.Abs(unsorted.At(65) - 6.5) < 1e-9, "puntos desordenados");
             Check(ThrowsArgNull(() => MeasuredLevels.FromPoints(null, new PointRecord[0], 5)) && ThrowsArgNull(() => MeasuredLevels.FromPoints(ax, null, 5)) && ThrowsArg(() => MeasuredLevels.FromPoints(ax, new PointRecord[0], -1)), "errores de entrada");
+        }
+
+        /// <summary>Perfil de proyecto de un PK con el terreno de firme.TRA y el proyecto de mod_tierra.TRA (sin tramos: la plataforma se reconoce por su cota).</summary>
+        static ProjectProfile ProfileFromTra(TraDocument terrain, TraDocument project, double pk)
+        {
+            var p = new ProjectProfile { Pk = pk };
+            foreach (var q in TraLine(project, pk)) p.Vertices.Add(new ProfileVertex(q[0], q[1], q[1]));
+            foreach (var q in TraLine(terrain, pk)) p.Terrain.Add(new TraPoint { Offset = q[0], Elevation = q[1] });
+            return p;
+        }
+
+        /// <summary>T1.2 (RF-3, RF-4): certificación rápida frente al listado de el programa de referencia (oráculo C) y casos analíticos.</summary>
+        static void TestCertificationWork()
+        {
+            if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("ptsC_eje_e50.PUN")) && File.Exists(O040("mod_tierra.TRA")))
+            {
+                var terrain = TraFile.Read(O040("firme.TRA"));
+                var project = TraFile.Read(O040("mod_tierra.TRA"));
+                var axis = AxisEje.Read(K041("firme.EJE"));
+                var levels = MeasuredLevels.FromPoints(axis, PointFile.Read(K041("ptsC_eje_e50.PUN"), new PointFormat(), new List<string>()), 5);
+                var rows = LoadCertRows(K041("cert_sup_C.txt"));
+                var pks = rows.Select(r => r.Pk).ToList();
+                var profiles = pks.Select(pk => ProfileFromTra(terrain, project, pk)).ToList();
+                var res = CertificationWork.Build(pks, profiles, levels, new CertificationOptions { Area = new AreaOptions(1.1, 0.9) });
+                Check(res.Rows.Count == 24 && res.Warnings.Count == 0, "24 filas sin avisos: " + res.Rows.Count);
+                double maxZ = 0, maxTot = 0, maxCut = 0, maxPct = 0, maxFill = 0, sumO = 0, sumM = 0;
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var o = rows[i]; var m = res.Rows[i];
+                    maxZ = Math.Max(maxZ, Math.Abs(m.ZTheo - o.ZTheo));
+                    maxPct = Math.Max(maxPct, Math.Abs(m.Percent - o.Percent));
+                    if (i == 0) continue; // el primer PK del intervalo difiere en el programa de referencia (reserva)
+                    double oc = (double.IsNaN(o.CutDone) ? 0 : o.CutDone + o.CutMissing), of = (double.IsNaN(o.FillDone) ? 0 : o.FillDone + o.FillMissing);
+                    maxTot = Math.Max(maxTot, Math.Max(Math.Abs(m.Areas.CutTotal - oc), Math.Abs(m.Areas.FillTotal - of)));
+                    if (!double.IsNaN(o.CutDone)) maxCut = Math.Max(maxCut, Math.Abs(m.Areas.CutDone - o.CutDone));
+                    if (!double.IsNaN(o.FillDone)) { maxFill = Math.Max(maxFill, Math.Abs(m.Areas.FillDone / o.FillDone - 1)); sumO += o.FillDone; sumM += m.Areas.FillDone; }
+                }
+                Console.WriteLine("       certificación: cota teórica {0:0.0000}; total {1:0.000}; desmonte ejecutado {2:0.000}; terraplén ejecutado {3:0.0} % por PK y {4:0.00} % en la suma; porcentaje {5:0.00} puntos", maxZ, maxTot, maxCut, maxFill * 100, (sumM / sumO - 1) * 100, maxPct);
+                Check(maxZ < 0.002, "cota teórica a 0,002: " + maxZ.ToString("0.0000", CultureInfo.InvariantCulture));
+                Check(maxTot < 0.25, "ejecutada + falta igual al total de la 040 a 0,25 (en los PK 155-180 y 195-200 el programa de referencia descarta alguna pieza más; salvo el primer PK): " + maxTot.ToString("0.0000", CultureInfo.InvariantCulture));
+                Check(maxCut < 0.25, "desmonte ejecutado a 0,25 (misma causa que el total): " + maxCut.ToString("0.000", CultureInfo.InvariantCulture));
+                Check(maxFill < 0.03 && Math.Abs(sumM / sumO - 1) < 0.01, "terraplén ejecutado a ±3 % por PK y ±1 % en la suma: " + (maxFill * 100).ToString("0.0", CultureInfo.InvariantCulture) + " %");
+                Check(maxPct < 2, "porcentaje por PK a 2 puntos: " + maxPct.ToString("0.00", CultureInfo.InvariantCulture));
+                Check(res.ToExecuted().Rows.Count == 24 && Math.Abs(res.FillDone - res.Rows.Sum(r => r.Areas.FillDone)) < 1e-9, "totales como suma de las filas");
+            }
+            // casos analíticos: terreno 100, proyecto 98 (desmonte de 20 m de ancho); los puntos dan la cota medida
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, null, 0, false);
+            Func<double, MeasuredLevels> at = z => MeasuredLevels.FromPoints(ax, new[] { Pt(0, 0, z), Pt(100, 0, z) }, 5);
+            var pk2 = new[] { 10.0, 20.0 };
+            var cutP = new[] { FlatCutProfile(10, 100, 98), FlatCutProfile(20, 100, 98) };
+            var half = CertificationWork.Build(pk2, cutP, at(99), null);
+            Check(Math.Abs(half.CutTotal - 80) < 1e-9 && Math.Abs(half.CutDone - 40) < 1e-9 && half.FillTotal == 0 && Math.Abs(half.Rows[0].Percent - 50) < 1e-9 && half.Rows[0].ZTheo == 98 && half.Rows[0].ZMeas == 99, "cota medida a medio camino: la mitad. hecho " + half.CutDone);
+            var full = CertificationWork.Build(pk2, cutP, at(98), null);
+            Check(Math.Abs(full.Rows[1].Percent - 100) < 1e-9, "cota medida igual a la teórica: todo ejecutado");
+            var below = CertificationWork.Build(pk2, cutP, at(96), null);
+            Check(Math.Abs(below.Rows[0].Percent - 100) < 1e-9 && Math.Abs(below.CutDone - below.CutTotal) < 1e-9, "cota medida por debajo del proyecto: no pasa del total");
+            var none = CertificationWork.Build(pk2, cutP, at(100), null);
+            Check(none.CutDone == 0 && none.Rows[0].Percent == 0, "cota medida igual al terreno: nada ejecutado");
+            // terraplén: proyecto 102 sobre el terreno a 100, cota medida 101: la ejecutada no lleva el factor de terraplén
+            var fillP = new[] { FlatCutProfile(10, 100, 102) };
+            var fp = CertificationWork.Build(new[] { 10.0 }, fillP, at(101), new CertificationOptions { Area = new AreaOptions(1, 0.9) });
+            Check(Math.Abs(fp.FillTotal - 36) < 1e-9 && Math.Abs(fp.FillDone - 20) < 1e-9 && Math.Abs(fp.Rows[0].Percent - 20 / 36.0 * 100) < 1e-9 && Math.Abs(fp.Rows[0].Areas.FillMissing - 16) < 1e-9, "terraplén: total con factor 0,9 (36), ejecutada sin factor (20), falta 16");
+            var fp1 = CertificationWork.Build(new[] { 10.0 }, fillP, at(101), null);
+            Check(Math.Abs(fp1.FillTotal - 40) < 1e-9 && Math.Abs(fp1.Rows[0].Percent - 50) < 1e-9, "sin factores: 20 de 40");
+            var capped = CertificationWork.Build(new[] { 10.0 }, fillP, at(102), new CertificationOptions { Area = new AreaOptions(1, 0.9) });
+            Check(Math.Abs(capped.FillDone - capped.FillTotal) < 1e-9 && Math.Abs(capped.Rows[0].Percent - 100) < 1e-9, "terraplén completo: la ejecutada no pasa del total con factor");
+            // subrasante y propiedades
+            Check(Math.Abs(CertificationWork.Build(new[] { 10.0 }, new[] { cutP[0] }, at(98), new CertificationOptions { Subgrade = true }).CutTotal - 46) < 1e-9, "capa subrasante: total 46");
+            double prev = -1;
+            foreach (double z in new[] { 100.0, 99.5, 99, 98.5, 98 })
+            {
+                var r = CertificationWork.Build(pk2, cutP, at(z), null);
+                Check(r.CutDone >= prev - 1e-12 && r.CutDone <= r.CutTotal + 1e-9 && r.Rows[0].Percent >= 0 && r.Rows[0].Percent <= 100 + 1e-9, "propiedades con la cota medida a " + z);
+                prev = r.CutDone;
+            }
+            // PK fuera de los puntos: se omiten con aviso
+            var pts2 = MeasuredLevels.FromPoints(ax, new[] { Pt(0, 0, 99), Pt(60, 0, 99) }, 5);
+            var partial2 = CertificationWork.Build(new[] { 10.0, 80.0 }, new[] { cutP[0], FlatCutProfile(80, 100, 98) }, pts2, null);
+            Check(partial2.Rows.Count == 1 && partial2.Warnings.Count == 1 && partial2.Warnings[0].Contains("80"), "un PK fuera de los puntos se omite con aviso");
+            // estado estimado: cota teórica y plataforma
+            Check(Math.Abs(EstimatedState.TheoreticalZ(new List<double[]> { new[] { -10.0, 5 }, new[] { 10.0, 7 } }) - 6) < 1e-9 && EstimatedState.TheoreticalZ(new List<double[]> { new[] { 2.0, 9 }, new[] { 10.0, 7 } }) == 9, "cota teórica en el eje, interpolada o la del primer vértice");
+            var est = EstimatedState.Polyline(cutP[0], true, 98, 99.5);
+            Check(est.Count == 2 && Math.Abs(est[0][1] - 99.5) < 1e-9 && Math.Abs(est[1][1] - 99.5) < 1e-9, "estado estimado: plataforma a la cota medida");
+            // errores
+            Check(ThrowsArg(() => CertificationWork.Build(new[] { 10.0 }, cutP, at(99), null)), "perfiles y PK de distinta longitud");
+            Check(ThrowsArgNull(() => CertificationWork.Build(null, cutP, at(99), null)) && ThrowsArgNull(() => CertificationWork.Build(pk2, cutP, null, null)), "entradas nulas");
         }
     }
 }
