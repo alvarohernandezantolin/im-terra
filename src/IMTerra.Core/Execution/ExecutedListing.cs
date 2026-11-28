@@ -22,20 +22,27 @@ namespace IMTerra.Core
         }
 
         /// <summary>Celdas de una fila (vacías en un tipo ausente de la fila).</summary>
-        static string[] Cells(ExecutedTableRow r, bool cut, bool fill, int dec)
+        static string[] Cells(ExecutedTableRow r, bool cut, bool fill, bool levels, int dec)
         {
-            var c = new List<string> { N(r.Pk, 3), N(r.Percent, 2) };
-            if (cut) c.AddRange(r.HasCut ? new[] { N(r.CutTotal, dec), N(r.CutDone, dec), N(r.CutMissing, dec) } : new[] { "", "", "" });
-            if (fill) c.AddRange(r.HasFill ? new[] { N(r.FillTotal, dec), N(r.FillDone, dec), N(r.FillMissing, dec) } : new[] { "", "", "" });
+            var c = levels ? new List<string> { N(r.Pk, 3), N(r.ZTheo, 3), N(r.ZMeas, 3), N(r.Percent, 2) } : new List<string> { N(r.Pk, 3), N(r.Percent, 2) };
+            if (cut) c.AddRange(r.HasCut ? (levels ? new[] { N(r.CutDone, dec), N(r.CutMissing, dec) } : new[] { N(r.CutTotal, dec), N(r.CutDone, dec), N(r.CutMissing, dec) }) : new string[levels ? 2 : 3].Select(x => "").ToArray());
+            if (fill) c.AddRange(r.HasFill ? (levels ? new[] { N(r.FillDone, dec), N(r.FillMissing, dec) } : new[] { N(r.FillTotal, dec), N(r.FillDone, dec), N(r.FillMissing, dec) }) : new string[levels ? 2 : 3].Select(x => "").ToArray());
             return c.ToArray();
         }
 
-        static string[] Headers(bool cut, bool fill)
+        static string[] Headers(bool cut, bool fill, bool levels)
         {
-            var h = new List<string> { "P.K.", "Porcent (%)" };
-            if (cut) h.AddRange(new[] { "Total", "Ejecutada", "Falta Ej." });
-            if (fill) h.AddRange(new[] { "Total", "Ejecutada", "Falta Ej." });
+            var h = levels ? new List<string> { "P.K.", "Z.Teorica", "Z.Medida", "Porcent (%)" } : new List<string> { "P.K.", "Porcent (%)" };
+            string[] part = levels ? new[] { "Ejecutada", "Falta Ej." } : new[] { "Total", "Ejecutada", "Falta Ej." };
+            if (cut) h.AddRange(part);
+            if (fill) h.AddRange(part);
             return h.ToArray();
+        }
+
+        static string Title(ExecutedTable t)
+        {
+            string what = t.Volumes ? "Listado de Volúmenes" : "Listado de Superficies";
+            return (t.Levels ? "Cubicación Rápida - " : "Obra Ejecutada - ") + what;
         }
 
         /// <summary>Texto del listado: cada columna al ancho de su contenido (con el mínimo de su cabecera, 7 el PK), pie con ejecutado, por ejecutar y porcentaje.</summary>
@@ -43,11 +50,11 @@ namespace IMTerra.Core
         {
             if (t == null) throw new ArgumentNullException("t");
             bool cut, fill; Kinds(t, out cut, out fill);
-            string[] headers = Headers(cut, fill);
-            var lines = t.Rows.Select(r => Cells(r, cut, fill, decimals)).ToList();
+            string[] headers = Headers(cut, fill, t.Levels);
+            var lines = t.Rows.Select(r => Cells(r, cut, fill, t.Levels, decimals)).ToList();
             int[] w = headers.Select((h, i) => Math.Max(i == 0 ? 7 : h.Length, lines.Count == 0 ? 0 : lines.Max(l => l[i].Length))).ToArray();
             var sb = new StringBuilder();
-            sb.Append(new string(' ', 14)).Append(t.Volumes ? "Obra Ejecutada - Listado de Volúmenes" : "Obra Ejecutada - Listado de Superficies").Append(Eol);
+            sb.Append(new string(' ', t.Levels ? 15 : 14)).Append(Title(t)).Append(Eol);
             Action<string[]> line = cells => { for (int i = 0; i < cells.Length; i++) sb.Append(cells[i].PadLeft(w[i])).Append(' '); sb.Append(Eol); };
             line(headers);
             line(w.Select(x => new string('-', x)).ToArray());
@@ -61,7 +68,7 @@ namespace IMTerra.Core
             };
             const int nameW = 30;
             int vw = Math.Max("Volumen".Length, foot.Max(f => N(f.Item2, decimals).Length));
-            string pad = new string(' ', Math.Max(0, 14 - 2 * (vw - 8))); // sangría deducida de los listados de superficies (8 de ancho) y de volúmenes (9)
+            string pad = new string(' ', Math.Max(0, t.Levels ? 17 - (vw - 7) : 14 - 2 * (vw - 8))); // sangría deducida de los listados de el programa de referencia (obra ejecutada: 8 y 9 de ancho; certificación: 7)
             sb.Append(pad).Append("TOTALES".PadRight(nameW)).Append(' ').Append("Volumen".PadLeft(vw)).Append(' ').Append(Eol);
             sb.Append(pad).Append(new string('-', nameW)).Append(' ').Append(new string('-', vw)).Append(' ').Append(Eol);
             foreach (var f in foot) sb.Append(pad).Append(f.Item1.PadRight(nameW)).Append(' ').Append(N(f.Item2, decimals).PadLeft(vw)).Append(' ').Append(Eol);
@@ -75,8 +82,8 @@ namespace IMTerra.Core
             if (t == null) throw new ArgumentNullException("t");
             bool cut, fill; Kinds(t, out cut, out fill);
             var sb = new StringBuilder();
-            sb.Append(string.Join(";", Headers(cut, fill))).Append(Eol);
-            foreach (var r in t.Rows) sb.Append(string.Join(";", Cells(r, cut, fill, decimals))).Append(Eol);
+            sb.Append(string.Join(";", Headers(cut, fill, t.Levels))).Append(Eol);
+            foreach (var r in t.Rows) sb.Append(string.Join(";", Cells(r, cut, fill, t.Levels, decimals))).Append(Eol);
             sb.Append("Desmonte. Ejecutado;").Append(N(t.CutDone, decimals)).Append(Eol);
             sb.Append("Desmonte. Por Ejecutar;").Append(N(t.CutMissing, decimals)).Append(Eol);
             sb.Append("Porcentaje Desmonte Ejecutado;").Append(N(t.CutPercent, decimals)).Append(Eol);
@@ -94,16 +101,21 @@ namespace IMTerra.Core
         {
             if (t == null) throw new ArgumentNullException("t");
             bool cut, fill; Kinds(t, out cut, out fill);
-            var table = new ListingTable(t.Volumes ? "Obra Ejecutada - Listado de Volúmenes" : "Obra Ejecutada - Listado de Superficies");
-            string[] h = Headers(cut, fill);
+            var table = new ListingTable(Title(t));
+            string[] h = Headers(cut, fill, t.Levels);
+            int fixedCols = t.Levels ? 4 : 2;
             table.Columns.Add(new ListingColumn(h[0], ListingAlign.Right, 3));
-            table.Columns.Add(new ListingColumn(h[1], ListingAlign.Right, 2));
-            for (int i = 2; i < h.Length; i++) table.Columns.Add(new ListingColumn(h[i], ListingAlign.Right, decimals));
+            if (t.Levels) { table.Columns.Add(new ListingColumn(h[1], ListingAlign.Right, 3)); table.Columns.Add(new ListingColumn(h[2], ListingAlign.Right, 3)); }
+            table.Columns.Add(new ListingColumn(h[fixedCols - 1], ListingAlign.Right, 2));
+            for (int i = fixedCols; i < h.Length; i++) table.Columns.Add(new ListingColumn(h[i], ListingAlign.Right, decimals));
             foreach (var r in t.Rows)
             {
-                var v = new List<object> { r.Pk, r.Percent };
-                if (cut) v.AddRange(r.HasCut ? new object[] { r.CutTotal, r.CutDone, r.CutMissing } : new object[] { null, null, null });
-                if (fill) v.AddRange(r.HasFill ? new object[] { r.FillTotal, r.FillDone, r.FillMissing } : new object[] { null, null, null });
+                var v = new List<object> { r.Pk };
+                if (t.Levels) { v.Add(r.ZTheo); v.Add(r.ZMeas); }
+                v.Add(r.Percent);
+                int n = t.Levels ? 2 : 3;
+                if (cut) v.AddRange(r.HasCut ? (t.Levels ? new object[] { r.CutDone, r.CutMissing } : new object[] { r.CutTotal, r.CutDone, r.CutMissing }) : new object[n]);
+                if (fill) v.AddRange(r.HasFill ? (t.Levels ? new object[] { r.FillDone, r.FillMissing } : new object[] { r.FillTotal, r.FillDone, r.FillMissing }) : new object[n]);
                 table.AddRow(v.ToArray());
             }
             return table;
