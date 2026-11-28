@@ -101,6 +101,21 @@ namespace IMTerra.Core
             return s;
         }
 
+        /// <summary>Quita un vertedero o acopio que no tenga movimientos (si los tiene hay que borrarlos antes).</summary>
+        public void RemoveSite(bool dump, string name)
+        {
+            var s = Site(dump, name);
+            if (Moves.Any(m => (m.ToKind == "vertedero" && dump && m.To == s.Name) || (m.FromKind == "acopio" && !dump && m.From == s.Name)))
+                throw new MassException("El " + (dump ? "vertedero" : "acopio") + " «" + s.Name + "» tiene movimientos: bórrelos antes.");
+            (dump ? Dumps : Stocks).Remove(s);
+        }
+
+        /// <summary>Vuelve a calcular el coste de los movimientos con la tabla de costes actual (la distancia y el volumen no cambian).</summary>
+        public void Recalculate()
+        {
+            foreach (var m in Moves) m.Cost = m.Volume * (m.Distance / 1000.0) * Costs.Rate(m.Distance);
+        }
+
         MassSite Site(bool dump, string name)
         {
             var s = (dump ? Dumps : Stocks).FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));

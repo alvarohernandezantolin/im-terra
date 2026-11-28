@@ -76,6 +76,9 @@ namespace IMTerra.Core
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como el programa de referencia) o triangulación exacta, con mapa, zonas e informe")),
 
+            P("Diagrama de masas", 1,
+                B("Diagrama de masas", "ITMASAS", 0xEB13, "Diagrama de masas por tramo de dos .TRA o de un segmento (curva o bloques D1, T1…), con vertederos, acopios, tabla de costes y movimientos de tierras con su distancia y coste; guarda un .DMS")),
+
             P("Superficies del trabajo", 2,
                 B("Conjunto de superficies", "ITSUPCONJUNTO", 0xEB41, "Definir las superficies del trabajo (de ficheros o la actual), con su nombre, función y color, guardadas en el dibujo"),
                 B("Comparar superficies", "ITCOMPARAR", 0xEB6F, "Varias superficies en un mismo perfil transversal o longitudinal, con relleno de desmonte y terraplén, áreas, volúmenes y un .TRA por superficie")),

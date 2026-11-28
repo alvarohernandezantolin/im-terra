@@ -142,6 +142,18 @@ namespace CoreTests
             try { m.AddSite(true, " ", 100, 0, 10); } catch (MassException e) { e4 = e.Message; }
             try { m.AddSite(false, "A1", -5, 0, 10); } catch (MassException e) { e5 = e.Message; }
             Check(e1 != null && e1.Contains("Ya existe") && e2 != null && e2.Contains("no proyecta sobre el eje") && e3 != null && e3.Contains("capacidad") && e4 != null && e4.Contains("nombre") && e5 != null && e5.Contains("no proyecta"), "errores de nombre repetido, PK fuera del eje, capacidad y nombre vacío");
+            // quitar sitios y recalcular costes
+            m.AddSite(true, "V2", 420, 1000, 800);
+            var mv = m.ToDump("D1", "V2");
+            string e6 = null; try { m.RemoveSite(true, "V2"); } catch (MassException e) { e6 = e.Message; }
+            Check(e6 != null && e6.Contains("tiene movimientos") && m.Dumps.Count == 2, "no se quita un vertedero con movimientos");
+            double c0 = mv.Cost;
+            m.Costs.Nodes.Clear(); m.Costs.Nodes.Add(new[] { 0.0, 1.44 });
+            m.Recalculate();
+            Check(Math.Abs(mv.Cost - 2 * c0) < 1e-9, "con la tarifa doble el coste se duplica");
+            m.Remove(mv.Id); m.RemoveSite(true, "V2");
+            Check(m.Dumps.Count == 1 && m.Dumps[0].Name == "V1", "tras borrar el movimiento se quita el vertedero");
+            m.Costs = CostTable.Default();
             var a1 = m.AddSite(false, "A1", 380, 10, 2000);
             Check(m.Stocks.Count == 1 && a1.Available == 2000, "un acopio con su disponibilidad");
         }

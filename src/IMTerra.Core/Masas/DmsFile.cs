@@ -27,6 +27,8 @@ namespace IMTerra.Core
         public MassModel Model = new MassModel();
         public List<MassMoveOp> Ops = new List<MassMoveOp>();
         public readonly List<string> Warnings = new List<string>();
+        /// <summary>Se leyó de un <c>.DMS</c> de el programa de referencia (binario): no se debe sobrescribir con el texto de IM-Terra.</summary>
+        public bool Fromref;
 
         /// <summary>Proyecto nuevo con los bloques calculados de los tramos.</summary>
         public static MassProject Create(IList<MassStretch> stretches, MassOptions o, double pkMin, double pkMax)
@@ -142,7 +144,7 @@ namespace IMTerra.Core
         /// </summary>
         static MassProject Readref(byte[] d)
         {
-            var p = new MassProject();
+            var p = new MassProject { Fromref = true };
             var rows = new List<double[]>();
             for (int o = 0; o + 120 < d.Length && rows.Count == 0; o++)
             {

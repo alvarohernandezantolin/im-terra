@@ -1323,6 +1323,8 @@ namespace IMTerra.UI
         public CompareSettings Comparar { get; set; } = new CompareSettings();
         /// <summary>Movimientos de tierras, vaciado y fusión de superficies (spec 043); sección opcional de config.xml.</summary>
         public TierrasSettings Tierras { get; set; } = new TierrasSettings();
+        /// <summary>Diagrama de masas (spec 044); sección opcional de config.xml.</summary>
+        public MassSettings Masas { get; set; } = new MassSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
