@@ -443,6 +443,7 @@ namespace CoreTests
             RunRoad("Tierras: techo de taludes de cuatro aguas con inglete (spec 043, RF-1)", TestSlopeRoofConvex, true);
             Run("Tierras: taludes por lado, cota por vértice y poligonales cóncavas (spec 043, RF-1)", TestSlopeRoofGeneral);
             RunRoad("Tierras: contacto de los taludes con el terreno por cota de explanada (spec 043, RF-2)", TestEarthContactExplanada, true);
+            RunRoad("Tierras: superficies nuevas frente a Terreno2.SUP y Terreno3.SUP de el programa de referencia (spec 043, RF-2, RF-3, RF-5)", TestEarthOracles, true);
             Run("Tierras: superficie nueva por edicion local del TIN (spec 043, RF-5)", TestEarthSurface);
             Run("Tierras: variantes solo desmonte y solo terraplén (spec 043, RF-4)", TestEarthContactVariants);
             RunRoad("Tierras: contacto por cota de terreno (spec 043, RF-3)", TestEarthContactTerreno, true);

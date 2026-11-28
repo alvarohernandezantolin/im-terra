@@ -536,6 +536,70 @@ namespace CoreTests
             finally { try { File.Delete(path); } catch { } }
         }
 
+        /// <summary>Máxima diferencia de cota entre dos superficies en puntos al azar de una caja; devuelve cuántos puntos se compararon.</summary>
+        static int CompareSurfaces(ISurface a, ISurface b, Bounds2 box, int count, out double worst, out double mean)
+        {
+            var rnd = new Random(2043);
+            int n = 0; worst = 0; mean = 0;
+            for (int k = 0; k < count; k++)
+            {
+                double x = box.MinX + rnd.NextDouble() * box.Width, y = box.MinY + rnd.NextDouble() * box.Height, za, zb;
+                if (!a.TryGetZ(x, y, out za) || !b.TryGetZ(x, y, out zb)) continue;
+                double d = Math.Abs(za - zb);
+                worst = Math.Max(worst, d); mean += d; n++;
+            }
+            if (n > 0) mean /= n;
+            return n;
+        }
+
+        static VolumeResult Cube1m(ISurface a, ISurface b)
+        {
+            return VolumeEngine.Compute(a, b, new VolumeOptions { Method = VolumeMethod.Grid, CellSize = 1.0 });
+        }
+
+        /// <summary>T3.2 (RF-2, RF-3, RF-5): superficies nuevas frente a las generadas por el programa de referencia en Ejemplo12.</summary>
+        static void TestEarthOracles()
+        {
+            // Oráculo 1: Terreno.SUP + Explanada1 a 579,428 (por cota de explanada) frente a Terreno2.SUP de el programa de referencia
+            var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
+            var orig = sm.Mesh.ToTin();
+            var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP"));
+            var ex1 = EarthPolygon.Create(Explanada1(), 579.428, SlopePair.Default, null);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var ct1 = EarthContact.ByExplanada(orig, ex1, EarthMode.Both);
+            var r1 = EarthSurface.Build(sm.Mesh, ct1, null);
+            long ms = sw.ElapsedMilliseconds;
+            Check(r1.Mesh.Validate(false).Count == 0, "Terreno2: la superficie nueva es válida");
+            var mine1 = r1.Mesh.ToTin();
+            var box = new Bounds2 { MinX = 376100, MinY = 4085450, MaxX = 376450, MaxY = 4085720 };
+            double worst, mean;
+            int n = CompareSurfaces(mine1, t2, box, 20000, out worst, out mean);
+            var va = Cube1m(orig, mine1); var vb = Cube1m(orig, t2);
+            double dv = Math.Max(Math.Abs(va.Cut - vb.Cut) / vb.Cut, Math.Abs(va.Fill - vb.Fill) / vb.Fill);
+            Console.WriteLine("       Terreno2: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / el programa de referencia), dif. {7:0.000} %; {8} vértices propios, {9} de el programa de referencia; {10} ms",
+                n, worst, mean, va.Cut, vb.Cut, va.Fill, vb.Fill, dv * 100, mine1.VertexCount, t2.VertexCount, ms);
+            Check(n > 10000 && worst <= 0.05, "Terreno2: |ΔZ| ≤ 0,05 m frente a el programa de referencia en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
+            Check(dv <= 0.002, "Terreno2: volúmenes de desmonte y terraplén dentro del 0,2 % de los de el programa de referencia (" + (dv * 100).ToString("0.000", CultureInfo.InvariantCulture) + " %)");
+            Check(Math.Abs(mine1.VertexCount - t2.VertexCount) <= 5, "Terreno2: número de vértices " + mine1.VertexCount + " frente a " + t2.VertexCount + " de el programa de referencia (± 5)");
+
+            // Oráculo 2: Terreno2.SUP + Explanada2 a 575 (por cota de terreno) frente a Terreno3.SUP de el programa de referencia
+            var sm2 = SupFile.ReadMesh(K043("Terreno2.SUP"));
+            var t3 = (Tin)SurfaceIO.Load(K043("Terreno3.SUP"));
+            var ct2 = EarthContact.ByTerreno(t2, Explanada2(), 575, SlopePair.Default, null);
+            var r2 = EarthSurface.Build(sm2.Mesh, ct2, null);
+            Check(r2.Mesh.Validate(false).Count == 0, "Terreno3: la superficie nueva es válida");
+            var mine2 = r2.Mesh.ToTin();
+            var box2 = new Bounds2 { MinX = 376180, MinY = 4085500, MaxX = 376390, MaxY = 4085660 };
+            n = CompareSurfaces(mine2, t3, box2, 20000, out worst, out mean);
+            va = Cube1m(t2, mine2); vb = Cube1m(t2, t3);
+            dv = Math.Max(Math.Abs(va.Cut - vb.Cut) / Math.Max(1, vb.Cut), Math.Abs(va.Fill - vb.Fill) / Math.Max(1, vb.Fill));
+            Console.WriteLine("       Terreno3: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / el programa de referencia); {7} vértices propios, {8} de el programa de referencia",
+                n, worst, mean, va.Cut, vb.Cut, va.Fill, vb.Fill, mine2.VertexCount, t3.VertexCount);
+            Check(n > 10000 && worst <= 0.05, "Terreno3: |ΔZ| ≤ 0,05 m frente a el programa de referencia en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
+            Check(Math.Abs(vb.Cut - va.Cut) <= 0.002 * vb.Cut && Math.Abs(vb.Fill - va.Fill) <= 0.002 * Math.Max(1, vb.Fill), "Terreno3: volúmenes dentro del 0,2 %");
+            Check(Math.Abs(mine2.VertexCount - t3.VertexCount) <= 5, "Terreno3: número de vértices " + mine2.VertexCount + " frente a " + t3.VertexCount + " de el programa de referencia (± 5)");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
