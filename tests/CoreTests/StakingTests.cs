@@ -119,6 +119,50 @@ namespace CoreTests
             Check(double.IsNaN(same.HeaderAzimuth) && same.Warning != null, "polar con la referencia en la estación: aviso y cabecera vacía");
         }
 
+        /// <summary>T3.1 (RF-5): PK de replanteo de un eje (inicial, intervalos, final y singulares sin fundir) y desplazamientos por lado.</summary>
+        static void TestStakeAxisPks()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            if (Pruebas25Dir != null && File.Exists(K027("rep_eje_a.txt")) && File.Exists(K027("firme.EJE")))
+            {
+                var axis = AxisEje.Read(K027("firme.EJE"));
+                // en la prueba de tcpMDT el cuadro quedó con PK inicial 0,0001 y final 507,061307 (valores escritos a mano), intervalo 10 y singulares
+                var pks = StakeAxis.Pks(axis, 0.0001, 507.061307, 10, true);
+                var lines = File.ReadAllLines(K027("rep_eje_a.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                Check(pks.Count == lines.Length && lines.Length == 67, "67 PK como el listado de tcpMDT: " + pks.Count + " frente a " + lines.Length);
+                int bad = 0; string first = "";
+                for (int i = 0; i < Math.Min(pks.Count, lines.Length); i++)
+                {
+                    var f = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    bool star = f.Length >= 8 && f[7] == "*";
+                    if (pks[i].Pk.ToString("0.000", inv) != f[0] || pks[i].Singular != star) { bad++; if (first == "") first = "fila " + (i + 1) + ": " + pks[i].Pk.ToString("0.000", inv) + (pks[i].Singular ? "*" : "") + " frente a " + lines[i].Trim(); }
+                }
+                Check(bad == 0, "PK y marcas de singular idénticos a tcpMDT (" + bad + " distintos) " + first);
+                Check(pks.Count(p => p.Singular) == 15 && pks[0].Singular && !pks[1].Singular && Math.Abs(pks[0].Pk - pks[1].Pk) < 0.001, "el PK 0 sale dos veces: primero el singular");
+            }
+            // casos construidos: eje recto de 0 a 100 con un punto singular a mitad (dos elementos)
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 50, 100 }, new[] { 0.0, 0, 0 }, null, 0, false);
+            var p = StakeAxis.Pks(ax, 0, 100, 25, true);
+            Check(string.Join(" ", p.Select(q => q.Pk.ToString("0") + (q.Singular ? "*" : ""))) == "0* 0 25 50* 50 75 100", "0* 0 25 50* 50 75 100: " + string.Join(" ", p.Select(q => q.Pk.ToString("0") + (q.Singular ? "*" : ""))));
+            p = StakeAxis.Pks(ax, 0, 100, 30, false);
+            Check(string.Join(" ", p.Select(q => q.Pk.ToString("0"))) == "0 30 60 90 100", "sin singulares: el final se añade aunque no sea múltiplo: " + string.Join(" ", p.Select(q => q.Pk.ToString("0"))));
+            p = StakeAxis.Pks(ax, 20, 70, 50, true);
+            Check(string.Join(" ", p.Select(q => q.Pk.ToString("0") + (q.Singular ? "*" : ""))) == "20 50* 70", "rango parcial: solo los singulares de dentro: " + string.Join(" ", p.Select(q => q.Pk.ToString("0") + (q.Singular ? "*" : ""))));
+            p = StakeAxis.Pks(ax, 0, 100, 50, false);
+            Check(p.Count == 3 && p[2].Pk == 100, "el final que es múltiplo del intervalo no se repite");
+            bool e1 = false, e2 = false, e3 = false, e4 = false, e5 = false;
+            try { StakeAxis.Pks(ax, 0, 100, 0, true); } catch (ArgumentException) { e1 = true; }
+            try { StakeAxis.Pks(ax, 0, 100, -5, true); } catch (ArgumentException) { e2 = true; }
+            try { StakeAxis.Pks(ax, 60, 40, 10, true); } catch (ArgumentException) { e3 = true; }
+            try { StakeAxis.Pks(ax, -10, 40, 10, true); } catch (ArgumentException) { e4 = true; }
+            try { StakeAxis.Pks(ax, 0, 140, 10, true); } catch (ArgumentException) { e5 = true; }
+            Check(e1 && e2 && e3 && e4 && e5, "errores: intervalo 0 o negativo, PK invertidos y PK fuera del eje");
+            Check(StakeAxis.Pks(ax, 40, 40, 10, false).Count == 1, "PK inicial igual al final: un solo PK");
+            // desplazamientos por lado (el valor se da en absoluto)
+            Check(string.Join(" ", StakeAxis.Offsets(5, StakeSide.Both)) == "-5 5" && string.Join(" ", StakeAxis.Offsets(5, StakeSide.Left)) == "-5" && string.Join(" ", StakeAxis.Offsets(5, StakeSide.Right)) == "5" && string.Join(" ", StakeAxis.Offsets(-5, StakeSide.Right)) == "5", "izquierda −d, derecha +d y ambos −d, +d");
+            Check(StakeAxis.Offsets(0, StakeSide.Both).Count == 2, "desplazamiento 0 con ambos: dos filas");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de tcpMDT (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
