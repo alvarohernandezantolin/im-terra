@@ -1321,6 +1321,8 @@ namespace IMTerra.UI
         public StakeSettings Replanteo { get; set; } = new StakeSettings();
         /// <summary>Comparar superficies en perfiles (spec 042); sección opcional de config.xml.</summary>
         public CompareSettings Comparar { get; set; } = new CompareSettings();
+        /// <summary>Movimientos de tierras, vaciado y fusión de superficies (spec 043); sección opcional de config.xml.</summary>
+        public TierrasSettings Tierras { get; set; } = new TierrasSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();

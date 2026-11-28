@@ -70,6 +70,7 @@ namespace IMTerra.UI
             if (t == typeof(WorkUnitAssignOptions) || t == typeof(WorkUnitReportOptions) || t == typeof(WorkUnitConsumptionOptions) || t == typeof(WorkUnitBudgetOptions)) return Wrap((g, r, o) => WorkUnitPreview(g, r, o));
             if (typeof(StakeBasesOptions).IsAssignableFrom(t) || t == typeof(StakePkDespCadOptions) || t == typeof(BaseAxisCadOptions) || t == typeof(BaseFileCadOptions) || t == typeof(BaseCotaCadOptions) || t == typeof(BaseEditCadOptions) || t == typeof(StakeDrawOptions)) return Wrap((g, r, o) => StakePreview(g, r, o));
             if (t == typeof(CompareCadOptions)) return Wrap((g, r, o) => ComparePreview(g, r, o));
+            if (t == typeof(EarthworksOptions) || t == typeof(SurfaceClipOptions) || t == typeof(SurfaceMergeOptions)) return Wrap((g, r, o) => EarthworksPreview(g, r, o));
             if (t == typeof(CertificationCadOptions)) return Wrap((g, r, o) => CertificationPreview(g, r, o));
             if (t == typeof(ExecutedCadOptions)) return Wrap((g, r, o) => ExecutedPreview(g, r, o));
             if (typeof(CubicationBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => CubicationPreview(g, r, o));

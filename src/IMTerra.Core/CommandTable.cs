@@ -80,6 +80,11 @@ namespace IMTerra.Core
                 B("Conjunto de superficies", "ITSUPCONJUNTO", 0xEB41, "Definir las superficies del trabajo (de ficheros o la actual), con su nombre, función y color, guardadas en el dibujo"),
                 B("Comparar superficies", "ITCOMPARAR", 0xEB6F, "Varias superficies en un mismo perfil transversal o longitudinal, con relleno de desmonte y terraplén, áreas, volúmenes y un .TRA por superficie")),
 
+            P("Movimientos de tierras", 3,
+                B("Movimientos de tierras", "ITMOVTIERRAS", 0xEB41, "Explanada o plataforma con taludes contra el terreno a partir de una polilínea cerrada y una cota: ocho modos, volumen objetivo, superficie nueva en un .SUP y volúmenes"),
+                B("Vaciar superficie", "ITSUPVACIAR", 0xEB41, "Quitar de una superficie lo que queda dentro o fuera de una polilínea cerrada y escribir un .SUP nuevo"),
+                B("Fusionar superficies", "ITSUPFUSIONAR", 0xEB6F, "Incluir una o varias superficies del conjunto en una base y escribir un .SUP nuevo")),
+
             P("Mapas", 3,
                 B("Alturas", "ITMAPALT", 0xEB20, "Mapa de alturas: celdas de una malla coloreadas por la cota máxima de sus cuatro nodos, en caras 3D o imagen"),
                 B("Pendientes", "ITMAPPEND", 0xEB13, "Mapa de pendientes por triángulo: máxima o en una dirección, con rango, paletas y contornos de zonas"),
