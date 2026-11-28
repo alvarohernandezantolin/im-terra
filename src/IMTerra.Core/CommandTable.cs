@@ -76,6 +76,10 @@ namespace IMTerra.Core
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como tcpMDT) o triangulación exacta, con mapa, zonas e informe")),
 
+            P("Superficies del trabajo", 2,
+                B("Conjunto de superficies", "ITSUPCONJUNTO", 0xEB41, "Definir las superficies del trabajo (de ficheros o la actual), con su nombre, función y color, guardadas en el dibujo"),
+                B("Comparar superficies", "ITCOMPARAR", 0xEB6F, "Varias superficies en un mismo perfil transversal o longitudinal, con relleno de desmonte y terraplén, áreas, volúmenes y un .TRA por superficie")),
+
             P("Mapas", 3,
                 B("Alturas", "ITMAPALT", 0xEB20, "Mapa de alturas: celdas de una malla coloreadas por la cota máxima de sus cuatro nodos, en caras 3D o imagen"),
                 B("Pendientes", "ITMAPPEND", 0xEB13, "Mapa de pendientes por triángulo: máxima o en una dirección, con rango, paletas y contornos de zonas"),
