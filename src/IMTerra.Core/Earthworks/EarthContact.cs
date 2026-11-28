@@ -261,9 +261,16 @@ namespace IMTerra.Core
             var tris = new List<int>();
             foreach (var f in roof.Facets)
             {
+                // solo importa la parte del techo cuya cota cae dentro del rango de cotas del terreno (el resto no puede cortarlo)
+                var fp = new List<double[]>();
+                for (int k = 0; k < f.X.Length; k++) fp.Add(new[] { f.X[k], f.Y[k] });
+                var reach = roof.Cut ? new HalfPlane(-f.A, -f.B, tin.MaxZ + 1e-3 - f.Z0 + f.A * f.X0 + f.B * f.Y0)
+                                     : new HalfPlane(f.A, f.B, f.Z0 - f.A * f.X0 - f.B * f.Y0 - tin.MinZ + 1e-3);
+                fp = ConvexClip.Clip(fp, reach);
+                if (fp == null) continue;
                 double fminx = double.MaxValue, fminy = double.MaxValue, fmaxx = double.MinValue, fmaxy = double.MinValue;
-                for (int k = 0; k < f.X.Length; k++) { fminx = Math.Min(fminx, f.X[k]); fmaxx = Math.Max(fmaxx, f.X[k]); fminy = Math.Min(fminy, f.Y[k]); fmaxy = Math.Max(fmaxy, f.Y[k]); }
-                // semiplanos de la faceta (antihoraria: dentro = izquierda)
+                for (int k = 0; k < fp.Count; k++) { fminx = Math.Min(fminx, fp[k][0]); fmaxx = Math.Max(fmaxx, fp[k][0]); fminy = Math.Min(fminy, fp[k][1]); fmaxy = Math.Max(fmaxy, fp[k][1]); }
+                // semiplanos de la faceta entera (antihoraria: dentro = izquierda); el recorte solo sirve para elegir los triángulos candidatos
                 var hps = new List<HalfPlane>();
                 for (int k = 0; k < f.X.Length; k++)
                 {

@@ -786,6 +786,28 @@ namespace CoreTests
             Check(back.Mesh.Validate(false).Count == 0 && Math.Abs(v1 - v0) < 1e-6 * v0, "Ejemplo12: fundir lo vaciado devuelve el volumen original (" + v1.ToString("0.0", CultureInfo.InvariantCulture) + " frente a " + v0.ToString("0.0", CultureInfo.InvariantCulture) + ")");
         }
 
+        /// <summary>RNF-2: una explanada de 100 vértices sobre un TIN de 100 000 triángulos en ≤ 5 s (y el volumen objetivo en ≤ 10 s).</summary>
+        static void TestEarthPerformance()
+        {
+            var tin = GridTin(0, 0, 224, 224, 5, (x, y) => 100 + 6 * Math.Sin(x / 60.0) + 4 * Math.Cos(y / 45.0) + 0.002 * (x - 560) * (y - 560) / 10);
+            var mesh = TriMesh.FromTin(tin);
+            Check(tin.TriangleCount > 100000, "TIN de " + tin.TriangleCount + " triángulos");
+            var circle = new List<XYZ>();
+            for (int i = 0; i < 100; i++) { double a = 2 * Math.PI * i / 100; circle.Add(new XYZ(560 + 180 * Math.Cos(a), 560 + 150 * Math.Sin(a), 0)); }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var ct = EarthContact.ByExplanada(tin, EarthPolygon.Create(circle, 100, SlopePair.Default, null), EarthMode.Both);
+            var sf = EarthSurface.Build(mesh, ct, null);
+            long ms = sw.ElapsedMilliseconds;
+            Check(sf.Mesh.Validate(false).Count == 0 && ct.Rings.Count >= 1, "explanada de 100 vértices: superficie válida");
+            Console.WriteLine("       explanada de 100 vértices sobre {0} triángulos: contacto de {1} vértices y superficie en {2} ms", tin.TriangleCount, sf.Contact.Count, ms);
+            Check(ms <= 5000, "explanada de 100 vértices sobre 100 000 triángulos en ≤ 5 s (" + ms + " ms)");
+            sw.Restart();
+            var t = TargetVolume.Find(mesh, c => EarthContact.ByExplanada(tin, EarthPolygon.Create(circle, c, SlopePair.Default, null), EarthMode.Both), new TargetVolumeOptions { Cota0 = 100, Cota1 = 95, TolerancePercent = 5 });
+            long ms2 = sw.ElapsedMilliseconds;
+            Console.WriteLine("       volumen objetivo en {0} intentos: {1} ms (cota {2:0.000})", t.Steps.Count, ms2, t.Cota);
+            Check(ms2 <= 10000, "volumen objetivo en ≤ 10 s (" + ms2 + " ms)");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
