@@ -62,13 +62,20 @@ namespace IMTerra.Core
             var m = baseMesh.Clone();
             int layer = m.LayerIndex(opt.BoundaryLayer, opt.BoundaryColor);
             var ids = new List<int>();
+            // vértices del borde de la base (huecos y contorno): un punto que coincide con uno de ellos no se inserta (no cae «dentro» de ningún triángulo)
+            var border = new List<int>();
+            foreach (var lp in baseMesh.BoundaryLoops()) border.AddRange(lp);
             foreach (var p in dense)
             {
+                int near = -1;
+                foreach (int v in border) if (Math.Abs(baseMesh.X[v] - p.X) < 1e-6 && Math.Abs(baseMesh.Y[v] - p.Y) < 1e-6) { near = v; break; }
+                if (near >= 0) { ids.Add(near); continue; }
                 double zb;
                 bool existing;
                 if (!baseTin.TryGetZ(p.X, p.Y, out zb) && !HasVertex(m, p.X, p.Y))
                     throw new SurfaceException("La superficie que se incluye sale de la base: hay vértices de su contorno fuera de ella.");
-                ids.Add(m.InsertPoint(p.X, p.Y, p.Z, 1e-6, out existing, false));
+                try { ids.Add(m.InsertPoint(p.X, p.Y, p.Z, 1e-6, out existing, false)); }
+                catch (SurfaceException) { throw new SurfaceException("La superficie que se incluye sale de la base: un vértice de su contorno no se puede unir a ella."); }
             }
             for (int k = 0; k < ids.Count; k++)
             {

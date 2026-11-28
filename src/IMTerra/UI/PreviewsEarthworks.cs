@@ -73,8 +73,8 @@ namespace IMTerra.UI
 
                 // ---- sección tipo: terreno inclinado, explanada y taludes de desmonte (arriba) y terraplén (abajo)
                 double c = 0.0;                                           // cota de la explanada
-                double ground = 0.08;                                     // pendiente del terreno (8 %)
-                double xMin = -40, xMax = 40, zMin = -8, zMax = 8;
+                double ground = 0.3;                                      // pendiente del terreno (30 %)
+                double xMin = -25, xMax = 30, zMin = -8, zMax = 6;
                 Func<double, double, PointF> S = (x, z) =>
                     new PointF(sec.X + 6 + (float)((x - xMin) / (xMax - xMin) * (sec.Width - 12)), sec.Bottom - 6 - (float)((z - zMin) / (zMax - zMin) * (sec.Height - 12)));
                 // explanada de 20 m (de −10 a 10), terreno z = −ground·x (alto a la izquierda): desmonte a la izquierda, terraplén a la derecha
