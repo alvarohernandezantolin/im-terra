@@ -375,5 +375,37 @@ namespace CoreTests
             var empty = MassDraw.Build(new MassCurves(), new List<MassBlock>(), new MassDrawOptions { PkStart = 0, PkEnd = 100 });
             Check(empty.Count > 0 && empty.OfKind(DrawKind.Line).Any(), "sin volúmenes se dibujan solo los ejes");
         }
+
+        /// <summary>RNF-2 y RNF-3: la ruta por segmento da los mismos volúmenes que el listado y 4 000 perfiles se calculan y se arman en ≤ 5 s.</summary>
+        static void TestMassSegmentAndPerformance()
+        {
+            // segmento sintético de 4 000 perfiles cada 5 m (20 km) con signo alterno cada 100 m
+            var r = new CubicationResult();
+            var rnd = new Random(44);
+            double accC = 0, accF = 0;
+            for (int i = 0; i < 4000; i++)
+            {
+                var row = new CubicationRow { Pk = i * 5.0 };
+                bool cut = (i / 20) % 2 == 0;
+                double v = i == 0 ? 0 : 10 + 90 * rnd.NextDouble();
+                row.VolCut.SetSum(cut ? v / 2 : 0, cut ? v / 2 : 0); row.VolFill.SetSum(cut ? 0 : v / 2, cut ? 0 : v / 2);
+                accC += row.VolCut.Total; accF += row.VolFill.Total;
+                r.Rows.Add(row);
+            }
+            r.TotalCut.SetSum(accC / 2, accC / 2); r.TotalFill.SetSum(accF / 2, accF / 2);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var st = MassCalc.FromCubication(r, new MassOptions());
+            Check(st.Count == 3999 && Math.Abs(st.Sum(s => s.Cut) - r.TotalCut.Total) < 1e-6 && Math.Abs(st.Sum(s => s.Fill) - r.TotalFill.Total) < 1e-6, "los tramos del segmento suman los totales de la cubicación (RNF-3)");
+            var st2 = MassCalc.FromCubication(r, new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
+            Check(Math.Abs(st2.Sum(s => s.Cut) - 1.1 * r.TotalCut.Total) < 1e-6 && Math.Abs(st2.Sum(s => s.Fill) - 0.9 * r.TotalFill.Total) < 1e-6, "los factores multiplican cada tipo (RNF-3)");
+            var proj = MassProject.Create(st, new MassOptions(), st[0].PkStart, st[st.Count - 1].Pk);
+            var curves = MassCurve.Build(st);
+            var plan = MassDraw.Build(curves, proj.Model.Blocks, new MassDrawOptions { PkStart = 0, PkEnd = 19995, HInterval = 100 });
+            var plan2 = MassDraw.Build(curves, proj.Model.Blocks, new MassDrawOptions { Type = MassDiagram.Blocks, PkStart = 0, PkEnd = 19995, HInterval = 100 });
+            sw.Stop();
+            Console.WriteLine("       4 000 perfiles: {0} bloques, {1} entidades (curva) y {2} (bloques) en {3} ms", proj.Model.Blocks.Count, plan.Count, plan2.Count, sw.ElapsedMilliseconds);
+            Check(proj.Model.Blocks.Count == 200 && sw.ElapsedMilliseconds <= 5000, "200 bloques y todo el cálculo y el plan de dibujo en ≤ 5 s (RNF-2): " + sw.ElapsedMilliseconds + " ms");
+            Check(Math.Abs(proj.Model.Blocks.Sum(b => b.IsCut ? b.Volume : -b.Volume) - st.Sum(s => s.Net)) < 1e-6, "la suma de bloques con signo es el neto de la obra");
+        }
     }
 }
