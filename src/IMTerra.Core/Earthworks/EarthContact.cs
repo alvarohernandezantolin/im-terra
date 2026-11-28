@@ -20,6 +20,10 @@ namespace IMTerra.Core
         public readonly List<XYZ> Inflexion = new List<XYZ>();
         /// <summary>La poligonal de la explanada con los cruces de sus lados con aristas del TIN y los puntos donde el contacto la toca.</summary>
         public readonly List<XYZ> Explanada = new List<XYZ>();
+        /// <summary>Todos los anillos de la explanada (la primera es <see cref="Explanada"/>); más de uno si la explanada se divide en varias partes.</summary>
+        public readonly List<List<XYZ>> ExplanadaRings = new List<List<XYZ>>();
+        /// <summary>Líneas de inglete entre facetas que cruzan el talud: del vértice de la poligonal al punto de inflexión. Se fuerzan como aristas al triangular.</summary>
+        public readonly List<XYZ[]> Hips = new List<XYZ[]>();
         /// <summary>Segmentos de contacto obtenidos con el techo de desmonte y con el de terraplén.</summary>
         public int CutSegments, FillSegments;
         public readonly List<string> Warnings = new List<string>();
@@ -47,7 +51,196 @@ namespace IMTerra.Core
             if (segs.Count == 0) throw new SurfaceException("La explanada debe intersectar con la cota: los taludes no llegan a cortar el terreno.");
             res.Chain(segs, tin);
             res.BuildExplanada(tin);
+            res.ExplanadaRings.Add(res.Explanada);
+            var roofs = new List<SlopeRoof>();
+            if (res.CutRoof != null) roofs.Add(res.CutRoof);
+            if (res.FillRoof != null) roofs.Add(res.FillRoof);
+            var corners = new List<XYZ>();
+            for (int i = 0; i < poly.N; i++) corners.Add(new XYZ(poly.X[i], poly.Y[i], poly.Z[i]));
+            res.ComputeHips(roofs, corners, res.Inflexion);
             return res;
+        }
+
+        /// <summary>
+        /// Contacto «por cota de terreno»: la poligonal (solo X, Y) es el contacto con el terreno y los taludes bajan o suben hacia dentro
+        /// hasta la cota de la explanada [APP §59; REF cap. 4]. Los lados toman la cota del terreno (se añaden los cruces con las aristas del
+        /// TIN). El terreno bajo el contacto debe quedar entero por encima (desmonte) o por debajo (terraplén) de la cota.
+        /// </summary>
+        public static EarthContact ByTerreno(Tin tin, IList<XYZ> pts, double cota, SlopePair general, IList<SlopePair> perEdge)
+        {
+            if (tin == null || tin.TriangleCount == 0) throw new SurfaceException("No hay superficie.");
+            EarthPolygon.Create(pts, cota, general, perEdge);            // valida la poligonal
+            var input = new List<XYZ>(pts);
+            if (input.Count > 1 && Math.Abs(input[0].X - input[input.Count - 1].X) < 1e-9 && Math.Abs(input[0].Y - input[input.Count - 1].Y) < 1e-9) input.RemoveAt(input.Count - 1);
+            int n = input.Count;
+            var dense = new List<XYZ>(); var denseSlopes = new List<SlopePair>();
+            var tris = new List<int>();
+            for (int k = 0; k < n; k++)
+            {
+                var a = input[k]; var b = input[(k + 1) % n];
+                SlopePair sp = (perEdge != null && k < perEdge.Count && perEdge[k] != null) ? perEdge[k] : (general ?? SlopePair.Default);
+                var ts = TinCrossings(tin, a.X, a.Y, b.X, b.Y, tris);
+                ts.Insert(0, 0);
+                foreach (double t in ts)
+                {
+                    double x = a.X + t * (b.X - a.X), y = a.Y + t * (b.Y - a.Y), z;
+                    if (!tin.TryGetZ(x, y, out z)) throw new SurfaceException("Atención: hay vértices de la polilínea fuera de la superficie.");
+                    dense.Add(new XYZ(x, y, z)); denseSlopes.Add(sp);
+                }
+            }
+            var denseFull = new List<XYZ>(dense);
+            // se quitan los vértices de cruce que no cambian nada (colineales en planta y en cota, con el mismo talud)
+            for (int i = dense.Count - 1; i >= 0 && dense.Count > 3; i--)
+            {
+                int pi = (i + dense.Count - 1) % dense.Count, ni = (i + 1) % dense.Count;
+                XYZ a = dense[pi], b = dense[i], c = dense[ni];
+                double cr = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+                double span = Math.Sqrt((c.X - a.X) * (c.X - a.X) + (c.Y - a.Y) * (c.Y - a.Y));
+                double t = span > 0 ? ((b.X - a.X) * (c.X - a.X) + (b.Y - a.Y) * (c.Y - a.Y)) / (span * span) : 0;
+                if (span > 0 && Math.Abs(cr) / span < 1e-9 && t > 0 && t < 1 && Math.Abs(a.Z + t * (c.Z - a.Z) - b.Z) < 1e-9 && ReferenceEquals(denseSlopes[pi], denseSlopes[i]))
+                { dense.RemoveAt(i); denseSlopes.RemoveAt(i); }
+            }
+            bool allCut = true, allFill = true;
+            foreach (var p in dense) { if (p.Z < cota - 1e-9) allCut = false; if (p.Z > cota + 1e-9) allFill = false; }
+            if (allCut && allFill) throw new SurfaceException("La cota de la explanada coincide con la del terreno bajo el contacto: no hay movimiento de tierras.");
+            if (!allCut && !allFill) throw new SurfaceException("Explanada errónea: la cota debe quedar por debajo (o por encima) de todo el contacto; no se admite un contacto con partes en desmonte y en terraplén.");
+            var poly = EarthPolygon.CreateWithZ(dense, general, denseSlopes, true);
+            var res = new EarthContact { Poly = poly };
+            var roof = SlopeRoof.BuildWith(poly, !allCut, allCut ? poly.CutSlope : poly.FillSlope, tin.Bounds);
+            if (allCut) res.CutRoof = roof; else res.FillRoof = roof;
+            // el contacto es la poligonal (con la cota del terreno) en sentido antihorario
+            var ring = new List<XYZ>(denseFull);
+            double a2r = 0;
+            for (int i = 0; i < ring.Count; i++) { var p = ring[i]; var q = ring[(i + 1) % ring.Count]; a2r += p.X * q.Y - q.X * p.Y; }
+            if (a2r < 0) ring.Reverse();
+            res.Rings.Add(ring);
+            // la explanada es la curva de nivel de la cota sobre las facetas
+            var segs = new List<Seg>();
+            foreach (var f in roof.Facets)
+            {
+                int m = f.X.Length;
+                var v = new double[m];
+                double vmin = double.MaxValue, vmax = double.MinValue;
+                for (int i = 0; i < m; i++) { v[i] = f.Z[i] - cota; vmin = Math.Min(vmin, v[i]); vmax = Math.Max(vmax, v[i]); }
+                const double eps = 1e-8;
+                if (!(vmax > eps && vmin < -eps)) continue;
+                var cp = new List<double[]>();
+                for (int i = 0; i < m; i++)
+                {
+                    int j = (i + 1) % m;
+                    if (Math.Abs(v[i]) <= eps) cp.Add(new[] { f.X[i], f.Y[i] });
+                    else if ((v[i] > eps && v[j] < -eps) || (v[i] < -eps && v[j] > eps))
+                    {
+                        double s = v[i] / (v[i] - v[j]);
+                        cp.Add(new[] { f.X[i] + s * (f.X[j] - f.X[i]), f.Y[i] + s * (f.Y[j] - f.Y[i]) });
+                    }
+                }
+                if (cp.Count < 2) continue;
+                int bi = 0, bj = 1; double best = -1;
+                for (int i = 0; i < cp.Count; i++)
+                    for (int j = i + 1; j < cp.Count; j++)
+                    {
+                        double dd = (cp[i][0] - cp[j][0]) * (cp[i][0] - cp[j][0]) + (cp[i][1] - cp[j][1]) * (cp[i][1] - cp[j][1]);
+                        if (dd > best) { best = dd; bi = i; bj = j; }
+                    }
+                if (best < 1e-12) continue;
+                var p1 = cp[bi]; var p2 = cp[bj];
+                if (!poly.Contains((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)) continue;
+                segs.Add(new Seg { X1 = p1[0], Y1 = p1[1], Z1 = cota, X2 = p2[0], Y2 = p2[1], Z2 = cota });
+            }
+            if (segs.Count == 0) throw new SurfaceException("La explanada debe intersectar con la cota: los taludes no llegan a la cota de la explanada dentro del contacto.");
+            List<List<XYZ>> rings, opens;
+            ChainLines(segs, out rings, out opens);
+            if (rings.Count == 0) throw new SurfaceException("La explanada debe intersectar con la cota: los taludes no cierran dentro del contacto.");
+            if (opens.Count > 0) res.Warnings.Add("Hay " + opens.Count + " tramo(s) de la explanada que no cierran.");
+            foreach (var r in rings)
+            {
+                res.Inflexion.AddRange(r);
+                res.ExplanadaRings.Add(WithCrossings(tin, r, tris));          // la explanada también lleva los cruces con aristas del TIN
+            }
+            res.Explanada.AddRange(res.ExplanadaRings[0]);
+            if (res.ExplanadaRings.Count > 1) res.Warnings.Add("La explanada se divide en " + res.ExplanadaRings.Count + " partes.");
+            var corners = new List<XYZ>();
+            for (int i = 0; i < poly.N; i++) corners.Add(new XYZ(poly.X[i], poly.Y[i], poly.Z[i]));
+            res.ComputeHips(new List<SlopeRoof> { roof }, corners, res.Inflexion);
+            return res;
+        }
+
+        /// <summary>El anillo con un vértice más en cada cruce de sus lados con una arista del TIN (cota lineal entre extremos).</summary>
+        static List<XYZ> WithCrossings(Tin tin, List<XYZ> ring, List<int> tris)
+        {
+            var res = new List<XYZ>();
+            for (int i = 0; i < ring.Count; i++)
+            {
+                var a = ring[i]; var b = ring[(i + 1) % ring.Count];
+                res.Add(a);
+                foreach (double t in TinCrossings(tin, a.X, a.Y, b.X, b.Y, tris))
+                    res.Add(new XYZ(a.X + t * (b.X - a.X), a.Y + t * (b.Y - a.Y), a.Z + t * (b.Z - a.Z)));
+            }
+            return res;
+        }
+
+        /// <summary>Parámetros (0..1, en orden) donde el segmento corta aristas del TIN.</summary>
+        static List<double> TinCrossings(Tin tin, double x1, double y1, double x2, double y2, List<int> tris)
+        {
+            double dx = x2 - x1, dy = y2 - y1;
+            var ts = new List<double>();
+            tris.Clear();
+            tin.TrianglesInBox(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2), tris);
+            foreach (int t in tris)
+                for (int k = 0; k < 3; k++)
+                {
+                    int a = tin.T[3 * t + k], b = tin.T[3 * t + (k + 1) % 3];
+                    double ex = tin.X[b] - tin.X[a], ey = tin.Y[b] - tin.Y[a];
+                    double den = dx * ey - dy * ex;
+                    if (Math.Abs(den) < 1e-12) continue;
+                    double s = ((tin.X[a] - x1) * ey - (tin.Y[a] - y1) * ex) / den;        // parámetro sobre el segmento
+                    double u = ((tin.X[a] - x1) * dy - (tin.Y[a] - y1) * dx) / den;        // parámetro sobre la arista
+                    if (s > 1e-9 && s < 1 - 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) ts.Add(s);
+                }
+            ts.Sort();
+            var r = new List<double>();
+            foreach (double s in ts) if (r.Count == 0 || s - r[r.Count - 1] > 1e-9) r.Add(s);
+            return r;
+        }
+
+        /// <summary>
+        /// Líneas de inglete: de cada punto de inflexión al vértice de la poligonal desde el que sale la arista de unión entre facetas que lo contiene.
+        /// </summary>
+        void ComputeHips(List<SlopeRoof> roofs, List<XYZ> corners, List<XYZ> inflexion)
+        {
+            foreach (var I in inflexion)
+            {
+                XYZ bestV = default(XYZ); double bestD = double.MaxValue; bool found = false;
+                foreach (var V in corners)
+                {
+                    double d = Math.Sqrt((V.X - I.X) * (V.X - I.X) + (V.Y - I.Y) * (V.Y - I.Y));
+                    if (d < 1e-6 || d >= bestD) continue;
+                    double mx = (V.X + I.X) / 2, my = (V.Y + I.Y) / 2, ux = (I.X - V.X) / d, uy = (I.Y - V.Y) / d;
+                    bool onRidge = false;
+                    foreach (var roof in roofs)
+                    {
+                        foreach (var f in roof.Facets)
+                        {
+                            int m = f.X.Length;
+                            for (int k = 0; k < m && !onRidge; k++)
+                            {
+                                int j = (k + 1) % m;
+                                double ex = f.X[j] - f.X[k], ey = f.Y[j] - f.Y[k], l = Math.Sqrt(ex * ex + ey * ey);
+                                if (l < 1e-9 || Math.Abs(ex / l * uy - ey / l * ux) > 1e-6) continue;       // no es paralela
+                                double s = ((mx - f.X[k]) * ex + (my - f.Y[k]) * ey) / (l * l);
+                                if (s < -1e-9 || s > 1 + 1e-9) continue;
+                                double qx = f.X[k] + s * ex, qy = f.Y[k] + s * ey;
+                                if ((mx - qx) * (mx - qx) + (my - qy) * (my - qy) < 1e-10) onRidge = true;
+                            }
+                            if (onRidge) break;
+                        }
+                        if (onRidge) break;
+                    }
+                    if (onRidge) { bestD = d; bestV = V; found = true; }
+                }
+                if (found) Hips.Add(new[] { bestV, I });
+            }
         }
 
         // ---------- intersección de las facetas con los triángulos ----------
@@ -136,8 +329,9 @@ namespace IMTerra.Core
 
         class Node { public double X, Y, Z; public List<int> Edges = new List<int>(); }
 
-        void Chain(List<Seg> segs, Tin tin)
+        static void ChainLines(List<Seg> segs, out List<List<XYZ>> rings, out List<List<XYZ>> opens)
         {
+            rings = new List<List<XYZ>>(); opens = new List<List<XYZ>>();
             var nodes = new List<Node>();
             var grid = new Dictionary<long, List<int>>();
             const double snap = 1e-4, cell = 1e-3;
@@ -203,10 +397,17 @@ namespace IMTerra.Core
                     double a2 = 0;
                     for (int i = 0; i < pts.Count; i++) { var p = pts[i]; var q = pts[(i + 1) % pts.Count]; a2 += p.X * q.Y - q.X * p.Y; }
                     if (a2 < 0) pts.Reverse();
-                    Rings.Add(pts);
+                    rings.Add(pts);
                 }
-                else OpenLines.Add(pts);
+                else opens.Add(pts);
             }
+        }
+
+        void Chain(List<Seg> segs, Tin tin)
+        {
+            List<List<XYZ>> rings, opens;
+            ChainLines(segs, out rings, out opens);
+            Rings.AddRange(rings); OpenLines.AddRange(opens);
             if (OpenLines.Count > 0) Warnings.Add("El contacto sale de la superficie: hay " + OpenLines.Count + " tramo(s) que no cierran.");
             // puntos de inflexión: vértices del contacto que no están sobre una arista del TIN
             var seen = new HashSet<string>();

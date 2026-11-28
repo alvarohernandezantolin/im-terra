@@ -41,19 +41,21 @@ namespace IMTerra.Core
         public readonly EarthPolygon Poly;
         /// <summary>Verdadero para el techo de desmonte (sube hacia fuera); falso para el de terraplén (baja).</summary>
         public readonly bool Cut;
+        /// <summary>Talud (relación horizontal/vertical) de cada lado en este techo.</summary>
+        public readonly double[] Slopes;
         public readonly List<RoofFacet> Facets = new List<RoofFacet>();
         public readonly Bounds2 Box;
 
-        SlopeRoof(EarthPolygon poly, bool cut, Bounds2 box) { Poly = poly; Cut = cut; Box = box; }
+        SlopeRoof(EarthPolygon poly, bool cut, double[] slopes, Bounds2 box) { Poly = poly; Cut = cut; Slopes = slopes; Box = box; }
 
         double Sign { get { return Cut ? 1 : -1; } }
 
         /// <summary>Datos del plano del lado <paramref name="i"/>: <c>z = z0 + a·(x−x0) + b·(y−y0)</c>.</summary>
-        static void EdgePlane(EarthPolygon p, bool cut, int i, out double x0, out double y0, out double z0, out double a, out double b)
+        static void EdgePlane(EarthPolygon p, bool cut, double[] slopes, int i, out double x0, out double y0, out double z0, out double a, out double b)
         {
             int j = (i + 1) % p.N;
             double sgn = cut ? 1 : -1;
-            double s = cut ? p.CutSlope[i] : p.FillSlope[i];
+            double s = slopes[i];
             double gt = (p.Z[j] - p.Z[i]) / p.Len[i];      // pendiente a lo largo del lado
             x0 = p.X[i]; y0 = p.Y[i]; z0 = p.Z[i];
             a = gt * p.Tx[i] + sgn * p.Nx[i] / s;
@@ -63,11 +65,20 @@ namespace IMTerra.Core
         /// <summary>Construye el techo de desmonte o de terraplén de la poligonal, limitado a la caja <paramref name="area"/> (ampliada).</summary>
         public static SlopeRoof Build(EarthPolygon poly, bool cut, Bounds2 area)
         {
+            return BuildWith(poly, cut, cut ? poly.CutSlope : poly.FillSlope, area);
+        }
+
+        /// <summary>
+        /// Como <see cref="Build"/> con los taludes dados por lado y el sentido de la pendiente: <paramref name="rising"/> = la cota sube al
+        /// alejarse del lado (hacia fuera, o hacia dentro si la poligonal es <see cref="EarthPolygon.Inward"/>).
+        /// </summary>
+        public static SlopeRoof BuildWith(EarthPolygon poly, bool rising, double[] slopes, Bounds2 area)
+        {
             if (poly == null) throw new ArgumentNullException("poly");
             var all = area; all.Add(poly.Bounds.MinX, poly.Bounds.MinY); all.Add(poly.Bounds.MaxX, poly.Bounds.MaxY);
             double m = Math.Max(1, 0.01 * Math.Max(all.Width, all.Height));
             var box = new Bounds2 { MinX = all.MinX - m, MinY = all.MinY - m, MaxX = all.MaxX + m, MaxY = all.MaxY + m };
-            var roof = new SlopeRoof(poly, cut, box);
+            var roof = new SlopeRoof(poly, rising, slopes, box);
             roof.BuildFacets();
             return roof;
         }
@@ -117,7 +128,7 @@ namespace IMTerra.Core
         {
             var p = Poly; int n = p.N;
             _x0 = new double[n]; _y0 = new double[n]; _z0 = new double[n]; _pa = new double[n]; _pb = new double[n];
-            for (int i = 0; i < n; i++) EdgePlane(p, Cut, i, out _x0[i], out _y0[i], out _z0[i], out _pa[i], out _pb[i]);
+            for (int i = 0; i < n; i++) EdgePlane(p, Cut, Slopes, i, out _x0[i], out _y0[i], out _z0[i], out _pa[i], out _pb[i]);
 
             var wedgeHp = new List<HalfPlane>[n];
             var wedgePoly = new List<double[]>[n];
