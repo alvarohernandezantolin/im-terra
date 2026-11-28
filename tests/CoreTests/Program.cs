@@ -425,6 +425,7 @@ namespace CoreTests
             Run("Certificación rápida: tablas de superficies y volúmenes (spec 041, RF-5)", TestCertificationTables);
             Run("Certificación rápida: texto, CSV y tabla del listado (spec 041, RF-5, RF-7)", TestCertificationListing);
             Run("Certificación rápida: segmento con puntos medidos (spec 041, RF-1, RF-2, RF-6)", TestCertificationSegment);
+            Run("Replanteo: modelo de base, duplicados y código PK (spec 027a, RF-1)", TestStakeBase);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
