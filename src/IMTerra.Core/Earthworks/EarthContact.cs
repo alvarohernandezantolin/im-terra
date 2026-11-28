@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
+    /// <summary>Qué movimiento se hace: desmonte y terraplén, solo desmonte (*Pie de Desmonte*, *Cabeza de Desmonte*) o solo terraplén (*Pie de Terraplén*, *Cabeza de Terraplén*).</summary>
+    public enum EarthMode { Both, CutOnly, FillOnly }
+
     /// <summary>
     /// Contacto de los taludes de una explanada con el terreno (spec 043, RF-2): la intersección del techo de taludes
     /// (<see cref="SlopeRoof"/>) con cada triángulo del TIN [APP §59: segmentos rectos sobre aristas del TIN, a la cota del terreno].
@@ -35,6 +38,11 @@ namespace IMTerra.Core
         /// <paramref name="useCut"/> y <paramref name="useFill"/> limitan el movimiento a los tramos de desmonte o de terraplén.
         /// Lanza <see cref="SurfaceException"/> si los taludes no cortan el terreno.
         /// </summary>
+        public static EarthContact ByExplanada(Tin tin, EarthPolygon poly, EarthMode mode)
+        {
+            return ByExplanada(tin, poly, mode != EarthMode.FillOnly, mode != EarthMode.CutOnly);
+        }
+
         public static EarthContact ByExplanada(Tin tin, EarthPolygon poly, bool useCut, bool useFill)
         {
             if (tin == null || tin.TriangleCount == 0) throw new SurfaceException("No hay superficie.");
@@ -66,7 +74,7 @@ namespace IMTerra.Core
         /// hasta la cota de la explanada [APP §59; REF cap. 4]. Los lados toman la cota del terreno (se añaden los cruces con las aristas del
         /// TIN). El terreno bajo el contacto debe quedar entero por encima (desmonte) o por debajo (terraplén) de la cota.
         /// </summary>
-        public static EarthContact ByTerreno(Tin tin, IList<XYZ> pts, double cota, SlopePair general, IList<SlopePair> perEdge)
+        public static EarthContact ByTerreno(Tin tin, IList<XYZ> pts, double cota, SlopePair general, IList<SlopePair> perEdge, EarthMode mode = EarthMode.Both)
         {
             if (tin == null || tin.TriangleCount == 0) throw new SurfaceException("No hay superficie.");
             EarthPolygon.Create(pts, cota, general, perEdge);            // valida la poligonal
@@ -103,6 +111,8 @@ namespace IMTerra.Core
             bool allCut = true, allFill = true;
             foreach (var p in dense) { if (p.Z < cota - 1e-9) allCut = false; if (p.Z > cota + 1e-9) allFill = false; }
             if (allCut && allFill) throw new SurfaceException("La cota de la explanada coincide con la del terreno bajo el contacto: no hay movimiento de tierras.");
+            if (mode == EarthMode.CutOnly && !allCut) throw new SurfaceException("Explanada errónea: para mover solo el desmonte, el terreno bajo todo el contacto debe quedar por encima de la cota.");
+            if (mode == EarthMode.FillOnly && !allFill) throw new SurfaceException("Explanada errónea: para mover solo el terraplén, el terreno bajo todo el contacto debe quedar por debajo de la cota.");
             if (!allCut && !allFill) throw new SurfaceException("Explanada errónea: la cota debe quedar por debajo (o por encima) de todo el contacto; no se admite un contacto con partes en desmonte y en terraplén.");
             var poly = EarthPolygon.CreateWithZ(dense, general, denseSlopes, true);
             var res = new EarthContact { Poly = poly };
@@ -408,7 +418,10 @@ namespace IMTerra.Core
             List<List<XYZ>> rings, opens;
             ChainLines(segs, out rings, out opens);
             Rings.AddRange(rings); OpenLines.AddRange(opens);
-            if (OpenLines.Count > 0) Warnings.Add("El contacto sale de la superficie: hay " + OpenLines.Count + " tramo(s) que no cierran.");
+            int leaving = 0;
+            foreach (var line in OpenLines)
+                if (!NearPolygon(line[0]) || !NearPolygon(line[line.Count - 1])) leaving++;
+            if (leaving > 0) Warnings.Add("El contacto sale de la superficie: hay " + leaving + " tramo(s) que no cierran.");
             // puntos de inflexión: vértices del contacto que no están sobre una arista del TIN
             var seen = new HashSet<string>();
             var all = new List<XYZ>();
@@ -419,6 +432,20 @@ namespace IMTerra.Core
                 if (OnTinEdge(tin, p.X, p.Y)) continue;
                 if (seen.Add(Math.Round(p.X, 3) + "," + Math.Round(p.Y, 3))) Inflexion.Add(p);
             }
+        }
+
+        /// <summary>Verdadero si el punto está a menos de 0,1 mm de un lado de la poligonal (los tramos de las variantes solo desmonte o terraplén acaban ahí).</summary>
+        bool NearPolygon(XYZ p)
+        {
+            for (int i = 0; i < Poly.N; i++)
+            {
+                int j = (i + 1) % Poly.N;
+                double dx = Poly.X[j] - Poly.X[i], dy = Poly.Y[j] - Poly.Y[i], l2 = dx * dx + dy * dy;
+                double t = Math.Max(0, Math.Min(1, ((p.X - Poly.X[i]) * dx + (p.Y - Poly.Y[i]) * dy) / l2));
+                double qx = Poly.X[i] + t * dx, qy = Poly.Y[i] + t * dy;
+                if ((p.X - qx) * (p.X - qx) + (p.Y - qy) * (p.Y - qy) < 1e-8) return true;
+            }
+            return false;
         }
 
         /// <summary>Verdadero si el punto cae (a menos de 1 µm) sobre una arista del TIN.</summary>

@@ -393,6 +393,40 @@ namespace CoreTests
             Check(unmatched == 0, "los vértices de la explanada de el programa de referencia caen sobre la explanada propia a 1 cm (" + unmatched + " fuera, máxima " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + " m)");
         }
 
+        /// <summary>T2.3 (RF-4): variantes solo desmonte y solo terraplén.</summary>
+        static void TestEarthContactVariants()
+        {
+            var hill = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.1 * x);
+            var sq = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };
+            var poly = EarthPolygon.Create(sq, 105, SlopePair.Default, null);
+            var both = EarthContact.ByExplanada(hill, poly, EarthMode.Both);
+            var cut = EarthContact.ByExplanada(hill, poly, EarthMode.CutOnly);
+            var fill = EarthContact.ByExplanada(hill, poly, EarthMode.FillOnly);
+            Check(cut.CutSegments > 0 && cut.FillSegments == 0 && cut.FillRoof == null, "solo desmonte: solo segmentos de desmonte");
+            Check(fill.FillSegments > 0 && fill.CutSegments == 0 && fill.CutRoof == null, "solo terraplén: solo segmentos de terraplén");
+            Check(cut.Rings.Count == 0 && cut.OpenLines.Count == 1 && fill.Rings.Count == 0 && fill.OpenLines.Count == 1, "cada variante da un tramo abierto que acaba en la explanada");
+            Check(cut.Warnings.Count == 0 && fill.Warnings.Count == 0, "los tramos que acaban en la explanada no se avisan como salida de la superficie");
+            Check(both.Rings.Count == 1 && both.CutSegments == cut.CutSegments && both.FillSegments == fill.FillSegments, "desmonte + terraplén = el contacto completo");
+            // los vértices de las variantes están en el anillo completo
+            foreach (var line in new[] { cut.OpenLines[0], fill.OpenLines[0] })
+                foreach (var p in line)
+                    Check(both.Rings[0].Any(q => Math.Abs(q.X - p.X) < 1e-4 && Math.Abs(q.Y - p.Y) < 1e-4), "los vértices de la variante son del contacto completo");
+            Check(cut.OpenLines[0].Count + fill.OpenLines[0].Count - 2== both.Rings[0].Count, "los dos tramos suman el anillo (compartiendo los dos extremos)");
+            // explanada toda en desmonte (terreno llano a 100 y cota 95): la variante de terraplén no corta
+            var flat = GridTin(-200, -200, 20, 20, 20, (x, y) => 100);
+            var low = EarthPolygon.Create(sq, 95, SlopePair.Default, null);
+            string msg = null;
+            try { EarthContact.ByExplanada(flat, low, EarthMode.FillOnly); } catch (SurfaceException e) { msg = e.Message; }
+            Check(msg != null && msg.Contains("La explanada debe intersectar con la cota"), "solo terraplén con la explanada en desmonte: error");
+            Check(EarthContact.ByExplanada(flat, low, EarthMode.CutOnly).Rings.Count == 1, "solo desmonte con la explanada en desmonte: igual que ambos");
+            // por cota de terreno: el signo del terreno bajo el contacto debe cuadrar con la variante
+            string m1 = null, m2 = null;
+            try { EarthContact.ByTerreno(flat, sq, 95, SlopePair.Default, null, EarthMode.FillOnly); } catch (SurfaceException e) { m1 = e.Message; }
+            try { EarthContact.ByTerreno(flat, sq, 105, SlopePair.Default, null, EarthMode.CutOnly); } catch (SurfaceException e) { m2 = e.Message; }
+            Check(m1 != null && m1.Contains("Explanada errónea") && m2 != null && m2.Contains("Explanada errónea"), "por cota de terreno: la variante debe cuadrar con el terreno");
+            Check(EarthContact.ByTerreno(flat, sq, 95, SlopePair.Default, null, EarthMode.CutOnly).CutRoof != null && EarthContact.ByTerreno(flat, sq, 105, SlopePair.Default, null, EarthMode.FillOnly).FillRoof != null, "por cota de terreno: Cabeza de Desmonte y Pie de Terraplén");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
