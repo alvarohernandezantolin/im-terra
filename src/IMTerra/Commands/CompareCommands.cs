@@ -36,6 +36,144 @@ namespace IMTerra.Commands
             using (CadUtil.Doc.LockDocument()) SurfaceSetService.Save(CadUtil.Doc.Database, set);
         }
 
+        static string Warn(List<string> w) { return w.Count == 0 ? "" : "\n** " + string.Join("\n** ", w.Distinct().Take(8)) + (w.Distinct().Count() > 8 ? "\n** …" : ""); }
+
+        static CrossDrawOptions CoreDraw(CompareCadOptions o)
+        {
+            var c = new CrossDrawOptions { HScale = o.HScale, VScale = o.VScale, TextHeight = o.TextHeight, Guitar = o.Guitar, Title = o.Title ?? "" };
+            if (o.Rows > 0) c.Rows = o.Rows;
+            if (o.Columns > 0) c.Columns = o.Columns;
+            return c;
+        }
+
+        static string Plural(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
+
+        /// <summary>
+        /// Compara las superficies visibles del conjunto sobre <paramref name="axis"/>: muestreo común, <c>.TRA</c> por superficie, áreas y volúmenes contra la de referencia y
+        /// dibujo de los transversales superpuestos con relleno y leyenda en <paramref name="origin"/>. Devuelve el resumen; <paramref name="table"/> es el listado para la ventana.
+        /// </summary>
+        internal static string Run(CompareCadOptions o, PlanAxis axis, string axisPath, XYZ origin, out ListingTable table)
+        {
+            table = null;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var db = CadUtil.Doc.Database;
+            var set = LoadSet();
+            var vis = set.Items.Where(s => s.Visible).ToList();
+            if (vis.Count == 0) throw new InvalidOperationException("No hay superficies visibles en el conjunto: defínalas con ITSUPCONJUNTO.");
+            int refIdx = 0;
+            if (!string.IsNullOrWhiteSpace(o.Reference))
+            {
+                refIdx = vis.FindIndex(s => string.Equals(s.Name, o.Reference.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (refIdx < 0) throw new InvalidOperationException("La superficie de referencia «" + o.Reference.Trim() + "» no está entre las visibles del conjunto.");
+            }
+            var surfaces = SurfaceSetService.ResolveAll(db, vis);
+            var names = vis.Select(s => s.Name).ToList();
+            var gen = new CrossGenOptions
+            {
+                Left = o.Left, Right = o.Right, Ends = CrossEnds.Cut,
+                Sampling = new CrossSamplerOptions { PkStart = o.PkStart <= 0 ? axis.StartPk : o.PkStart, PkEnd = o.PkEnd <= 0 ? axis.EndPk : o.PkEnd, Interval = o.Interval, CurveInterval = o.CurveInterval, Singular = o.Singular }
+            };
+            var sample = CompareSampling.Sample(axis, names, surfaces, gen, o.CommonOnly);
+            var warnings = new List<string>(sample.Warnings);
+            if (sample.CommonPks.Count == 0) throw new InvalidOperationException("No hay ningún perfil: las superficies no tienen P.K. en común sobre esta línea.");
+            var sb = new System.Text.StringBuilder();
+            sb.Append("Comparación de ").Append(Plural(vis.Count, "superficie", "superficies")).Append(" en ").Append(sample.CommonPks.Count).Append(" perfiles de «").Append(axis.Name).Append("» (referencia «").Append(names[refIdx]).Append("»).");
+
+            // ficheros .TRA de cada superficie (D-3)
+            string traRef = "";
+            if (o.WriteFiles)
+            {
+                string folder = !string.IsNullOrWhiteSpace(o.OutputFolder) ? o.OutputFolder.Trim()
+                    : !string.IsNullOrWhiteSpace(axisPath) && System.IO.File.Exists(axisPath) ? System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(axisPath))
+                    : !string.IsNullOrWhiteSpace(db.Filename) && System.IO.File.Exists(db.Filename) ? System.IO.Path.GetDirectoryName(db.Filename) : System.IO.Path.GetTempPath();
+                var paths = CompareFiles.WriteTra(sample, folder);
+                traRef = paths[refIdx];
+                sb.Append("\n  ").Append(paths.Count).Append(" ficheros .TRA en ").Append(folder).Append(": ").Append(string.Join(", ", paths.Select(System.IO.Path.GetFileName).Take(4))).Append(paths.Count > 4 ? "…" : "");
+            }
+
+            // áreas y volúmenes
+            SurfaceComparison cmp = null;
+            if (sample.Surfaces.Count >= 2)
+            {
+                var vo = new CrossVolumeOptions { Method = o.Method == MetodoCubPerfiles.Prismatoides ? CrossVolumeMethod.Prismatoid : CrossVolumeMethod.AverageAreas, CutFactor = o.CutFactor, FillFactor = o.FillFactor, MinArea = o.MinArea };
+                cmp = CompareAreas.Compute(sample, refIdx, vo);
+                warnings.AddRange(cmp.Warnings);
+                table = CompareTables.Table(cmp);
+                foreach (var p in cmp.Pairs)
+                    sb.Append("\n  «").Append(p.Compared).Append("» frente a «").Append(p.Reference).Append("»: desmonte ").Append(p.Result.TotalCut.ToString("0.000", inv)).Append(" m³, terraplén ").Append(p.Result.TotalFill.ToString("0.000", inv)).Append(" m³ (neto ").Append(p.Result.Net.ToString("0.000", inv)).Append(").");
+                if (!string.IsNullOrWhiteSpace(o.CsvFile))
+                {
+                    string csv = System.IO.Path.GetFullPath(o.CsvFile.Trim());
+                    System.IO.File.WriteAllText(csv, CompareTables.Csv(cmp), new System.Text.UTF8Encoding(true));
+                    sb.Append("\n  Áreas y volúmenes escritos en ").Append(csv).Append(".");
+                }
+            }
+
+            // dibujo de los transversales superpuestos
+            var core = CoreDraw(o);
+            var dop = new CompareDrawOptions { Draw = core, Reference = refIdx, Fill = o.Fill, Legend = o.Legend, Title = string.IsNullOrWhiteSpace(o.Title) ? "Comparación de superficies" : o.Title.Trim() };
+            var colors = vis.Select(s => s.Color).ToList();
+            var layout = CrossLayout.Build(sample.Surfaces[refIdx].Doc, CoreDraw(o), origin);
+            var plan = CompareDraw.Build(sample, colors, dop, origin);
+            var link = CrossLink.From(dop.Title, traRef, axisPath ?? "", layout, core, origin);
+            List<string> dw;
+            using (CadUtil.Doc.LockDocument())
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var pks = layout.Cells.ToDictionary(c => c.Number, c => c.Profile.Pk);
+                var handles = CrossDrawService.Write(tr, db, plan, dop.Title, pks, out dw, core.TextStyle);
+                foreach (var p in link.Profiles) { List<string> hs; if (handles.TryGetValue(p.Number, out hs)) p.Handles.AddRange(hs); }
+                List<string> gen0; if (handles.TryGetValue(0, out gen0)) link.General.AddRange(gen0);
+                CrossDrawService.SaveLink(tr, db, link);
+                var lt = (Autodesk.AutoCAD.DatabaseServices.LayerTable)tr.GetObject(db.LayerTableId, Autodesk.AutoCAD.DatabaseServices.OpenMode.ForRead);
+                for (int i = 0; i < names.Count; i++)
+                    if (lt.Has(names[i]))
+                    {
+                        var ltr = (Autodesk.AutoCAD.DatabaseServices.LayerTableRecord)tr.GetObject(lt[names[i]], Autodesk.AutoCAD.DatabaseServices.OpenMode.ForWrite);
+                        ltr.Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, (short)colors[i]);
+                    }
+                tr.Commit();
+            }
+            warnings.AddRange(dw);
+            sb.Append("\n  ").Append(layout.Cells.Count).Append(" perfiles en una matriz de ").Append(layout.Rows).Append(" × ").Append(layout.Columns).Append(" con las superficies superpuestas").Append(o.Fill && cmp != null ? " y el relleno de desmonte y terraplén" : "").Append(".");
+            sb.Append(Warn(warnings));
+            return sb.ToString();
+        }
+
+        [CommandMethod("ITCP", "ITCOMPARAR", CommandFlags.Modal)]
+        public void CompareCmd()
+        {
+            try
+            {
+                var o = AppSettings.Current.Comparar.Compare;
+                if (!OptionsForm.Edit("Comparar superficies en perfiles", ref o, "Dibuja en cada transversal las superficies visibles del conjunto (ITSUPCONJUNTO) superpuestas, cada una en su color, con el relleno de desmonte y terraplén frente a la de referencia, la leyenda y la tabla de áreas y volúmenes. Escribe además un .TRA por superficie como el programa de referencia.")) return;
+                AppSettings.Current.Comparar.Compare = o;
+                PlanAxis axis; string axisPath = "";
+                if (o.Line == LineaCorte.DosPuntos)
+                {
+                    Autodesk.AutoCAD.Geometry.Point3d a, b;
+                    if (!Prompts.Point("Primer punto del perfil rápido: ", out a)) return;
+                    if (!Prompts.Point("Segundo punto: ", out b, a)) return;
+                    axis = CompareLine.FromPoints(a.X, a.Y, b.X, b.Y);
+                }
+                else
+                {
+                    axis = StakeCommon.AxisOrPick(o.AxisFile);
+                    if (axis == null) return;
+                    axisPath = string.IsNullOrWhiteSpace(o.AxisFile) ? "" : System.IO.Path.GetFullPath(o.AxisFile.Trim());
+                }
+                XYZ origin;
+                Autodesk.AutoCAD.Geometry.Point3d pt;
+                if (Prompts.Point("Origen (esquina superior izquierda) o Intro para la esquina de la vista: ", out pt)) origin = new XYZ(pt.X, pt.Y, 0);
+                else origin = CrossDrawCommands.ViewTopLeftPublic();
+                ListingTable t;
+                CadUtil.Msg(Run(o, axis, axisPath, origin, out t));
+                if (t != null) ListingCommands.Deliver(t, AppSettings.Current.Listing, "comparacion_superficies");
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         [CommandMethod("ITCP", "ITSUPCONJUNTO", CommandFlags.Modal)]
         public void SetCmd()
         {
