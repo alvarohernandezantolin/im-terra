@@ -1315,6 +1315,8 @@ namespace IMTerra.UI
         public CubicationSettings Cubicacion { get; set; } = new CubicationSettings();
         /// <summary>Obra ejecutada (spec 040); sección opcional de config.xml.</summary>
         public ExecutedSettings ObraEjecutada { get; set; } = new ExecutedSettings();
+        /// <summary>Certificación rápida (spec 041); sección opcional de config.xml.</summary>
+        public CertificationSettings CertRapida { get; set; } = new CertificationSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
