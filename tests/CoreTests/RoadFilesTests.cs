@@ -40,6 +40,7 @@ namespace CoreTests
         /// <summary>Como <c>Run</c>, pero omite la prueba (con aviso explícito) si no se pueden usar los datos de el programa de referencia.</summary>
         static void RunRoad(string name, Action a, bool needsPruebas = false)
         {
+            if (Skipped(name)) return;
             if (Skip25) { Console.WriteLine("[OMITIDA] {0} (ITCP_SIN_EJEMPLOS25)", name); return; }
             if (needsPruebas && Pruebas25Dir == null) { Console.WriteLine("[OMITIDA] {0} (ITCP_PRUEBAS25 no definida)", name); return; }
             Run(name, a);
