@@ -188,5 +188,60 @@ namespace CoreTests
             try { CompareTables.Table(new SurfaceComparison()); } catch (ArgumentException) { e3 = true; }
             Check(e1 && e2 && e3, "errores: una sola superficie, referencia inexistente y comparación vacía");
         }
+
+        /// <summary>T4.1 (RF-8): dibujo de varias superficies superpuestas en cada transversal, con relleno y leyenda.</summary>
+        static void TestCompareDraw()
+        {
+            // regiones entre dos perfiles
+            Func<double, double, TraPoint> P = (x, z) => new TraPoint { Offset = x, Elevation = z };
+            var flat = new List<TraPoint> { P(-5, 10), P(5, 10) };
+            var up = CompareDraw.Regions(flat, new List<TraPoint> { P(-5, 12), P(5, 12) });
+            Check(up.Count == 1 && up[0].Fill && Math.Abs(up[0].Area - 20) < 1e-9 && up[0].Polygon.Count == 4, "una comparada 2 m por encima: un terraplén de 20 m²");
+            var cross = CompareDraw.Regions(flat, new List<TraPoint> { P(-5, 8), P(5, 12) });
+            Check(cross.Count == 2 && !cross[0].Fill && cross[1].Fill && Math.Abs(cross[0].Area - 5) < 1e-9 && Math.Abs(cross[1].Area - 5) < 1e-9, "una comparada que cruza: desmonte de 5 m² y terraplén de 5 m²");
+            Check(CompareDraw.Regions(flat, new List<TraPoint> { P(-5, 10), P(5, 10) }).Count == 0 && CompareDraw.Regions(flat, new List<TraPoint> { P(20, 10), P(30, 10) }).Count == 0, "iguales o sin tramo común: ninguna región");
+            Check(CompareDraw.Regions(flat, new List<TraPoint> { P(-5, 10.001), P(5, 10.001) }, 0.05).Count == 0, "las regiones de menos de la superficie mínima no se dibujan");
+            var zig = CompareDraw.Regions(new List<TraPoint> { P(0, 0), P(10, 0) }, new List<TraPoint> { P(0, 1), P(2, -1), P(4, 1), P(6, -1), P(8, 1), P(10, 1) });
+            Check(zig.Count >= 5, "un perfil en zigzag da varias regiones alternas: " + zig.Count);
+            // construido: A, B (2 m arriba) y C (3 m abajo)
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 120 }, new[] { 0.0, 0 }, null, 0, false); ax.Name = "E";
+            var a = FlatTin042("A", 0, 120, 10); var b = FlatTin042("B", 0, 120, 12); var c = FlatTin042("C", 0, 120, 7);
+            var o = new CrossGenOptions { Left = 5, Right = 5, Ends = CrossEnds.Cut, Sampling = new CrossSamplerOptions { PkStart = 0, PkEnd = 100, Interval = 20, CurveInterval = 20, Singular = false } };
+            var smp = CompareSampling.Sample(ax, new[] { "A", "B", "C" }, new ISurface[] { a, b, c }, o, true);
+            var cols = new[] { 3, 13, 5 };
+            var plan = CompareDraw.Build(smp, cols, new CompareDrawOptions(), new XYZ(0, 0, 0));
+            Func<string, DrawKind, List<DrawPrim>> by = (layer, kind) => plan.Items.Where(i => i.Layer == layer && i.Kind == kind).ToList();
+            Check(by("A", DrawKind.Polyline).Count == 6 && by("B", DrawKind.Polyline).Count == 6 && by("C", DrawKind.Polyline).Count == 6 && by("PERTRAN-TERRENO", DrawKind.Polyline).Count == 0, "una polilínea por perfil y superficie en la capa con su nombre (6 perfiles) y ninguna en PERTRAN-TERRENO");
+            Check(by("A", DrawKind.Polyline).All(i => i.Color == 3) && by("B", DrawKind.Polyline).All(i => i.Color == 13) && by("C", DrawKind.Polyline).All(i => i.Color == 5), "cada una con su color");
+            Check(by("B", DrawKind.Text).Count(t => t.Text.StartsWith("Zt=")) == 6 && by("B", DrawKind.Text).Where(t => t.Text.StartsWith("Zt=")).All(t => t.Color == 13 && t.Text == "Zt=12.000"), "«Zt=» de cada superficie en su color: Zt=12.000");
+            Check(by("PERTRAN-EJE", DrawKind.Line).Count == 6, "la línea de eje de cada perfil");
+            var dd = new CrossDrawOptions(); double kk = dd.VScale > 0 ? dd.HScale / dd.VScale : 1;
+            var pa = by("A", DrawKind.Polyline)[2]; var pb = by("B", DrawKind.Polyline)[2];
+            Check(pa.Points.Count >= 2 && Math.Abs(pb.Points[0].X - pa.Points[0].X) < 1e-9 && Math.Abs(pb.Points[0].Y - pa.Points[0].Y - 2 * kk) < 1e-9 && Math.Abs(by("C", DrawKind.Polyline)[2].Points[0].Y - pa.Points[0].Y + 3 * kk) < 1e-9, "B 2 m por encima y C 3 m por debajo de A en el dibujo (con la exageración H/V " + kk + ")");
+            var hatches = plan.Items.Where(i => i.Kind == DrawKind.Hatch).ToList();
+            Check(hatches.Count(h => h.Layer == "PERTRAN-TERRAPLEN" && h.Color == 3) >= 6 && hatches.Count(h => h.Layer == "PERTRAN-DESMONTE" && h.Color == 1) >= 6 && hatches.All(h => h.Closed && h.Points.Count >= 4), "un relleno de terraplén (B) y uno de desmonte (C) por perfil, cerrados, más los de la leyenda");
+            Check(plan.Items.Any(i => i.Kind == DrawKind.Text && i.Text == "A (referencia)") && plan.Items.Any(i => i.Kind == DrawKind.Text && i.Text == "Desmonte") && plan.Items.Any(i => i.Kind == DrawKind.Text && i.Text == "Terraplén"), "leyenda con la referencia y los rellenos");
+            var nofill = CompareDraw.Build(smp, cols, new CompareDrawOptions { Fill = false, Legend = false }, new XYZ(0, 0, 0));
+            Check(!nofill.Items.Any(i => i.Kind == DrawKind.Hatch) && !nofill.Items.Any(i => i.Text == "A (referencia)"), "sin relleno ni leyenda");
+            var onlyB = CompareDraw.Build(smp, cols, new CompareDrawOptions { FillOnly = new HashSet<int> { 1 }, Legend = false }, new XYZ(0, 0, 0));
+            Check(onlyB.Items.Count(i => i.Kind == DrawKind.Hatch) == 6 && onlyB.Items.Where(i => i.Kind == DrawKind.Hatch).All(i => i.Layer == "PERTRAN-TERRAPLEN"), "relleno solo de la superficie elegida");
+            var refB = CompareDraw.Build(smp, cols, new CompareDrawOptions { Reference = 1, Legend = false }, new XYZ(0, 0, 0));
+            Check(refB.Items.Count(i => i.Kind == DrawKind.Hatch && i.Layer == "PERTRAN-DESMONTE") >= 6 && refB.Items.Count(i => i.Kind == DrawKind.Polyline && i.Layer == "B") == 6, "con B como referencia: A queda por debajo (desmonte)");
+            Check(plan.Items.Where(i => i.ProfileNumber > 0).Select(i => i.ProfileNumber).Distinct().Count() == 6, "los elementos de cada perfil llevan su número");
+            bool e1 = false, e2 = false;
+            try { CompareDraw.Build(smp, new[] { 3 }, null, new XYZ(0, 0, 0)); } catch (ArgumentException) { e1 = true; }
+            try { CompareDraw.Build(smp, cols, new CompareDrawOptions { Reference = 9 }, new XYZ(0, 0, 0)); } catch (ArgumentException) { e2 = true; }
+            Check(e1 && e2, "errores: colores que no cuadran y referencia inexistente");
+            if (Pruebas25Dir != null && File.Exists(K042("Eje1.EJE")) && File.Exists(K042("topograficoInicial.SUP")) && File.Exists(K042("topograficoFinal.SUP")))
+            {
+                var axis = AxisEje.Read(K042("Eje1.EJE")); axis.Name = "Eje1";
+                var s = CompareSampling.Sample(axis, new[] { "topograficoInicial.TRA", "topograficoFinal.TRA" }, new ISurface[] { SurfaceIO.Load(K042("topograficoInicial.SUP")), SurfaceIO.Load(K042("topograficoFinal.SUP")) }, O042(axis), true);
+                var dop = new CompareDrawOptions(); dop.Draw.Rows = 11; dop.Draw.Columns = 9; dop.Draw.CellLength = 110; dop.Draw.CellHeight = 40; dop.Draw.HScale = 1000; dop.Draw.VScale = 1000; dop.Draw.TextHeight = 1.5;
+                var pl = CompareDraw.Build(s, new[] { 3, 13 }, dop, new XYZ(0, 0, 0));
+                Func<string, DrawKind, int> cnt = (l, k) => pl.Items.Count(i => i.Layer == l && i.Kind == k);
+                Check(cnt("topograficoInicial.TRA", DrawKind.Polyline) == 98 && cnt("topograficoFinal.TRA", DrawKind.Polyline) == 98 && cnt("PERTRAN-EJE", DrawKind.Line) == 98, "Ejemplo03: 98 perfiles, una polilínea por perfil y superficie en la capa «<fichero>.TRA» y 98 líneas de eje, como el dibujo de el programa de referencia");
+                Check(pl.Items.Count(i => i.Kind == DrawKind.Hatch) > 10 && pl.Items.Where(i => i.Kind == DrawKind.Hatch).All(i => i.Layer == "PERTRAN-DESMONTE" || i.Layer == "PERTRAN-TERRAPLEN"), "hay relleno donde Inicial y Final difieren: " + pl.Items.Count(i => i.Kind == DrawKind.Hatch));
+            }
+        }
     }
 }
