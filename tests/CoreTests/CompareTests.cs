@@ -55,5 +55,93 @@ namespace CoreTests
             rf.Add(new WorkSurface { Name = "A", Visible = false, Color = 3 }); rf.Add(new WorkSurface { Name = "B", Color = 13 });
             Check(rf.Reference().Name == "B" && new SurfaceSet().Reference() == null, "la referencia es la primera superficie visible");
         }
+
+        static CrossGenOptions O042(PlanAxis axis, double left = 50, double right = 50, double i1 = 5, double i2 = 5)
+        {
+            return new CrossGenOptions { Left = left, Right = right, Ends = CrossEnds.Cut, Sampling = new CrossSamplerOptions { PkStart = axis.StartPk, PkEnd = axis.EndPk, Interval = i1, CurveInterval = i2, Singular = true } };
+        }
+
+        /// <summary>T2.1 (RF-2, RF-6): muestreo común de varias superficies y nombres de fichero.</summary>
+        static void TestCompareSampling()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            if (Pruebas25Dir != null && File.Exists(K042("Eje1.EJE")) && File.Exists(K042("topograficoInicial.SUP")) && File.Exists(K042("topograficoFinal.SUP")) && File.Exists(K042("topograficoInicial.TRA")))
+            {
+                var axis = AxisEje.Read(K042("Eje1.EJE")); axis.Name = "Eje1";
+                var ini = SurfaceIO.Load(K042("topograficoInicial.SUP")); var fin = SurfaceIO.Load(K042("topograficoFinal.SUP"));
+                var s = CompareSampling.Sample(axis, new[] { "Inicial", "Final" }, new ISurface[] { ini, fin }, O042(axis), true);
+                Check(s.Surfaces.Count == 2 && s.Surfaces[0].Doc.Profiles.Count == s.CommonPks.Count && s.Surfaces[1].Doc.Profiles.Count == s.CommonPks.Count, "ambas superficies con los mismos perfiles: " + s.CommonPks.Count);
+                var orc = TraFile.Read(K042("topograficoInicial.TRA"));
+                Check(s.CommonPks.Count == 98 && orc.Profiles.Count >= 98, "98 PK comunes como el dibujo de el programa de referencia (hay " + s.CommonPks.Count + "; el .TRA de el programa de referencia tiene " + orc.Profiles.Count + ")");
+                // cotas del .TRA de el programa de referencia en los mismos PK y distancias
+                double max = 0; int n = 0, miss = 0;
+                foreach (var p in s.Surfaces[0].Doc.Profiles)
+                {
+                    var op = orc.Profiles.FirstOrDefault(q => Math.Abs(q.Pk - p.Pk) < 0.0006);
+                    if (op == null) { miss++; continue; }
+                    foreach (var pt in op.Points)
+                    {
+                        double z = CrossDrawer.ElevationAt(p.Points.OrderBy(t => t.Offset).ToList(), pt.Offset);
+                        if (double.IsNaN(z)) continue;
+                        max = Math.Max(max, Math.Abs(z - pt.Elevation)); n++;
+                    }
+                }
+                Check(miss == 0 && n > 1000 && max < 0.0015, "cotas del .TRA de el programa de referencia a 1,5 mm en " + n + " puntos: máx " + max.ToString("0.0000", inv) + ", PK sin pareja " + miss);
+                string tmp = Path.Combine(Path.GetTempPath(), "cmp042_" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    var paths = CompareFiles.WriteTra(s, tmp);
+                    Check(paths.Count == 2 && Path.GetFileName(paths[0]) == "topograficoInicial_Eje1.TRA" && File.Exists(paths[1]) && TraFile.Read(paths[1]).Profiles.Count == 98, "dos .TRA con los nombres de el programa de referencia: " + string.Join(", ", paths.Select(Path.GetFileName)));
+                }
+                finally { try { Directory.Delete(tmp, true); } catch { } }
+                Check(CompareFiles.LonName("topograficoFinal_Eje1.TRA") == "topograficoFinal_Eje1.LON", "nombre del .LON");
+                // sin PK comunes forzados: se conservan y se avisa
+                var all = CompareSampling.Sample(axis, new[] { "Inicial", "Final" }, new ISurface[] { ini, fin }, O042(axis), false);
+                Check(all.CommonPks.Count == 98 && all.Surfaces[0].Doc.Profiles.Count >= 98, "sin filtrar no se quita ningún perfil");
+            }
+            // casos construidos: eje recto de 0 a 100; B cubre solo hasta x = 60
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, null, 0, false); ax.Name = "E";
+            var a = FlatTin042("A", 0, 100, 10); var b = FlatTin042("B", 0, 70, 12);
+            var o = new CrossGenOptions { Left = 5, Right = 5, Ends = CrossEnds.Cut, Sampling = new CrossSamplerOptions { PkStart = 0, PkEnd = 100, Interval = 20, CurveInterval = 20, Singular = false } };
+            var r = CompareSampling.Sample(ax, new[] { "A", "B" }, new ISurface[] { a, b }, o, true);
+            Check(string.Join(" ", r.CommonPks.Select(p => p.ToString("0"))) == "0 20 40 60" && r.OmittedPks.Count == 2 && r.Warnings.Any(m => m.Contains("«B» no cubre 2")), "PK comunes 0 20 40 60 y aviso de los dos omitidos: " + string.Join(" | ", r.Warnings));
+            Check(r.Surfaces.All(x => x.Doc.Profiles.Count == 4), "las dos superficies quedan con 4 perfiles");
+            var r2 = CompareSampling.Sample(ax, new[] { "A", "B" }, new ISurface[] { a, b }, o, false);
+            Check(r2.Surfaces[0].Doc.Profiles.Count == 6 && r2.Surfaces[1].Doc.Profiles.Count == 4 && r2.OmittedPks.Count == 2, "sin el filtro de comunes: A conserva sus 6 y B sus 4, con aviso");
+            var same = CompareSampling.Sample(ax, new[] { "A", "B" }, new ISurface[] { a, FlatTin042("A", 0, 100, 11) }, o, true);
+            Check(same.Warnings.Any(m => m.Contains("mismo nombre de fichero")) && same.Surfaces[1].FileName != same.Surfaces[0].FileName, "dos superficies con el mismo nombre de fichero: aviso y sufijo");
+            bool e1 = false, e2 = false, e3 = false;
+            try { CompareSampling.Sample(ax, new string[0], new ISurface[0], o, true); } catch (ArgumentException) { e1 = true; }
+            try { CompareSampling.Sample(ax, new[] { "A" }, new ISurface[] { a, b }, o, true); } catch (ArgumentException) { e2 = true; }
+            try { CompareSampling.Sample(null, new[] { "A" }, new ISurface[] { a }, o, true); } catch (ArgumentException) { e3 = true; }
+            Check(e1 && e2 && e3, "errores: sin superficies, nombres que no cuadran y sin eje");
+        }
+
+        static Tin FlatTin042(string name, double x0, double x1, double z)
+        {
+            var t = VolTinPlane(x0, -20, x1 - x0, 40, (x, y) => z);
+            t.Name = name; t.SourcePath = "";
+            return t;
+        }
+
+        /// <summary>T2.2 (RF-3): línea de corte de un perfil rápido como eje auxiliar.</summary>
+        static void TestCompareLine()
+        {
+            var a = CompareLine.FromPoints(0, 0, 30, 40);
+            Check(a.Name == "Corte" && Math.Abs(a.StartPk) < 1e-12 && Math.Abs(a.EndPk - 50) < 1e-9 && a.Elements.Count == 1, "dos puntos: recta de 50 m desde el PK 0");
+            var p = AxisQuery.PointAt(a, 25);
+            Check(Math.Abs(p.X - 15) < 1e-9 && Math.Abs(p.Y - 20) < 1e-9, "el PK 25 está en la mitad");
+            var arc = CompareLine.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, new[] { 1.0, 0 }, 0, "Arco");
+            Check(arc.Name == "Arco" && Math.Abs(arc.EndPk - Math.PI * 50) < 1e-6, "un tramo con bulge 1 es una semicircunferencia de 157,08 m: " + arc.EndPk.ToString("0.000", CultureInfo.InvariantCulture));
+            var dup = CompareLine.FromVertices(new[] { 0.0, 0, 10, 10 }, new[] { 0.0, 0, 0, 0 }, null, 1000);
+            Check(Math.Abs(dup.StartPk - 1000) < 1e-12 && Math.Abs(dup.EndPk - 1010) < 1e-9, "vértices repetidos quitados y PK inicial 1000");
+            var poly = CompareLine.FromVertices(new[] { 0.0, 10, 10 }, new[] { 0.0, 0, 10 }, null, 0);
+            Check(poly.Elements.Count == 2 && Math.Abs(poly.EndPk - 20) < 1e-9, "polilínea de dos rectas: 20 m");
+            bool e1 = false, e2 = false, e3 = false;
+            try { CompareLine.FromPoints(5, 5, 5, 5); } catch (ArgumentException) { e1 = true; }
+            try { CompareLine.FromVertices(new[] { 0.0 }, new[] { 0.0 }, null); } catch (ArgumentException) { e2 = true; }
+            try { CompareLine.FromVertices(new[] { 0.0, double.NaN }, new[] { 0.0, 1 }, null); } catch (ArgumentException) { e3 = true; }
+            Check(e1 && e2 && e3, "errores: puntos iguales, un solo vértice y vértice no válido");
+        }
     }
 }
