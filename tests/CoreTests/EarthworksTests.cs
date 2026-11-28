@@ -427,6 +427,115 @@ namespace CoreTests
             Check(EarthContact.ByTerreno(flat, sq, 95, SlopePair.Default, null, EarthMode.CutOnly).CutRoof != null && EarthContact.ByTerreno(flat, sq, 105, SlopePair.Default, null, EarthMode.FillOnly).FillRoof != null, "por cota de terreno: Cabeza de Desmonte y Pie de Terraplén");
         }
 
+        /// <summary>Cota esperada de la superficie nueva: la explanada dentro de la poligonal; fuera, el terreno recortado por los techos de desmonte y de terraplén.</summary>
+        static double ExpectedZ(Tin terrain, EarthContact ct, double x, double y, double cota)
+        {
+            double zt;
+            if (!terrain.TryGetZ(x, y, out zt)) return double.NaN;
+            if (ct.Poly.Contains(x, y)) return cota;
+            double zc, zf;
+            if (ct.CutRoof != null && ct.CutRoof.TryGetZ(x, y, out zc) && zt > zc) return zc;
+            if (ct.FillRoof != null && ct.FillRoof.TryGetZ(x, y, out zf) && zt < zf) return zf;
+            return zt;
+        }
+
+        /// <summary>Compara la superficie nueva con la cota esperada en puntos al azar y comprueba que el exterior no cambia.</summary>
+        static void CheckEarthSurface(TriMesh orig, EarthSurfaceResult r, EarthContact ct, double cota, Bounds2 area, string what)
+        {
+            var tin = orig.ToTin();
+            var rnd = new Random(31);
+            int n = 0; double worst = 0;
+            for (int k = 0; k < 4000; k++)
+            {
+                double x = area.MinX + rnd.NextDouble() * area.Width, y = area.MinY + rnd.NextDouble() * area.Height;
+                double e = ExpectedZ(tin, ct, x, y, cota), z;
+                if (double.IsNaN(e) || !r.Mesh.TryGetZ(x, y, out z)) continue;
+                worst = Math.Max(worst, Math.Abs(z - e));
+                n++;
+            }
+            Check(n > 1000 && worst < 1e-6, what + ": la cota de la superficie nueva coincide con la esperada en " + n + " puntos (error máximo " + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
+            // exterior sin cambios: cada vértice del terreno fuera del contacto sigue con su cota
+            var idx = new Dictionary<string, double>();
+            for (int v = 0; v < r.Mesh.VertexCount; v++) idx[Math.Round(r.Mesh.X[v] * 1e6) + "," + Math.Round(r.Mesh.Y[v] * 1e6)] = r.Mesh.Z[v];
+            int outside = 0, kept = 0;
+            for (int v = 0; v < orig.VertexCount; v++)
+            {
+                if (EarthSurfaceInside(r.Contact, orig.X[v], orig.Y[v])) continue;
+                outside++;
+                double zz;
+                if (idx.TryGetValue(Math.Round(orig.X[v] * 1e6) + "," + Math.Round(orig.Y[v] * 1e6), out zz) && Math.Abs(zz - orig.Z[v]) < 1e-9) kept++;
+            }
+            Check(outside > 0 && kept == outside, what + ": los " + outside + " vértices del exterior se conservan con su cota (" + kept + ")");
+            // y los triángulos que no tocan el contacto
+            var set = new HashSet<string>();
+            for (int t = 0; t < r.Mesh.TriangleCount; t++) set.Add(TriKey(r.Mesh, t));
+            int fullyOut = 0, same = 0;
+            for (int t = 0; t < orig.TriangleCount; t++)
+            {
+                bool allOut = true;
+                for (int i = 0; i < 3 && allOut; i++) { int a = orig.V[3 * t + i]; if (EarthSurfaceInside(r.Contact, orig.X[a], orig.Y[a])) allOut = false; }
+                if (!allOut) continue;
+                fullyOut++;
+                if (set.Contains(TriKey(orig, t))) same++;
+            }
+            Check(fullyOut > 0 && same >= 0.95 * fullyOut, what + ": se conservan " + same + " de " + fullyOut + " triángulos del exterior");
+        }
+
+        static bool EarthSurfaceInside(IList<XYZ> poly, double x, double y)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+                if ((poly[i].Y > y) != (poly[j].Y > y) && x < (poly[j].X - poly[i].X) * (y - poly[i].Y) / (poly[j].Y - poly[i].Y) + poly[i].X) inside = !inside;
+            return inside;
+        }
+
+        static string TriKey(TriMesh m, int t)
+        {
+            var k = new[] { m.V[3 * t], m.V[3 * t + 1], m.V[3 * t + 2] }.Select(v => Math.Round(m.X[v] * 1e5) + "," + Math.Round(m.Y[v] * 1e5)).OrderBy(s => s, StringComparer.Ordinal);
+            return string.Join("|", k);
+        }
+
+        /// <summary>T3.1 (RF-5): superficie nueva por edición local del TIN.</summary>
+        static void TestEarthSurface()
+        {
+            var sq = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };
+            var area = new Bounds2 { MinX = -150, MinY = -150, MaxX = 250, MaxY = 250 };
+            // terraplén sobre terreno llano
+            var flat = GridTin(-200, -200, 20, 20, 20, (x, y) => 100);
+            var mFlat = TriMesh.FromTin(flat);
+            var ctF = EarthContact.ByExplanada(flat, EarthPolygon.Create(sq, 105, SlopePair.Default, null), EarthMode.Both);
+            var rF = EarthSurface.Build(mFlat, ctF, null);
+            Check(rF.Mesh.Validate(false).Count == 0 && rF.Warnings.Count == 0, "terraplén llano: superficie válida y sin avisos");
+            CheckEarthSurface(mFlat, rF, ctF, 105, area, "terraplén llano");
+            Check(rF.Mesh.FlaggedEdgeCount > 0 && rF.Mesh.Layers.Any(l => l.Name == "SUP-EXPLANADA") && rF.Mesh.Layers.Any(l => l.Name == "SUP-CONTACTOS") && rF.Mesh.Layers.Any(l => l.Name == "SUP-INFLEXION"), "las capas SUP-EXPLANADA, SUP-CONTACTOS y SUP-INFLEXION existen");
+            // desmonte sobre terreno llano
+            var ctC = EarthContact.ByExplanada(flat, EarthPolygon.Create(sq, 95, SlopePair.Default, null), EarthMode.Both);
+            var rC = EarthSurface.Build(mFlat, ctC, null);
+            CheckEarthSurface(mFlat, rC, ctC, 95, area, "desmonte llano");
+            // ladera: desmonte y terraplén a la vez
+            var hill = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.1 * x);
+            var mHill = TriMesh.FromTin(hill);
+            var ctH = EarthContact.ByExplanada(hill, EarthPolygon.Create(sq, 105, SlopePair.Default, null), EarthMode.Both);
+            var rH = EarthSurface.Build(mHill, ctH, null);
+            CheckEarthSurface(mHill, rH, ctH, 105, area, "ladera");
+            // por cota de terreno
+            var ctT = EarthContact.ByTerreno(flat, sq, 95, SlopePair.Default, null);
+            var rT = EarthSurface.Build(mFlat, ctT, null);
+            double z0;
+            Check(rT.Mesh.TryGetZ(53, 57, out z0) && Math.Abs(z0 - 95) < 1e-9, "por cota de terreno: el centro de la explanada está a 95");
+            Check(rT.Mesh.TryGetZ(-50, -50, out z0) && Math.Abs(z0 - 100) < 1e-9, "por cota de terreno: fuera del contacto el terreno no cambia");
+            // se puede escribir y releer como .SUP
+            string path = Path.Combine(Path.GetTempPath(), "tierras043_" + Guid.NewGuid().ToString("N") + ".SUP");
+            try
+            {
+                SupWriter.Write(path, rH.Mesh, new SupWriteOptions { Name = "PRUEBA_TIERRAS", Overwrite = true });
+                var back = (Tin)SurfaceIO.Load(path);
+                double zb;
+                Check(back.VertexCount == rH.Mesh.VertexCount && back.TriangleCount == rH.Mesh.TriangleCount && back.TryGetZ(53, 57, out zb) && Math.Abs(zb - 105) < 1e-9, "el .SUP se escribe y se relee con los mismos vértices y triángulos");
+            }
+            finally { try { File.Delete(path); } catch { } }
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
