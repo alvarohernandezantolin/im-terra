@@ -42,7 +42,7 @@ namespace IMTerra.Cad
 
         public static void DrawLongitudinal(Transaction tr, Database db, string name, Alignment al,
             IList<string> names, IList<List<ProfilePoint>> profs, LongProfileOptions o, Point3d origin, LongLayout lay,
-            IList<ProfileMark> marks = null)
+            IList<ProfileMark> marks = null, IList<string> surfaceLayers = null, IList<int> surfaceColors = null)
         {
             var ms = CadUtil.ModelSpace(tr, db);
             string P = string.IsNullOrWhiteSpace(o.LayerPrefix) ? "PERLONG" : o.LayerPrefix.Trim();
@@ -68,7 +68,9 @@ namespace IMTerra.Cad
             Polyline firstTerrain = null;
             for (int i = 0; i < profs.Count; i++)
             {
-                var pl = DrawProfileLine(tr, ms, i == 0 ? lTer : lTer2, profs[i], p => X(p.Dist), p => Y(p.Z));
+                string lSurf = surfaceLayers != null && i < surfaceLayers.Count ? CadUtil.CleanSymbolName(surfaceLayers[i]) : (i == 0 ? lTer : lTer2);
+                if (surfaceLayers != null && i < surfaceLayers.Count) CadUtil.EnsureLayer(tr, db, lSurf, surfaceColors != null && i < surfaceColors.Count ? (short)surfaceColors[i] : (short)7);
+                var pl = DrawProfileLine(tr, ms, lSurf, profs[i], p => X(p.Dist), p => Y(p.Z));
                 if (i == 0) firstTerrain = pl;
             }
 
@@ -295,6 +297,30 @@ namespace IMTerra.Cad
         static double Real(TypedValue v) => v.Value is double d ? d : Convert.ToDouble(v.Value, System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>Lee los datos de un perfil (null si la entidad no es el terreno de un perfil de IM-Terra con datos de la 006c).</summary>
+        /// <summary>
+        /// Rellena de desmonte y de terraplén cada perfil de <paramref name="profs"/> frente al de referencia (spec 042): sombreado sólido con la misma escala que
+        /// <see cref="DrawLongitudinal"/> (mismo origen y mismo plano de comparación).
+        /// </summary>
+        public static int DrawLongitudinalFill(Transaction tr, Database db, IList<List<ProfilePoint>> profs, int refIdx, ISet<int> only, LongProfileOptions o, Point3d origin, LongLayout lay, int cutColor, int fillColor, string layerPrefix = "PERTRAN")
+        {
+            var ms = CadUtil.ModelSpace(tr, db);
+            string lCut = CadUtil.CleanSymbolName(layerPrefix + "-DESMONTE"), lFill = CadUtil.CleanSymbolName(layerPrefix + "-TERRAPLEN");
+            CadUtil.EnsureLayer(tr, db, lCut, (short)cutColor);
+            CadUtil.EnsureLayer(tr, db, lFill, (short)fillColor);
+            int n = 0;
+            for (int i = 0; i < profs.Count; i++)
+            {
+                if (i == refIdx || (only != null && !only.Contains(i))) continue;
+                foreach (var reg in CompareLong.Regions(profs[refIdx], profs[i], 0.01))
+                {
+                    var pts = reg.Polygon.Select(q => new XYZ(origin.X + q[0], origin.Y + (q[1] - lay.Datum) * o.Exaggeration, 0)).ToList();
+                    CrossDrawService.AddHatch(tr, ms, reg.Fill ? lFill : lCut, reg.Fill ? fillColor : cutColor, pts);
+                    n++;
+                }
+            }
+            return n;
+        }
+
         public static ProfileData ReadProfile(Transaction tr, ObjectId id)
         {
             if (id.IsNull) return null;
