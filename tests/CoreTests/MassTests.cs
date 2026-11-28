@@ -119,5 +119,128 @@ namespace CoreTests
             Check(Math.Abs(c.MaxCut - 295.521) < 0.001 && Math.Abs(c.MinFill - (-897.834)) < 0.001 && Math.Abs(c.Shift - 5) < 1e-9, "extremos 295,521 y −897,834 y desfase de 5 m");
         }
 
+
+        static MassModel Model03(double cutF = 1.1, double fillF = 0.9)
+        {
+            var st = Stretches03(new MassOptions { CutFactor = cutF, FillFactor = fillF });
+            return new MassModel(MassBlocks.Build(st), 0, 421.096);
+        }
+
+        /// <summary>T2.1 (RF-4, RF-5): vertederos, acopios y tabla de costes.</summary>
+        static void TestMassStore()
+        {
+            var t = CostTable.Default();
+            Check(t.Rate(182.5) == 0.72 && t.Rate(0) == 0.72 && t.Rate(999.9) == 0.72 && t.Rate(1000) == 0.72 && t.Rate(1167.5) == 0.72, "tarifa 0,72 por debajo de 2 000 m (escalón inferior, sin interpolar)");
+            Check(t.Rate(2000) == 0.75 && t.Rate(2999) == 0.75 && t.Rate(3000) == 0.82 && t.Rate(60000) == 3.96, "los escalones siguientes");
+            var m = Model03();
+            var v1 = m.AddSite(true, "V1", 100, 30, 5000);
+            Check(v1.Available == 5000 && v1.Capacity == 5000 && m.Dumps.Count == 1, "el vertedero empieza con toda su capacidad disponible");
+            string e1 = null, e2 = null, e3 = null, e4 = null, e5 = null;
+            try { m.AddSite(true, "v1", 50, 0, 100); } catch (MassException e) { e1 = e.Message; }
+            try { m.AddSite(false, "A1", 500, 0, 100); } catch (MassException e) { e2 = e.Message; }
+            try { m.AddSite(true, "V2", 100, 0, 0); } catch (MassException e) { e3 = e.Message; }
+            try { m.AddSite(true, " ", 100, 0, 10); } catch (MassException e) { e4 = e.Message; }
+            try { m.AddSite(false, "A1", -5, 0, 10); } catch (MassException e) { e5 = e.Message; }
+            Check(e1 != null && e1.Contains("Ya existe") && e2 != null && e2.Contains("no proyecta sobre el eje") && e3 != null && e3.Contains("capacidad") && e4 != null && e4.Contains("nombre") && e5 != null && e5.Contains("no proyecta"), "errores de nombre repetido, PK fuera del eje, capacidad y nombre vacío");
+            var a1 = m.AddSite(false, "A1", 380, 10, 2000);
+            Check(m.Stocks.Count == 1 && a1.Available == 2000, "un acopio con su disponibilidad");
+        }
+
+        /// <summary>T2.2 (RF-6): movimientos de tierras con las reglas de el programa de referencia.</summary>
+        static void TestMassMoves()
+        {
+            var m = Model03();
+            m.AddSite(true, "V1", 100, 30, 5000); m.AddSite(true, "V2", 420, 1000, 5000);
+            var b = m.Blocks;
+            double d1 = b[1].Volume;
+            // D1 → V1 (el programa de referencia: 1174,656 m³, 182,5 m, 154,35 €; en el vertedero quedan 3825,344)
+            var mv = m.ToDump("D1", "V1");
+            Check(Math.Abs(mv.Volume - 1174.656) < 0.01 && Math.Abs(mv.Distance - 182.5) < 1e-9 && Math.Abs(mv.Cost - 154.35) < 0.01, "D1 → V1: " + mv.Volume.ToString("0.000", CultureInfo.InvariantCulture) + " m³, " + mv.Distance + " m, " + mv.Cost.ToString("0.00", CultureInfo.InvariantCulture) + " €");
+            Check(Math.Abs(m.Dumps[0].Available - 3825.344) < 0.01 && b[1].Remaining < 1e-9, "quedan 3 825,344 en el vertedero y nada en el desmonte");
+            Check(mv.Summary.Contains("Movimiento desde D1 a V1") && mv.Summary.Contains("Distancia transporte: 182.500 m") && mv.Summary.Contains("Coste Transporte: 154.35 euros"), "resumen del movimiento como el de el programa de referencia");
+            string e = null;
+            try { m.ToDump("D1", "V1"); } catch (MassException ex) { e = ex.Message; }
+            Check(e != null && e.Contains("No existen terrenos de tipo Tierra para mover"), "sin material en el bloque: aviso de el programa de referencia");
+            double vol, cost, mean;
+            m.Totals(out vol, out cost, out mean);
+            Check(Math.Abs(vol - 1174.656) < 0.01 && Math.Abs(mean - 182.5) < 1e-9, "totales del listado");
+            // borrar devuelve los volúmenes
+            Check(m.Remove(mv.Id) && Math.Abs(b[1].Remaining - d1) < 1e-9 && Math.Abs(m.Dumps[0].Available - 5000) < 1e-9 && m.Moves.Count == 0 && !m.Remove(99), "borrar el movimiento devuelve el desmonte y la capacidad");
+            // D1 → V2 (el programa de referencia: 1 167,5 m y 987,42 €)
+            var mv2 = m.ToDump("D1", "V2");
+            Check(Math.Abs(mv2.Distance - 1167.5) < 1e-9 && Math.Abs(mv2.Cost - 987.42) < 0.01, "D1 → V2: " + mv2.Distance + " m y " + mv2.Cost.ToString("0.00", CultureInfo.InvariantCulture) + " €");
+            m.Clear();
+            Check(m.Moves.Count == 0 && Math.Abs(b[1].Remaining - d1) < 1e-9 && Math.Abs(m.Dumps[1].Available - 5000) < 1e-9, "«Borrar Todo» deja el movimiento de tierras como estaba");
+            // vertedero lleno: el movimiento es parcial y luego no hay espacio
+            var small = m.AddSite(true, "V3", 300, 0, 500);
+            var part = m.ToDump("D1", "V3");
+            Check(Math.Abs(part.Volume - 500) < 1e-9 && Math.Abs(b[1].Remaining - (d1 - 500)) < 1e-9 && small.Available < 1e-9, "vertedero pequeño: el movimiento es parcial");
+            e = null;
+            try { m.ToDump("D1", "V3"); } catch (MassException ex) { e = ex.Message; }
+            Check(e != null && e.Contains("El vertedero no tiene espacio disponible"), "vertedero lleno: «El vertedero no tiene espacio disponible»");
+            m.Clear();
+            // acopio → terraplén y compensar
+            var a = m.AddSite(false, "A1", 380, 10, 2000);
+            var fa = m.FromStock("A1", "T2");
+            Check(Math.Abs(fa.Volume - 2000) < 1e-9 && Math.Abs(fa.Distance - (Math.Abs(b[2].Center - 380) + 10)) < 1e-9 && Math.Abs(b[2].Remaining - (b[2].Volume - 2000)) < 1e-9 && a.Available < 1e-9, "acopio → T2: toma lo disponible del acopio");
+            var comp = m.Compensate("D1", "T1");
+            Check(Math.Abs(comp.Volume - Math.Min(b[1].Volume, b[0].Volume)) < 1e-9 && Math.Abs(comp.Distance - Math.Abs(b[1].Center - b[0].Center)) < 1e-9 && Math.Abs(comp.Cost - comp.Volume * comp.Distance / 1000 * 0.72) < 1e-9, "compensar D1 → T1: volumen, distancia de centro a centro y coste");
+            // propiedades: el coste es lineal en el volumen; tipos de bloque
+            e = null;
+            try { m.Compensate("T1", "T2"); } catch (MassException ex) { e = ex.Message; }
+            Check(e != null && e.Contains("es de terraplén"), "un bloque de terraplén no se puede usar como origen de desmonte");
+            m.Clear();
+            Check(b.All(x => Math.Abs(x.Remaining - x.Volume) < 1e-9), "tras borrar todo, los bloques tienen su volumen entero");
+        }
+
+        /// <summary>T3.1 (RF-7): fichero .DMS propio de texto y lectura de mejor esfuerzo del de el programa de referencia.</summary>
+        static void TestMassDms()
+        {
+            var st = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
+            var p = MassProject.Create(st, new MassOptions { CutFactor = 1.1, FillFactor = 0.9 }, 0, 421.096);
+            p.Model.AddSite(true, "V1", 100, 30, 5000); p.Model.AddSite(true, "V2", 420, 1000, 800); p.Model.AddSite(false, "A1", 380, 10, 2000);
+            p.Model.Costs.Nodes.Add(new[] { 100000.0, 5.5 });
+            var m1 = p.Apply("vertedero", "D1", "V1"); var m2 = p.Apply("acopio", "A1", "T2");
+            string f = Path.Combine(Path.GetTempPath(), "masas044_" + Guid.NewGuid().ToString("N") + ".DMS");
+            try
+            {
+                DmsFile.Write(f, p);
+                string text = File.ReadAllText(f);
+                Check(text.StartsWith("IMTERRA-DMS 1") && text.Contains("MOVIMIENTO\tvertedero\tD1\tV1"), "el fichero es texto con la firma y las operaciones");
+                var q = DmsFile.Read(f);
+                Check(q.Stretches.Count == st.Count && q.Model.Blocks.Count == 3 && q.Model.Dumps.Count == 2 && q.Model.Stocks.Count == 1 && q.Model.Moves.Count == 2 && q.Warnings.Count == 0, "ida y vuelta: tramos, bloques, vertederos, acopio y movimientos");
+                Check(Math.Abs(q.Options.CutFactor - 1.1) < 1e-12 && Math.Abs(q.PkMax - 421.096) < 1e-12 && q.Model.Costs.Nodes.Count == 9, "factores, eje y tabla de costes");
+                Check(Math.Abs(q.Model.Moves[0].Volume - m1.Volume) < 1e-9 && Math.Abs(q.Model.Moves[0].Cost - m1.Cost) < 1e-9 && Math.Abs(q.Model.Moves[1].Cost - m2.Cost) < 1e-9, "los movimientos se reproducen con los mismos volúmenes y costes");
+                Check(Math.Abs(q.Model.Dumps[0].Available - p.Model.Dumps[0].Available) < 1e-9 && Math.Abs(q.Model.Blocks[2].Remaining - p.Model.Blocks[2].Remaining) < 1e-9, "lo que queda en vertederos y bloques es lo mismo");
+                // borrar y volver a guardar
+                Check(q.Remove(q.Model.Moves[0].Id) && q.Ops.Count == 1, "borrar un movimiento quita también su operación");
+            }
+            finally { try { File.Delete(f); } catch { } }
+            // texto dañado: avisos y no se cae
+            string bad = Path.Combine(Path.GetTempPath(), "masas044_bad_" + Guid.NewGuid().ToString("N") + ".DMS");
+            try
+            {
+                File.WriteAllText(bad, "IMTERRA-DMS 1\nEJE\t0\t100\nTRAMO\t0\t5\t1\t0\nTRAMO\tx\nOTRA\t1\n");
+                var b = DmsFile.Read(bad);
+                Check(b.Stretches.Count == 1 && b.Warnings.Count == 2, "texto dañado: avisos de las líneas ilegibles y desconocidas (" + b.Warnings.Count + ")");
+            }
+            finally { try { File.Delete(bad); } catch { } }
+            string junk = Path.Combine(Path.GetTempPath(), "masas044_junk_" + Guid.NewGuid().ToString("N") + ".DMS");
+            try { File.WriteAllBytes(junk, new byte[200]); string e = null; try { DmsFile.Read(junk); } catch (IOException ex) { e = ex.Message; } Check(e != null && e.Contains("No es un fichero"), "un fichero cualquiera da un error claro"); }
+            finally { try { File.Delete(junk); } catch { } }
+            // el programa de referencia: registros de perfil y vertederos
+            var t = DmsFile.Read(K044("A0.DMS"));
+            Check(t.Stretches.Count == 97 && Math.Abs(t.PkMax - 421.096) < 1e-9 && t.Model.Blocks.Count == 3, "A0.DMS de el programa de referencia: 97 tramos y 3 bloques (" + t.Stretches.Count + ", " + t.Model.Blocks.Count + ")");
+            Check(Math.Abs(t.Model.Blocks[0].Volume - 4950.8) < 0.1 && Math.Abs(t.Model.Blocks[1].Volume - 1174.7) < 0.1 && Math.Abs(t.Model.Blocks[2].Volume - 11640.5) < 0.1 && t.Model.Dumps.Count == 0, "los bloques leídos de el programa de referencia son los de su dibujo y no hay vertederos");
+            var tv = DmsFile.Read(K044("Ejemplo03.DMS"));
+            Check(tv.Model.Dumps.Count == 2 && tv.Model.Dumps[0].Name == "V1" && Math.Abs(tv.Model.Dumps[0].Pk - 100) < 1e-9 && Math.Abs(tv.Model.Dumps[0].Offset - 30) < 1e-9 && Math.Abs(tv.Model.Dumps[0].Capacity - 5000) < 1e-9
+                && tv.Model.Dumps[1].Name == "V2" && Math.Abs(tv.Model.Dumps[1].Pk - 420) < 1e-9 && Math.Abs(tv.Model.Dumps[1].Offset - 1000) < 1e-9, "los vertederos V1 y V2 de el programa de referencia se leen con su PK, desplazamiento y capacidad");
+            // el modelo leído de el programa de referencia reproduce el movimiento observado
+            var mv = tv.Model.ToDump("D1", "V1");
+            Check(Math.Abs(mv.Volume - 1174.656) < 0.01 && Math.Abs(mv.Distance - 182.5) < 1e-9 && Math.Abs(mv.Cost - 154.35) < 0.01, "con lo leído de el programa de referencia, D1 → V1 da 182,5 m y 154,35 €");
+            // el corto (B.DMS) tiene otros PK y un solo bloque
+            var tb = DmsFile.Read(K044("B.DMS"));
+            Check(tb.Stretches.Count == 34 && Math.Abs(tb.PkMax - 150) < 1e-9, "B.DMS de el programa de referencia: 34 tramos hasta el PK 150 (" + tb.Stretches.Count + ")");
+        }
     }
 }

@@ -445,9 +445,12 @@ namespace CoreTests
             RunRoad("Tierras: contacto de los taludes con el terreno por cota de explanada (spec 043, RF-2)", TestEarthContactExplanada, true);
             RunRoad("Tierras: superficie nueva de las variantes solo desmonte y solo terraplen (spec 043, RF-4)", TestEarthVariantSurface, true);
             Run("Tierras: rendimiento con 100 000 triangulos (spec 043, RNF-2)", TestEarthPerformance);
+            RunRoad("Masas: fichero .DMS propio y lectura del de el programa de referencia (spec 044, RF-7)", TestMassDms, true);
             RunRoad("Masas: tramos con los factores de desmonte y terraplen (spec 044, RF-1)", TestMassStretches, true);
             RunRoad("Masas: bloques de desmonte y terraplen (spec 044, RF-2)", TestMassBlocks, true);
             RunRoad("Masas: curva por tramos frente a el programa de referencia (spec 044, RF-3)", TestMassCurve, true);
+            RunRoad("Masas: vertederos, acopios y tabla de costes (spec 044, RF-4, RF-5)", TestMassStore, true);
+            RunRoad("Masas: movimientos de tierras y su coste (spec 044, RF-6)", TestMassMoves, true);
             RunRoad("Tierras: vaciar y fundir con Ejemplo12 (spec 043, RF-8)", TestSurfaceMergeEjemplo12, true);
             Run("Tierras: vaciado por areas (spec 043, RF-8)", TestSurfaceClip);
             Run("Tierras: fusion de superficies (spec 043, RF-8)", TestSurfaceMerge);
