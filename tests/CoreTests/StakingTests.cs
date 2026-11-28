@@ -362,6 +362,105 @@ namespace CoreTests
             Check(StakeListing.Text(new StakeTable { Kind = StakeTableKind.AxisPoints }) == "" && StakeListing.Pun(new StakeTable()) == "", "tabla vacía: texto vacío");
         }
 
+        /// <summary>T4.2 (RF-5 a RF-9, RF-10): orquestación de los replanteos y de las bases frente a los oráculos de tcpMDT.</summary>
+        static void TestStakeOut()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            Func<string, double> D = s => double.Parse(s, inv);
+            Func<double, double, double, StakeBaseRequest> Q = (pk, off, z) => new StakeBaseRequest { Pk = pk, Offset = off, Z = z };
+            if (Pruebas25Dir != null && File.Exists(K027("firme.EJE")) && File.Exists(K027("rep_eje_pol.txt")) && File.Exists(K027("bases1.BSE")))
+            {
+                var axis = AxisEje.Read(K027("firme.EJE"));
+                // bases a partir del eje (las del oráculo): BR1…BR4 con desplazamiento −5 y las cotas dadas
+                var w = new List<string>();
+                var bs = StakeOut.BasesFromAxis(axis, 1, new[] { Q(100, -5, 50), Q(8, -5, 250.5), Q(60, -5, 0), Q(495.2, -5, 70) }, w);
+                var exp = BaseFile.Read(K027("bases1.BSE"), null);
+                Check(bs.Count == 4 && w.Count == 0, "4 bases desde el eje sin avisos");
+                double mxy = 0; int badMeta = 0;
+                for (int i = 0; i < Math.Min(4, bs.Count); i++)
+                {
+                    mxy = Math.Max(mxy, Math.Max(Math.Abs(bs[i].X - exp[i].X), Math.Abs(bs[i].Y - exp[i].Y)));
+                    if (bs[i].Name != exp[i].Name || bs[i].Code != exp[i].Code || bs[i].Z != exp[i].Z || bs[i].Scale != 1) badMeta++;
+                }
+                Check(mxy < 0.0006 && badMeta == 0, "BR1…BR4 como las de tcpMDT: X, Y a 0,0006 (" + mxy.ToString("0.00000", inv) + "), nombre, código y cota");
+                Check(BaseFile.Format(bs) == File.ReadAllText(K027("bases1.BSE")), "el .BSE de las bases creadas desde el eje es idéntico al de tcpMDT");
+                // replanteo de puntos del eje con estación BR1 y referencia BR2, polar: filas de rep_eje_pol.txt
+                var frame = StakeFrame.Create(bs[0], bs[1], StakeMethod.Polar);
+                var t = StakeOut.AxisPoints(axis, new StakeAxisOptions { PkStart = 100, PkEnd = 120, Interval = 10, Offset = 5, Side = StakeSide.Both }, frame);
+                var lines = File.ReadAllLines(K027("rep_eje_pol.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                Check(t.Rows.Count == 6 && lines.Length == 6 && t.Kind == StakeTableKind.AxisPoints, "6 filas: 3 PK × izquierda y derecha");
+                double mx = 0, ma = 0, md = 0, mp = 0;
+                for (int i = 0; i < Math.Min(6, t.Rows.Count); i++)
+                {
+                    var f = Tok027(lines[i]);
+                    mp = Math.Max(mp, Math.Max(Math.Abs(t.Rows[i].Pk - D(f[0])), Math.Abs(t.Rows[i].Offset - D(f[1]))));
+                    mx = Math.Max(mx, Math.Max(Math.Abs(t.Rows[i].X - D(f[2])), Math.Abs(t.Rows[i].Y - D(f[3]))));
+                    if (i == 0) continue; // la primera fila cae sobre la propia estación (0,001 m): el azimut no tiene sentido
+                    ma = Math.Max(ma, Math.Abs(t.Rows[i].Reading.Az1 - D(f[5])));
+                    md = Math.Max(md, Math.Abs(t.Rows[i].Reading.Dist1 - D(f[6])));
+                }
+                Check(mp < 0.0006 && mx < 0.0006 && ma < 0.004 && md < 0.001, "filas de rep_eje_pol.txt: PK, desplazamiento, X, Y a 0,0006 (" + mx.ToString("0.00000", inv) + "), azimut a 0,004 gon (0,6 mm a 10 m: " + ma.ToString("0.00000", inv) + ") y distancia a 0,001 (" + md.ToString("0.00000", inv) + ")");
+                // por defecto: todo el eje cada 10 m, a la derecha y sin singulares: 0, 10 … 500 y 507,067 → 52 PK
+                var td = StakeOut.AxisPoints(axis, null, null);
+                Check(td.Rows.Count == 52 && td.Rows.All(r => r.Offset == 0 && r.Reading == null) && Math.Abs(td.Rows[51].Pk - axis.EndPk) < 1e-9, "valores por defecto: 52 filas, desplazamiento 0, sin bases: " + td.Rows.Count);
+                // singulares: los de tcpMDT (15 inicios de elemento) más los PK de intervalo
+                var ts = StakeOut.AxisPoints(axis, new StakeAxisOptions { Singular = true }, null);
+                Check(ts.Rows.Count == 52 + 15 && ts.Rows.Count(r => r.Singular) == 15 && ts.Rows.Where(r => r.Singular).All(r => r.Code == "*"), "con singulares: 15 filas más marcadas con *");
+                // rendimiento: 100 000 PK con bases
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var big = StakeOut.AxisPoints(axis, new StakeAxisOptions { Interval = 0.005, Offset = 3, Side = StakeSide.Both }, frame);
+                string txt = StakeListing.Text(big);
+                sw.Stop();
+                Check(big.Rows.Count > 200000 && sw.ElapsedMilliseconds < 3000, "200 000 filas con bases y su texto en " + sw.ElapsedMilliseconds + " ms (≤ 3000)");
+                // PK y desplazamiento (pkd1.PKD): el PK 600 queda fuera con aviso
+                var pw = new List<string>();
+                var pd = StakeOut.PkOffsets(axis, PkdFile.Read(K027("pkd1.PKD"), pw));
+                Check(pd.Rows.Count == 5 && pd.Warnings.Count == 1 && pd.Rows[0].Code == "PK0,0" && pd.Kind == StakeTableKind.PkOffset && !pd.HasFrame, "pkd1.PKD: 5 filas, aviso del PK 600, sin bases");
+                // puntos y puntos con respecto a eje: las cuatro bases como puntos, estación BR3
+                var pts = bs.Select(b => new PointRecord { Name = b.Name, X = b.X, Y = b.Y, Z = b.Z, Code = b.Code }).ToList();
+                var fr3 = StakeFrame.Create(bs[2], null, StakeMethod.Polar);
+                var tp = StakeOut.Points(pts, fr3);
+                var lq = File.ReadAllLines(K027("reppun_pol.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                double mq = 0;
+                for (int i = 0; i < 4; i++) { var f = Tok027(lq[i]); mq = Math.Max(mq, Math.Max(Math.Abs(tp.Rows[i].Reading.Az1 - D(f[5])), Math.Abs(tp.Rows[i].Reading.Dist1 - D(f[6])))); }
+                Check(tp.Rows.Count == 4 && mq < 0.004 && tp.Rows[0].Code == "BR1,PK100,-5", "Replanteo de Puntos con estación BR3: azimut y distancia a 0,004 (" + mq.ToString("0.00000", inv) + ")");
+                var tr = StakeOut.PointsOnAxis(axis, pts, fr3);
+                var exp2 = new[] { new object[] { "BR2", 8.000, 241.1113, 36.059 }, new object[] { "BR3", 59.999, 0.0, 0.0 }, new object[] { "BR1", 100.000, 37.5676, 42.368 }, new object[] { "BR4", 495.200, 86.0291, 299.205 } };
+                double m2 = 0; int badName = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (tr.Rows[i].Code != (string)exp2[i][0]) badName++;
+                    m2 = Math.Max(m2, Math.Max(Math.Abs(tr.Rows[i].Offset + 5), Math.Abs(tr.Rows[i].Pk - (double)exp2[i][1])));
+                    m2 = Math.Max(m2, i == 1 ? 0 : Math.Max(Math.Abs(tr.Rows[i].Reading.Az1 - (double)exp2[i][2]), Math.Abs(tr.Rows[i].Reading.Dist1 - (double)exp2[i][3])));
+                }
+                // tcpMDT da el PK 59,999 (redondeo de las coordenadas); desde el eje con precisión completa sale 60,000: tolerancia de 1 mm
+                Check(tr.Rows.Count == 4 && badName == 0 && m2 < 0.0011, "Replanteo de Puntos con Respecto a Eje: PK y desplazamiento a 1 mm, orden por PK y azimut y distancia (" + m2.ToString("0.00000", inv) + ")");
+            }
+            // casos construidos
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, null, 0, false);
+            var w3 = new List<string>();
+            var cb = StakeOut.BasesFromAxis(ax, 5, new[] { Q(10, 2, 1), Q(500, 0, 1), Q(20, -2, 3) }, w3);
+            Check(cb.Count == 2 && cb[0].Name == "BR5" && cb[1].Name == "BR6" && cb[1].Code == "PK20,-2" && w3.Count == 1 && w3[0].Contains("no pertenece al eje"), "bases desde el eje: el PK fuera del eje se omite con aviso y la numeración no se salta");
+            bool threw = false;
+            try { StakeOut.AxisPoints(ax, new StakeAxisOptions { Interval = 0 }, null); } catch (ArgumentException) { threw = true; }
+            bool threw2 = false;
+            try { StakeOut.PkOffsets(ax, new[] { new StakePkOffset { Pk = 500, Offset = 0 } }); } catch (InvalidOperationException e) { threw2 = e.Message.StartsWith("No existen elementos a replantear"); }
+            bool threw3 = false;
+            try { StakeOut.Points(new PointRecord[0], null); } catch (InvalidOperationException) { threw3 = true; }
+            Check(threw && threw2 && threw3, "errores: intervalo 0, nada que replantear en PK y en puntos");
+            // bases desde puntos
+            var existing = new List<StakeBase> { new StakeBase { Name = "P1607", X = 1, Y = 1 } };
+            var fp = StakeOut.BasesFromPoints(new[] { new PointRecord { Name = "1607", X = 5, Y = 5, Z = 3 }, new PointRecord { Name = "12", X = 1, Y = 1, Z = 0, Code = "ARBOL" }, new PointRecord { Name = "13", X = 7, Y = 8, Z = double.NaN, Code = "CODIGO LARGO DE MAS" }, new PointRecord { Name = "A-4", X = 9, Y = 9 }, new PointRecord { Name = "12345678", X = 20, Y = 20 }, new PointRecord { Name = "14", X = 7, Y = 8 } }, existing);
+            Check(fp.Added.Count == 1 && fp.Added[0].Name == "P13" && fp.Added[0].Code == "CODIGO LARGO D" && fp.Added[0].Z == 0 && fp.Skipped.Count == 5, "bases desde puntos: nombre P<n>, código recortado a 14, omitidas las repetidas por nombre o posición y las de nombre inválido: " + string.Join(" | ", fp.Skipped));
+            // puntos desde bases
+            int skipped;
+            var pb = StakeOut.PointsFromBases(new[] { new StakeBase { Name = "B1", X = 1, Y = 2, Z = 3, Code = "C" }, new StakeBase { Name = "B2", X = 1.0003, Y = 2, Z = 4 }, new StakeBase { Name = "B3", X = 9, Y = 9, Z = 5 } }, new[] { new PointRecord { Name = "X", X = 9, Y = 9.0002 } }, out skipped);
+            Check(pb.Count == 1 && pb[0].Name == "B1" && pb[0].Code == "C" && pb[0].Z == 3 && skipped == 2, "puntos desde bases: se descartan las bases donde ya hay un punto (también entre sí)");
+            // importar
+            var mg = StakeOut.Merge(new[] { new StakeBase { Name = "A", X = 1, Y = 1 } }, new[] { new StakeBase { Name = "A", X = 5, Y = 5 }, new StakeBase { Name = "B", X = 1, Y = 1 }, new StakeBase { Name = "C", X = 3, Y = 3 }, new StakeBase { Name = "c", X = 4, Y = 4 } });
+            Check(mg.Added.Count == 1 && mg.Added[0].Name == "C" && mg.Skipped.Count == 3, "importar: se añaden las que no repiten nombre (sin mayúsculas) ni posición");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de tcpMDT (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
