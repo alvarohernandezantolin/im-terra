@@ -76,8 +76,8 @@ namespace CoreTests
             Check(b.Count == 3 && b[0].Name == "T1" && b[1].Name == "D1" && b[2].Name == "T2", "tres bloques T1, D1 y T2 (" + string.Join(",", b.Select(x => x.Name)) + ")");
             Check(Math.Abs(b[0].PkStart - 5) < 1e-9 && Math.Abs(b[0].PkEnd - 185) < 1e-9 && Math.Abs(b[1].PkEnd - 320) < 1e-9 && Math.Abs(b[2].PkStart - 320) < 1e-9 && Math.Abs(b[2].PkEnd - 421.096) < 1e-9, "límites de PK 5, 185, 320 y 421,096");
             Check(Math.Abs(b[0].Volume - 4950.8) < 0.1 && Math.Abs(b[1].Volume - 1174.7) < 0.1 && Math.Abs(b[2].Volume - 11640.5) < 0.1, "volúmenes 4 950,8, 1 174,7 y 11 640,5 (" + string.Join(" / ", b.Select(x => x.Volume.ToString("0.0", CultureInfo.InvariantCulture))) + ")");
-            Check(b[0].Label == "T1-4951 m3" || b[0].Label == "T1-4950 m3", "texto del bloque (" + b[0].Label + ")");
-            Check(b[1].Label == "D1-1175 m3" || b[1].Label == "D1-1174 m3", "texto de D1 (" + b[1].Label + ")");
+            Check(b[0].Label == "T1-4950 m3", "texto del bloque (" + b[0].Label + ")");
+            Check(b[1].Label == "D1-1174 m3", "texto de D1 (" + b[1].Label + ")");
             Check(Math.Abs(b[0].Height - (-27.504)) < 0.01 && Math.Abs(b[1].Height - 8.701) < 0.01 && Math.Abs(b[2].Height - (-115.143)) < 0.01, "alto = volumen ÷ ancho: −27,504, 8,701 y −115,143");
             // propiedades: la suma de los bloques con su signo es el neto de la obra
             double net = st.Sum(s => s.Net), sum = b.Sum(x => x.IsCut ? x.Volume : -x.Volume);
@@ -241,6 +241,127 @@ namespace CoreTests
             // el corto (B.DMS) tiene otros PK y un solo bloque
             var tb = DmsFile.Read(K044("B.DMS"));
             Check(tb.Stretches.Count == 34 && Math.Abs(tb.PkMax - 150) < 1e-9, "B.DMS de el programa de referencia: 34 tramos hasta el PK 150 (" + tb.Stretches.Count + ")");
+        }
+
+        sealed class DumpEnt
+        {
+            public string Type = "", Layer = "", Text = "";
+            public int Color = 256, HJust, VJust;
+            public double Height, Rot;
+            public List<double[]> Pts = new List<double[]>();
+        }
+
+        static List<DumpEnt> ReadDump(string file)
+        {
+            var res = new List<DumpEnt>();
+            Func<string, string, Match> rx = (s, p) => Regex.Match(s, p);
+            foreach (string line in File.ReadAllLines(K044(file)))
+            {
+                if (!line.StartsWith("((-1")) continue;
+                var e = new DumpEnt { Type = rx(line, "\\(0 \\. \"(\\w+)\"").Groups[1].Value, Layer = rx(line, "\\(8 \\. \"([^\"]*)\"").Groups[1].Value };
+                var c = rx(line, "\\(62 \\. (\\d+)\\)"); if (c.Success) e.Color = int.Parse(c.Groups[1].Value);
+                Func<string, double> num = v => double.Parse(v, CultureInfo.InvariantCulture);
+                if (e.Type == "TEXT")
+                {
+                    e.Text = rx(line, "\\(1 \\. \"([^\"]*)\"").Groups[1].Value;
+                    e.Height = num(rx(line, "\\(40 \\. ([-\\d.eE]+)\\)").Groups[1].Value);
+                    e.Rot = num(rx(line, "\\(50 \\. ([-\\d.eE]+)\\)").Groups[1].Value);
+                    e.HJust = int.Parse(rx(line, "\\(72 \\. (\\d+)\\)").Groups[1].Value); e.VJust = int.Parse(rx(line, "\\(73 \\. (\\d+)\\)").Groups[1].Value);
+                    var m = rx(line, "\\((10|11) ([-\\d.eE]+) ([-\\d.eE]+) [-\\d.eE]+\\)");
+                    var ins = Regex.Matches(line, "\\(10 ([-\\d.eE]+) ([-\\d.eE]+) [-\\d.eE]+\\)").Cast<Match>().First();
+                    var ali = Regex.Matches(line, "\\(11 ([-\\d.eE]+) ([-\\d.eE]+) [-\\d.eE]+\\)").Cast<Match>().First();
+                    var pm = (e.HJust != 0 || e.VJust != 0) ? ali : ins;
+                    e.Pts.Add(new[] { num(pm.Groups[1].Value), num(pm.Groups[2].Value) });
+                }
+                else if (e.Type == "LINE")
+                {
+                    foreach (string code in new[] { "10", "11" })
+                    {
+                        var m = rx(line, "\\(" + code + " ([-\\d.eE]+) ([-\\d.eE]+) [-\\d.eE]+\\)");
+                        e.Pts.Add(new[] { num(m.Groups[1].Value), num(m.Groups[2].Value) });
+                    }
+                }
+                else
+                    foreach (Match m in Regex.Matches(line, "\\(10 ([-\\d.eE]+) ([-\\d.eE]+)\\)")) e.Pts.Add(new[] { num(m.Groups[1].Value), num(m.Groups[2].Value) });
+                res.Add(e);
+            }
+            return res;
+        }
+
+        static string PlanType(DrawPrim p) { return p.Kind == DrawKind.Line ? "LINE" : p.Kind == DrawKind.Text ? "TEXT" : "LWPOLYLINE"; }
+
+        static bool SameEntity(DumpEnt d, DrawPrim p, double tol, bool withColor)
+        {
+            if (d.Type != PlanType(p) || !string.Equals(d.Layer, p.Layer, StringComparison.OrdinalIgnoreCase)) return false;
+            if (withColor && d.Color != p.Color) return false;
+            if (d.Type == "TEXT")
+            {
+                if (d.Text != p.Text || Math.Abs(d.Height - p.Height) > tol || Math.Abs(d.Rot - p.Rotation) > 1e-6 || d.HJust != p.HJust || d.VJust != p.VJust) return false;
+                var q = (p.HJust != 0 || p.VJust != 0) ? p.Points[1] : p.Points[0];
+                return Math.Abs(d.Pts[0][0] - q.X) <= tol && Math.Abs(d.Pts[0][1] - q.Y) <= tol;
+            }
+            if (d.Pts.Count != p.Points.Count) return false;
+            for (int i = 0; i < d.Pts.Count; i++) if (Math.Abs(d.Pts[i][0] - p.Points[i].X) > tol || Math.Abs(d.Pts[i][1] - p.Points[i].Y) > tol) return false;
+            if (d.Type == "LWPOLYLINE" && !p.Closed) return false;
+            return true;
+        }
+
+        /// <summary>Compara el plan con un volcado de el programa de referencia sin duplicados: cada entidad distinta del volcado está en el plan y al revés.</summary>
+        static void CompareWithDump(DrawPlan plan, string file, string what)
+        {
+            var dump = ReadDump(file);
+            // sin duplicados (las polilíneas y los ejes que el programa de referencia dibuja dos veces)
+            var uniq = new List<DumpEnt>();
+            foreach (var d in dump)
+            {
+                var asPrim = new DrawPrim { Kind = d.Type == "LINE" ? DrawKind.Line : d.Type == "TEXT" ? DrawKind.Text : DrawKind.Polyline, Layer = d.Layer, Closed = true };
+                if (!uniq.Any(u => u.Type == d.Type && u.Layer == d.Layer && u.Text == d.Text && u.Pts.Count == d.Pts.Count && Math.Abs(u.Height - d.Height) < 1e-9 && Math.Abs(u.Rot - d.Rot) < 1e-9
+                    && Enumerable.Range(0, d.Pts.Count).All(i => Math.Abs(u.Pts[i][0] - d.Pts[i][0]) < 1e-9 && Math.Abs(u.Pts[i][1] - d.Pts[i][1]) < 1e-9)
+                    && (d.Type == "LWPOLYLINE" || u.Color == d.Color))) uniq.Add(d);
+            }
+            var used = new HashSet<DrawPrim>();
+            var missing = new List<string>();
+            foreach (var d in uniq)
+            {
+                var hit = plan.Items.FirstOrDefault(p => !used.Contains(p) && SameEntity(d, p, 0.0011, d.Type != "LWPOLYLINE" || what.StartsWith("curva")));
+                if (hit == null) missing.Add(d.Type + " " + d.Layer + " " + d.Text + " [" + string.Join(" ", d.Pts.Take(2).Select(q => q[0].ToString("0.###", CultureInfo.InvariantCulture) + "," + q[1].ToString("0.###", CultureInfo.InvariantCulture))) + "]");
+                else used.Add(hit);
+            }
+            var extra = plan.Items.Where(p => !used.Contains(p)).Select(p => PlanType(p) + " " + p.Layer + " " + p.Text).ToList();
+            Console.WriteLine("       {0}: {1} entidades distintas de el programa de referencia ({2} con duplicados), {3} del plan; faltan {4}, sobran {5}", what, uniq.Count, dump.Count, plan.Count, missing.Count, extra.Count);
+            Check(missing.Count == 0 && extra.Count == 0, what + ": mismas entidades que el programa de referencia sin duplicados (faltan: " + string.Join("; ", missing.Take(5)) + " | sobran: " + string.Join("; ", extra.Take(5)) + ")");
+        }
+
+        /// <summary>T4.1 (RF-3, RF-8): dibujo de la curva por tramos y de los bloques frente a los volcados de el programa de referencia.</summary>
+        static void TestMassDraw()
+        {
+            var st = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
+            var curves = MassCurve.Build(st); var blocks = MassBlocks.Build(st);
+            var o = new MassDrawOptions { PkStart = 0, PkEnd = 421.096 };
+            var lineal = MassDraw.Build(curves, blocks, o);
+            CompareWithDump(lineal, "dump_lineal.txt", "curva por tramos");
+            o.Type = MassDiagram.Blocks;
+            var acum = MassDraw.Build(curves, blocks, o);
+            CompareWithDump(acum, "dump_acumulado.txt", "bloques");
+            Check(acum.OfKind(DrawKind.Polyline).Where(p => p.Layer != "").Select(p => p.ProfileNumber).OrderBy(x => x).SequenceEqual(new[] { 1, 2, 3 }) && acum.OfKind(DrawKind.Text).Count(t => t.ProfileNumber > 0) == 3, "cada bloque lleva su número en el rectángulo y en el texto");
+            // origen y escalas
+            o.OriginX = 1000; o.OriginY = 2000;
+            var moved = MassDraw.Build(curves, blocks, o);
+            Check(Math.Abs(moved.Extents().MinX - (acum.Extents().MinX + 1000)) < 1e-9 && Math.Abs(moved.Extents().MaxY - (acum.Extents().MaxY + 2000)) < 1e-9, "el origen desplaza todo el diagrama");
+            o.OriginX = 0; o.OriginY = 0; o.HScale = 500;
+            var scaled = MassDraw.Build(curves, blocks, o);
+            var r = scaled.OfKind(DrawKind.Polyline).First(p => p.Layer == "DMASAS_DES");
+            Check(Math.Abs(r.Points[1].X - 640) < 1e-9 && Math.Abs(r.Points[3].Y - 8.701) < 0.001, "con escala horizontal 500 el eje X se duplica y el alto no cambia");
+            // tras mover tierras: el desmonte agotado desaparece y el de terraplén se reduce
+            o.HScale = 1000; o.UseRemaining = true;
+            var m = new MassModel(blocks, 0, 421.096); m.AddSite(true, "V1", 100, 30, 5000); m.ToDump("D1", "V1");
+            var after = MassDraw.Build(curves, m.Blocks, o);
+            Check(after.OfKind(DrawKind.Polyline).Count() == 2 && !after.OfKind(DrawKind.Text).Any(t => t.Text.StartsWith("D1")), "con D1 llevado al vertedero solo quedan los bloques T1 y T2");
+            m.Clear();
+            Check(MassDraw.Build(curves, m.Blocks, o).OfKind(DrawKind.Polyline).Count() == 3, "al borrar los movimientos vuelven los tres bloques");
+            // sin datos
+            var empty = MassDraw.Build(new MassCurves(), new List<MassBlock>(), new MassDrawOptions { PkStart = 0, PkEnd = 100 });
+            Check(empty.Count > 0 && empty.OfKind(DrawKind.Line).Any(), "sin volúmenes se dibujan solo los ejes");
         }
     }
 }
