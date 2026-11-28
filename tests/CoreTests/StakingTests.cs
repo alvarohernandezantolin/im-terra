@@ -261,6 +261,107 @@ namespace CoreTests
             Check(StakeAxis.ProjectPoints(ax, new PointRecord[0], null).Count == 0, "sin puntos: ninguna fila");
         }
 
+        static string[] Tok027(string line) { return line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); }
+
+        /// <summary>T4.1 (RF-9): textos, `.PUN`, CSV y tabla de los listados de replanteo (textos iguales línea a línea que los de el programa de referencia).</summary>
+        static void TestStakeListing()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            Func<string, double> D = s => double.Parse(s, inv);
+            if (Pruebas25Dir != null && File.Exists(K027("rep_eje_pol.txt")) && File.Exists(K027("bases1.BSE")))
+            {
+                var bases = BaseFile.Read(K027("bases1.BSE"), null);
+                Func<string, StakeBase> B = n => bases.First(b => b.Name == n);
+                // A) polar con bases: las lecturas se toman del fichero y se comprueba el formato (idéntico línea a línea)
+                var lines = File.ReadAllLines(K027("rep_eje_pol.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                var frame = StakeFrame.Create(B("BR1"), B("BR2"), StakeMethod.Polar);
+                var t = new StakeTable { Kind = StakeTableKind.AxisPoints, Frame = frame };
+                foreach (string l in lines)
+                {
+                    var f = Tok027(l);
+                    t.Rows.Add(new StakeRow { Pk = D(f[0]), Offset = D(f[1]), X = D(f[2]), Y = D(f[3]), Z = D(f[4]), Reading = new StakeReading { Az1 = D(f[5]), Dist1 = D(f[6]) } });
+                }
+                var got = StakeListing.Text(t).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                int diff = 0; string first = "";
+                for (int i = 0; i < lines.Length; i++) if (got[i] != lines[i]) { diff++; if (first == "") first = "[" + got[i] + "] frente a [" + lines[i] + "]"; }
+                Check(diff == 0 && got.Length == lines.Length + 1 && got[lines.Length] == "", "texto polar idéntico a rep_eje_pol.txt (" + diff + " líneas distintas) " + first);
+                // B) sin bases: coordenadas y marca de singular; el programa de referencia añade dos columnas al origen que no se replican (D-4)
+                var la = File.ReadAllLines(K027("rep_eje_a.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                var pts = new List<StakePoint>();
+                foreach (string l in la)
+                {
+                    var f = Tok027(l);
+                    pts.Add(new StakePoint { Pk = D(f[0]), Offset = D(f[1]), X = D(f[2]), Y = D(f[3]), Z = D(f[4]), Singular = f.Length > 7 && f[7] == "*" });
+                }
+                var tn = StakeTable.FromPoints(StakeTableKind.AxisPoints, null, pts);
+                var gn = StakeListing.Text(tn).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                diff = 0; first = "";
+                for (int i = 0; i < la.Length; i++)
+                {
+                    string exp = la[i].Substring(0, 52) + " " + (la[i].TrimEnd().EndsWith("*") ? "*" : "");
+                    if (gn[i] != exp) { diff++; if (first == "") first = "[" + gn[i] + "] frente a [" + exp + "]"; }
+                }
+                Check(diff == 0 && la.Length == 67, "texto sin bases: las seis primeras columnas y la marca * de el programa de referencia, sin las del origen (" + diff + " distintas) " + first);
+                // C) listado completo de PK y desplazamiento
+                var lp = File.ReadAllLines(K027("pkd_listado.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                var pp = new List<StakePoint>();
+                foreach (string l in lp)
+                {
+                    var f = Tok027(l);
+                    pp.Add(new StakePoint { Pk = D(f[0]), Offset = D(f[1]), X = D(f[2]), Y = D(f[3]), Z = D(f[4]), Azimuth = D(f[5]), Radius = D(f[6]), Code = f[7] });
+                }
+                var gp = StakeListing.Text(StakeTable.FromPoints(StakeTableKind.PkOffset, null, pp)).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                diff = 0; first = "";
+                for (int i = 0; i < lp.Length; i++) if (gp[i] != lp[i]) { diff++; if (first == "") first = "[" + gp[i] + "] frente a [" + lp[i] + "]"; }
+                Check(diff == 0, "listado completo idéntico a pkd_listado.txt (" + diff + " distintas) " + first);
+                // D) puntos con estación BR3: el código es «nombre,código»; las lecturas se calculan con las bases (tolerancia por el redondeo de los puntos)
+                var lq = File.ReadAllLines(K027("reppun_pol.txt")).Where(l => l.Trim().Length > 0).ToArray();
+                var qq = new List<StakePoint>();
+                foreach (string l in lq)
+                {
+                    var f = Tok027(l);
+                    int c = f[7].IndexOf(',');
+                    qq.Add(new StakePoint { Name = f[7].Substring(0, c), Code = f[7].Substring(c + 1), X = D(f[2]), Y = D(f[3]), Z = D(f[4]) });
+                }
+                var fr3 = StakeFrame.Create(B("BR3"), null, StakeMethod.Polar);
+                var tq = StakeTable.FromPoints(StakeTableKind.Points, fr3, qq);
+                var gq = StakeListing.Text(tq).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                diff = 0; first = "";
+                for (int i = 0; i < lq.Length; i++)
+                {
+                    var a = Tok027(gq[i]); var e = Tok027(lq[i]);
+                    bool ok = a.Length == e.Length && a[7] == e[7];
+                    for (int k = 0; ok && k < 7; k++) ok = Math.Abs(D(a[k]) - D(e[k])) < 0.00051;
+                    if (!ok) { diff++; if (first == "") first = "[" + gq[i] + "] frente a [" + lq[i] + "]"; }
+                }
+                Check(diff == 0 && lq.Length == 4, "texto de puntos con estación BR3 a 0,0005 y códigos «nombre,código» (" + diff + " distintas) " + first);
+                string pun = StakeListing.Pun(tq);
+                string punExp = string.Join("\r\n", File.ReadAllLines(K027("reppun_pol.PUN"))) + "\r\n";
+                Check(pun == punExp, "fichero de puntos .PUN idéntico a reppun_pol.PUN: [" + pun.Replace("\r\n", "|") + "]");
+                // E) cabecera de bases en la tabla
+                var tb = StakeListing.Table(t);
+                Check(tb.Title.Contains("BR1") && tb.Title.Contains("239.1969") && tb.Title.Contains("78.397"), "la tabla lleva en el título la estación y su azimut y distancia a la referencia: " + tb.Title);
+            }
+            // formatos propios (D-4): bisección con dos parejas, cero recíproco, grados y CSV
+            var s = new StakeBase { Name = "E1", X = 0, Y = 0 }; var r = new StakeBase { Name = "R1", X = 0, Y = 100 };
+            var pts2 = new List<StakePoint> { new StakePoint { Pk = 10, Offset = -2, X = 50, Y = 0, Z = 3.5, Code = "PK10,-2", Singular = true }, new StakePoint { Pk = 20, Offset = 2, X = -30, Y = -40, Code = "" } };
+            var tbis = StakeTable.FromPoints(StakeTableKind.AxisPoints, StakeFrame.Create(s, r, StakeMethod.Bisection), pts2);
+            var l2 = StakeListing.Text(tbis).Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(l2.Length == 3 && l2[0] == "    10.000   -2.000      50.000       0.000    3.500 100.0000   50.000 170.4833  111.803 *" && l2[1] == "    20.000    2.000     -30.000     -40.000    0.000 240.9666   50.000 213.4386  143.178 ", "bisección: una línea por punto con las dos parejas de azimut y distancia: [" + l2[0] + "] [" + l2[1] + "]");
+            var tcero = StakeTable.FromPoints(StakeTableKind.AxisPoints, StakeFrame.Create(s, r, StakeMethod.ZeroReciprocal), pts2);
+            var h = StakeListing.Headers(tcero);
+            Check(string.Join("|", h) == "P.K.|RET|Coord. X|Coord. Y|Coord. Z|C.H 1 (g)|Dist. 1|C.H 2 (g)|Dist. 2|Código", "encabezados del cero recíproco: " + string.Join("|", h));
+            var tdeg = StakeTable.FromPoints(StakeTableKind.AxisPoints, StakeFrame.Create(s, null, StakeMethod.Polar), pts2); tdeg.Unit = AngleUnit.Degrees;
+            var gdeg = StakeListing.Text(tdeg).Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(gdeg[0].Contains("  90.0000") && StakeListing.Headers(tdeg).Contains("Azimut (°)"), "azimut en grados decimales (50 m al este = 90°): [" + gdeg[0] + "]");
+            string csv = StakeListing.Csv(tbis);
+            var cl = csv.Split(new[] { "\r\n" }, StringSplitOptions.None);
+            Check(cl[0].StartsWith("Estación E1") && cl[1].StartsWith("Referencia R1") && cl[2] == "P.K.;RET;Coord. X;Coord. Y;Coord. Z;Az 1 (g);Dist. 1;Az 2 (g);Dist. 2;Código" && cl[3] == "10.000;-2.000;50.000;0.000;3.500;100.0000;50.000;170.4833;111.803;*", "CSV con las bases, la cabecera y una fila por punto: " + string.Join(" | ", cl.Take(4)));
+            var tpt = StakeTable.FromPoints(StakeTableKind.Points, null, new[] { new StakePoint { Name = "P1", X = 1, Y = 2, Z = 3 } });
+            Check(StakeListing.Headers(tpt).Count == 4 && StakeListing.Headers(tpt)[0] == "Coord. X" && tpt.Rows[0].Code == "P1", "puntos sin eje: sin columnas de PK y RET; sin código solo el nombre");
+            Check(StakeListing.Text(new StakeTable { Kind = StakeTableKind.AxisPoints }) == "" && StakeListing.Pun(new StakeTable()) == "", "tabla vacía: texto vacío");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de el programa de referencia (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
