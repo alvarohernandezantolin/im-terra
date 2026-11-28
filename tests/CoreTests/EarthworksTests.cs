@@ -626,6 +626,48 @@ namespace CoreTests
             Check(Math.Abs(va.Cut - vb.Cut) <= 0.002 * vb.Cut && Math.Abs(va.Fill - vb.Fill) <= 0.002 * vb.Fill, "Terreno4: volúmenes dentro del 0,2 %");
         }
 
+        /// <summary>T4.1 (RF-6, RF-7): volumen objetivo por interpolación lineal y resumen de volúmenes.</summary>
+        static void TestEarthVolume()
+        {
+            var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
+            var orig = sm.Mesh.ToTin();
+            Func<double, EarthContact> contactFor = c => EarthContact.ByExplanada(orig, EarthPolygon.Create(Explanada1(), c, SlopePair.Default, null), EarthMode.Both);
+            // Resumen de volúmenes a 579,428: los de el programa de referencia (mallas de 1 m)
+            var ct = contactFor(579.428);
+            var sf = EarthSurface.Build(sm.Mesh, ct, null);
+            var vol = EarthVolume.Summary(orig, sf.Mesh.ToTin(), sf.Contact, new EarthVolumeOptions());
+            Check(Math.Abs(vol.Cut - 88947.6) < 1 && Math.Abs(vol.Fill - 88453.7) < 1, "resumen: desmonte " + vol.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " y terraplén " + vol.Fill.ToString("0.0", CultureInfo.InvariantCulture) + " m³ como el programa de referencia (88 947,6 y 88 453,7)");
+            Check(vol.CutArea > 0 && vol.FillArea > 0 && Math.Abs(vol.Net - (vol.Cut - vol.Fill)) < 1e-9 && vol.ToText().Contains("Desmonte"), "resumen: áreas y texto");
+            // Propiedad: con las superficies intercambiadas se intercambian desmonte y terraplén
+            var rev = EarthVolume.Summary(sf.Mesh.ToTin(), orig, sf.Contact, new EarthVolumeOptions());
+            Check(Math.Abs(rev.Cut - vol.Fill) < 1e-6 && Math.Abs(rev.Fill - vol.Cut) < 1e-6, "intercambiando las superficies, desmonte y terraplén se intercambian");
+            // Factores de esponjamiento y compactación
+            var vf = EarthVolume.Summary(orig, sf.Mesh.ToTin(), sf.Contact, new EarthVolumeOptions { CutFactor = 1.25, FillFactor = 0.9 });
+            Check(Math.Abs(vf.Cut - 1.25 * vol.Cut) < 1e-6 && Math.Abs(vf.Fill - 0.9 * vol.Fill) < 1e-6, "los factores multiplican desmonte y terraplén");
+            // TIN exacto frente a mallas (≤ 1 %)
+            var ve = EarthVolume.Summary(orig, sf.Mesh.ToTin(), null, new EarthVolumeOptions { Method = VolumeMethod.ExactTin });
+            Check(Math.Abs(ve.Cut - vol.Cut) / vol.Cut < 0.01 && Math.Abs(ve.Fill - vol.Fill) / vol.Fill < 0.01, "TIN exacto y mallas coinciden al 1 % (" + ve.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + ve.Fill.ToString("0.0", CultureInfo.InvariantCulture) + ")");
+
+            // Volumen objetivo: 580 → 575 → 579,428 (el programa de referencia, búsqueda rápida con el 10 % de tolerancia)
+            var t = TargetVolume.Find(sm.Mesh, contactFor, new TargetVolumeOptions { Cota0 = 580, Cota1 = 575 });
+            Console.WriteLine("       volumen objetivo: " + t.Steps.Count + " intentos, cota " + t.Cota.ToString("0.000", CultureInfo.InvariantCulture) + "\n" + t.ToText().TrimEnd());
+            Check(t.Converged && Math.Abs(t.Cota - 579.428) <= 0.005, "volumen objetivo: la cota sale 579,428 ± 0,005 (" + t.Cota.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
+            Check(t.Steps.Count == 3 && t.Steps[0].Cota == 580 && t.Steps[1].Cota == 575, "los dos primeros intentos son las dos cotas dadas y el tercero la interpolada");
+            var last = t.Steps[t.Steps.Count - 1];
+            Check(Math.Abs(last.Difference) / Math.Max(last.Cut, last.Fill) <= 0.10 && t.Surface != null && t.Volume != null, "la diferencia queda dentro de la tolerancia del 10 %");
+            // tolerancia fina: sigue iterando y converge a la cota exacta
+            var fine = TargetVolume.Find(sm.Mesh, contactFor, new TargetVolumeOptions { Cota0 = 580, Cota1 = 575, TolerancePercent = 0.05 });
+            var lf = fine.Steps[fine.Steps.Count - 1];
+            Check(fine.Converged && fine.Steps.Count > 3 && Math.Abs(lf.Difference) / Math.Max(lf.Cut, lf.Fill) <= 0.0005 && Math.Abs(fine.Cota - 579.428) < 0.2, "tolerancia 0,05 %: más intentos y misma cota (" + fine.Cota.ToString("0.0000", CultureInfo.InvariantCulture) + ", " + fine.Steps.Count + " intentos)");
+            // segunda cota automática: converge al mismo valor
+            var auto = TargetVolume.Find(sm.Mesh, contactFor, new TargetVolumeOptions { Cota0 = 580, TolerancePercent = 1 });
+            Check(auto.Converged && Math.Abs(auto.Cota - 579.428) < 0.5, "segunda cota automática: converge (" + auto.Cota.ToString("0.000", CultureInfo.InvariantCulture) + ")");
+            // diferencia deseada distinta de cero: el desmonte supera al terraplén en 20 000 m³
+            var tgt = TargetVolume.Find(sm.Mesh, contactFor, new TargetVolumeOptions { Cota0 = 580, Cota1 = 575, Target = 20000, TolerancePercent = 1 });
+            var lt = tgt.Steps[tgt.Steps.Count - 1];
+            Check(tgt.Converged && Math.Abs(lt.Difference - 20000) / Math.Max(lt.Cut, lt.Fill) <= 0.01 && tgt.Cota < 579.428, "diferencia deseada de 20 000 m³: la cota baja (" + tgt.Cota.ToString("0.000", CultureInfo.InvariantCulture) + ")");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;
