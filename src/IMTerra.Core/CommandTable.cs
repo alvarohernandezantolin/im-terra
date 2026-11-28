@@ -177,6 +177,7 @@ namespace IMTerra.Core
                 B("Medir taludes", "ITMEDTALUDES", 0xEA66, "Taludes de terraplén y desmonte de un segmento por lado y tramo, con el desmonte por tipo de terreno"),
                 B("Cubicar segmento", "ITSEGCUBICAR", 0xEB41, "Listado de cubicación de un segmento por PK: superficies y volúmenes acumulados de desmonte, terraplén y tierra vegetal, por áreas medias o prismatoides"),
                 B("Volúmenes del segmento", "ITSEGVOLUMENES", 0xEB6F, "Volumen de cada tramo de un segmento entre PK consecutivos: terraplén, desmonte y tierra vegetal, con los totales"),
+                B("Certificación rápida", "ITCERTRAPIDA", 0xEA66, "Obra ejecutada de un segmento a partir de un fichero de puntos medidos sobre el eje: cota teórica y medida por PK, superficie o volumen ejecutado y por ejecutar, porcentaje y totales"),
                 B("Obra ejecutada", "ITOBRAEJECUTADA", 0xEB6F, "Superficie o volumen de desmonte y terraplén ejecutado y por ejecutar de un segmento frente al terreno de un estado actual (.TRA), con el porcentaje por PK y los totales"),
                 B("Asignar unidades de obra", "ITUOASIGNAR", 0xEB13, "Asignar a líneas, polilíneas y bloques una unidad de obra principal y complementarias de una base de precios BC3"),
                 B("Informe de unidades de obra", "ITUOINFORME", 0xEA59, "Una fila por unidad de obra de las capas de firme de un segmento y de las entidades del dibujo, con la medición, la densidad y la dotación"),
