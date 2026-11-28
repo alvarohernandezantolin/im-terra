@@ -67,6 +67,58 @@ namespace CoreTests
             Check(Math.Abs(Staking.Normalize(-50) - 350) < 1e-12 && Math.Abs(Staking.Normalize(450) - 50) < 1e-12 && Staking.Normalize(400) == 0 && Staking.Normalize(0) == 0, "normalizar a [0, 400)");
         }
 
+        /// <summary>T2.2 (RF-4): polar, bisección según coordenadas y bisección por cero recíproco (oráculos de el programa de referencia: estación BR1, referencia BR2).</summary>
+        static void TestStakeFrame()
+        {
+            var br1 = new StakeBase { Name = "BR1", X = 335139.421, Y = 4084662.823, Z = 50 };
+            var br2 = new StakeBase { Name = "BR2", X = 335094.144, Y = 4084598.822, Z = 250.5 };
+            var pts = new[] { new[] { 335140.388, 4084652.870 }, new[] { 335151.485, 4084661.241 }, new[] { 335147.984, 4084651.874 }, new[] { 335161.549, 4084654.691 }, new[] { 335154.534, 4084647.564 } };
+            // bisección según coordenadas: Az/Dist 1 (de BR1) y Az/Dist 2 (de BR2) [APP §57]
+            var coord = new[] { new[] { 193.8343, 10.000, 45.0560, 71.132 }, new[] { 108.3020, 12.168, 47.3025, 84.759 }, new[] { 157.7478, 13.900, 50.4693, 75.586 }, new[] { 122.4197, 23.575, 55.9399, 87.549 }, new[] { 150.3052, 21.476, 56.7690, 77.607 } };
+            var fb = StakeFrame.Create(br1, br2, StakeMethod.Bisection);
+            Check(Math.Abs(fb.HeaderAzimuth - 239.1969) < 0.0005 && Math.Abs(fb.HeaderDistance - 78.397) < 0.0006 && fb.HasSecond, "cabecera: BR1→BR2 a 239,1969 gon y 78,397 m");
+            double m = 0;
+            for (int i = 0; i < pts.Length; i++)
+            {
+                var r = fb.Read(pts[i][0], pts[i][1]);
+                m = Math.Max(m, Math.Max(Math.Max(Math.Abs(r.Az1 - coord[i][0]), Math.Abs(r.Dist1 - coord[i][1])), Math.Max(Math.Abs(r.Az2 - coord[i][2]), Math.Abs(r.Dist2 - coord[i][3]))));
+            }
+            Check(m < 0.006, "bisección según coordenadas: 5 filas de el programa de referencia, error máximo " + m.ToString("0.0000", CultureInfo.InvariantCulture));
+            // cero recíproco: Az 1 = az(E→P) − az(E→R); Az 2 = az(R→P) − az(R→E) [APP §57]
+            var fz = StakeFrame.Create(br1, br2, StakeMethod.ZeroReciprocal);
+            Check(Math.Abs(fz.ZeroReading - 160.8031) < 0.0005, "C.H = 400 − az(BR1→BR2) = 160,8031 gon: " + fz.ZeroReading.ToString("0.0000", CultureInfo.InvariantCulture));
+            var zero = new[] { new[] { 354.6374, 5.8591 }, new[] { 269.1051, 8.1056 }, new[] { 318.5509, 11.2724 } };
+            m = 0;
+            for (int i = 0; i < zero.Length; i++)
+            {
+                var r = fz.Read(pts[i][0], pts[i][1]);
+                m = Math.Max(m, Math.Max(Math.Abs(r.Az1 - zero[i][0]), Math.Abs(r.Az2 - zero[i][1])));
+                Check(Math.Abs(r.Dist1 - coord[i][1]) < 0.0011 && Math.Abs(r.Dist2 - coord[i][3]) < 0.0011, "cero recíproco: las distancias son las mismas (fila " + (i + 1) + ")");
+            }
+            Check(m < 0.006, "cero recíproco: 3 filas de el programa de referencia, error máximo " + m.ToString("0.0000", CultureInfo.InvariantCulture));
+            // polar: solo la estación; con referencia la cabecera lleva su azimut y distancia
+            var fp = StakeFrame.Create(br1, null, StakeMethod.Polar);
+            var rp = fp.Read(pts[0][0], pts[0][1]);
+            Check(!fp.HasSecond && double.IsNaN(fp.HeaderAzimuth) && Math.Abs(rp.Az1 - 193.8343) < 0.006 && double.IsNaN(rp.Az2) && double.IsNaN(rp.Dist2), "polar sin referencia: sin cabecera ni segunda pareja");
+            var fpr = StakeFrame.Create(br1, br2, StakeMethod.Polar);
+            Check(!fpr.HasSecond && Math.Abs(fpr.HeaderAzimuth - 239.1969) < 0.0005 && Math.Abs(fpr.HeaderDistance - 78.397) < 0.0006, "polar con referencia: cabecera con su azimut y distancia, una sola pareja");
+            // propiedades
+            var onRef = fz.Read(br2.X, br2.Y);
+            Check(Math.Abs(onRef.Az1) < 1e-9 || Math.Abs(onRef.Az1 - 400) < 1e-9, "cero recíproco: la referencia como punto da 0 gon desde la estación");
+            var onSt = fz.Read(br1.X, br1.Y);
+            Check(onSt.Dist1 == 0 && Math.Abs(onSt.Dist2 - 78.397) < 0.0006, "el punto en la estación: distancia 0 a la estación y la distancia entre bases a la referencia");
+            Check(Math.Abs(fb.Read(br2.X, br2.Y).Dist2) == 0, "el punto en la referencia: distancia 0 a la referencia");
+            // errores
+            bool t1 = false, t2 = false, t3 = false, t4 = false;
+            try { StakeFrame.Create(null, br2, StakeMethod.Polar); } catch (ArgumentException) { t1 = true; }
+            try { StakeFrame.Create(br1, null, StakeMethod.Bisection); } catch (ArgumentException) { t2 = true; }
+            try { StakeFrame.Create(br1, new StakeBase { Name = "IGUAL", X = br1.X, Y = br1.Y }, StakeMethod.ZeroReciprocal); } catch (InvalidOperationException) { t3 = true; }
+            try { StakeFrame.Create(br1, null, StakeMethod.ZeroReciprocal); } catch (ArgumentException) { t4 = true; }
+            Check(t1 && t2 && t3 && t4, "errores: sin estación, bisección o cero recíproco sin referencia, y estación igual a la referencia");
+            var same = StakeFrame.Create(br1, new StakeBase { Name = "IGUAL", X = br1.X, Y = br1.Y }, StakeMethod.Polar);
+            Check(double.IsNaN(same.HeaderAzimuth) && same.Warning != null, "polar con la referencia en la estación: aviso y cabecera vacía");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de el programa de referencia (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
