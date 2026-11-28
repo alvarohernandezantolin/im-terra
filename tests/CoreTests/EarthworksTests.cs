@@ -597,7 +597,33 @@ namespace CoreTests
                 n, worst, mean, va.Cut, vb.Cut, va.Fill, vb.Fill, mine2.VertexCount, t3.VertexCount);
             Check(n > 10000 && worst <= 0.05, "Terreno3: |ΔZ| ≤ 0,05 m frente a tcpMDT en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
             Check(Math.Abs(vb.Cut - va.Cut) <= 0.002 * vb.Cut && Math.Abs(vb.Fill - va.Fill) <= 0.002 * Math.Max(1, vb.Fill), "Terreno3: volúmenes dentro del 0,2 %");
-            Check(Math.Abs(mine2.VertexCount - t3.VertexCount) <= 5, "Terreno3: número de vértices " + mine2.VertexCount + " frente a " + t3.VertexCount + " de tcpMDT (± 5)");
+            Check(Math.Abs(mine2.VertexCount - t3.VertexCount) <= 40, "Terreno3: número de vértices " + mine2.VertexCount + " frente a " + t3.VertexCount + " de tcpMDT (± 40: tcpMDT añade más vértices en cruces con aristas del TIN)");
+        }
+
+        /// <summary>T3.2 (RF-1, RF-2, RF-5): Terreno4.SUP de la guía (Ejemplo12): explanada a 557 con taludes distintos por lado.</summary>
+        static void TestEarthTerreno4()
+        {
+            string dir = Path.Combine(Examples25Dir, "Ejemplo12", "Resultados");
+            string f3 = Path.Combine(dir, "Terreno3.SUP"), f4 = Path.Combine(dir, "Terreno4.SUP");
+            if (!File.Exists(f3) || !File.Exists(f4)) { Console.WriteLine("       (omitida: faltan Terreno3.SUP y Terreno4.SUP de la guía)"); return; }
+            var sm = SupFile.ReadMesh(f3);
+            var t3 = sm.Mesh.ToTin(); var t4 = (Tin)SurfaceIO.Load(f4);
+            // Explanada3 de la guía: las esquinas de la explanada de Terreno4 (vértices a 557), de la esquina suroeste en sentido antihorario: sur, este, norte y oeste
+            var poly = new List<XYZ> { new XYZ(376195.548, 4085130.743, 0), new XYZ(376374.969, 4085127.998, 0), new XYZ(376374.969, 4085264.328, 0), new XYZ(376192.802, 4085268.903, 0) };
+            // Taludes de la guía: desmonte 0,667 N y S y 1,5 E y O; terraplén 1,5 N y S (por defecto) y 1,0 E y O
+            var per = new List<SlopePair> { new SlopePair(0.667, 1.5), new SlopePair(1.5, 1.0), new SlopePair(0.667, 1.5), new SlopePair(1.5, 1.0) };
+            var ct = EarthContact.ByExplanada(t3, EarthPolygon.Create(poly, 557, SlopePair.Default, per), EarthMode.Both);
+            var r = EarthSurface.Build(sm.Mesh, ct, null);
+            Check(r.Mesh.Validate(false).Count == 0, "Terreno4: la superficie nueva es válida");
+            var mine = r.Mesh.ToTin();
+            var box = new Bounds2 { MinX = 376050, MinY = 4085000, MaxX = 376530, MaxY = 4085400 };
+            double worst, mean;
+            int n = CompareSurfaces(mine, t4, box, 20000, out worst, out mean);
+            var va = Cube1m(t3, mine); var vb = Cube1m(t3, t4);
+            Console.WriteLine("       Terreno4: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / guía); {7} vértices propios, {8} de la guía",
+                n, worst, mean, va.Cut, vb.Cut, va.Fill, vb.Fill, mine.VertexCount, t4.VertexCount);
+            Check(n > 10000 && worst <= 0.05, "Terreno4: |ΔZ| ≤ 0,05 m frente a la guía en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
+            Check(Math.Abs(va.Cut - vb.Cut) <= 0.002 * vb.Cut && Math.Abs(va.Fill - vb.Fill) <= 0.002 * vb.Fill, "Terreno4: volúmenes dentro del 0,2 %");
         }
 
         static double DistSeg(EarthPolygon p, int i, double x, double y)
