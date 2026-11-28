@@ -32,6 +32,41 @@ namespace CoreTests
             Check(StakeCode.Format(123456.4, -123456.4).Length <= 14 && StakeCode.Format(12345678901, 5).Length == 14, "el código nunca pasa de 14 caracteres");
         }
 
+        /// <summary>T2.1 (RF-3): azimut centesimal desde el norte en sentido horario y distancia.</summary>
+        static void TestStakingAzimuth()
+        {
+            Check(Math.Abs(Staking.Azimuth(0, 0, 0, 1)) < 1e-12 && Math.Abs(Staking.Azimuth(0, 0, 1, 0) - 100) < 1e-9 && Math.Abs(Staking.Azimuth(0, 0, 0, -1) - 200) < 1e-9 && Math.Abs(Staking.Azimuth(0, 0, -1, 0) - 300) < 1e-9, "norte 0, este 100, sur 200 y oeste 300 gon");
+            Check(Math.Abs(Staking.Azimuth(0, 0, 1, 1) - 50) < 1e-9 && Math.Abs(Staking.Azimuth(0, 0, -1, -1) - 250) < 1e-9, "diagonales a 50 y 250 gon");
+            Check(Staking.Azimuth(5, 5, 5, 5) == 0 && Staking.Distance(5, 5, 5, 5) == 0, "dos puntos iguales: azimut 0 y distancia 0");
+            Check(Math.Abs(Staking.Distance(0, 0, 3, 4) - 5) < 1e-12, "distancia 3-4-5");
+            var r = new Random(27);
+            double maxErr = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                double x1 = r.NextDouble() * 1e6, y1 = r.NextDouble() * 5e6, x2 = x1 + (r.NextDouble() - .5) * 400, y2 = y1 + (r.NextDouble() - .5) * 400;
+                double a = Staking.Azimuth(x1, y1, x2, y2), b = Staking.Azimuth(x2, y2, x1, y1);
+                double d = Math.Abs(((a - b) % 400 + 400) % 400 - 200);
+                maxErr = Math.Max(maxErr, d);
+                if (a < 0 || a >= 400) { Check(false, "azimut fuera de [0, 400): " + a); return; }
+            }
+            Check(maxErr < 1e-7, "A→B y B→A difieren en 200 gon (error máximo " + maxErr.ToString("0.0e+0", CultureInfo.InvariantCulture) + ")");
+            // oráculo de el programa de referencia (rep_eje_pol.txt, estación BR1); los puntos vienen redondeados al milímetro: tolerancia de 0,006 gon a 10 m
+            double bx = 335139.421, by = 4084662.823;
+            var rows = new[] { new[] { 335140.388, 4084652.870, 193.8343, 10.000 }, new[] { 335151.485, 4084661.241, 108.3020, 12.168 }, new[] { 335147.984, 4084651.874, 157.7478, 13.900 }, new[] { 335161.549, 4084654.691, 122.4197, 23.575 }, new[] { 335154.534, 4084647.564, 150.3052, 21.476 } };
+            double maxA = 0, maxD = 0;
+            foreach (var q in rows)
+            {
+                maxA = Math.Max(maxA, Math.Abs(Staking.Azimuth(bx, by, q[0], q[1]) - q[2]));
+                maxD = Math.Max(maxD, Math.Abs(Staking.Distance(bx, by, q[0], q[1]) - q[3]));
+            }
+            Check(maxA < 0.006 && maxD < 0.0011, "5 filas de el programa de referencia desde BR1: azimut " + maxA.ToString("0.0000", CultureInfo.InvariantCulture) + " gon, distancia " + maxD.ToString("0.0000", CultureInfo.InvariantCulture) + " m");
+            Check(Math.Abs(Staking.Azimuth(335139.421, 4084662.823, 335094.144, 4084598.822) - 239.1969) < 0.0005 && Math.Abs(Staking.Distance(335139.421, 4084662.823, 335094.144, 4084598.822) - 78.397) < 0.0006, "BR1→BR2: 239,1969 gon y 78,397 m (cabecera de el programa de referencia)");
+            // unidades
+            Check(Math.Abs(Staking.Convert(100, AngleUnit.Degrees) - 90) < 1e-12 && Staking.Convert(123.4567, AngleUnit.Gon) == 123.4567 && Math.Abs(Staking.Convert(400 - 1e-13, AngleUnit.Degrees) - 360) < 1e-9, "conversión a grados y gon");
+            Check(Math.Abs(Staking.FromUnit(90, AngleUnit.Degrees) - 100) < 1e-12 && Staking.UnitSymbol(AngleUnit.Gon) == "g" && Staking.UnitSymbol(AngleUnit.Degrees) == "°", "conversión inversa y símbolos");
+            Check(Math.Abs(Staking.Normalize(-50) - 350) < 1e-12 && Math.Abs(Staking.Normalize(450) - 50) < 1e-12 && Staking.Normalize(400) == 0 && Staking.Normalize(0) == 0, "normalizar a [0, 400)");
+        }
+
         /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de el programa de referencia (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
