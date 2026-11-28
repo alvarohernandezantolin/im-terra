@@ -276,5 +276,93 @@ namespace CoreTests
             Check(ExecutedListing.Table(CertificationTables.Surfaces(res), 2).Columns.Count == 6 && ExecutedListing.Csv(CertificationTables.Surfaces(res), 2).StartsWith("P.K.;Z.Teorica;Z.Medida;Porcent (%);Ejecutada;Falta Ej.\r\n"), "tabla y CSV sin terraplén");
             Check(ExecutedListing.Text(CertificationTables.Surfaces(new CertificationResult()), 3).Contains("TOTALES"), "tabla vacía");
         }
+
+        /// <summary>T1.5 (RF-1, RF-2, RF-6): certificación de un segmento con el eje y la rasante de Ejemplo10, puntos construidos, avisos, errores, `.TRA` estimado y rendimiento.</summary>
+        static void TestCertificationSegment()
+        {
+            RunRoadData(() =>
+            {
+                string ej = F032("ej10");
+                if (Pruebas25Dir == null || !File.Exists(Path.Combine(ej, "firme.EJE")) || !File.Exists(Path.Combine(ej, "firme.TRA"))) return;
+                string dir = Path.Combine(Path.GetTempPath(), "itcert_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                try
+                {
+                    foreach (string e in new[] { "EJE", "RAS", "TRA" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(dir, "firme." + e));
+                    SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), FirmeSection());
+                    var seg = SegmentFiles.FromFiles("firme", dir, new Dictionary<SegmentComponentKind, string>
+                    {
+                        { SegmentComponentKind.Eje, Path.Combine(dir, "firme.EJE") }, { SegmentComponentKind.Rasante, Path.Combine(dir, "firme.RAS") },
+                        { SegmentComponentKind.Seccion, Path.Combine(dir, "firme.ITSEC") }, { SegmentComponentKind.Transversales, Path.Combine(dir, "firme.TRA") }
+                    });
+                    var d = SegmentFiles.Load(seg, dir);
+                    // puntos sobre el eje cada 5 m de 0 a 505, a 1 m por debajo de la rasante
+                    Func<double, double, List<PointRecord>> onAxis = (drop, offset) =>
+                    {
+                        var l = new List<PointRecord>();
+                        for (double pk = 0; pk <= 505; pk += 5)
+                        {
+                            var q = AxisQuery.PointAt(d.Axis, pk);
+                            double a = q.Azimuth * Math.PI / 200;
+                            l.Add(Pt(q.X + offset * Math.Cos(a), q.Y - offset * Math.Sin(a), GradeQuery.ElevationAt(d.Grade, pk) - drop));
+                        }
+                        return l;
+                    };
+                    var opt = new CertificationSegmentOptions { Certification = new CertificationOptions { Area = new AreaOptions(1.1, 0.9) } };
+                    AreasProfiles info; MeasuredLevels lv;
+                    var res = CertificationSegment.Certify(d, onAxis(1, 0), opt, out info, out lv);
+                    Check(info.Pks.Count == 116 && res.Rows.Count == 115 && info.Warnings.Any(w => w.Contains("507")), "115 de 116 PK (el último queda fuera de los puntos) con aviso: " + res.Rows.Count);
+                    Check(res.Rows.All(r => Math.Abs(r.ZTheo - r.ZMeas - 1) < 0.02 && r.Percent >= 0 && r.Percent <= 100.0001), "la cota medida está 1 m por debajo de la teórica (a 2 cm: entre puntos la rasante es una curva y la medida una cuerda) y los porcentajes entre 0 y 100");
+                    var same = CertificationSegment.Certify(d, onAxis(0, 0), opt, out info, out lv);
+                    Check(same.Rows.All(r => r.Areas.CutTotal + r.Areas.FillTotal < 1e-9 || r.Percent > 90), "cota medida igual a la teórica: casi todo ejecutado (mínimo " + same.Rows.Where(r => r.Areas.CutTotal + r.Areas.FillTotal > 1e-9).Min(r => r.Percent).ToString("0.00", CultureInfo.InvariantCulture) + " %)");
+                    var low = CertificationSegment.Certify(d, onAxis(1, 3), opt, out info, out lv);
+                    Check(low.Rows.Count == 115, "puntos a 3 m del eje dentro de la banda de 5 m");
+                    // tablas y estado estimado
+                    CertificationResult cr;
+                    var st = CertificationSegment.Surfaces(d, onAxis(1, 0), opt, out info, out cr);
+                    var vt = CertificationSegment.Volumes(d, onAxis(1, 0), opt, out info, out cr);
+                    Check(st.Levels && st.Rows.Count == 115 && vt.Volumes && vt.Rows.Count == 114 && Math.Abs(st.CutDone - res.CutDone) < 1e-9, "listados de superficies (115 filas) y de volúmenes (114)");
+                    var tra = CertificationSegment.EstimatedTra(info, cr, false);
+                    var p0 = tra.Profiles[10];
+                    var center = p0.Points.OrderBy(q => Math.Abs(q.Offset)).First();
+                    Check(tra.Profiles.Count == 115 && Math.Abs(p0.Pk - cr.Rows[10].Pk) < 1e-9 && Math.Abs(center.Offset) < 0.01 && Math.Abs(center.Elevation - cr.Rows[10].ZMeas) < 1e-6 && p0.Points.Count >= 5, "estado estimado: 115 perfiles con la plataforma a la cota medida");
+                    string traFile = Path.Combine(dir, "estimado.TRA");
+                    TraFile.Write(tra, traFile, true);
+                    Check(TraFile.Read(traFile).Profiles.Count == 115, "el estado estimado se escribe y se lee como .TRA");
+                    // intervalo de PK
+                    var part = CertificationSegment.Certify(d, onAxis(1, 0), new CertificationSegmentOptions { PkStart = 100, PkEnd = 200, Interval = 10, Singular = false }, out info, out lv);
+                    Check(part.Rows.Count == 11 && Math.Abs(part.Rows[0].Pk - 100) < 1e-9, "PK de 100 a 200 cada 10: " + part.Rows.Count);
+                    // puntos que solo cubren parte
+                    var firstHalf = onAxis(1, 0).Where(p => AxisQuery.Project(d.Axis, p.X, p.Y).Pk <= 100).ToList();
+                    var halfRes = CertificationSegment.Certify(d, firstHalf, opt, out info, out lv);
+                    Check(halfRes.Rows.Count >= 21 && halfRes.Rows.All(r => r.Pk <= 100.01) && info.Warnings.Any(w => w.Contains("quedan fuera de los puntos")), "puntos de 0 a 100: " + halfRes.Rows.Count + " PK (con los singulares) y aviso");
+                    // errores
+                    Check(ThrowsInv(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(d, onAxis(1, 20), opt, out x, out y); }), "puntos a 20 m del eje: ninguno sirve");
+                    Check(ThrowsInv(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(d, new List<PointRecord>(), opt, out x, out y); }), "sin puntos");
+                    Check(ThrowsInv(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(d, firstHalf, new CertificationSegmentOptions { PkStart = 300, PkEnd = 400 }, out x, out y); }), "los puntos no cubren el intervalo");
+                    Check(ThrowsArgNull(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(d, null, opt, out x, out y); }), "sin lista de puntos");
+                    var noTra = SegmentFiles.Load(seg, dir); noTra.Tra = null;
+                    Check(Throws(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(noTra, onAxis(1, 0), null, out x, out y); }), "sin .TRA del terreno");
+                    var noGrade = SegmentFiles.Load(seg, dir); noGrade.Grade = null;
+                    Check(Throws(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(noGrade, onAxis(1, 0), null, out x, out y); }), "sin rasante");
+                    var noSec = SegmentFiles.Load(seg, dir); noSec.Section = null;
+                    Check(Throws(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(noSec, onAxis(1, 0), null, out x, out y); }), "sin sección");
+                    Check(ThrowsArg(() => { AreasProfiles x; MeasuredLevels y; CertificationSegment.Certify(d, onAxis(1, 0), new CertificationSegmentOptions { PkStart = 400, PkEnd = 300 }, out x, out y); }), "rango no válido");
+                }
+                finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+            });
+            // rendimiento: 10 000 PK y 10 000 puntos de un segmento sintético
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 50000 }, new[] { 0.0, 0 }, null, 0, false);
+            var g = new GradeLine { Name = "g" }; g.Vertices.Add(new GradeVertex { Pk = 0, Elevation = 100 }); g.Vertices.Add(new GradeVertex { Pk = 50000, Elevation = 100 });
+            var big = new TraDocument();
+            foreach (double pk in new[] { 0.0, 50000 }) { var tp = new TraProfile { Pk = pk }; tp.Points.Add(new TraPoint { Offset = -40, Elevation = 101 + pk / 50000 }); tp.Points.Add(new TraPoint { Offset = 40, Elevation = 101 + pk / 50000 }); big.Profiles.Add(tp); }
+            var data = new SegmentData { Axis = axis, Grade = g, Section = AreasBaseSection(), Tra = big };
+            var pts = new List<PointRecord>();
+            for (double x = 0; x <= 50000; x += 5) pts.Add(Pt(x, 0.5, 99.5));
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            AreasProfiles inf; MeasuredLevels lvl;
+            var cres = CertificationSegment.Certify(data, pts, new CertificationSegmentOptions { Interval = 5, Singular = false }, out inf, out lvl);
+            Check(cres.Rows.Count == 10001 && lvl.Samples.Count == 10001 && cres.CutDone > 0 && sw.Elapsed.TotalSeconds < 5, "10 000 tramos y 10 001 puntos en " + sw.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
+        }
     }
 }
