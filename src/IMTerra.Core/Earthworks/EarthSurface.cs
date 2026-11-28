@@ -44,6 +44,20 @@ namespace IMTerra.Core
             return inside;
         }
 
+        /// <summary>Verdadero si (x, y) está a menos de 0,1 mm de algún lado de la poligonal cerrada (la explanada toca al contacto donde el terreno está a su cota).</summary>
+        static bool NearRing(IList<XYZ> poly, double x, double y)
+        {
+            for (int i = 0; i < poly.Count; i++)
+            {
+                var a = poly[i]; var b = poly[(i + 1) % poly.Count];
+                double dx = b.X - a.X, dy = b.Y - a.Y, l2 = dx * dx + dy * dy;
+                double t = l2 > 0 ? Math.Max(0, Math.Min(1, ((x - a.X) * dx + (y - a.Y) * dy) / l2)) : 0;
+                double qx = a.X + t * dx, qy = a.Y + t * dy;
+                if ((x - qx) * (x - qx) + (y - qy) * (y - qy) < 1e-8) return true;
+            }
+            return false;
+        }
+
         /// <summary>Calcula la superficie nueva a partir del terreno y del contacto de los taludes con él.</summary>
         public static EarthSurfaceResult Build(TriMesh terrain, EarthContact contact, EarthSurfaceOptions opt)
         {
@@ -57,7 +71,7 @@ namespace IMTerra.Core
             foreach (var r in contact.Rings)
             {
                 bool around = true;
-                foreach (var e in contact.Explanada) if (!Inside(r, e.X, e.Y)) { around = false; break; }
+                foreach (var e in contact.Explanada) if (!Inside(r, e.X, e.Y) && !NearRing(r, e.X, e.Y)) { around = false; break; }
                 if (!around) continue;
                 double a = 0;
                 for (int i = 0; i < r.Count; i++) { var p = r[i]; var q = r[(i + 1) % r.Count]; a += p.X * q.Y - q.X * p.Y; }
@@ -76,7 +90,7 @@ namespace IMTerra.Core
             foreach (var p in loop)
             {
                 bool existing;
-                int v = m.InsertPoint(p.X, p.Y, p.Z, 1e-6, out existing);
+                int v = m.InsertPoint(p.X, p.Y, p.Z, 1e-6, out existing, false);   // sin intercambiar diagonales: el exterior no cambia
                 if (ids.Count == 0 || ids[ids.Count - 1] != v) ids.Add(v);
             }
             if (ids.Count > 1 && ids[0] == ids[ids.Count - 1]) ids.RemoveAt(ids.Count - 1);

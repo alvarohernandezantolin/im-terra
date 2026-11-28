@@ -136,10 +136,10 @@ namespace IMTerra.Core
         /// <summary>
         /// Inserta el punto (x, y, z) sin reconstruir la malla: lo localiza, divide el triángulo o la arista en que cae (las aristas con
         /// indicadores se dividen conservándolos) o, si está fuera, une el punto al borde visible, y restablece el criterio de Delaunay.
-        /// Si ya hay un vértice a menos de <paramref name="tolerance"/> devuelve ese vértice y <paramref name="existing"/> es verdadero.
+        /// Si ya hay un vértice a menos de <paramref name="tolerance"/> devuelve ese vértice y <paramref name="existing"/> es verdadero. Con <paramref name="legalize"/> falso no se intercambia ninguna diagonal (los triángulos nuevos son partes de los antiguos, sin cambiar la superficie).
         /// Lanza <see cref="SurfaceException"/> si el punto no se puede incorporar (por ejemplo, cae dentro de un hueco).
         /// </summary>
-        public int InsertPoint(double x, double y, double z, double tolerance, out bool existing)
+        public int InsertPoint(double x, double y, double z, double tolerance, out bool existing, bool legalize = true)
         {
             existing = false;
             var loc = Locate(x, y, TriangleCount > 0 ? TriangleCount - 1 : 0);
@@ -171,7 +171,7 @@ namespace IMTerra.Core
                     p = InsertOutside(x, y, z);
                     break;
             }
-            LegalizeAround(p);
+            if (legalize) LegalizeAround(p);
             return p;
         }
 
