@@ -437,6 +437,7 @@ namespace CoreTests
             Run("Comparar: conjunto de superficies del trabajo (spec 042, RF-1)", TestSurfaceSet);
             Run("Comparar: muestreo común de varias superficies y ficheros (spec 042, RF-2, RF-6)", TestCompareSampling);
             Run("Comparar: línea de corte de un perfil rápido (spec 042, RF-3)", TestCompareLine);
+            Run("Comparar: áreas y volúmenes entre superficies (spec 042, RF-4, RF-5, RF-9)", TestCompareAreas);
             Run("Áreas: segmento (spec 038, RF-1 y RF-12)", TestAreasSegment);
             Run("Intersecciones: ficheros de referencia de Ejemplo14 (spec 032d, RF-1)", TestJunctionReference);
             Run("Intersecciones: eje recta-curva-recta (spec 032d, RF-1 y RF-2)", TestJunctionAxisRcr);
