@@ -165,5 +165,81 @@ namespace CoreTests
             Check(ThrowsArg(() => CertificationWork.Build(new[] { 10.0 }, cutP, at(99), null)), "perfiles y PK de distinta longitud");
             Check(ThrowsArgNull(() => CertificationWork.Build(null, cutP, at(99), null)) && ThrowsArgNull(() => CertificationWork.Build(pk2, cutP, null, null)), "entradas nulas");
         }
+
+        /// <summary>Totales del pie de un listado de la certificación (mismas líneas que en Obra Ejecutada).</summary>
+        static Dictionary<string, double> CertTotals(string file)
+        {
+            var d = new Dictionary<string, double>();
+            var inv = CultureInfo.InvariantCulture;
+            foreach (string l in File.ReadAllLines(file, System.Text.Encoding.UTF8))
+            {
+                string t = l.Trim();
+                if (t.Length == 0) continue;
+                double v;
+                if (!double.TryParse(t.Split(' ').Last(), NumberStyles.Float, inv, out v)) continue;
+                if (t.StartsWith("Desmonte. Ejecutado")) d["cutDone"] = v;
+                else if (t.StartsWith("Desmonte. Por")) d["cutMissing"] = v;
+                else if (t.StartsWith("Porcentaje Desmonte")) d["cutPct"] = v;
+                else if (t.StartsWith("Terraplén. Ejecutado")) d["fillDone"] = v;
+                else if (t.StartsWith("Terraplén. Por")) d["fillMissing"] = v;
+                else if (t.StartsWith("Porcentaje Terraplén")) d["fillPct"] = v;
+                else if (t.StartsWith("Total Ejecutado")) d["done"] = v;
+                else if (t.StartsWith("Total por Ejecutar")) d["missing"] = v;
+                else if (t.StartsWith("Porcentaje total")) d["pct"] = v;
+            }
+            return d;
+        }
+
+        /// <summary>Resultado de la certificación reconstruido con las filas de un listado de tcpMDT (para probar tablas y textos con independencia del modelo).</summary>
+        static CertificationResult CertResultFromRows(List<CertRow> rows)
+        {
+            var res = new CertificationResult();
+            foreach (var r in rows)
+            {
+                var a = new ExecutedAreas();
+                if (!double.IsNaN(r.CutDone)) { a.CutDone = r.CutDone; a.CutTotal = r.CutDone + r.CutMissing; }
+                if (!double.IsNaN(r.FillDone)) { a.FillDone = r.FillDone; a.FillTotal = r.FillDone + r.FillMissing; }
+                res.Rows.Add(new CertificationRow { Pk = r.Pk, ZTheo = r.ZTheo, ZMeas = r.ZMeas, Areas = a });
+                res.CutTotal += a.CutTotal; res.CutDone += a.CutDone; res.FillTotal += a.FillTotal; res.FillDone += a.FillDone;
+            }
+            return res;
+        }
+
+        /// <summary>T1.3 (RF-5): tablas de la certificación (superficies y volúmenes por áreas medias) con las filas de tcpMDT como entrada.</summary>
+        static void TestCertificationTables()
+        {
+            if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("cert_sup_A.txt")))
+            {
+                foreach (string f in new[] { "cert_sup_C.txt", "cert_sup_A.txt" })
+                {
+                    var rows = LoadCertRows(K041(f));
+                    var tt = CertTotals(K041(f));
+                    var t = CertificationTables.Surfaces(CertResultFromRows(rows));
+                    Check(t.Levels && !t.Volumes && t.Rows.Count == rows.Count, f + ": " + t.Rows.Count + " filas con cotas");
+                    bool flags = true, levels = true; double pct = 0;
+                    for (int i = 0; i < rows.Count; i++)
+                    {
+                        if (t.Rows[i].HasCut != !double.IsNaN(rows[i].CutDone) || t.Rows[i].HasFill != !double.IsNaN(rows[i].FillDone)) flags = false;
+                        if (Math.Abs(t.Rows[i].ZTheo - rows[i].ZTheo) > 1e-9 || Math.Abs(t.Rows[i].ZMeas - rows[i].ZMeas) > 1e-9) levels = false;
+                        pct = Math.Max(pct, Math.Abs(t.Rows[i].Percent - rows[i].Percent));
+                    }
+                    Check(flags && levels, f + ": tipos ausentes y cotas de cada fila");
+                    Check(pct < 0.05, f + ": porcentaje por fila a 0,05: " + pct.ToString("0.000", CultureInfo.InvariantCulture));
+                    Check(Math.Abs(t.CutDone - tt["cutDone"]) < 0.05 && Math.Abs(t.CutMissing - tt["cutMissing"]) < 0.05 && Math.Abs(t.FillDone - tt["fillDone"]) < 0.05 && Math.Abs(t.FillMissing - tt["fillMissing"]) < 0.05, f + ": totales del pie de desmonte y terraplén");
+                    Check(Math.Abs(t.CutPercent - tt["cutPct"]) < 0.005 && Math.Abs(t.FillPercent - tt["fillPct"]) < 0.005 && Math.Abs(t.Percent - tt["pct"]) < 0.005, f + ": porcentajes del pie");
+                }
+            }
+            // casos analíticos: dos PK a 10 m con 10 y 20 m² de desmonte (6 y 8 hechos) y cotas
+            var res = new CertificationResult();
+            res.Rows.Add(new CertificationRow { Pk = 0, ZTheo = 100, ZMeas = 101, Areas = new ExecutedAreas { CutTotal = 10, CutDone = 6 } });
+            res.Rows.Add(new CertificationRow { Pk = 10, ZTheo = 99, ZMeas = 99.5, Areas = new ExecutedAreas { CutTotal = 20, CutDone = 8 } });
+            res.CutTotal = 30; res.CutDone = 14;
+            var s2 = CertificationTables.Surfaces(res);
+            Check(s2.Rows.Count == 2 && s2.Rows[1].ZMeas == 99.5 && s2.Rows[0].ZTheo == 100 && Math.Abs(s2.CutPercent - 14 / 30.0 * 100) < 1e-9 && !s2.Rows[0].HasFill, "superficies con cotas");
+            var v2 = CertificationTables.Volumes(res);
+            Check(v2.Levels && v2.Volumes && v2.Rows.Count == 1 && v2.Rows[0].ZMeas == 101 && Math.Abs(v2.Rows[0].CutDone - 70) < 1e-9 && Math.Abs(v2.Rows[0].CutMissing - 80) < 1e-9, "volumen por áreas medias: (6+8)/2·10 = 70 hecho y 80 falta");
+            Check(CertificationTables.Surfaces(new CertificationResult()).Rows.Count == 0 && CertificationTables.Volumes(new CertificationResult()).Rows.Count == 0, "resultado vacío");
+            Check(ThrowsArgNull(() => CertificationTables.Surfaces(null)) && ThrowsArgNull(() => CertificationTables.Volumes(null)), "entrada nula");
+        }
     }
 }
