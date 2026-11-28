@@ -243,5 +243,50 @@ namespace CoreTests
                 Check(pl.Items.Count(i => i.Kind == DrawKind.Hatch) > 10 && pl.Items.Where(i => i.Kind == DrawKind.Hatch).All(i => i.Layer == "PERTRAN-DESMONTE" || i.Layer == "PERTRAN-TERRAPLEN"), "hay relleno donde Inicial y Final difieren: " + pl.Items.Count(i => i.Kind == DrawKind.Hatch));
             }
         }
+
+        /// <summary>T5.3 (RF-6, RF-8): perfil longitudinal de varias superficies (núcleo): alineación, muestreo, relleno y `.LON`.</summary>
+        static void TestCompareLong()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            var ax = AxisBuilder.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, null, 500, false); ax.Name = "E";
+            var al = CompareLong.ToAlignment(ax);
+            Check(Math.Abs(al.Length - 100) < 1e-9 && al.V.Count >= 101 && Math.Abs(al.V[0].X) < 1e-9, "alineación de 100 m con un vértice cada metro");
+            var a = FlatTin042("A", -5, 105, 10); var b = FlatTin042("B", -5, 105, 12); var c = FlatTin042("C", -5, 105, 7);
+            var profs = CompareLong.Sample(al, new ISurface[] { a, b, c }, 10, false);
+            Check(profs.Count == 3 && profs.All(p => p.Count >= 11) && profs[0].All(p => Math.Abs(p.Z - 10) < 1e-9) && profs[1].All(p => Math.Abs(p.Z - 12) < 1e-9), "tres perfiles con la cota de cada superficie");
+            var up = CompareLong.Regions(profs[0], profs[1]); var down = CompareLong.Regions(profs[0], profs[2]);
+            Check(up.Count == 1 && up[0].Fill && Math.Abs(up[0].Area - 200) < 1e-6 && down.Count == 1 && !down[0].Fill && Math.Abs(down[0].Area - 300) < 1e-6, "B 2 m por encima: 200 m² de terraplén; C 3 m por debajo: 300 m² de desmonte");
+            var withGap = new List<ProfilePoint>(profs[1]); withGap[3] = new ProfilePoint { Dist = withGap[3].Dist, Z = double.NaN };
+            Check(CompareLong.Regions(profs[0], withGap).Count >= 1, "un tramo sin cota no impide el relleno del resto");
+            var lon = CompareLong.ToLon(profs[0], 500, "E");
+            Check(lon.Points.Count == profs[0].Count && Math.Abs(lon.Points[0].Pk - 500) < 1e-9 && Math.Abs(lon.Points.Last().Pk - 600) < 1e-9 && lon.Points[0].Comment == "MDT" && lon.HeaderLines[0] == "*E", "el .LON arranca en el PK 500 y acaba en el 600 con cabecera de una línea");
+            string tmp = Path.Combine(Path.GetTempPath(), "lon042_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var paths = CompareLong.WriteLon(new[] { "A_E.TRA", "B_E.TRA", "C_E.TRA" }, profs, 500, "E", tmp);
+                var back = LonFile.Read(paths[1]);
+                Check(paths.Count == 3 && Path.GetFileName(paths[0]) == "A_E.LON" && back.Points.Count == profs[1].Count && Math.Abs(back.Points[2].Elevation - 12) < 1e-3, "tres .LON con los nombres de los .TRA y legibles");
+            }
+            finally { try { Directory.Delete(tmp, true); } catch { } }
+            // eje con arco: la longitud de la alineación es la del eje
+            var arc = CompareLine.FromVertices(new[] { 0.0, 100 }, new[] { 0.0, 0 }, new[] { 1.0, 0 }, 0, "Arco");
+            var aa = CompareLong.ToAlignment(arc, 1);
+            Check(Math.Abs(aa.Length - arc.Length) < 0.01 && aa.KeyStations != null && aa.KeyStations.Count == arc.Elements.Count, "alineación de un eje con arco: longitud " + aa.Length.ToString("0.000", inv));
+            if (Pruebas25Dir != null && File.Exists(K042("Eje1.EJE")) && File.Exists(K042("topograficoInicial.SUP")) && File.Exists(K042("topograficoFinal.SUP")))
+            {
+                var axis = AxisEje.Read(K042("Eje1.EJE")); axis.Name = "Eje1";
+                var ini = SurfaceIO.Load(K042("topograficoInicial.SUP")); var fin = SurfaceIO.Load(K042("topograficoFinal.SUP"));
+                var al3 = CompareLong.ToAlignment(axis);
+                var pr = CompareLong.Sample(al3, new ISurface[] { ini, fin }, 5, true);
+                Check(Math.Abs(al3.Length - axis.Length) < 0.05 && pr[0].Count > 80 && pr[1].Count > 80, "Ejemplo03: alineación de " + al3.Length.ToString("0.00", inv) + " m y " + pr[0].Count + " puntos por perfil");
+                var reg = CompareLong.Regions(pr[0], pr[1], 0.01);
+                Check(reg.Count > 0 && reg.Sum(r => r.Area) > 10, "el terreno final difiere del inicial a lo largo del eje: " + reg.Count + " regiones");
+            }
+            bool e1 = false, e2 = false, e3 = false;
+            try { CompareLong.ToAlignment(null); } catch (ArgumentException) { e1 = true; }
+            try { CompareLong.Sample(al, new ISurface[0], 10, false); } catch (ArgumentException) { e2 = true; }
+            try { CompareLong.WriteLon(new[] { "A.TRA" }, profs, 0, "E", Path.GetTempPath()); } catch (ArgumentException) { e3 = true; }
+            Check(e1 && e2 && e3, "errores: sin eje, sin superficies y nombres que no cuadran");
+        }
     }
 }

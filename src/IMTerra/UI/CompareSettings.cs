@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing.Design;
 using IMTerra.Core;
@@ -15,7 +15,15 @@ namespace IMTerra.UI
         [Description("Perfil rápido: dos puntos en el dibujo, sin eje")] DosPuntos
     }
 
-    /// <summary>Comparar las superficies del trabajo en perfiles transversales (ITCOMPARAR).</summary>
+    [TypeConverter(typeof(EnumDisplayConverter))]
+    public enum QueComparar
+    {
+        [Description("La matriz de perfiles transversales con las superficies superpuestas")] Transversales,
+        [Description("El perfil longitudinal de la línea con las superficies superpuestas")] Longitudinal,
+        [Description("Los transversales y, debajo, el longitudinal")] Ambos
+    }
+
+    /// <summary>Comparar las superficies del trabajo en perfiles transversales y longitudinal (ITCOMPARAR).</summary>
     public class CompareCadOptions
     {
         [Category("1. Línea"), DisplayName("Línea de corte"), Description("Un eje o una polilínea (PK desde 0) o dos puntos para un perfil rápido. Las superficies son las visibles de ITSUPCONJUNTO.")]
@@ -55,6 +63,13 @@ namespace IMTerra.UI
 
         [Category("2. Muestreo"), DisplayName("Solo P.K. comunes"), Description("Solo se dibujan los perfiles que tienen todas las superficies (como «Solo PKs comunes» de tcpMDT); si no, también los parciales.")]
         public bool CommonOnly { get; set; } = true;
+
+        [Category("3. Dibujo"), DisplayName("Qué dibujar"), Description("Transversales, perfil longitudinal o ambos con el mismo cuadro.")]
+        public QueComparar Draw { get; set; } = QueComparar.Transversales;
+
+        [Category("3. Dibujo"), DisplayName("Exageración del longitudinal"), Description("Veces que se exageran las alturas del perfil longitudinal respecto a las distancias.")]
+        [Limits(0.1, 1000)]
+        public double LongExaggeration { get; set; } = 10;
 
         [Category("3. Dibujo"), DisplayName("Título"), Description("Título de la matriz de perfiles (también el del vínculo con los .TRA).")]
         public string Title { get; set; } = "Comparación de superficies";
