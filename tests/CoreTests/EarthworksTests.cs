@@ -808,6 +808,65 @@ namespace CoreTests
             Check(ms2 <= 10000, "volumen objetivo en ≤ 10 s (" + ms2 + " ms)");
         }
 
+        /// <summary>Cota esperada de la superficie nueva de una variante: el terreno recortado por la explanada y el techo del movimiento elegido.</summary>
+        static double ExpectedVariantZ(Tin terrain, EarthContact ct, double x, double y, double cota, bool cutOnly)
+        {
+            double zt;
+            if (!terrain.TryGetZ(x, y, out zt)) return double.NaN;
+            if (ct.Poly.Contains(x, y)) return cutOnly ? Math.Min(zt, cota) : Math.Max(zt, cota);
+            double zr;
+            if (cutOnly) return ct.CutRoof.TryGetZ(x, y, out zr) && zt > zr ? zr : zt;
+            return ct.FillRoof.TryGetZ(x, y, out zr) && zt < zr ? zr : zt;
+        }
+
+        /// <summary>T3.3 (RF-4): superficie nueva de las variantes solo desmonte y solo terraplén con una explanada que corta el terreno.</summary>
+        static void TestEarthVariantSurface()
+        {
+            var sq = new List<XYZ> { new XYZ(3, 7, 0), new XYZ(103, 7, 0), new XYZ(103, 107, 0), new XYZ(3, 107, 0) };
+            var hill = GridTin(-300, -300, 30, 30, 20, (x, y) => 100 + 0.1 * x);
+            var mHill = TriMesh.FromTin(hill);
+            var poly = EarthPolygon.Create(sq, 105, SlopePair.Default, null);
+            var area = new Bounds2 { MinX = -200, MinY = -150, MaxX = 300, MaxY = 250 };
+            foreach (bool cutOnly in new[] { true, false })
+            {
+                var ct = EarthContact.ByExplanada(hill, poly, cutOnly ? EarthMode.CutOnly : EarthMode.FillOnly);
+                var r = EarthSurface.Build(mHill, ct, null);
+                string what = cutOnly ? "solo desmonte" : "solo terraplén";
+                Check(r.Mesh.Validate(false).Count == 0, "ladera, " + what + ": superficie válida");
+                var tin = mHill.ToTin();
+                var rnd = new Random(33);
+                int n = 0; double worst = 0;
+                for (int k = 0; k < 4000; k++)
+                {
+                    double x = area.MinX + rnd.NextDouble() * area.Width, y = area.MinY + rnd.NextDouble() * area.Height, z;
+                    double e = ExpectedVariantZ(tin, ct, x, y, 105, cutOnly);
+                    if (double.IsNaN(e) || !r.Mesh.TryGetZ(x, y, out z)) continue;
+                    worst = Math.Max(worst, Math.Abs(z - e)); n++;
+                }
+                Check(n > 1500 && worst < 1e-6, "ladera, " + what + ": cota igual a la esperada en " + n + " puntos (error máximo " + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
+            }
+            // desmonte(solo desmonte) + terraplén(solo terraplén) = el movimiento completo
+            var both = EarthContact.ByExplanada(hill, poly, EarthMode.Both); var sb = EarthSurface.Build(mHill, both, null);
+            var cutC = EarthContact.ByExplanada(hill, poly, EarthMode.CutOnly); var sc = EarthSurface.Build(mHill, cutC, null);
+            var fillC = EarthContact.ByExplanada(hill, poly, EarthMode.FillOnly); var sf = EarthSurface.Build(mHill, fillC, null);
+            var vb = EarthVolume.Summary(hill, sb.Mesh.ToTin(), null, new EarthVolumeOptions { Method = VolumeMethod.ExactTin });
+            var vc = EarthVolume.Summary(hill, sc.Mesh.ToTin(), null, new EarthVolumeOptions { Method = VolumeMethod.ExactTin });
+            var vf = EarthVolume.Summary(hill, sf.Mesh.ToTin(), null, new EarthVolumeOptions { Method = VolumeMethod.ExactTin });
+            Check(vc.Fill < 1e-6 * vb.Cut && vf.Cut < 1e-6 * vb.Fill && Math.Abs(vc.Cut - vb.Cut) < 2e-3 * vb.Cut && Math.Abs(vf.Fill - vb.Fill) < 2e-3 * vb.Fill,
+                "ladera: el desmonte de «solo desmonte» y el terraplén de «solo terraplén» suman el movimiento completo (" + vc.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " + " + vf.Fill.ToString("0.0", CultureInfo.InvariantCulture) + " frente a " + vb.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + vb.Fill.ToString("0.0", CultureInfo.InvariantCulture) + ")");
+            // Ejemplo12 (explanada que corta el terreno): las variantes dan los volúmenes de tcpMDT de cada tipo
+            var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
+            var orig = sm.Mesh.ToTin();
+            var e1 = EarthPolygon.Create(Explanada1(), 579.428, SlopePair.Default, null);
+            var c1 = EarthContact.ByExplanada(orig, e1, EarthMode.CutOnly); var s1 = EarthSurface.Build(sm.Mesh, c1, null);
+            var c2 = EarthContact.ByExplanada(orig, e1, EarthMode.FillOnly); var s2 = EarthSurface.Build(sm.Mesh, c2, null);
+            var v1 = EarthVolume.Summary(orig, s1.Mesh.ToTin(), null, new EarthVolumeOptions());
+            var v2 = EarthVolume.Summary(orig, s2.Mesh.ToTin(), null, new EarthVolumeOptions());
+            Console.WriteLine("       Ejemplo12 solo desmonte: desmonte {0:0.0}, terraplén {1:0.0}; solo terraplén: desmonte {2:0.0}, terraplén {3:0.0} m³", v1.Cut, v1.Fill, v2.Cut, v2.Fill);
+            Check(s1.Mesh.Validate(false).Count == 0 && s2.Mesh.Validate(false).Count == 0, "Ejemplo12: las dos variantes dan una superficie válida");
+            Check(Math.Abs(v1.Cut - 88947.6) < 0.003 * 88947.6 && v1.Fill < 1 && Math.Abs(v2.Fill - 88453.7) < 0.003 * 88453.7 && v2.Cut < 1, "Ejemplo12: solo desmonte = 88 947,6 m³ de desmonte y solo terraplén = 88 453,7 m³ de terraplén (tcpMDT) y nada del otro tipo");
+        }
+
         static double DistSeg(EarthPolygon p, int i, double x, double y)
         {
             int j = (i + 1) % p.N;

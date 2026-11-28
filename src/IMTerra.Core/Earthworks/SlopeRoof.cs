@@ -188,6 +188,13 @@ namespace IMTerra.Core
             }
         }
 
+        /// <summary>La faceta que contiene el punto (null si no cae en ninguna).</summary>
+        public RoofFacet FacetAt(double x, double y)
+        {
+            foreach (var f in Facets) if (f.Contains(x, y, 1e-9)) return f;
+            return null;
+        }
+
         /// <summary>Cota del techo en (x, y); falso si el punto no cae en ninguna faceta (dentro de la poligonal o fuera de la caja).</summary>
         public bool TryGetZ(double x, double y, out double z)
         {
