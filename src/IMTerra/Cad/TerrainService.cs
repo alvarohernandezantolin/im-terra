@@ -139,6 +139,9 @@ namespace IMTerra.Cad
             var ms = CadUtil.ModelSpace(tr, db);
             int n = 0;
             if (o.Mode == DibujoSuperficie.Nada) return 0;
+            // lo dibujado de una superficie queda marcado: es lo que quita «Borrar superficie» (spec 046, RF-22)
+            CadUtil.EnsureRegApp(tr, db);
+            var mark = SurfaceMarks.Of(s);
 
             if (s is Tin tin)
             {
@@ -148,7 +151,7 @@ namespace IMTerra.Cad
                         for (int t = 0; t < tin.T.Length; t += 3)
                         {
                             var a = V(tin, tin.T[t]); var b = V(tin, tin.T[t + 1]); var c = V(tin, tin.T[t + 2]);
-                            CadUtil.Add(tr, ms, new Face(a, b, c, c, true, true, true, true) { Layer = layer });
+                            SurfaceMarks.Add(tr, ms, new Face(a, b, c, c, true, true, true, true) { Layer = layer }, mark);
                             n++;
                         }
                         break;
@@ -160,14 +163,14 @@ namespace IMTerra.Cad
                             {
                                 int i = tin.T[t + e], j = tin.T[t + (e + 1) % 3];
                                 if (!done.Add(Math.Min(i, j) * nv + Math.Max(i, j))) continue;
-                                CadUtil.AddLine(tr, ms, layer, V(tin, i), V(tin, j));
+                                SurfaceMarks.Tag(CadUtil.AddLine(tr, ms, layer, V(tin, i), V(tin, j)), mark);
                                 n++;
                             }
                         break;
                     case DibujoSuperficie.Contorno:
                         foreach (var e in tin.BoundaryEdges())
                         {
-                            CadUtil.AddLine(tr, ms, layer, V(tin, e[0]), V(tin, e[1]));
+                            SurfaceMarks.Tag(CadUtil.AddLine(tr, ms, layer, V(tin, e[0]), V(tin, e[1])), mark);
                             n++;
                         }
                         break;
@@ -185,6 +188,7 @@ namespace IMTerra.Cad
                     {
                         new Point2d(b.MinX, b.MinY), new Point2d(b.MaxX, b.MinY), new Point2d(b.MaxX, b.MaxY), new Point2d(b.MinX, b.MaxY)
                     }, true);
+                    SurfaceMarks.Tag(pl, mark);
                     return 1;
                 }
                 bool anyNaN = g.Data.Any(float.IsNaN);
@@ -196,7 +200,7 @@ namespace IMTerra.Cad
                         for (int c = 0; c < g.Cols; c++)
                             pts.Add(new Point3d(g.CellX(c), g.CellY(r), g.Get(c, r)));
                     var mesh = new PolygonMesh(PolyMeshType.SimpleMesh, g.Rows, g.Cols, pts, false, false) { Layer = layer };
-                    CadUtil.Add(tr, ms, mesh);
+                    SurfaceMarks.Add(tr, ms, mesh, mark);
                     return 1;
                 }
                 for (int r = 0; r < g.Rows - 1; r++)
@@ -204,10 +208,10 @@ namespace IMTerra.Cad
                     {
                         float z1 = g.Get(c, r), z2 = g.Get(c + 1, r), z3 = g.Get(c + 1, r + 1), z4 = g.Get(c, r + 1);
                         if (float.IsNaN(z1) || float.IsNaN(z2) || float.IsNaN(z3) || float.IsNaN(z4)) continue;
-                        CadUtil.Add(tr, ms, new Face(
+                        SurfaceMarks.Add(tr, ms, new Face(
                             new Point3d(g.CellX(c), g.CellY(r), z1), new Point3d(g.CellX(c + 1), g.CellY(r), z2),
                             new Point3d(g.CellX(c + 1), g.CellY(r + 1), z3), new Point3d(g.CellX(c), g.CellY(r + 1), z4),
-                            true, true, true, true) { Layer = layer });
+                            true, true, true, true) { Layer = layer }, mark);
                         n++;
                     }
             }
