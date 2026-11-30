@@ -18,7 +18,7 @@ namespace IMTerra.UI
             var inv = CultureInfo.InvariantCulture;
             bool outward = o.Direction == TaludHacia.Exterior;
             const double xMin = -40, xMax = 40, zMin = -16, zMax = 14, xa = -17, xb = 17;
-            var area = new RectangleF(r.Left + 10, r.Top + 30, r.Width - 20, Math.Max(100, r.Height - 175));
+            var area = new RectangleF(r.Left + 10, r.Top + 30, r.Width - 20, Math.Max(100, r.Height - 40));
             Func<double, double, PointF> p = (x, z) => new PointF(area.Left + (float)((x - xMin) / (xMax - xMin)) * area.Width,
                 area.Bottom - (float)((Math.Max(zMin, Math.Min(zMax, z)) - zMin) / (zMax - zMin)) * area.Height);
             Func<double, double> ground = x => 0.04 * x + 1.2 * Math.Sin(x / 11.0);
@@ -51,7 +51,7 @@ namespace IMTerra.UI
                 var q = p(x, ground(x));
                 using (var b = new SolidBrush(contact)) g.FillEllipse(b, q.X - 4, q.Y - 4, 8, 8);
             }
-            Tag(g, p(xa, 0).X, area.Top - 8, "polilínea (contacto)", contact);
+            Tag(g, p(xa, 0).X, p(xa, ground(xa)).Y - 18, "polilínea (contacto)", contact);
             Tag(g, p(-30, 0).X, p(-30, ground(-30)).Y - 12, "terreno", Color.FromArgb(185, 200, 215));
             Tag(g, p(31, 0).X, p(31, limit(31)).Y - 12, "superficie límite", Color.FromArgb(150, 195, 250));
             List<Core.SlopePair> per = null; string perError = null;
@@ -70,7 +70,7 @@ namespace IMTerra.UI
         {
             Prepare(g, r);
             const double xMin = 0, xMax = 100, level = 6;
-            var area = new RectangleF(r.Left + 10, r.Top + 30, r.Width - 20, Math.Max(100, r.Height - 160));
+            var area = new RectangleF(r.Left + 10, r.Top + 24, r.Width - 20, Math.Max(100, r.Height - 40));
             Func<double, double, PointF> p = (x, z) => new PointF(area.Left + (float)((x - xMin) / (xMax - xMin)) * area.Width, area.Bottom - (float)(z / 14.0) * area.Height);
             // un hueco entre dos crestas, con un resalte (isla) que asoma
             Func<double, double> ground = x => 10 - 8 * Math.Exp(-Math.Pow((x - 50) / 24.0, 4)) + 7.5 * Math.Exp(-Math.Pow((x - 61) / 4.0, 2));
@@ -102,7 +102,7 @@ namespace IMTerra.UI
             Tag(g, p(61, 0).X, p(61, ground(61)).Y - 12, "isla", InfoText);
             Info(g, r, true,
                 "Se rellena lo que queda bajo la cota y está unido al punto; las islas quedan",
-                "Si rebosa la superficie: «Explanada errónea» y hasta qué cota se puede",
+                "Si el relleno se sale, avisa y dice hasta qué cota se puede llenar",
                 "Informa de volumen exacto y por mallas de " + M(o.CellSize) + " m, área y profundidad máxima",
                 (o.Draw ? "Dibuja la orilla en SUP-EXPLANADA" : "Sin dibujo") + (o.AddToSet ? " · al conjunto" : "") + (o.MakeCurrent ? " · pasa a ser la actual" : ""));
         }

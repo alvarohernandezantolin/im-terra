@@ -94,7 +94,7 @@ namespace IMTerra.Commands
                     var closed = new List<bool> { true };
                     for (int i = 0; i < r.Meetings.Count; i++) { lines.Add(r.Meetings[i]); closed.Add(r.MeetingClosed[i]); }
                     int n = EarthworksService.DrawLines(db, layers.ContactLayer, (short)layers.ContactColor, lines, closed);
-                    sb.Append("\n  Dibujadas ").Append(n).Append(" polilíneas 3D en ").Append(layers.ContactLayer).Append(".");
+                    sb.Append("\n  Polilíneas 3D dibujadas en ").Append(layers.ContactLayer).Append(": ").Append(n).Append(".");
                 }
             }
             result = r;
@@ -157,7 +157,7 @@ namespace IMTerra.Commands
                     var lines = new List<IList<XYZ>> { r.Shore };
                     lines.AddRange(r.Islands.Cast<IList<XYZ>>());
                     int n = EarthworksService.DrawLines(db, layers.ExplanadaLayer, (short)layers.ExplanadaColor, lines, lines.Select(l => true).ToList());
-                    sb.Append("\n  Dibujadas ").Append(n).Append(" polilíneas 3D en ").Append(layers.ExplanadaLayer).Append(".");
+                    sb.Append("\n  Polilíneas 3D dibujadas en ").Append(layers.ExplanadaLayer).Append(": ").Append(n).Append(".");
                 }
             }
             result = r;
