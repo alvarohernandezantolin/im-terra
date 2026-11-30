@@ -255,7 +255,7 @@ namespace IMTerra.Cad
                 catch (SurfaceException) { }
             }
             m = TriMesh.FromTin(tin);
-            var errs = m.Validate(true);
+            var errs = m.Validate(true, true);
             if (errs.Count > 0) throw new SurfaceException("La superficie no es una malla plana válida: " + errs[0]);
             return m;
         }

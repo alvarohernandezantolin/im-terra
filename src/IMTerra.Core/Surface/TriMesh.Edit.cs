@@ -346,6 +346,7 @@ namespace IMTerra.Core
         public bool DeleteVertex(int v, out string reason)
         {
             reason = null;
+            if (IsPinch(v)) { reason = "El vértice une dos zonas de la superficie por un solo punto: no se puede borrar."; return false; }
             var fan = TrianglesAround(v);
             if (fan.Count == 0) { reason = "El vértice no pertenece a ningún triángulo."; return false; }
             var next = new Dictionary<int, int>();       // a → b: arista opuesta a v en el triángulo (v, a, b)
