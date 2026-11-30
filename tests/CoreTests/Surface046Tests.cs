@@ -303,6 +303,98 @@ namespace CoreTests
                 1032, 2030, 100.1, 1030, 2030, 100 }, 31.604, 31.126);
         }
 
+        /// <summary>Todos los triángulos de <paramref name="before"/> siguen, con los mismos vértices, en <paramref name="after"/>.</summary>
+        static bool KeepsTriangles(TriMesh before, TriMesh after)
+        {
+            Func<TriMesh, int, string> key = (m, t) => string.Join(",", new[] { m.V[3 * t], m.V[3 * t + 1], m.V[3 * t + 2] }.OrderBy(v => v));
+            var all = new HashSet<string>(Enumerable.Range(0, after.TriangleCount).Select(t => key(after, t)));
+            return Enumerable.Range(0, before.TriangleCount).All(t => all.Contains(key(before, t)));
+        }
+
+        static double PlanArea(TriMesh m)
+        {
+            double a = 0;
+            for (int t = 0; t < m.TriangleCount; t++)
+            {
+                int p = m.V[3 * t], q = m.V[3 * t + 1], r = m.V[3 * t + 2];
+                a += ((m.X[q] - m.X[p]) * (m.Y[r] - m.Y[p]) - (m.Y[q] - m.Y[p]) * (m.X[r] - m.X[p])) / 2;
+            }
+            return a;
+        }
+
+        /// <summary>La retícula de huecos.SUP: hueco de 2 × 2 celdas, hueco de un triángulo y muesca en el borde.</summary>
+        static TriMesh Holed()
+        {
+            return Reticle(7, (c, r) => 100 + 2 * c + r + 0.3 * c * r, (c, r, h) => !(((c == 1 || c == 2) && (r == 1 || r == 2)) || (c == 4 && r == 3 && h == 0) || (c == 2 && r == 5)));
+        }
+
+        /// <summary>T4 (RF-12 a RF-16): qué es un hueco, cómo se rellena y qué pasa con las islas.</summary>
+        static void TestHoleFiller()
+        {
+            var m = Holed();
+            var holes = HoleFiller.Find(m);
+            Check(holes.Count == 2 && holes.Any(h => Math.Abs(h.Area - 400) < 1e-6) && holes.Any(h => Math.Abs(h.Area - 50) < 1e-6), "2 huecos (400 y 50 m²); la muesca no cuenta (" + holes.Count + ")");
+            Check(holes.All(h => !h.IsIsland), "sin islas");
+            var small = HoleFiller.Nearest(m, holes, 48, 31);
+            Check(Math.Abs(small.Area - 50) < 1e-6 && Math.Abs(HoleFiller.Nearest(m, holes, 15, 12).Area - 400) < 1e-6, "el hueco más cercano a un punto");
+            var full = m.Clone();
+            var res = HoleFiller.Fill(full, HoleFiller.Find(full));
+            Check(res.Filled == 2 && res.Failed.Count == 0 && res.NewTriangles == 7 && full.TriangleCount == m.TriangleCount + 7 && full.VertexCount == m.VertexCount, "7 triángulos nuevos y ningún vértice (" + res.NewTriangles + ")");
+            Check(full.Validate(false).Count == 0 && KeepsTriangles(m, full), "malla válida y los triángulos de antes intactos");
+            Check(Math.Abs(PlanArea(full) - PlanArea(m) - 450) < 1e-6 && HoleFiller.Find(full).Count == 0 && full.BoundaryLoops().Count == 1, "área +450 m², sin huecos y con la muesca");
+
+            // Hueco alargado con vértices alineados en sus lados
+            var strip = Reticle(7, (c, r) => c * r, (c, r, h) => !(r == 2 && c >= 1 && c <= 4));
+            var sf = strip.Clone();
+            var rs = HoleFiller.Fill(sf, HoleFiller.Find(sf));
+            Check(rs.Filled == 1 && rs.NewTriangles == 8 && sf.Validate(false).Count == 0 && KeepsTriangles(strip, sf), "hueco de 4 × 1 celdas: 8 triángulos (" + rs.NewTriangles + " " + string.Join(" ", rs.Failed) + ")");
+
+            // Hueco unido a la muesca por un vértice: se rellena y desaparece la pinza
+            var pin = Pinched();
+            var ph = HoleFiller.Find(pin);
+            Check(ph.Count == 1 && Math.Abs(ph[0].Area - 400) < 1e-6, "pinza: 1 hueco");
+            HoleFiller.Fill(pin, ph);
+            Check(pin.TriangleCount == 28 && pin.PinchCount == 0 && pin.Validate(false).Count == 0, "pinza rellena (" + pin.TriangleCount + " triángulos)");
+
+            // Una zona de terreno dentro de un hueco: no se rellena
+            var ring = Reticle(8, (c, r) => 1, (c, r, h) => !(c >= 1 && c <= 5 && r >= 1 && r <= 5) || (c == 3 && r == 3));
+            var rr = HoleFiller.Fill(ring, HoleFiller.Find(ring));
+            Check(rr.Filled == 0 && rr.Failed.Count == 1 && rr.Failed[0].Contains("dentro"), "hueco con una zona dentro (" + rr.Filled + ", " + rr.Failed.Count + ")");
+
+            // Islas por marca en la malla
+            var flagged = Holed();
+            var big = HoleFiller.Find(flagged).Single(h => h.Area > 100);
+            for (int i = 0; i < big.Loop.Length; i++) flagged.AddEdgeFlags(big.Loop[i], big.Loop[(i + 1) % big.Loop.Length], TriMesh.EdgeIsland);
+            var fh = HoleFiller.Find(flagged);
+            Check(fh.Count(h => h.IsIsland) == 1 && fh.Single(h => h.IsIsland).Area > 100, "isla reconocida por la marca");
+            HoleFiller.Fill(flagged, fh.Where(h => !h.IsIsland).ToList());
+            Check(HoleFiller.Find(flagged).Count == 1 && HoleFiller.Find(flagged)[0].IsIsland, "«Todos» deja la isla");
+            var again = HoleFiller.Fill(flagged, HoleFiller.Find(flagged));
+            Check(again.Filled == 1 && flagged.TriangleCount == m.TriangleCount + 7 && flagged.FlaggedEdgeCount == 0, "rellenada a petición, deja de ser isla");
+
+            // Islas por polilínea: con solo las esquinas (los otros vértices del hueco caen sobre sus lados)
+            Func<double, IList<IList<XYZ>>> square = off => new List<IList<XYZ>> { new List<XYZ> { new XYZ(10, 10, 0), new XYZ(30 + off, 10, 0), new XYZ(30 + off, 30, 0), new XYZ(10, 30, 0) } };
+            Check(HoleFiller.Find(m, square(0)).Count(h => h.IsIsland) == 1, "isla por polilínea");
+            Check(HoleFiller.Find(m, square(0.005)).All(h => !h.IsIsland), "una polilínea a 5 mm no coincide");
+            Check(HoleFiller.Find(m, new List<IList<XYZ>> { new List<XYZ> { new XYZ(0, 0, 0), new XYZ(60, 0, 0), new XYZ(60, 60, 0), new XYZ(0, 60, 0) } }).All(h => !h.IsIsland), "una polilínea que rodea el hueco no es su isla");
+        }
+
+        /// <summary>T4, criterio 3: huecos.SUP rellenado como en el programa de referencia.</summary>
+        static void TestHoleFillerOracle()
+        {
+            var before = SupFile.ReadMesh(K046("huecos.SUP")).Mesh;
+            var mine = before.Clone();
+            var res = HoleFiller.Fill(mine, HoleFiller.Find(mine));
+            var ref = SupFile.ReadMesh(K046("huecos_relleno.SUP")).Mesh;
+            Check(res.Filled == 2 && mine.TriangleCount == 68 && ref.TriangleCount == 68 && mine.VertexCount == ref.VertexCount,
+                "68 triángulos y " + ref.VertexCount + " vértices: " + mine.TriangleCount + " / " + mine.VertexCount);
+            Check(Enumerable.Range(0, mine.VertexCount).All(v => Enumerable.Range(0, ref.VertexCount).Any(w => Math.Abs(mine.X[v] - ref.X[w]) < 0.001 && Math.Abs(mine.Y[v] - ref.Y[w]) < 0.001 && Math.Abs(mine.Z[v] - ref.Z[w]) < 0.001)), "mismos vértices");
+            Check(Math.Abs(PlanArea(mine) - PlanArea(ref)) < 1e-6 && mine.BoundaryLoops().Count == 1 && ref.BoundaryLoops().Count == 1, "misma área en planta, un solo contorno (la muesca sigue)");
+            Check(KeepsTriangles(before, mine), "los 61 triángulos originales no cambian");
+            int different = UnmatchedTriangles(mine.ToTin(), ref.ToTin());
+            Console.WriteLine("       huecos.SUP: 61 -> 68 triángulos como el programa de referencia (" + different + " con otra diagonal)");
+        }
+
         static bool SurfThrowsWith(Action a, string containing)
         {
             try { a(); }

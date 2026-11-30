@@ -148,6 +148,15 @@ namespace IMTerra.Core
         static long DirKey(int a, int b) { return ((long)a << 32) | (uint)b; }
         static long EdgeKey(int a, int b) { return a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a; }
 
+        /// <summary>Añade triángulos antihorarios entre vértices que ya existen y recalcula los vecinos.</summary>
+        public void AddTriangles(IList<int[]> tris)
+        {
+            if (tris == null || tris.Count == 0) return;
+            EnsureTriangleCapacity(TriangleCount + tris.Count);
+            foreach (var t in tris) NewTriangle(t[0], t[1], t[2]);
+            Link();
+        }
+
         // ---------- eliminación ----------
 
         /// <summary>Elimina los triángulos para los que <paramref name="remove"/> devuelve verdadero y recalcula los vecinos. Devuelve cuántos quitó.</summary>
