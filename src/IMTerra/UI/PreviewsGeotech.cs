@@ -71,9 +71,10 @@ namespace IMTerra.UI
                     float v = grid.Get(c, row);
                     double x = grid.CellX(c), y = grid.CellY(row);
                     if (float.IsNaN(v) || x < 0 || x > 100 || y < 0 || y > 100) continue;
-                    double t = Math.Max(0, Math.Min(1, (10 - v) / 10.0));
+                    // la escala va de la menor a la mayor profundidad de la muestra: así se distinguen
+                    double t = Math.Max(0, Math.Min(1, (10 - v - res.MinDepth) / Math.Max(1e-6, res.MaxDepth - res.MinDepth)));
                     var q = p(x, y);
-                    using (var b = new SolidBrush(Color.FromArgb(230, (int)(240 - 150 * t), (int)(200 - 130 * t), (int)(110 - 60 * t))))
+                    using (var b = new SolidBrush(Color.FromArgb(255, (int)(250 - 175 * t), (int)(230 - 195 * t), (int)(150 - 130 * t))))
                         g.FillRectangle(b, q.X - cell / 2 + 0.5f, q.Y - cell / 2 + 0.5f, cell - 1, cell - 1);
                 }
             Action<List<IList<XYZ>>, Color, string> outline = (rings, color, name) =>
