@@ -4,6 +4,11 @@ Complemento de CAD para AutoCAD (2018 a 2024 hoy; el objetivo son todas las vers
 sin depender de la llave USB. Lee directamente los ficheros de tcpMDT (`.SUP`, `.MDE`, `.PUN`) para
 poder seguir trabajando con los proyectos existentes.
 
+
+## El menú «IM-Terra» de la barra
+
+En BricsCAD el menú de la barra superior tiene **la misma estructura que el menú MDT25 de tcpMDT** (spec 045): los 25 submenús con los mismos nombres, orden y separadores, *Perfil Rápido*, *Visión* y *Acerca de*. Cada entrada lanza la orden de IM-Terra que cubre esa función; las que hace el propio CAD (mover, borrar, propiedades, deshacer, renombrar) lanzan su orden; las que faltan salen como **«(pendiente)»** y las que no aplican como **«(no aplica)»**, y al pulsarlas se explica qué son. Las órdenes que MDT no tiene están al final, en **«Propios de IM-Terra»**, con **`ITMENUPENDIENTE`** (resumen y lista de lo que falta). La cinta no cambia.
+
 ## Instalación
 
 **IM-Terra** (Ingeniería Minera-Terra) es el nombre conjunto para INGEMISUR SL e IMGA SLP. Los comandos siguen empezando por `IT`.

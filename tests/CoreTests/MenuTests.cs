@@ -52,62 +52,152 @@ namespace CoreTests
             var grp = root.Element("MenuGroup");
             Check(grp != null && (string)grp.Attribute("Name") == "IMTERRA", "grupo de menú IMTERRA");
 
-            // Macros: una por comando, con ^C^C_ y espacio final (Intro), nombre y ayuda
+            // Macros: una por orden de IM-Terra (todas las de la tabla), una por orden del CAD y una por entrada pendiente
             var macros = grp.Element("MacroGroup").Elements("MenuMacro").ToList();
             var all = panels.SelectMany(x => x.Buttons).ToList();
-            Check(macros.Count == all.Count, "macros: " + macros.Count + " (esperadas " + all.Count + ")");
+            var tree = MdtMenu.Tree(panels);
             var byUid = new Dictionary<string, XElement>();
             foreach (var m in macros) byUid[(string)m.Attribute("UID")] = m;
             Check(byUid.Count == macros.Count, "UIDs de macro repetidos");
             foreach (var b in all)
             {
-                var m = macros.FirstOrDefault(e => (string)e.Element("Macro").Element("Command") == "^C^C_" + b.Cmd + " ");
-                Check(m != null, "falta la macro de " + b.Cmd);
+                XElement m;
+                Check(byUid.TryGetValue("IT_M_" + b.Cmd, out m), "falta la macro de " + b.Cmd);
                 if (m == null) continue;
+                Check((string)m.Element("Macro").Element("Command") == "^C^C_" + b.Cmd + " ", "orden de la macro de " + b.Cmd);
                 Check((string)m.Element("Macro").Element("Name") == b.Text, "nombre de la macro de " + b.Cmd);
                 string help = (string)m.Element("Macro").Element("HelpString");
                 Check(help != null && help.Contains(b.Cmd) && help.Contains(b.Tip), "ayuda de la macro de " + b.Cmd + ": " + help);
             }
+            int pending = tree.All().Count(n => n.Kind == MenuKind.Pending || n.Kind == MenuKind.NotApplicable);
+            int native = tree.All().Where(n => n.Kind == MenuKind.Native).Select(n => n.Cmd).Distinct().Count();
+            Check(macros.Count == all.Count + pending + native + 1, "macros: " + macros.Count + " (esperadas " + all.Count + " + " + pending + " + " + native + " + la de pendientes)");
+            Check(macros.Count(m => ((string)m.Element("Macro").Element("Command")).StartsWith("^C^C_ITNODISPONIBLE P")) == pending, "una macro de aviso por entrada pendiente o que no aplica");
 
-            // Menús: raíz «IM-Terra» con un submenú por panel, en orden; cada referencia resuelve
+            // Menús: raíz «IM-Terra» y el árbol anidado; cada referencia resuelve y cada submenú sale una vez
             var pops = grp.Element("MenuRoot").Element("PopMenuRoot").Elements("PopMenu").ToList();
-            Check(pops.Count == panels.Count + 1, "menús: " + pops.Count + " (esperados " + (panels.Count + 1) + ")");
+            Check(pops.Count == tree.All().Count(n => n.Kind == MenuKind.Submenu) + 1, "menús: " + pops.Count);
             var popByUid = new Dictionary<string, XElement>();
             foreach (var m in pops) popByUid[(string)m.Attribute("UID")] = m;
-            Check(popByUid.Count == pops.Count, "UIDs de menú repetidos");
-            Check(popByUid.Keys.All(k => !byUid.ContainsKey(k)), "un UID de menú coincide con uno de macro");
+            Check(popByUid.Count == pops.Count && popByUid.Keys.All(k => !byUid.ContainsKey(k)), "UIDs de menú repetidos o iguales a una macro");
             var top = pops.First();
             Check((string)top.Element("Name") == "IM-Terra", "nombre del menú raíz: " + (string)top.Element("Name"));
-            Check(top.Elements("Alias").Any(a => (string)a == "IMTERRA"), "alias IMTERRA del menú raíz");
-            var refs = top.Elements("PopMenuRef").ToList();
-            Check(refs.Count == panels.Count, "submenús en el raíz: " + refs.Count);
-            for (int i = 0; i < Math.Min(refs.Count, panels.Count); i++)
+            Check(top.Elements("Alias").Any(x => (string)x == "IMTERRA"), "alias IMTERRA del menú raíz");
+            var seen = new HashSet<string>();
+            Action<XElement, MenuNode> walk = null;
+            walk = (pop, node) =>
             {
-                string uid = (string)refs[i].Attribute("pUID");
-                Check(popByUid.ContainsKey(uid), "PopMenuRef sin menú: " + uid);
-                if (!popByUid.ContainsKey(uid)) continue;
-                var sub = popByUid[uid];
-                Check((string)sub.Element("Name") == panels[i].Title, "submenú " + i + ": " + (string)sub.Element("Name"));
-                var items = sub.Elements("PopMenuItem").ToList();
-                Check(items.Count == panels[i].Buttons.Count, "entradas de " + panels[i].Title + ": " + items.Count);
-                for (int k = 0; k < Math.Min(items.Count, panels[i].Buttons.Count); k++)
+                var kids = pop.Elements().Where(e => e.Name.LocalName == "PopMenuItem" || e.Name.LocalName == "PopMenuRef").ToList();
+                Check(kids.Count == node.Children.Count, "entradas de " + node.Text + ": " + kids.Count + " / " + node.Children.Count);
+                for (int k = 0; k < Math.Min(kids.Count, node.Children.Count); k++)
                 {
-                    var b = panels[i].Buttons[k];
-                    Check((string)items[k].Element("NameRef") == b.Text, "entrada " + panels[i].Title + "/" + k + ": " + (string)items[k].Element("NameRef"));
-                    string mid = (string)items[k].Element("MenuItem").Element("MacroRef").Attribute("MenuMacroID");
-                    Check(byUid.ContainsKey(mid) && (string)byUid[mid].Element("Macro").Element("Command") == "^C^C_" + b.Cmd + " ", "MacroRef de " + b.Cmd + " no resuelve a su macro");
+                    var n = node.Children[k]; var e = kids[k];
+                    if (n.Kind == MenuKind.Separator) Check(e.Name.LocalName == "PopMenuItem" && (string)e.Attribute("IsSeparator") == "true", "separador en " + node.Text);
+                    else if (n.Kind == MenuKind.Submenu)
+                    {
+                        string uid = (string)e.Attribute("pUID");
+                        Check(e.Name.LocalName == "PopMenuRef" && uid != null && popByUid.ContainsKey(uid) && seen.Add(uid), "submenú " + n.Text);
+                        if (uid != null && popByUid.ContainsKey(uid)) { Check((string)popByUid[uid].Element("Name") == n.Text, "nombre del submenú " + n.Text); walk(popByUid[uid], n); }
+                    }
+                    else
+                    {
+                        Check((string)e.Element("NameRef") == n.Label, "entrada " + node.Text + "/" + k + ": " + (string)e.Element("NameRef"));
+                        string mid = (string)e.Element("MenuItem").Element("MacroRef").Attribute("MenuMacroID");
+                        Check(byUid.ContainsKey(mid), "MacroRef de " + n.Text + " no resuelve");
+                    }
                 }
-            }
+            };
+            walk(top, tree);
 
             // Escapado: caracteres especiales y acentos ida y vuelta, y otro título de raíz
             var rare = new List<CommandPanel> { new CommandPanel { Title = "Año <1> \"x\"", Large = 1,
                 Buttons = new List<CommandButton> { new CommandButton { Text = "Información <ñ> \"q\"", Cmd = "ITRARO", Tip = "a<b>c \"d\" e", Glyph = 1 } } } };
-            var d2 = XDocument.Parse(MenuCui.Build(rare, "Otro menú"));
+            var rareTree = new MenuNode { Kind = MenuKind.Submenu, Text = "r" };
+            var rareSub = new MenuNode { Kind = MenuKind.Submenu, Text = "Año <1> \"x\"" };
+            rareSub.Children.Add(new MenuNode { Kind = MenuKind.Command, Text = "Información <ñ> \"q\"", Cmd = "ITRARO" });
+            rareTree.Children.Add(rareSub);
+            var d2 = XDocument.Parse(MenuCui.Build(rareTree, rare, "Otro menú"));
             var g2 = d2.Root.Element("MenuGroup");
             var p2 = g2.Element("MenuRoot").Element("PopMenuRoot").Elements("PopMenu").ToList();
             Check((string)p2[0].Element("Name") == "Otro menú" && (string)p2[1].Element("Name") == "Año <1> \"x\"", "escapado del título");
             Check((string)p2[1].Element("PopMenuItem").Element("NameRef") == "Información <ñ> \"q\"", "escapado del texto");
             Check(((string)g2.Element("MacroGroup").Element("MenuMacro").Element("Macro").Element("HelpString")).Contains("a<b>c \"d\" e"), "escapado de la ayuda");
+        }
+
+        /// <summary>Spec 045: el árbol de MDT25, las órdenes asignadas y el submenú de órdenes propias.</summary>
+        static void TestMdtMenu()
+        {
+            var panels = CommandTable.Panels;
+            var mdt = MdtMenu.Mdt();
+            var leaves = mdt.All().Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).ToList();
+            Check(leaves.Count == 639, "639 entradas como MDT25 (" + leaves.Count + ")");
+            Check(mdt.Children.Count(n => n.Kind == MenuKind.Submenu) == 25 && mdt.Children.Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).Select(n => n.Text).SequenceEqual(new[] { "Perfil Rápido", "Visión...", "Acerca de TCP-MDT..." }),
+                "25 submenús y las tres entradas sueltas");
+            // toda orden asignada existe en la tabla
+            var table = new HashSet<string>(panels.SelectMany(p => p.Buttons).Select(b => b.Cmd), StringComparer.OrdinalIgnoreCase);
+            var unknown = leaves.Where(n => (n.Kind == MenuKind.Command || n.Kind == MenuKind.Partial) && !table.Contains(n.Cmd)).Select(n => n.Cmd).Distinct().ToList();
+            Check(unknown.Count == 0, "órdenes asignadas que no existen: " + string.Join(", ", unknown));
+            Check(leaves.Where(n => n.Kind == MenuKind.Native).All(n => new[] { "PROPERTIES", "MOVE", "ERASE", "U", "RENAME" }.Contains(n.Cmd)), "órdenes del CAD conocidas");
+            // el menú que se carga: todas las órdenes de la tabla son accesibles
+            var tree = MdtMenu.Tree(panels);
+            var reach = new HashSet<string>(tree.All().Where(n => n.Kind == MenuKind.Command || n.Kind == MenuKind.Partial).Select(n => n.Cmd), StringComparer.OrdinalIgnoreCase);
+            var missing = table.Where(c => !reach.Contains(c)).ToList();
+            Check(missing.Count == 0, "órdenes que no están en el menú: " + string.Join(", ", missing));
+            var own = tree.Children.Last();
+            Check(own.Text == MdtMenu.OwnTitle && own.Children.Count > 0 && own.All().All(n => n.Kind != MenuKind.Pending), "al final, «Propios de IM-Terra»");
+            Check(own.Children.Last().Cmd == MdtMenu.PendingCommand, "con el resumen de lo que falta al final");
+            Check(own.All().Where(n => n.Kind == MenuKind.Command).All(n => mdt.All().All(m => !string.Equals(m.Cmd, n.Cmd, StringComparison.OrdinalIgnoreCase))), "en «Propios» solo las que MDT no tiene asignadas");
+            Check(tree.All().Any(n => n.Text == "Acerca de IM-Terra...") && tree.All().All(n => n.Text != "Acerca de TCP-MDT..."), "«Acerca de» de IM-Terra");
+            // identificadores de las pendientes y su explicación
+            var ids = tree.All().Where(n => n.Id.Length > 0).Select(n => n.Id).ToList();
+            Check(ids.Count == ids.Distinct().Count() && ids.Count > 100, "identificadores únicos (" + ids.Count + ")");
+            var geo = tree.All().First(n => n.Text == "Crear Prospecciones...");
+            Check(geo.Kind == MenuKind.Pending && geo.Label.EndsWith("(pendiente)") && MdtMenu.Find(tree, geo.Id.ToLowerInvariant()) == geo, "pendiente con su marca");
+            Check(MdtMenu.Explain(geo).Contains("MDT25 > Superficies > Geotecnia") && MdtMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + MdtMenu.Explain(geo));
+            Check(MdtMenu.Explain(MdtMenu.Find(tree, "P999999")).Contains("no está en el menú"), "identificador inexistente");
+            Check(tree.All().First(n => n.Text == "Transferir Licencia...").Label.EndsWith("(no aplica)"), "las que no aplican");
+            // mapa
+            var map = MdtMenu.Map(mdt);
+            Check(map.Count == 26 && map.Sum(c => c.Total) == 639, "mapa: 25 submenús y las sueltas suman 639 (" + map.Count + ", " + map.Sum(c => c.Total) + ")");
+            var sup = map.First(c => c.Menu == "Superficies");
+            Check(sup.Total == 40 && sup.Done + sup.Partial + sup.Native >= 30, "Superficies: " + sup.Done + "/" + sup.Partial + "/" + sup.Native + "/" + sup.Pending);
+            Console.WriteLine("       " + MdtMenu.Report(mdt, false).Replace("\n", "\n       "));
+            Check(ThrowsFormat(() => MdtMenu.Parse(">A\n    B")), "sangrado incorrecto");
+
+            // oráculo: el .cui de tcpMDT, si está instalado
+            string oracle = @"C:\Program Files (x86)\Aplitop\MDT25\Support\es\mdtV250-BC.cui";
+            if (!System.IO.File.Exists(oracle)) { Console.WriteLine("       (omitida la comparación: tcpMDT no está instalado)"); return; }
+            var doc = XDocument.Load(oracle);
+            var pops = doc.Descendants().Where(e => e.Name.LocalName == "PopMenu" && e.Attribute("UID") != null).ToDictionary(e => (string)e.Attribute("UID"));
+            var rootPop = pops.Values.First(e => (string)e.Element("Name") == "MDT25");
+            var theirs = new List<string>();
+            Action<XElement, int> read = null;
+            read = (pop, level) =>
+            {
+                foreach (var e in pop.Elements())
+                {
+                    if (e.Name.LocalName == "PopMenuRef") { var sub = pops[(string)e.Attribute("pUID")]; theirs.Add(level + ">" + ((string)sub.Element("Name")).Trim()); read(sub, level + 1); }
+                    else if (e.Name.LocalName == "PopMenuItem")
+                        theirs.Add((string)e.Attribute("IsSeparator") == "true" ? level + "~" : level + "-" + (((string)e.Element("NameRef")) ?? "").Trim());
+                }
+            };
+            read(rootPop, 0);
+            var mine = new List<string>();
+            Action<MenuNode, int> list = null;
+            list = (node, level) =>
+            {
+                foreach (var n in node.Children)
+                {
+                    if (n.Kind == MenuKind.Separator) mine.Add(level + "~");
+                    else if (n.Kind == MenuKind.Submenu) { mine.Add(level + ">" + n.Text.Trim()); list(n, level + 1); }
+                    else mine.Add(level + "-" + n.Text.Trim());
+                }
+            };
+            list(mdt, 0);
+            int diff = 0;
+            while (diff < Math.Min(mine.Count, theirs.Count) && mine[diff] == theirs[diff]) diff++;
+            Console.WriteLine("       comparado con el .cui de tcpMDT: {0} líneas suyas y {1} nuestras", theirs.Count, mine.Count);
+            Check(diff == theirs.Count && diff == mine.Count, "mismo árbol que MDT25; primera diferencia en la línea " + diff + ": «" + (diff < theirs.Count ? theirs[diff] : "(fin)") + "» frente a «" + (diff < mine.Count ? mine[diff] : "(fin)") + "»");
         }
     }
 }
