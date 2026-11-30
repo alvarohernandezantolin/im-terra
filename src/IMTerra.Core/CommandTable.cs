@@ -64,7 +64,11 @@ namespace IMTerra.Core
                 B("Representar como", "ITSUPCOMO", 0xEB20, "Dibujar la superficie como caras 3D, sólidos 2D, polilíneas o malla policara"),
                 B("Rellenar huecos", "ITSUPHUECOS", 0xEA6A, "Triangular los huecos interiores de la superficie sin añadir vértices"),
                 B("Caída de gota", "ITSUPGOTA", 0xEA7B, "Dibujar por dónde correría el agua desde un punto, por la máxima pendiente"),
-                B("Borrar superficie", "ITSUPBORRAR", 0xEAC2, "Quitar la superficie actual y lo que IM-Terra dibujó de ella; el fichero no se borra")),
+                B("Borrar superficie", "ITSUPBORRAR", 0xEAC2, "Quitar la superficie actual y lo que IM-Terra dibujó de ella; el fichero no se borra"),
+                B("Crear prospecciones", "ITPROSPCREAR", 0xEA6A, "Guardar en los puntos la profundidad a la que aparece una capa de geotecnia"),
+                B("Listar prospecciones", "ITPROSPLISTAR", 0xEB13, "Tabla de los puntos con sus profundidades, una columna por capa"),
+                B("Borrar prospecciones", "ITPROSPBORRAR", 0xEAC2, "Quitar capas de geotecnia de los puntos, sin borrar los puntos"),
+                B("Superficie geotécnica", "ITSUPGEOTEC", 0xEAB8, "Malla del techo de una capa: la superficie de referencia menos la profundidad interpolada entre los sondeos")),
 
             P("Curvado", 4,
                 B("Curvar", "ITCURVAR", 0xEA5C, "Curvas de nivel"),

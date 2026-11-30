@@ -212,11 +212,11 @@ namespace IMTerra.Core
   Deshacer Operación...|_U
   ~
   >Geotecnia
-    Crear Prospecciones...
-    Listar Prospecciones...
-    Borrar Prospecciones...
+    Crear Prospecciones...|ITPROSPCREAR
+    Listar Prospecciones...|ITPROSPLISTAR
+    Borrar Prospecciones...|ITPROSPBORRAR
     ~
-    Crear Superficie Geotécnica...
+    Crear Superficie Geotécnica...|ITSUPGEOTEC
   >Utilidades
     Rellenar Huecos|ITSUPHUECOS
     ~
