@@ -194,6 +194,8 @@ namespace IMTerra
             new[] { "ITREPPKDESP", "Coordenadas, azimut de la perpendicular y radio de parejas de PK y desplazamiento (a mano o de un .PKD)" },
             new[] { "ITREPPUNTOS", "Replanteo de puntos del dibujo o de un fichero: coordenadas y, con bases, azimut y distancia" },
             new[] { "ITREPPUNTOSEJE", "PK y desplazamiento de unos puntos respecto a un eje, con azimut y distancia desde bases" },
+            new[] { "ITREPSEGMENTO", "Listados de replanteo de un segmento: líneas de la sección, tabla de cotas, vértices de plataforma, cuneta y talud y cotas de las capas, por P.K. y con bases" },
+            new[] { "ITREPTRANSVERSALES", "Coordenadas, PK, desplazamiento y cota de los vértices de un .TRA por códigos, sobre un eje y sin segmento, con azimut y distancia desde bases" },
             new[] { "ITMASAS", "Diagrama de masas por tramo de dos .TRA o de un segmento (curva por tramos o bloques D1, T1…), con vertederos, acopios, tabla de costes y movimientos de tierras con su distancia y coste; guarda un .DMS" },
             new[] { "ITSUPCONJUNTO", "Definir las superficies del trabajo (de ficheros o la actual), con su nombre, función y color, guardadas en el dibujo" },
             new[] { "ITCOMPARAR", "Varias superficies en un mismo perfil transversal o longitudinal, con relleno de desmonte y terraplén, áreas, volúmenes y un .TRA por superficie" },

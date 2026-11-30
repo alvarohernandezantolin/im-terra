@@ -51,46 +51,46 @@ namespace IMTerra.UI
         [Category("3. P.K."), DisplayName("P.K. adicionales"), Description("Otros P.K. que se quieren, separados por «;», por ejemplo: 33,5; 120.25.")]
         public string ExtraPks { get; set; } = "";
 
-        [Category("4. Líneas"), DisplayName("Lado"), Description("Líneas de la izquierda, de la derecha o de ambos lados (el eje sale siempre que esté elegido).")]
+        [Category("31. Líneas"), DisplayName("Lado"), Description("Líneas de la izquierda, de la derecha o de ambos lados (el eje sale siempre que esté elegido).")]
         public LadoReplanteo Side { get; set; } = LadoReplanteo.Ambos;
 
-        [Category("4. Líneas"), DisplayName("Eje"), Description("El vértice del eje (código «Eje»).")]
+        [Category("31. Líneas"), DisplayName("Eje"), Description("El vértice del eje (código «Eje»).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool AxisLine { get; set; } = true;
 
-        [Category("4. Líneas"), DisplayName("Carriles"), Description("Borde exterior de cada carril, numerado desde el eje («Carril 1»).")]
+        [Category("31. Líneas"), DisplayName("Carriles"), Description("Borde exterior de cada carril, numerado desde el eje («Carril 1»).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool Lanes { get; set; } = true;
 
-        [Category("4. Líneas"), DisplayName("Arcenes"), Description("Borde exterior de cada arcén («Arcén 1»).")]
+        [Category("31. Líneas"), DisplayName("Arcenes"), Description("Borde exterior de cada arcén («Arcén 1»).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool Shoulders { get; set; } = true;
 
-        [Category("4. Líneas"), DisplayName("Bermas"), Description("Borde exterior de cada berma («Berma 1»).")]
+        [Category("31. Líneas"), DisplayName("Bermas"), Description("Borde exterior de cada berma («Berma 1»).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool Verges { get; set; } = true;
 
-        [Category("4. Líneas"), DisplayName("Pie de firme"), Description("El pie de la cara del firme («PF»).")]
+        [Category("31. Líneas"), DisplayName("Pie de firme"), Description("El pie de la cara del firme («PF»).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool FirmEdges { get; set; } = true;
 
-        [Category("4. Líneas"), DisplayName("Cunetas"), Description("Borde exterior de la cuneta («Cun»); en la tabla de cotas, también su fondo.")]
+        [Category("31. Líneas"), DisplayName("Cunetas"), Description("Borde exterior de la cuneta («Cun»); en la tabla de cotas, también su fondo.")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool Ditches { get; set; } = true;
 
-        [Category("4. Líneas"), DisplayName("Cabeza y pie de talud"), Description("El punto donde cada talud corta al terreno («CPT»).")]
+        [Category("31. Líneas"), DisplayName("Cabeza y pie de talud"), Description("El punto donde cada talud corta al terreno («CPT»).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Cotas)]
         public bool SlopeToes { get; set; } = true;
 
-        [Category("5. Cotas y capas"), DisplayName("Capa de firme"), Description("Vacío o «Rasante»: la rasante. El nombre de una capa de la sección da su cara superior (la primera capa coincide con la rasante); «Subrasante», el firme entero. Solo baja las líneas de la plataforma.")]
+        [Category("32. Cotas y capas"), DisplayName("Capa de firme"), Description("Vacío o «Rasante»: la rasante. El nombre de una capa de la sección da su cara superior (la primera capa coincide con la rasante); «Subrasante», el firme entero. Solo baja las líneas de la plataforma.")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Capas)]
         public string Layer { get; set; } = "";
 
-        [Category("5. Cotas y capas"), DisplayName("Espesor (m)"), Description("Se resta además a la cota (negativo: la sube).")]
+        [Category("32. Cotas y capas"), DisplayName("Espesor (m)"), Description("Se resta además a la cota (negativo: la sube).")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Lineas, ListadoSegmento.Capas), Limits(-1000, 1000)]
         public double Thickness { get; set; } = 0;
 
-        [Category("5. Cotas y capas"), DisplayName("Distancias al eje"), Description("Distancias con signo (negativas a la izquierda) separadas por «;», por ejemplo: -5; 0; 5.")]
+        [Category("32. Cotas y capas"), DisplayName("Distancias al eje"), Description("Distancias con signo (negativas a la izquierda) separadas por «;», por ejemplo: -5; 0; 5.")]
         [EnabledIf(nameof(Listing), ListadoSegmento.Capas)]
         public string Distances { get; set; } = "-3.5; 0; 3.5";
 

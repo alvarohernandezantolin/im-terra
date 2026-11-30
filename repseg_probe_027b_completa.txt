@@ -1,0 +1,25 @@
+﻿Replanteo de líneas del segmento «prueba»: 14 P.K. entre 0 y 100, 119 filas. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\Lineas.txt.
+OK    Replanteo de líneas: filas, tabla y fichero de texto — 119 filas, 6 columnas
+Listado de cotas del segmento «prueba»: 24 P.K. entre 0 y 100, 11 líneas. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\Cotas.txt.
+OK    Listado de cotas: filas, tabla y fichero de texto — 24 filas, 12 columnas
+Vértices de plataforma del segmento «prueba»: 14 P.K. entre 0 y 100, 70 filas. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\Plataformas.txt.
+OK    Vértices de plataforma: filas, tabla y fichero de texto — 70 filas, 9 columnas
+Vértices de cuneta del segmento «prueba»: 14 P.K. entre 0 y 100, 42 filas. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\Cunetas.txt.
+OK    Vértices de cuneta: filas, tabla y fichero de texto — 42 filas, 9 columnas
+Vértices de talud del segmento «prueba»: 14 P.K. entre 0 y 100, 28 filas. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\Taludes.txt.
+OK    Vértices de talud: filas, tabla y fichero de texto — 28 filas, 9 columnas
+Replanteo de capas del segmento «prueba»: 14 P.K. entre 0 y 100, 42 filas. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\Capas.txt.
+OK    Replanteo de capas: filas, tabla y fichero de texto — 42 filas, 6 columnas
+OK    Capas: tres distancias por P.K. — 42 filas
+OK    CSV y .PUN; la capa «Base» más 0,10 baja 0,15 solo la plataforma
+Replanteo de transversales sobre el eje «firme»: 116 P.K., 1339 filas.
+  Códigos del fichero: MDT. Escrito en C:\Users\samue\AppData\Local\Temp\itcp_rps_9e26f199\tra.txt.
+OK    Transversales: 1 339 filas como las distintas de tcpMDT — 1339 filas, 1285 idénticas carácter a carácter (el resto difiere en una milésima de X o Y)
+Replanteo de líneas del segmento «prueba»: 3 P.K. entre 0 y 20, 24 filas.
+  Estación E1 (335000.000, 4084500.000)
+  Referencia E2 (335450.000, 4084700.000), azimut 73.3750 g, distancia 492.443
+OK    Con bases del dibujo: azimut y distancia desde las dos — 10 columnas
+OK    Errores claros (sin segmento, P.K. fuera, base inexistente, distancia ilegible, cotas a .PUN) — Indique el segmento (.ITSEG). | El P.K. final debe ser mayor que el inicial. | ERROR: Alguna de las bases seleccionadas no existe («NOEXISTE»). | Distancia no válido: «abc». | La tabla de cotas no se puede guardar como fichero de puntos: use .txt o .csv.
+OK    Vistas previas de los dos cuadros — C:\Users\samue\AppData\Local\Temp
+OK    Los dos comandos están en la tabla del menú
+RESULTADO: todo correcto
