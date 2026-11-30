@@ -297,7 +297,10 @@ namespace IMTerra.Commands
                 {
                     while (session.Holes.Count > 0)
                     {
-                        var ppo = new PromptPointOptions("\nSeleccione una coordenada próxima al hueco o [Buscar/Todos]: ", "Buscar Todos") { AllowNone = true, AppendKeywordsToMessage = false };
+                        // las opciones las añade el CAD al mensaje: escritas a mano entre corchetes, BricsCAD no las enseña
+                        var ppo = new PromptPointOptions("\nSeleccione una coordenada próxima al hueco o") { AllowNone = true };
+                        ppo.Keywords.Add("Buscar");
+                        ppo.Keywords.Add("Todos");
                         var r = CadUtil.Ed.GetPoint(ppo);
                         if (r.Status == PromptStatus.Keyword && r.StringResult == "Buscar")
                         {
