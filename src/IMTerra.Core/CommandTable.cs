@@ -148,7 +148,9 @@ namespace IMTerra.Core
                 B("Puntos del eje", "ITREPEJE", 0xEB6F, "Replanteo de puntos de un eje por intervalo y puntos singulares, a un lado, al otro o a ambos, con azimut y distancia desde bases (polar, bisección o cero recíproco)"),
                 B("Por PK y desplazamiento", "ITREPPKDESP", 0xEA76, "Coordenadas, azimut de la perpendicular y radio de parejas de PK y desplazamiento (a mano o de un .PKD)"),
                 B("Puntos", "ITREPPUNTOS", 0xEA5A, "Replanteo de puntos del dibujo o de un fichero: coordenadas y, con bases, azimut y distancia"),
-                B("Puntos respecto a eje", "ITREPPUNTOSEJE", 0xEB12, "PK y desplazamiento de unos puntos respecto a un eje, con azimut y distancia desde bases")),
+                B("Puntos respecto a eje", "ITREPPUNTOSEJE", 0xEB12, "PK y desplazamiento de unos puntos respecto a un eje, con azimut y distancia desde bases"),
+                B("Segmento", "ITREPSEGMENTO", 0xEA59, "Listados de replanteo de un segmento: líneas de la sección, tabla de cotas, vértices de plataforma, cuneta y talud y cotas de las capas, por P.K. y con bases"),
+                B("Transversales", "ITREPTRANSVERSALES", 0xEB52, "Coordenadas, PK, desplazamiento y cota de los vértices de un .TRA por códigos, sobre un eje y sin segmento, con azimut y distancia desde bases")),
 
             P("Ejes", 3,
                 B("Convertir polilínea a eje", "ITEJE", 0xEB6F, "Convertir una polilínea de rectas y arcos en un eje con PK, azimut y radio; opcionalmente inserta curvas y exporta a .EJE"),
