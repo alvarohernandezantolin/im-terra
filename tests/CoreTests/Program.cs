@@ -65,6 +65,8 @@ namespace CoreTests
             RunRoad("Superficies 046: mallas frente a tcpMDT", TestGridTriangulationOracle, true);
             Run("Superficies 046: caída de gota", TestDropPath);
             RunRoad("Superficies 046: caída de gota frente a tcpMDT", TestDropPathOracle, true);
+            Run("Superficies 046: rellenar huecos", TestHoleFiller);
+            RunRoad("Superficies 046: rellenar huecos frente a tcpMDT", TestHoleFillerOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);

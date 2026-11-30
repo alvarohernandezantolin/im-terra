@@ -31,7 +31,7 @@ namespace IMTerra.Core
 
         void EnsureTriangleCapacity(int n)
         {
-            if (V.Length >= 3 * n) return;
+            if (V.Length >= 3 * n && N.Length >= 3 * n) return;   // Link deja N justo aunque V tenga holgura
             int cap = Math.Max(3 * n, V.Length + V.Length / 2 + 12);
             Array.Resize(ref V, cap);
             Array.Resize(ref N, cap);
