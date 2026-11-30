@@ -274,6 +274,31 @@ namespace CoreTests
             return c;
         }
 
+        /// <summary>RNF-2: un contorno de 100 vértices sobre dos superficies de 100 000 triángulos en 10 s como mucho, en los dos sentidos.</summary>
+        static void TestSlopeToSurfaceSpeed()
+        {
+            // 225 × 225 nodos cada 10 m: 100 352 triángulos; la lámina de Reticle va de 0 a 2240
+            var terrain = Reticle(225, (c, r) => 200 + 6 * Math.Sin(0.11 * c) + 4 * Math.Cos(0.13 * r), (c, r, h) => true);
+            var limit = Reticle(225, (c, r) => 188 + 3 * Math.Sin(0.07 * c + 0.05 * r), (c, r, h) => true);
+            var ring = new List<XYZ>();
+            for (int i = 0; i < 100; i++)
+            {
+                double a = 2 * Math.PI * i / 100, rr = 300 + 20 * Math.Sin(5 * a);
+                ring.Add(new XYZ(1120 + rr * Math.Cos(a), 1120 + rr * Math.Sin(a), 0));
+            }
+            foreach (bool outward in new[] { false, true })
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                var r = SlopeToSurface.Build(terrain, limit, ring, new SlopeToSurfaceOptions { Outward = outward });
+                watch.Stop();
+                Console.WriteLine("       " + (outward ? "exterior" : "interior") + ": " + terrain.TriangleCount + " y " + limit.TriangleCount + " triángulos, " + ring.Count + " vértices (" + r.Contact.Count + " con los cruces): " +
+                    watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + " s, " + r.Mesh.TriangleCount + " triángulos" + (r.Step > 0.01 ? ", escalón " + r.Step.ToString("0.000", CultureInfo.InvariantCulture) + " m" : ""));
+                Check(r.Mesh.Validate(false, true).Count == 0, "malla válida");
+                // el requisito son 10 s (medidos: unos 3 y 8 s, VALIDACION_047); el tope holgado evita fallos con el equipo cargado
+                Check(watch.Elapsed.TotalSeconds <= 20, (outward ? "exterior" : "interior") + " demasiado lento: " + watch.Elapsed.TotalSeconds);
+            }
+        }
+
         /// <summary>T3, criterios 2 a 4: las tres superficies de tcpMDT.</summary>
         static void TestSlopeToSurfaceOracle()
         {

@@ -51,16 +51,17 @@ namespace IMTerra.UI
                 var q = p(x, ground(x));
                 using (var b = new SolidBrush(contact)) g.FillEllipse(b, q.X - 4, q.Y - 4, 8, 8);
             }
-            Tag(g, p(xa, 0).X, p(xa, ground(xa)).Y - 18, "polilínea (contacto)", contact);
+            Tag(g, p(xb, 0).X + 14, p(xb, ground(xb)).Y + 18, "contacto", contact);
             Tag(g, p(-30, 0).X, p(-30, ground(-30)).Y - 12, "terreno", Color.FromArgb(185, 200, 215));
             Tag(g, p(31, 0).X, p(31, limit(31)).Y - 12, "superficie límite", Color.FromArgb(150, 195, 250));
             List<Core.SlopePair> per = null; string perError = null;
             try { per = Cad.EarthworksService.ParsePerSide(o.PerSide, 99); } catch (FormatException ex) { perError = ex.Message; }
             Info(g, r, true,
-                (outward ? "Hacia el exterior: dentro no cambia" : "Hacia el interior: fuera no cambia") + " · naranja = superficie nueva",
-                "Descendente " + o.DownSlope.ToString("0.###", inv) + " · ascendente " + o.UpSlope.ToString("0.###", inv) + " (horizontal/vertical)",
+                "Naranja: superficie nueva · " + (outward ? "dentro" : "fuera") + " no cambia",
+                "Descendente " + o.DownSlope.ToString("0.###", inv) + " · ascendente " + o.UpSlope.ToString("0.###", inv) + " (h/v)",
                 perError ?? (per != null && per.Any(s => s != null) ? "Con taludes distintos en " + per.Count(s => s != null) + " lado(s)" : "El mismo talud en todos los lados"),
-                outward ? "No se sale del terreno; si el talud no llega a la límite, no se crea" : "Si la límite no cubre la zona, no se crea",
+                outward ? "No se sale del terreno" : "Si la límite no cubre la zona, no se crea",
+                outward ? "Si el talud no llega a la límite, no se crea" : "",
                 "Límite: " + (!string.IsNullOrWhiteSpace(o.LimitFile) ? System.IO.Path.GetFileName(o.LimitFile) : !string.IsNullOrWhiteSpace(o.LimitName) ? "«" + o.LimitName + "» del conjunto" : "se pedirá el fichero"),
                 "Volúmenes: " + (o.Method == MetodoCubicacion.Mallas ? "mallas de " + M(o.CellSize) + " m" : "TIN exacto") + (outward ? " (solo talud y total)" : ""),
                 (o.Draw ? "Dibuja los contornos" : "Sin dibujo") + (o.AddToSet ? " · al conjunto" : "") + (o.MakeCurrent ? " · pasa a ser la actual" : ""));
@@ -101,9 +102,10 @@ namespace IMTerra.UI
             Tag(g, p(33, 0).X, p(33, level).Y - 12, "cota del relleno", shore);
             Tag(g, p(61, 0).X, p(61, ground(61)).Y - 12, "isla", InfoText);
             Info(g, r, true,
-                "Se rellena lo que queda bajo la cota y está unido al punto; las islas quedan",
-                "Si el relleno se sale, avisa y dice hasta qué cota se puede llenar",
-                "Informa de volumen exacto y por mallas de " + M(o.CellSize) + " m, área y profundidad máxima",
+                "Se llena lo que está bajo la cota junto al punto",
+                "Las islas quedan sin cubrir",
+                "Si rebosa, dice hasta qué cota se puede llenar",
+                "Volumen, área y profundidad · mallas " + M(o.CellSize) + " m",
                 (o.Draw ? "Dibuja la orilla en SUP-EXPLANADA" : "Sin dibujo") + (o.AddToSet ? " · al conjunto" : "") + (o.MakeCurrent ? " · pasa a ser la actual" : ""));
         }
     }

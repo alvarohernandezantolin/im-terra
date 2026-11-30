@@ -9,8 +9,8 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum TaludHacia
     {
-        [Description("Hacia el interior (fuera de la polilínea no cambia nada)")] Interior,
-        [Description("Hacia el exterior (dentro de la polilínea no cambia nada)")] Exterior
+        [Description("Hacia el interior (fuera no cambia)")] Interior,
+        [Description("Hacia el exterior (dentro no cambia)")] Exterior
     }
 
     /// <summary>Talud entre superficies (ITTALUDSUP).</summary>

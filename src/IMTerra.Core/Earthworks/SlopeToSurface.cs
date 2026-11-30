@@ -155,6 +155,8 @@ namespace IMTerra.Core
             for (int i = 0; i < ring.Count; i++)
             {
                 var a = ring[i]; var b = ring[(i + 1) % ring.Count];
+                // la mayoría de los lados quedan lejos: se descartan por su caja
+                if ((x < a.X - OnLine && x < b.X - OnLine) || (x > a.X + OnLine && x > b.X + OnLine) || (y < a.Y - OnLine && y < b.Y - OnLine) || (y > a.Y + OnLine && y > b.Y + OnLine)) continue;
                 double dx = b.X - a.X, dy = b.Y - a.Y, l2 = dx * dx + dy * dy;
                 double t = l2 > 0 ? Math.Max(0, Math.Min(1, ((x - a.X) * dx + (y - a.Y) * dy) / l2)) : 0;
                 double qx = a.X + t * dx - x, qy = a.Y + t * dy - y;

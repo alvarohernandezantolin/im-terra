@@ -226,9 +226,10 @@ namespace IMTerra.Cad
             })
             {
                 var draw = Previews.For(set.Item2.GetType());
-                using (var bmp = new Bitmap(520, 420))
+                // el tamaño que tiene la vista previa en el cuadro: así se ve si algún texto se corta
+                using (var bmp = new Bitmap(314, 455))
                 {
-                    using (var g = Graphics.FromImage(bmp)) draw(g, new Rectangle(0, 0, 520, 420), set.Item2);
+                    using (var g = Graphics.FromImage(bmp)) draw(g, new Rectangle(0, 0, 314, 455), set.Item2);
                     bmp.Save(Path.Combine(outDir, set.Item1 + ".png"), System.Drawing.Imaging.ImageFormat.Png);
                 }
                 Check("Vista previa " + set.Item1, true);
