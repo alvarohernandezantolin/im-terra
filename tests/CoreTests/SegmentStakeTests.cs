@@ -235,5 +235,113 @@ namespace CoreTests
             Check(rows.Count == 6 && rows[0][heads.IndexOf("Eje")].Replace(',', '.') == "369.518", "6 P.K. y la cota 369,518 en el eje del PK 100 (" + rows.Count + ", " + rows[0][heads.IndexOf("Eje")] + ")");
             Check(rows[1][heads.IndexOf("CPT.I")] == "" && rows[0][heads.IndexOf("CPT.I")] != "", "el PK 105 no tiene talud izquierdo (como tcpMDT) y el 100 sí");
         }
+
+        /// <summary>T4.1 (RF-7): Capas frente a tcpMDT y reglas propias de las capas inferiores.</summary>
+        static void TestLayerListing()
+        {
+            var axis = Axis027b(); var prof = Profiles027b();
+            var stations = SegmentStations.Build(axis, new SegmentStationOptions { Interval = 10, Singular = true });
+            var at = stations.Select(s => prof.FirstOrDefault(p => Math.Abs(p.Pk - s.Pk) <= 0.0006)).Where(p => p != null).ToList();
+            var t = LayerListing.Build(axis, null, at, stations, new List<double> { 5, -5, 0 });
+            var all = TcpRows3(K027b("capas_mezcla.txt"));
+            var common = new HashSet<double>(at.Select(p => Math.Round(p.Pk, 3)));
+            var oracle = all.GroupBy(r => r.Pk.ToString("0.000", CultureInfo.InvariantCulture) + " " + r.Off).Select(g => g.First()).Where(r => common.Contains(Math.Round(r.Pk, 3))).ToList();
+            Check(at.Count == 64 && oracle.Count == 192 && t.Rows.Count == 192, "64 P.K. y 192 filas (" + at.Count + ", " + oracle.Count + ", " + t.Rows.Count + ")");
+            double wXy = 0, wZ = 0; int codes = 0;
+            for (int i = 0; i < Math.Min(192, t.Rows.Count); i++)
+            {
+                var o = oracle[i]; var m = t.Rows[i];
+                Check(Math.Abs(m.Pk - o.Pk) <= 0.0006 && Math.Abs(m.Offset - o.Off) < 1e-9, "fila " + i);
+                wXy = Math.Max(wXy, Math.Max(Math.Abs(m.X - o.X), Math.Abs(m.Y - o.Y))); wZ = Math.Max(wZ, Math.Abs(m.Z - o.Z));
+                if ((m.Code == "PSing") != (o.Code == "PSing")) codes++;
+            }
+            Console.WriteLine("       Capas frente a tcpMDT: X e Y {0:0.0000}, Z {1:0.0000}, marcas PSing distintas {2}", wXy, wZ, codes);
+            Check(wXy <= 0.003 && wZ <= 0.003 && codes == 0, "capas como tcpMDT a ≤ 0,003 y los mismos «PSing»");
+            // fuera de la plataforma y capas inferiores (regla propia)
+            var s = LayeredSection();
+            var pr = ProjectProfile.FromSection(s, 0, 100, 0, 0, 0, 0, SecFlat(102, 60));
+            var one = new List<ProjectProfile> { pr };
+            Check(LayerListing.Names(s).SequenceEqual(new[] { "Rasante", "Rodadura", "Base", "Subrasante" }), "capas de la sección: " + string.Join(", ", LayerListing.Names(s)));
+            var straight = AxisBuilder.FromVertices(new[] { 0.0, 1000 }, new[] { 0.0, 0 }, null, 0, false);
+            double top = LayerListing.Build(straight, s, one, null, new List<double> { 1.75 }, "Rodadura").Rows[0].Z;
+            double basec = LayerListing.Build(straight, s, one, null, new List<double> { 1.75 }, "Base").Rows[0].Z;
+            double sub = LayerListing.Build(straight, s, one, null, new List<double> { 1.75 }, "Subrasante").Rows[0].Z;
+            double grade = LayerListing.Build(straight, s, one, null, new List<double> { 1.75 }).Rows[0].Z;
+            Check(Math.Abs(top - grade) < 1e-9 && Math.Abs(grade - basec - 0.05) < 1e-9 && Math.Abs(grade - sub - (0.4 + 0.04 * 1.75)) < 1e-9, "cara superior: primera capa = rasante, la base 0,05 más abajo y la subrasante 0,47 (0,4 del firme más su pendiente del 4 %) (" + grade + " " + basec + " " + sub + ")");
+            Check(Math.Abs(grade - LayerListing.Build(straight, s, one, null, new List<double> { 1.75 }, "Base", 0.1).Rows[0].Z - 0.15) < 1e-9, "el espesor se suma a la profundidad de la capa");
+            var outside = LayerListing.Build(straight, s, one, null, new List<double> { -30, 0, 30 });
+            Check(double.IsNaN(outside.Rows[0].Z) && !double.IsNaN(outside.Rows[1].Z) && double.IsNaN(outside.Rows[2].Z) && outside.Warnings.Any(w => w.Contains("fuera de la plataforma")), "fuera de la plataforma sin cota y con aviso");
+            var missing = LayerListing.Build(straight, s, one, null, new List<double> { 1.75 }, "NoHay");
+            Check(double.IsNaN(missing.Rows[0].Z) && missing.Warnings.Count == 1, "capa que no existe: aviso");
+            Check(ThrowsArgument(() => LayerListing.Build(straight, s, one, null, new List<double>())), "sin distancias");
+        }
+
+        static TypicalSection LayeredSection()
+        {
+            var s = AreasBaseSection();
+            foreach (var v in s.Left.Concat(s.Right)) { v.Layers.Add(new PavementLayer("Rodadura", "MB", 0.05)); v.Layers.Add(new PavementLayer("Base", "ZA", 0.25)); }
+            s.DitchRight.Add(new DitchPoint(0.8, -0.5)); s.DitchRight.Add(new DitchPoint(1.8, 0.1));
+            s.DitchLeft.Add(new DitchPoint(0.8, -0.5)); s.DitchLeft.Add(new DitchPoint(1.8, 0.1));
+            return s;
+        }
+
+        /// <summary>Filas de un texto de Capas de tcpMDT: sin código en los P.K. que no son singulares (las columnas 6 y 7 son el defecto del azimut al origen).</summary>
+        static List<TcpRow> TcpRows3(string file)
+        {
+            var res = new List<TcpRow>();
+            var inv = CultureInfo.InvariantCulture;
+            foreach (string l in File.ReadAllLines(file))
+            {
+                var f = l.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+                if (f.Length < 7) continue;
+                res.Add(new TcpRow { Pk = double.Parse(f[0], inv), Off = double.Parse(f[1], inv), X = double.Parse(f[2], inv), Y = double.Parse(f[3], inv), Z = double.Parse(f[4], inv), Code = string.Join(" ", f.Skip(7)), Line = l });
+            }
+            return res;
+        }
+
+        /// <summary>T4.2 (RF-9, RNF-2, RNF-3): desde un segmento propio las cotas son las del perfil de la 038; bases y rendimiento.</summary>
+        static void TestSegmentStakeFromSegment()
+        {
+            var axis = AxisBuilder.FromVertices(new[] { 0.0, 20000 }, new[] { 0.0, 0 }, null, 0, false);
+            var g = new GradeLine { Name = "g" }; g.Vertices.Add(new GradeVertex { Pk = 0, Elevation = 100 }); g.Vertices.Add(new GradeVertex { Pk = 20000, Elevation = 300 });
+            var tra = new TraDocument();
+            foreach (double pk in new[] { 0.0, 20000 }) { var tp = new TraProfile { Pk = pk }; tp.Points.Add(new TraPoint { Offset = -60, Elevation = 102 + pk / 100 }); tp.Points.Add(new TraPoint { Offset = 60, Elevation = 102 + pk / 100 }); tra.Profiles.Add(tp); }
+            var data = new SegmentData { Axis = axis, Grade = g, Section = LayeredSection(), Tra = tra };
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var stations = SegmentStations.Build(axis, new SegmentStationOptions { Interval = 10, Singular = true });
+            var info = AreasSegment.At(data, stations.Select(s => s.Pk).ToList(), true);
+            var lines = SegmentListing.Lines(axis, info.Profiles, new SegmentLineSelection());
+            var ditches = SegmentListing.Ditches(axis, info.Profiles, StakeSide.Both);
+            var slopes = SegmentListing.Slopes(axis, info.Profiles, StakeSide.Both);
+            var platform = SegmentListing.Platform(axis, info.Profiles, StakeSide.Both);
+            var cot = SegmentListing.Elevations(info.Profiles, new SegmentLineSelection());
+            var layers = LayerListing.Build(axis, data.Section, info.Profiles, stations, new List<double> { -3, 0, 3 }, "Base");
+            StakeListing.Text(lines);
+            sw.Stop();
+            Console.WriteLine("       20 km cada 10 m: {0} P.K., {1} filas de líneas y {2} de capas en {3} ms", stations.Count, lines.Rows.Count, layers.Rows.Count, sw.ElapsedMilliseconds);
+            Check(stations.Count == 2001 && sw.Elapsed.TotalSeconds <= 10, "RNF-2: ≤ 10 s");
+            // en cada P.K. las cotas son las del perfil de las mediciones de la 038
+            AreasProfiles same = AreasSegment.Build(data, new AreasSegmentOptions { Interval = 10, Singular = false, PkEnd = 200 }, true);
+            double worst = 0; int n = 0;
+            foreach (var p in same.Profiles)
+                foreach (var row in lines.Rows.Where(r => Math.Abs(r.Pk - p.Pk) < 1e-6))
+                {
+                    var v = p.Vertices.First(x => Math.Abs(x.X - row.Offset) < 1e-9);
+                    worst = Math.Max(worst, Math.Abs(v.ZTop - row.Z)); n++;
+                }
+            Check(n > 100 && worst < 1e-9, "RNF-3: mismas cotas que el perfil de la 038 (" + n + " puntos)");
+            int per = lines.Rows.Count(r => r.Pk == 0);
+            Check(per == 9 && ditches.Rows.Count(r => r.Pk == 0) == 4 && slopes.Rows.Count(r => r.Pk == 0) == 2 && platform.Rows.Count(r => r.Pk == 0) == 5, "en cada P.K.: 9 líneas (dos CPT, dos cunetas, dos PF, dos carriles y el eje), 4 de cuneta, 2 de talud y 5 de plataforma: " + per + ", " + ditches.Rows.Count(r => r.Pk == 0) + ", " + slopes.Rows.Count(r => r.Pk == 0) + ", " + platform.Rows.Count(r => r.Pk == 0));
+            Check(slopes.Rows.All(r => Math.Abs(r.Z - r.GroundZ) <= 0.01), "los taludes llegan al terreno");
+            Check(cot.Columns.Count > 8 && layers.Rows.Count == 3 * 2001, "tabla de cotas y capas");
+            // con bases (polar y bisección)
+            var e1 = new StakeBase { Name = "E1", X = -10, Y = 20 }; var e2 = new StakeBase { Name = "E2", X = 500, Y = -40 };
+            var frame = StakeFrame.Create(e1, e2, StakeMethod.Bisection);
+            var withBases = SegmentListing.Lines(axis, info.Profiles.Take(2).ToList(), new SegmentLineSelection(), null, frame);
+            var rr = withBases.Rows[0];
+            var expect = frame.Read(rr.X, rr.Y);
+            Check(rr.Reading != null && Math.Abs(rr.Reading.Az1 - expect.Az1) < 1e-9 && Math.Abs(rr.Reading.Dist2 - expect.Dist2) < 1e-9, "azimut y distancia desde las dos bases");
+            Check(StakeListing.Headers(withBases).Count == 10, "columnas con bisección");
+        }
     }
 }
