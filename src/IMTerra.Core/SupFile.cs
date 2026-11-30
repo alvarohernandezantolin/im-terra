@@ -73,11 +73,11 @@ namespace IMTerra.Core
 
             var tris = Triangles(raw);
             if (tris.Count == 0) throw new SurfaceException("El fichero no contiene triángulos.");
-            const string notPlanar = "La superficie no es una malla plana válida (triángulos solapados o invertidos entre vértices casi coincidentes, o zonas unidas por un solo vértice): no se puede cargar como superficie editable.";
+            const string notPlanar = "La superficie no es una malla plana válida (triángulos solapados o invertidos entre vértices casi coincidentes): no se puede cargar como superficie editable.";
             TriMesh mesh;
             try { mesh = TriMesh.FromTriangles(raw.X, raw.Y, raw.Z, tris.ToArray()); }
             catch (SurfaceException) { throw new SurfaceException(notPlanar); }
-            if (mesh.Validate(true).Count > 0) throw new SurfaceException(notPlanar);
+            if (mesh.Validate(true, true).Count > 0) throw new SurfaceException(notPlanar);
             bool v25 = raw.HeaderNT == mesh.TriangleCount;   // en los de el programa de referencia el nº de triángulos de la cabecera es el real (también con islas)
             foreach (var l in raw.Layers) mesh.Layers.Add(l);
             if (v25)

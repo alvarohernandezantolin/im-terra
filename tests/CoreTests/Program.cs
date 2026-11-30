@@ -60,6 +60,7 @@ namespace CoreTests
             Run("Tabla única de comandos de la cinta y el menú (spec 033)", TestCommandTable);
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
             Run("Menú: el de la barra como el de REF25 (spec 045)", TestBarMenu);
+            Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);

@@ -39,7 +39,7 @@ namespace IMTerra.Core
         {
             opt = opt ?? new SupWriteOptions();
             if (mesh == null || mesh.TriangleCount == 0) throw new SurfaceException("La superficie no tiene triángulos: no se escribe el .SUP.");
-            var errs = mesh.Validate(false);
+            var errs = mesh.Validate(false, true);
             if (errs.Count > 0) throw new SurfaceException("La superficie no es consistente y no se escribe el .SUP: " + errs[0]);
             int nv = mesh.VertexCount, nt = mesh.TriangleCount;
 

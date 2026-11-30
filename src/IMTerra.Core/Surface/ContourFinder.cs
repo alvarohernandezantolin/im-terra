@@ -23,7 +23,7 @@ namespace IMTerra.Core
         {
             if (m == null || m.TriangleCount == 0) throw new SurfaceException("La superficie no tiene triángulos: no hay contorno.");
             var res = new SurfaceOutline();
-            foreach (int[] loop in m.BoundaryLoops())
+            foreach (int[] loop in m.SimpleBoundaryLoops())
             {
                 var poly = new List<XYZ>(loop.Length);
                 double area2 = 0, x0 = m.X[loop[0]], y0 = m.Y[loop[0]];
