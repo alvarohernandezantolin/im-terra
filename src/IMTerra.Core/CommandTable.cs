@@ -90,6 +90,8 @@ namespace IMTerra.Core
 
             P("Movimientos de tierras", 3,
                 B("Movimientos de tierras", "ITMOVTIERRAS", 0xEB41, "Explanada o plataforma con taludes contra el terreno a partir de una polilínea cerrada y una cota: ocho modos, volumen objetivo, superficie nueva en un .SUP y volúmenes"),
+                B("Talud entre superficies", "ITTALUDSUP", 0xEB41, "Taludes desde una polilínea en el terreno hasta otra superficie, hacia dentro o hacia fuera: superficie nueva en un .SUP y volúmenes"),
+                B("Relleno a cota", "ITRELLENOCOTA", 0xEB41, "Llenar un hueco hasta una cota: orilla, volumen que cabe y superficie nueva con el relleno plano"),
                 B("Vaciar superficie", "ITSUPVACIAR", 0xEB41, "Quitar de una superficie lo que queda dentro o fuera de una polilínea cerrada y escribir un .SUP nuevo"),
                 B("Fusionar superficies", "ITSUPFUSIONAR", 0xEB6F, "Incluir una o varias superficies del conjunto en una base y escribir un .SUP nuevo")),
 
