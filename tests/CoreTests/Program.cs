@@ -69,6 +69,8 @@ namespace CoreTests
             RunRoad("Superficies 046: rellenar huecos frente a el programa de referencia", TestHoleFillerOracle, true);
             Run("Tierras 047: relleno a cota", TestPondFill);
             RunRoad("Tierras 047: relleno a cota frente a el programa de referencia", TestPondFillOracle, true);
+            Run("Tierras 047: talud entre superficies", TestSlopeToSurface);
+            RunRoad("Tierras 047: talud entre superficies frente a el programa de referencia", TestSlopeToSurfaceOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
