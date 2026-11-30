@@ -59,6 +59,7 @@ namespace CoreTests
             Run("Fichero de mundo: extensiones y comprobaciones", TestWorldChecks);
             Run("Tabla única de comandos de la cinta y el menú (spec 033)", TestCommandTable);
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
+            Run("Menú: el de la barra como el de REF25 (spec 045)", TestBarMenu);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
