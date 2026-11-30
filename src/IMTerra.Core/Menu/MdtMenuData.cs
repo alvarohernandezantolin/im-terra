@@ -172,7 +172,7 @@ namespace IMTerra.Core
   >Crear Superficie
     Leer Dibujo...|ITSUPCREAR
     Leer Caras 3D...|ITSUPCREAR
-    A partir de Malla...
+    A partir de Malla...|ITSUPDEMALLA
   ~
   Invertir Sentido|ITSUPEDITAR
   Insertar Linea|ITSUPEDITAR
@@ -188,11 +188,11 @@ namespace IMTerra.Core
     Cambiar Cotas...|ITSUPEDITAR
   ~
   Dibujar...|ITSUPDIB
-  Representar Como...|~ITSUPDIB
+  Representar Como...|ITSUPCOMO
   Determinar Cotas|ITSUPZ
   Informacion...|ITSUPINFO
   ~
-  Borrar Superficie...
+  Borrar Superficie...|ITSUPBORRAR
   ~
   Vaciado por Áreas...|ITSUPVACIAR
   Obtener Terreno Modificado...|~ITSECSUPERFICIE
@@ -218,9 +218,9 @@ namespace IMTerra.Core
     ~
     Crear Superficie Geotécnica...
   >Utilidades
-    Rellenar Huecos
+    Rellenar Huecos|ITSUPHUECOS
     ~
-    Caida de Gota...
+    Caida de Gota...|ITSUPGOTA
   ~
   Grabar Superficie...|ITSUPGUARDAR
   Exportar Superficie...|ITSUPEXP
