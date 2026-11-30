@@ -205,9 +205,9 @@ namespace IMTerra.Core
     por Cabeza de Terraplén...|ITMOVTIERRAS
     por Pie de Desmonte...|ITMOVTIERRAS
     ~
-    por Talud entre Superficies...
+    por Talud entre Superficies...|ITTALUDSUP
     ~
-    por Relleno a Cota...
+    por Relleno a Cota...|ITRELLENOCOTA
   Fusión de Superficies...|ITSUPFUSIONAR
   Deshacer Operación...|_U
   ~

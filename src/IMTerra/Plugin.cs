@@ -205,6 +205,8 @@ namespace IMTerra
             new[] { "ITSUPCONJUNTO", "Definir las superficies del trabajo (de ficheros o la actual), con su nombre, función y color, guardadas en el dibujo" },
             new[] { "ITCOMPARAR", "Varias superficies en un mismo perfil transversal o longitudinal, con relleno de desmonte y terraplén, áreas, volúmenes y un .TRA por superficie" },
             new[] { "ITMOVTIERRAS", "Explanada o plataforma con taludes contra el terreno a partir de una polilínea cerrada y una cota (por cota de explanada o de terreno, solo desmonte o terraplén, volumen objetivo): superficie nueva en un .SUP, volúmenes y conjunto de superficies" },
+            new[] { "ITTALUDSUP", "Talud entre superficies: desde una polilínea cerrada en el terreno, taludes hasta otra superficie (hacia dentro o hacia fuera) y superficie nueva en un .SUP con sus volúmenes" },
+            new[] { "ITRELLENOCOTA", "Relleno a cota: orilla, volumen, área y profundidad de lo que cabe en un hueco hasta una cota, y superficie nueva con el relleno plano" },
             new[] { "ITSUPVACIAR", "Quitar de una superficie lo que queda dentro o fuera de una polilínea cerrada y escribir un .SUP nuevo" },
             new[] { "ITSUPFUSIONAR", "Incluir una o varias superficies del conjunto en una base (vaciado de su contorno y copia de sus triángulos) y escribir un .SUP nuevo" },
             new[] { "ITCERTRAPIDA", "Certificación rápida: obra ejecutada de un segmento a partir de puntos medidos sobre el eje (cota teórica y medida por P.K., superficie o volumen ejecutado y por ejecutar, porcentaje y totales)" },
