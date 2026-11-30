@@ -13,7 +13,11 @@ namespace IMTerra.Core
         /// <summary>Puntos cualquiera sin eje; el código es «nombre,código» (Replanteo de Puntos).</summary>
         Points,
         /// <summary>Puntos con su PK y desplazamiento respecto a un eje; el código es el nombre (Replanteo de Puntos con Respecto a Eje).</summary>
-        PointsOnAxis
+        PointsOnAxis,
+        /// <summary>Líneas de la sección de un segmento, capas y transversales: como el de puntos del eje, pero el texto lleva siempre azimut y distancia (0 sin bases) [APP §61].</summary>
+        SegmentLines,
+        /// <summary>Vértices de plataforma, cunetas y taludes: cota de rasante, del terreno, cota roja y pendiente [APP §57, §61].</summary>
+        SegmentPlatform
     }
 
     /// <summary>Fila de un listado de replanteo.</summary>
@@ -27,6 +31,8 @@ namespace IMTerra.Core
         public double Azimuth, Radius;
         public string Code = "";
         public bool Singular;
+        /// <summary>Cota del terreno (NaN si no la hay) y pendiente en % del tramo hacia el eje, positiva si cae hacia fuera (solo <see cref="StakeTableKind.SegmentPlatform"/>).</summary>
+        public double GroundZ = double.NaN, Slope;
         /// <summary>Azimut y distancia desde las bases; null si el listado no lleva bases.</summary>
         public StakeReading Reading;
     }
