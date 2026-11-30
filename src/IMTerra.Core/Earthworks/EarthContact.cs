@@ -427,7 +427,7 @@ namespace IMTerra.Core
 
         class Node { public double X, Y, Z; public List<int> Edges = new List<int>(); }
 
-        static void ChainLines(List<Seg> segs, out List<List<XYZ>> rings, out List<List<XYZ>> opens)
+        internal static void ChainLines(List<Seg> segs, out List<List<XYZ>> rings, out List<List<XYZ>> opens)
         {
             rings = new List<List<XYZ>>(); opens = new List<List<XYZ>>();
             var nodes = new List<Node>();

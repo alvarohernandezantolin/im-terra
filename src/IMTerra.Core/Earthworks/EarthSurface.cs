@@ -59,7 +59,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Una zona modificada: su contorno exterior y los huecos (islas) donde el terreno no cambia.</summary>
-        sealed class Region
+        internal sealed class Region
         {
             public List<XYZ> Outer;
             public List<List<XYZ>> Islands = new List<List<XYZ>>();
@@ -131,7 +131,7 @@ namespace IMTerra.Core
             return regions;
         }
 
-        sealed class Cons { public XYZ A, B; public string Layer; public int Color; }
+        internal sealed class Cons { public XYZ A, B; public string Layer; public int Color; }
 
         /// <summary>
         /// Triangula una zona con inserción incremental de puntos (predicados exactos de <see cref="TriMesh"/>, que aguantan los vértices alineados del
@@ -196,6 +196,36 @@ namespace IMTerra.Core
             var regions = FindRegions(terrain, contact, res, out clip);
             res.Contact = regions[0].Outer;
 
+            // lados de la explanada (con los cruces con aristas del TIN) y líneas de inglete; en las variantes, solo lo que cae dentro de la zona
+            Func<Region, List<Cons>> constraints = rg =>
+            {
+                var cons = new List<Cons>();
+                var ex = contact.Explanada;
+                for (int i = 0; i < ex.Count; i++)
+                {
+                    var a = ex[i]; var b = ex[(i + 1) % ex.Count];
+                    if (clip && !rg.Contains((a.X + b.X) / 2, (a.Y + b.Y) / 2)) continue;
+                    cons.Add(new Cons { A = a, B = b, Layer = opt.ExplanadaLayer, Color = opt.ExplanadaColor });
+                }
+                foreach (var h in contact.Hips)
+                {
+                    if (clip && !rg.Contains((h[0].X + h[1].X) / 2, (h[0].Y + h[1].Y) / 2)) continue;
+                    cons.Add(new Cons { A = h[0], B = h[1], Layer = opt.InflexionLayer, Color = opt.InflexionColor });
+                }
+                return cons;
+            };
+            res.Mesh = Replace(terrain, regions, constraints, opt, res);
+            res.Contact = regions[0].Outer;
+            return res;
+        }
+
+        /// <summary>
+        /// Sustituye en el terreno cada zona por una triangulación restringida de su contorno, sus islas y las líneas de
+        /// <paramref name="constraints"/>; el exterior no cambia (spec 043; lo usa también el relleno a cota de la 047). Los contornos de las
+        /// zonas quedan con los vértices que se han insertado de verdad.
+        /// </summary>
+        internal static TriMesh Replace(TriMesh terrain, List<Region> regions, Func<Region, List<Cons>> constraints, EarthSurfaceOptions opt, EarthSurfaceResult res)
+        {
             // 2. los contornos como aristas de una copia del terreno (sin intercambiar diagonales: el exterior no cambia)
             var m = terrain.Clone();
             int layerContact = m.LayerIndex(opt.ContactLayer, opt.ContactColor);
@@ -220,7 +250,6 @@ namespace IMTerra.Core
                 rg.Outer = force(rg.Outer);
                 for (int i = 0; i < rg.Islands.Count; i++) rg.Islands[i] = force(rg.Islands[i]);
             }
-            res.Contact = regions[0].Outer;
 
             // 3. se quitan los triángulos de dentro (y los puntos que se quedan sin ninguno)
             var inside = new bool[m.TriangleCount];
@@ -247,20 +276,7 @@ namespace IMTerra.Core
             {
                 var pts = new List<XYZ>(rg.Outer);
                 foreach (var h in rg.Islands) pts.AddRange(h);
-                var cons = new List<Cons>();
-                // lados de la explanada (con los cruces con aristas del TIN) y líneas de inglete; en las variantes, solo lo que cae dentro de la zona
-                var ex = contact.Explanada;
-                for (int i = 0; i < ex.Count; i++)
-                {
-                    var a = ex[i]; var b = ex[(i + 1) % ex.Count];
-                    if (clip && !rg.Contains((a.X + b.X) / 2, (a.Y + b.Y) / 2)) continue;
-                    cons.Add(new Cons { A = a, B = b, Layer = opt.ExplanadaLayer, Color = opt.ExplanadaColor });
-                }
-                foreach (var h in contact.Hips)
-                {
-                    if (clip && !rg.Contains((h[0].X + h[1].X) / 2, (h[0].Y + h[1].Y) / 2)) continue;
-                    cons.Add(new Cons { A = h[0], B = h[1], Layer = opt.InflexionLayer, Color = opt.InflexionColor });
-                }
+                var cons = constraints != null ? constraints(rg) : new List<Cons>();
                 foreach (var c in cons) { pts.Add(c.A); pts.Add(c.B); }
                 var inner = Fill(rg, pts, cons, opt);
                 var map = new int[inner.VertexCount];
@@ -297,8 +313,7 @@ namespace IMTerra.Core
             }
             var errs = final.Validate(false);
             if (errs.Count > 0) throw new SurfaceException("La superficie nueva no es consistente: " + errs[0]);
-            res.Mesh = final;
-            return res;
+            return final;
         }
     }
 }
