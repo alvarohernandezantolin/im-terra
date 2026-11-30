@@ -158,7 +158,7 @@ namespace IMTerra.Core
             return l;
         }
 
-        static int NaturalCompare(string a, string b)
+        internal static int NaturalCompare(string a, string b)
         {
             int i = 0, j = 0;
             while (i < a.Length && j < b.Length)

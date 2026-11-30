@@ -72,6 +72,11 @@ namespace CoreTests
             Run("Tierras 047: talud entre superficies", TestSlopeToSurface);
             RunRoad("Tierras 047: talud entre superficies frente a el programa de referencia", TestSlopeToSurfaceOracle, true);
             Run("Tierras 047: talud entre superficies, rendimiento", TestSlopeToSurfaceSpeed);
+            Run("Geotecnia 048: prospecciones", TestBoreholes);
+            RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
+            Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
+            RunRoad("Geotecnia 048: superficie geotécnica frente a el programa de referencia", TestGeotechSurfaceOracle, true);
+            Run("Geotecnia 048: superficie geotécnica, rendimiento", TestGeotechSurfaceSpeed);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
