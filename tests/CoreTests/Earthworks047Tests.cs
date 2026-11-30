@@ -89,8 +89,10 @@ namespace CoreTests
             double dz = MaxDz(ref, p.Mesh.ToTin(), ref.Bounds, 10000, out missing);
             Check(missing == 0 && dz <= 0.001, "cotas como hoyo2.SUP: " + dz + " m, sin cota " + missing);
             Check(p.Mesh.TriangleCount == ref.TriangleCount && p.Mesh.VertexCount == ref.VertexCount, "triángulos y vértices: " + p.Mesh.TriangleCount + " / " + p.Mesh.VertexCount + " (el programa de referencia " + ref.TriangleCount + " / " + ref.VertexCount + ")");
-            var grid = EarthVolume.Summary(terrain.ToTin(), p.Mesh.ToTin(), p.Shore, new EarthVolumeOptions());
-            Console.WriteLine("       relleno: " + N3(p.Area) + " m2, " + N3(p.Volume) + " m3 exactos; " + grid.ToText().Replace("\n", " ").Trim());
+            // por mallas de 1 m como el programa de referencia: solo las celdas enteras dentro de la orilla
+            var grid = VolumeEngine.Compute(terrain.ToTin(), p.Mesh.ToTin(), new VolumeOptions { CellSize = 1, Contour = new List<List<XYZ>> { p.Shore } });
+            Check(Math.Abs(grid.Fill - 1047) / 1047 <= 0.005 && grid.Cut == 0, "mallas de 1 m: " + N3(grid.Fill) + " m3 (el programa de referencia)");
+            Console.WriteLine("       relleno: " + N3(p.Area) + " m2, " + N3(p.Volume) + " m3 exactos, " + N3(grid.Fill) + " m3 por mallas (el programa de referencia)");
         }
     }
 }
