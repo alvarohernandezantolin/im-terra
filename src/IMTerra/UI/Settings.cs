@@ -1327,6 +1327,8 @@ namespace IMTerra.UI
         public MassSettings Masas { get; set; } = new MassSettings();
         /// <summary>A partir de malla, representar como y caída de gota (spec 046); sección opcional de config.xml.</summary>
         public SurfaceToolsSettings Superficies { get; set; } = new SurfaceToolsSettings();
+        /// <summary>Prospecciones y superficie geotécnica (spec 048); sección opcional de config.xml.</summary>
+        public GeotechSettings Geotecnia { get; set; } = new GeotechSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();

@@ -39,6 +39,8 @@ namespace IMTerra.UI
             if (t == typeof(VolumeCadOptions)) return Wrap((g, r, o) => VolumePreview(g, r, (VolumeCadOptions)o));
             if (t == typeof(MassCadOptions)) return Wrap((g, r, o) => MassPreview(g, r, o));
             if (t == typeof(GridSurfaceOptions)) return Wrap((g, r, o) => GridSurfacePreview(g, r, (GridSurfaceOptions)o));
+            if (t == typeof(BoreholeCreateOptions)) return Wrap((g, r, o) => BoreholePreview(g, r, (BoreholeCreateOptions)o));
+            if (t == typeof(GeotechSurfaceCadOptions)) return Wrap((g, r, o) => GeotechSurfacePreview(g, r, (GeotechSurfaceCadOptions)o));
             if (t == typeof(SurfaceAsOptions)) return Wrap((g, r, o) => SurfaceAsPreview(g, r, (SurfaceAsOptions)o));
             if (t == typeof(DropOptions)) return Wrap((g, r, o) => DropPreview(g, r, (DropOptions)o));
             if (t == typeof(SegmentStakeCadOptions)) return Wrap((g, r, o) => SegmentStakePreview(g, r, o));
