@@ -59,7 +59,12 @@ namespace IMTerra.Core
                 B("Dibujar superficie", "ITSUPDIB", 0xEB20, "Dibujar superficie actual"),
                 B("Consultar cota", "ITSUPZ", 0xEB12, "Consultar cota"),
                 B("Información", "ITSUPINFO", 0xEB13, "Información de la superficie"),
-                B("Exportar", "ITSUPEXP", 0xEAE1, "Exportar LandXML / ASC")),
+                B("Exportar", "ITSUPEXP", 0xEAE1, "Exportar LandXML / ASC"),
+                B("De malla", "ITSUPDEMALLA", 0xEAB8, "Crear una superficie triangulada a partir de una malla, con 2 o 4 triángulos por celda"),
+                B("Representar como", "ITSUPCOMO", 0xEB20, "Dibujar la superficie como caras 3D, sólidos 2D, polilíneas o malla policara"),
+                B("Rellenar huecos", "ITSUPHUECOS", 0xEA6A, "Triangular los huecos interiores de la superficie sin añadir vértices"),
+                B("Caída de gota", "ITSUPGOTA", 0xEA7B, "Dibujar por dónde correría el agua desde un punto, por la máxima pendiente"),
+                B("Borrar superficie", "ITSUPBORRAR", 0xEAC2, "Quitar la superficie actual y lo que IM-Terra dibujó de ella; el fichero no se borra")),
 
             P("Curvado", 4,
                 B("Curvar", "ITCURVAR", 0xEA5C, "Curvas de nivel"),
