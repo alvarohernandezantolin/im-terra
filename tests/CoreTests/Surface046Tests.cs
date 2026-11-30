@@ -231,6 +231,78 @@ namespace CoreTests
             }
         }
 
+        static bool Near(XYZ p, double x, double y, double z, double tol = 0.0011)
+        {
+            return Math.Abs(p.X - x) <= tol && Math.Abs(p.Y - y) <= tol && Math.Abs(p.Z - z) <= tol;
+        }
+
+        /// <summary>T3 (RF-17, RF-19): reglas del recorrido de la gota sobre superficies conocidas.</summary>
+        static void TestDropPath()
+        {
+            // Plano inclinado hacia -X: recto hasta el borde, con un vértice en cada arista cruzada
+            var plane = Reticle(4, (c, r) => 100 + 2 * c, (c, r, h) => true);
+            var d = DropPath.Trace(plane, 25, 15);
+            Check(d.End == DropEnd.Border && d.Path.Count > 3 && Near(d.Path[0], 25, 15, 105) && Near(d.Path.Last(), 0, 15, 100), "plano: hasta el borde");
+            Check(d.Path.All(p => Math.Abs(p.Y - 15) < 1e-9) && Math.Abs(d.Length2D - 25) < 1e-9 && Math.Abs(d.Length3D - Math.Sqrt(625 + 25)) < 1e-9, "plano: recta de 25 m (" + d.Length2D + ")");
+
+            // Vaguada en V con pendiente a lo largo: baja a la arista central y la sigue hasta el borde
+            var valley = Reticle(5, (c, r) => 100 + 3 * Math.Abs(c - 2) + 0.5 * r, (c, r, h) => true);
+            var v = DropPath.Trace(valley, 33, 35);
+            Check(v.End == DropEnd.Border && Near(v.Path.Last(), 20, 0, 100), "vaguada: termina al pie, en (20, 0)");
+            Check(v.Path.Count(p => Math.Abs(p.X - 20) < 1e-6) >= 3 && v.Path.SkipWhile(p => Math.Abs(p.X - 20) > 1e-6).All(p => Math.Abs(p.X - 20) < 1e-6), "una vez en la vaguada no la deja");
+            for (int i = 1; i < v.Path.Count; i++) Check(v.Path[i].Z < v.Path[i - 1].Z, "la cota baja en cada paso");
+
+            // Hoyo, partiendo de un punto interior, de una arista y de un vértice
+            var pit = Reticle(5, (c, r) => 100 + (c - 2) * (c - 2) + (r - 2) * (r - 2), (c, r, h) => true);
+            foreach (var start in new[] { new[] { 33.0, 12.0 }, new[] { 30.0, 25.0 }, new[] { 30.0, 30.0 } })
+            {
+                var q = DropPath.Trace(pit, start[0], start[1]);
+                Check(q.End == DropEnd.Pit && Near(q.Path.Last(), 20, 20, 100), "hoyo desde (" + start[0] + ", " + start[1] + "): " + q.End + " en (" + q.Path.Last().X + ", " + q.Path.Last().Y + ")");
+            }
+            var bottom = DropPath.Trace(pit, 20, 20);
+            Check(bottom.Path.Count == 1 && bottom.Length3D == 0, "desde el fondo no se mueve");
+
+            // Plana, fuera y escalón: rampa que acaba en un llano
+            var flat = Reticle(4, (c, r) => 5, (c, r, h) => true);
+            var f = DropPath.Trace(flat, 12, 13);
+            Check(f.Path.Count == 1 && f.End == DropEnd.Flat, "superficie plana");
+            Check(DropPath.Trace(flat, -5, 13) == null, "fuera de la superficie");
+            var step = Reticle(5, (c, r) => c <= 2 ? 100 : 100 + 4 * (c - 2), (c, r, h) => true);
+            var s = DropPath.Trace(step, 35, 15);
+            Check(s.End == DropEnd.Flat && Near(s.Path.Last(), 20, 15, 100), "se detiene al llegar al llano (" + s.End + ", " + s.Path.Last().X + ")");
+
+            // Empezar en el borde: entra en la superficie si puede bajar
+            var edge = DropPath.Trace(plane, 30, 15);
+            Check(edge.End == DropEnd.Border && Near(edge.Path.Last(), 0, 15, 100), "desde el borde alto cruza la superficie");
+        }
+
+        /// <summary>T3, criterio 2: los cuatro recorridos de el programa de referencia (§62), con sus superficies.</summary>
+        static void TestDropPathOracle()
+        {
+            Action<string, double[], double[], double, double> check = (name, start, expected, len3, len2) =>
+            {
+                var mesh = SupFile.ReadMesh(K046(name + ".SUP")).Mesh;
+                var d = DropPath.Trace(mesh, start[0], start[1]);
+                string got = string.Join(" ", d.Path.Select(p => string.Format(CultureInfo.InvariantCulture, "({0:0.####},{1:0.####},{2:0.####})", p.X, p.Y, p.Z)));
+                Check(d.Path.Count == expected.Length / 3, name + ": " + d.Path.Count + " vértices (el programa de referencia " + expected.Length / 3 + "): " + got);
+                for (int i = 0; i < d.Path.Count; i++) Check(Near(d.Path[i], expected[3 * i], expected[3 * i + 1], expected[3 * i + 2]), name + ", vértice " + i + ": " + got);
+                if (len3 > 0) Check(Math.Abs(d.Length3D - len3) <= 0.0006 && Math.Abs(d.Length2D - len2) <= 0.0006,
+                    name + ": longitudes " + d.Length3D.ToString("0.000", CultureInfo.InvariantCulture) + " / " + d.Length2D.ToString("0.000", CultureInfo.InvariantCulture));
+                Console.WriteLine("       gota en " + name + ": " + d.Path.Count + " vértices como el programa de referencia, " + d.Length3D.ToString("0.000", CultureInfo.InvariantCulture) + " / " + d.Length2D.ToString("0.000", CultureInfo.InvariantCulture) + " m (" + d.End + ")");
+            };
+            check("valle", new[] { 1062.5, 2064 }, new double[] {
+                1062.5, 2064, 113.97, 1060, 2063.3333, 113.1667, 1050.9091, 2060.9091, 110.2455, 1050, 2060.6667, 109.9533, 1047.5, 2060, 109.15, 1040, 2058, 106.74, 1034, 2054, 105.7,
+                1030, 2051.3333, 105.0067, 1030, 2050, 104.9, 1030, 2040, 104.1, 1030, 2030, 103.3, 1030, 2020, 102.5, 1030, 2010, 101.7, 1030, 2000, 100.9 }, 88.023, 86.638);
+            check("valle", new[] { 1004.0, 2067 }, new double[] {
+                1004, 2067, 114.06, 1006.3684, 2066.3684, 113.2989, 1010, 2065.4, 112.132, 1014.2632, 2064.2632, 110.7621, 1020, 2062.7333, 108.9187, 1022.1579, 2062.1579, 108.2253,
+                1030, 2060.0667, 105.7053, 1030, 2060, 105.7, 1030, 2050, 104.9, 1030, 2040, 104.1, 1030, 2030, 103.3, 1030, 2020, 102.5, 1030, 2010, 101.7, 1030, 2000, 100.9 }, 0, 0);
+            check("valle", new[] { 1047.0, 2025 }, new double[] {
+                1047, 2025, 106.2, 1044.2727, 2024.2727, 105.3236, 1040, 2023.1333, 103.9507, 1035.3, 2020, 103.136, 1030, 2016.4667, 102.2173, 1030, 2010, 101.7, 1030, 2000, 100.9 }, 0, 0);
+            check("hoyo", new[] { 1055.0, 2013 }, new double[] {
+                1055, 2013, 104.8, 1053.75, 2013.75, 104.375, 1050, 2016, 103.1, 1048, 2018, 102.5, 1046, 2020, 101.9, 1041.5, 2021.5, 101.15, 1040, 2022, 100.9, 1036, 2026, 100.5,
+                1032, 2030, 100.1, 1030, 2030, 100 }, 31.604, 31.126);
+        }
+
         static bool SurfThrowsWith(Action a, string containing)
         {
             try { a(); }
