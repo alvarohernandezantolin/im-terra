@@ -36,6 +36,13 @@ namespace IMTerra.Core
                     continue;
                 }
                 sb.Append(N(r.Pk, 10, 3)).Append(' ').Append(N(r.Offset, 8, 3)).Append(' ').Append(N(r.X, 11, 3)).Append(' ').Append(N(r.Y, 11, 3)).Append(' ').Append(N(r.Z, 8, 3));
+                if (t.Kind == StakeTableKind.SegmentPlatform)
+                {
+                    // PK RET X Y Zrasante pendiente Zterreno código (sin la cota roja, como tcpMDT)
+                    sb.Append(' ').Append(N(r.Slope, 8, 4)).Append(' ').Append(N(r.GroundZ, 8, 3)).Append(' ').Append(r.Code).Append(Eol);
+                    continue;
+                }
+                if (t.Kind == StakeTableKind.SegmentLines && r.Reading == null) sb.Append(' ').Append(N(0, 8, 4)).Append(' ').Append(N(0, 8, 3));
                 if (r.Reading != null)
                 {
                     sb.Append(' ').Append(Az(r.Reading.Az1, t, 4, 8)).Append(' ').Append(N(r.Reading.Dist1, 8, 3));
@@ -70,7 +77,9 @@ namespace IMTerra.Core
             var h = new List<string>();
             bool axis = t.Kind != StakeTableKind.Points;
             if (axis) { h.Add("P.K."); h.Add("RET"); }
-            h.Add("Coord. X"); h.Add("Coord. Y"); h.Add("Coord. Z");
+            h.Add("Coord. X"); h.Add("Coord. Y");
+            if (t.Kind == StakeTableKind.SegmentPlatform) { h.Add("Z.Rasante"); h.Add("Z.Terreno"); h.Add("Cota Roja"); h.Add("Pendiente"); h.Add("Código"); return h; }
+            h.Add("Coord. Z");
             if (t.Kind == StakeTableKind.PkOffset) { h.Add("Azimut " + Sym(t)); h.Add("Radio"); }
             else if (t.HasFrame)
             {
@@ -123,6 +132,11 @@ namespace IMTerra.Core
                 var v = new List<object>();
                 if (t.Kind != StakeTableKind.Points) { v.Add(r.Pk); v.Add(r.Offset); }
                 v.Add(r.X); v.Add(r.Y); v.Add(double.IsNaN(r.Z) ? 0.0 : r.Z);
+                if (t.Kind == StakeTableKind.SegmentPlatform)
+                {
+                    bool g = !double.IsNaN(r.GroundZ) && !double.IsNaN(r.Z);
+                    v.Add(g ? (object)r.GroundZ : ""); v.Add(g ? (object)(r.Z - r.GroundZ) : ""); v.Add(r.Slope);
+                }
                 if (t.Kind == StakeTableKind.PkOffset) { v.Add(Staking.Convert(r.Azimuth, t.Unit)); v.Add(r.Radius); }
                 else if (r.Reading != null)
                 {

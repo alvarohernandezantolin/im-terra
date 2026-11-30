@@ -446,6 +446,9 @@ namespace CoreTests
             RunRoad("Tierras: superficie nueva de las variantes solo desmonte y solo terraplen (spec 043, RF-4)", TestEarthVariantSurface, true);
             Run("Tierras: rendimiento con 100 000 triangulos (spec 043, RNF-2)", TestEarthPerformance);
             RunRoad("Masas: segmento, coherencia y rendimiento con 4 000 perfiles (spec 044, RNF-2, RNF-3)", TestMassSegmentAndPerformance, true);
+            RunRoad("Listados: P.K. del listado de segmento (spec 027b, RF-1)", TestSegmentStations, true);
+            RunRoad("Listados: formatos de líneas y plataforma (spec 027b, RF-9, RF-10)", TestSegmentStakeFormats, true);
+            RunRoad("Listados: replanteo de transversales frente a tcpMDT (spec 027b, RF-8)", TestTraStakeout, true);
             RunRoad("Masas: dibujo del diagrama frente a tcpMDT (spec 044, RF-3, RF-8)", TestMassDraw, true);
             RunRoad("Masas: fichero .DMS propio y lectura del de tcpMDT (spec 044, RF-7)", TestMassDms, true);
             RunRoad("Masas: tramos con los factores de desmonte y terraplen (spec 044, RF-1)", TestMassStretches, true);
