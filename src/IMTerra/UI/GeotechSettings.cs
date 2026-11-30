@@ -12,7 +12,7 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum ModoProfundidad
     {
-        [Description("Con una superficie: su cota menos la del punto")] Superficie,
+        [Description("Una superficie menos la cota del punto")] Superficie,
         [Description("La cota del punto es la profundidad")] CotaZ,
         [Description("La misma profundidad, escrita aquí")] Manual,
         [Description("En el código, entre comas")] Codigo
