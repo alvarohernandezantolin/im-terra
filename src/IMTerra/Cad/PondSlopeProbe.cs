@@ -202,11 +202,11 @@ namespace IMTerra.Cad
             Check("Exterior frente a terreno3.SUP dentro del terreno (≤ 0,05 m)", n > 5000 && d <= 0.05, n + " puntos, diferencia máxima " + d.ToString("0.0000", Inv) + " m");
             Check("Exterior: dos cifras", msg.Contains("Solo el talud") && msg.Contains("Total de la superficie nueva"));
 
-            // una límite que no cubre no crea nada
+            // una límite que no cubre no crea nada (el talud que llega al borde se prueba en CoreTests)
             int files = Directory.GetFiles(tmp, "*.SUP").Length;
             var far = new List<XYZ> { new XYZ(1030, 2030, 0), new XYZ(1070, 2030, 0), new XYZ(1070, 2070, 0), new XYZ(1030, 2070, 0) };
             string outside = SurfaceError(() => { SlopeToSurfaceResult rr; string ff; PondSlopeCommands.RunSlope(new SlopeToSurfaceCadOptions { LimitFile = Path.Combine(tmp, "hoyo.SUP"), DownSlope = 30, UpSlope = 30, Direction = TaludHacia.Exterior }, far, out rr, out ff); });
-            Check("Un talud que no llega a la límite se avisa y no crea nada", outside.Length > 0 && Directory.GetFiles(tmp, "*.SUP").Length == files, outside);
+            Check("Una límite que no cubre la zona se avisa y no crea nada", outside.Length > 0 && Directory.GetFiles(tmp, "*.SUP").Length == files, outside);
         }
 
         /// <summary>Desmonte por mallas de 1 m entre el terreno y una superficie escrita.</summary>
