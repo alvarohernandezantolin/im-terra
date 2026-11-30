@@ -62,8 +62,19 @@ namespace IMTerra.Core
             if (d.Grade == null) throw new InvalidOperationException("El segmento no tiene rasante.");
             if (d.Section == null) throw new InvalidOperationException("El segmento no tiene sección tipo (.ITSEC).");
             if (needTerrain && (d.Tra == null || d.Tra.Profiles.Count == 0)) throw new InvalidOperationException(NoTerrain);
+            return At(d, PavementSegment.Pks(d, new PavementSegmentOptions { PkStart = o.PkStart, PkEnd = o.PkEnd, Interval = o.Interval, Singular = o.Singular }), needTerrain);
+        }
+
+        /// <summary>Los perfiles de proyecto del segmento en unos P.K. dados (los listados de replanteo de la spec 027b eligen los suyos).</summary>
+        public static AreasProfiles At(SegmentData d, List<double> pks, bool needTerrain)
+        {
+            if (d == null) throw new ArgumentException("Falta el segmento.");
+            if (d.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
+            if (d.Grade == null) throw new InvalidOperationException("El segmento no tiene rasante.");
+            if (d.Section == null) throw new InvalidOperationException("El segmento no tiene sección tipo (.ITSEC).");
+            if (needTerrain && (d.Tra == null || d.Tra.Profiles.Count == 0)) throw new InvalidOperationException(NoTerrain);
             var res = new AreasProfiles { Section = d.Section };
-            res.Pks = PavementSegment.Pks(d, new PavementSegmentOptions { PkStart = o.PkStart, PkEnd = o.PkEnd, Interval = o.Interval, Singular = o.Singular });
+            res.Pks = pks;
             var sp = new SectionParameters { Per = d.Per, Sob = d.Sob };
             foreach (double pk in res.Pks)
             {

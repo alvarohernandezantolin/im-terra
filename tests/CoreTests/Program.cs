@@ -449,6 +449,8 @@ namespace CoreTests
             RunRoad("Listados: P.K. del listado de segmento (spec 027b, RF-1)", TestSegmentStations, true);
             RunRoad("Listados: formatos de líneas y plataforma (spec 027b, RF-9, RF-10)", TestSegmentStakeFormats, true);
             RunRoad("Listados: replanteo de transversales frente a el programa de referencia (spec 027b, RF-8)", TestTraStakeout, true);
+            RunRoad("Listados: capas frente a el programa de referencia (spec 027b, RF-7)", TestLayerListing, true);
+            RunRoad("Listados: desde un segmento propio, con bases y rendimiento (spec 027b, RF-9, RNF-2, RNF-3)", TestSegmentStakeFromSegment, true);
             RunRoad("Listados: nombres de las líneas de la sección (spec 027b, RF-2, RF-6)", TestSectionLines, true);
             RunRoad("Listados: líneas, cunetas y taludes frente a el programa de referencia (spec 027b, RF-3, RF-5, RF-6)", TestSegmentListings, true);
             RunRoad("Listados: plataformas y tabla de cotas (spec 027b, RF-4, RF-5)", TestSegmentPlatformAndElevations, true);
