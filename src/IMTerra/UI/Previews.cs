@@ -38,6 +38,8 @@ namespace IMTerra.UI
             if (t == typeof(VegetationOptions)) return Wrap((g, r, o) => VegetationPreview(g, r, (VegetationOptions)o));
             if (t == typeof(VolumeCadOptions)) return Wrap((g, r, o) => VolumePreview(g, r, (VolumeCadOptions)o));
             if (t == typeof(MassCadOptions)) return Wrap((g, r, o) => MassPreview(g, r, o));
+            if (t == typeof(SegmentStakeCadOptions)) return Wrap((g, r, o) => SegmentStakePreview(g, r, o));
+            if (t == typeof(TraStakeCadOptions)) return Wrap((g, r, o) => TraStakePreview(g, r, o));
             if (t == typeof(ListingOptions)) return Wrap((g, r, o) => ListingPreview(g, r, (ListingOptions)o));
             if (t == typeof(CodeOptions)) return Wrap((g, r, o) => CodesPreview(g, r, (CodeOptions)o));
             if (t == typeof(PointSelectionOptions)) return Wrap((g, r, o) => SelectionPreview(g, r, (PointSelectionOptions)o));

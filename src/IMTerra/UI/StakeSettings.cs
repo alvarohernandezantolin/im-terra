@@ -265,5 +265,8 @@ namespace IMTerra.UI
         public BaseAxisCadOptions BaseAxis { get; set; } = new BaseAxisCadOptions();
         public BaseFileCadOptions BaseFile { get; set; } = new BaseFileCadOptions();
         public BaseCotaCadOptions BaseCota { get; set; } = new BaseCotaCadOptions();
+        /// <summary>Listados de segmento y de transversales (spec 027b).</summary>
+        public SegmentStakeCadOptions SegmentList { get; set; } = new SegmentStakeCadOptions();
+        public TraStakeCadOptions Transversal { get; set; } = new TraStakeCadOptions();
     }
 }
