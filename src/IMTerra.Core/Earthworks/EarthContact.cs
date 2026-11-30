@@ -80,36 +80,9 @@ namespace IMTerra.Core
         {
             if (tin == null || tin.TriangleCount == 0) throw new SurfaceException("No hay superficie.");
             EarthPolygon.Create(pts, cota, general, perEdge);            // valida la poligonal
-            var input = new List<XYZ>(pts);
-            if (input.Count > 1 && Math.Abs(input[0].X - input[input.Count - 1].X) < 1e-9 && Math.Abs(input[0].Y - input[input.Count - 1].Y) < 1e-9) input.RemoveAt(input.Count - 1);
-            int n = input.Count;
-            var dense = new List<XYZ>(); var denseSlopes = new List<SlopePair>();
+            List<XYZ> dense, denseFull; List<SlopePair> denseSlopes;
+            DenseContact(tin, pts, general, perEdge, out dense, out denseSlopes, out denseFull);
             var tris = new List<int>();
-            for (int k = 0; k < n; k++)
-            {
-                var a = input[k]; var b = input[(k + 1) % n];
-                SlopePair sp = (perEdge != null && k < perEdge.Count && perEdge[k] != null) ? perEdge[k] : (general ?? SlopePair.Default);
-                var ts = TinCrossings(tin, a.X, a.Y, b.X, b.Y, tris);
-                ts.Insert(0, 0);
-                foreach (double t in ts)
-                {
-                    double x = a.X + t * (b.X - a.X), y = a.Y + t * (b.Y - a.Y), z;
-                    if (!tin.TryGetZ(x, y, out z)) throw new SurfaceException("Atención: hay vértices de la polilínea fuera de la superficie.");
-                    dense.Add(new XYZ(x, y, z)); denseSlopes.Add(sp);
-                }
-            }
-            var denseFull = new List<XYZ>(dense);
-            // se quitan los vértices de cruce que no cambian nada (colineales en planta y en cota, con el mismo talud)
-            for (int i = dense.Count - 1; i >= 0 && dense.Count > 3; i--)
-            {
-                int pi = (i + dense.Count - 1) % dense.Count, ni = (i + 1) % dense.Count;
-                XYZ a = dense[pi], b = dense[i], c = dense[ni];
-                double cr = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
-                double span = Math.Sqrt((c.X - a.X) * (c.X - a.X) + (c.Y - a.Y) * (c.Y - a.Y));
-                double t = span > 0 ? ((b.X - a.X) * (c.X - a.X) + (b.Y - a.Y) * (c.Y - a.Y)) / (span * span) : 0;
-                if (span > 0 && Math.Abs(cr) / span < 1e-9 && t > 0 && t < 1 && Math.Abs(a.Z + t * (c.Z - a.Z) - b.Z) < 1e-9 && ReferenceEquals(denseSlopes[pi], denseSlopes[i]))
-                { dense.RemoveAt(i); denseSlopes.RemoveAt(i); }
-            }
             bool allCut = true, allFill = true;
             foreach (var p in dense) { if (p.Z < cota - 1e-9) allCut = false; if (p.Z > cota + 1e-9) allFill = false; }
             if (allCut && allFill) throw new SurfaceException("La cota de la explanada coincide con la del terreno bajo el contacto: no hay movimiento de tierras.");
@@ -176,6 +149,45 @@ namespace IMTerra.Core
             for (int i = 0; i < poly.N; i++) corners.Add(new XYZ(poly.X[i], poly.Y[i], poly.Z[i]));
             res.ComputeHips(new List<SlopeRoof> { roof }, corners, res.Inflexion);
             return res;
+        }
+
+        /// <summary>
+        /// El contorno dibujado con la cota del terreno: un vértice en cada cruce con una arista del TIN. <paramref name="full"/> los tiene todos
+        /// y <paramref name="dense"/> solo los que cambian algo (quita los alineados en planta y en cota con el mismo talud).
+        /// </summary>
+        internal static void DenseContact(Tin tin, IList<XYZ> pts, SlopePair general, IList<SlopePair> perEdge,
+            out List<XYZ> dense, out List<SlopePair> denseSlopes, out List<XYZ> full)
+        {
+            var input = new List<XYZ>(pts);
+            if (input.Count > 1 && Math.Abs(input[0].X - input[input.Count - 1].X) < 1e-9 && Math.Abs(input[0].Y - input[input.Count - 1].Y) < 1e-9) input.RemoveAt(input.Count - 1);
+            int n = input.Count;
+            dense = new List<XYZ>(); denseSlopes = new List<SlopePair>();
+            var tris = new List<int>();
+            for (int k = 0; k < n; k++)
+            {
+                var a = input[k]; var b = input[(k + 1) % n];
+                SlopePair sp = (perEdge != null && k < perEdge.Count && perEdge[k] != null) ? perEdge[k] : (general ?? SlopePair.Default);
+                var ts = TinCrossings(tin, a.X, a.Y, b.X, b.Y, tris);
+                ts.Insert(0, 0);
+                foreach (double t in ts)
+                {
+                    double x = a.X + t * (b.X - a.X), y = a.Y + t * (b.Y - a.Y), z;
+                    if (!tin.TryGetZ(x, y, out z)) throw new SurfaceException("Atención: hay vértices de la polilínea fuera de la superficie.");
+                    dense.Add(new XYZ(x, y, z)); denseSlopes.Add(sp);
+                }
+            }
+            full = new List<XYZ>(dense);
+            // se quitan los vértices de cruce que no cambian nada (colineales en planta y en cota, con el mismo talud)
+            for (int i = dense.Count - 1; i >= 0 && dense.Count > 3; i--)
+            {
+                int pi = (i + dense.Count - 1) % dense.Count, ni = (i + 1) % dense.Count;
+                XYZ a = dense[pi], b = dense[i], c = dense[ni];
+                double cr = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+                double span = Math.Sqrt((c.X - a.X) * (c.X - a.X) + (c.Y - a.Y) * (c.Y - a.Y));
+                double t = span > 0 ? ((b.X - a.X) * (c.X - a.X) + (b.Y - a.Y) * (c.Y - a.Y)) / (span * span) : 0;
+                if (span > 0 && Math.Abs(cr) / span < 1e-9 && t > 0 && t < 1 && Math.Abs(a.Z + t * (c.Z - a.Z) - b.Z) < 1e-9 && ReferenceEquals(denseSlopes[pi], denseSlopes[i]))
+                { dense.RemoveAt(i); denseSlopes.RemoveAt(i); }
+            }
         }
 
         /// <summary>El anillo con un vértice más en cada cruce de sus lados con una arista del TIN (cota lineal entre extremos).</summary>
