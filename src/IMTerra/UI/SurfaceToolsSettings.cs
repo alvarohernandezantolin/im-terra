@@ -27,8 +27,8 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum TriangulosPorCelda
     {
-        [Description("2 triángulos por celda (diagonal SO-NE)")] Dos,
-        [Description("4 triángulos por celda (centro a la media de las esquinas)")] Cuatro
+        [Description("2 por celda (diagonal SO-NE)")] Dos,
+        [Description("4 por celda (con el centro)")] Cuatro
     }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
@@ -51,7 +51,7 @@ namespace IMTerra.UI
         [Limits(0, 1000000)]
         public double CellSize { get; set; } = 0;
 
-        [Category("2. Conversión"), DisplayName("Método"), Description("2 triángulos por celda o 4. Una celda con alguna esquina sin dato no se triangula.")]
+        [Category("2. Conversión"), DisplayName("Método"), Description("Triángulos por celda: 2, o 4 con un vértice en el centro a la media de las cuatro esquinas. Una celda con alguna esquina sin dato no se triangula.")]
         public TriangulosPorCelda Method { get; set; } = TriangulosPorCelda.Dos;
 
         [Category("3. Resultado"), DisplayName("Establecer como superficie actual"), Description("La superficie creada pasa a ser la actual del dibujo.")]
