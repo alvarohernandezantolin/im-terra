@@ -449,6 +449,9 @@ namespace CoreTests
             RunRoad("Listados: P.K. del listado de segmento (spec 027b, RF-1)", TestSegmentStations, true);
             RunRoad("Listados: formatos de líneas y plataforma (spec 027b, RF-9, RF-10)", TestSegmentStakeFormats, true);
             RunRoad("Listados: replanteo de transversales frente a tcpMDT (spec 027b, RF-8)", TestTraStakeout, true);
+            RunRoad("Listados: nombres de las líneas de la sección (spec 027b, RF-2, RF-6)", TestSectionLines, true);
+            RunRoad("Listados: líneas, cunetas y taludes frente a tcpMDT (spec 027b, RF-3, RF-5, RF-6)", TestSegmentListings, true);
+            RunRoad("Listados: plataformas y tabla de cotas (spec 027b, RF-4, RF-5)", TestSegmentPlatformAndElevations, true);
             RunRoad("Masas: dibujo del diagrama frente a tcpMDT (spec 044, RF-3, RF-8)", TestMassDraw, true);
             RunRoad("Masas: fichero .DMS propio y lectura del de tcpMDT (spec 044, RF-7)", TestMassDms, true);
             RunRoad("Masas: tramos con los factores de desmonte y terraplen (spec 044, RF-1)", TestMassStretches, true);

@@ -119,5 +119,121 @@ namespace CoreTests
             Check(none.Rows.Count == 0 && none.Warnings.Count == 1, "sin el código pedido: aviso");
             Check(ThrowsArgument(() => TraStakeout.Build(axis, new TraDocument(), null)), "fichero sin perfiles");
         }
+
+        /// <summary>Perfiles de tcpMDT (volcado de la 038) con la cota real: el volcado está en coordenadas del dibujo y se ancla con la rasante de firme.RAS en el eje.</summary>
+        static List<ProjectProfile> Profiles027b()
+        {
+            var grade = GradeRas.FromDocument(RasFile.Read(K027b("firme.RAS")));
+            var res = new List<ProjectProfile>();
+            foreach (var d in LoadAreasDump(A038("perfiles_dump.txt")))
+            {
+                var p = ProfileOf(d);
+                double datum = GradeQuery.ElevationAt(grade, d.Pk) - p.Vertices.First(v => Math.Abs(v.X) < 1e-6).ZTop;
+                foreach (var v in p.Vertices) { v.ZTop += datum; v.ZBottom += datum; }
+                foreach (var t in p.Terrain) t.Elevation += datum;
+                res.Add(p);
+            }
+            return res;
+        }
+
+        /// <summary>Compara un listado propio con uno de tcpMDT en los P.K. que están en los dos: mismas filas, en orden, con desplazamiento, X, Y y Z a ≤ 0,003.</summary>
+        static void CompareListing(StakeTable mine, string file, int expected, Func<StakeRow, TcpRow, bool> sameLine, string what, bool ground)
+        {
+            var pks = new HashSet<double>(mine.Rows.Select(r => Math.Round(r.Pk, 3)));
+            var oracle = TcpRows(K027b(file)).GroupBy(r => r.Line).Select(g => g.First()).Where(r => pks.Contains(Math.Round(r.Pk, 3))).ToList();
+            var all = new HashSet<double>(TcpRows(K027b(file)).Select(r => Math.Round(r.Pk, 3)));
+            var rows = mine.Rows.Where(r => all.Contains(Math.Round(r.Pk, 3))).ToList();
+            double wOff = 0, wXy = 0, wZ = 0, wG = 0; int bad = 0; string first = "";
+            var used = new bool[rows.Count];
+            foreach (var o in oracle)
+            {
+                int best = -1;
+                for (int i = 0; i < rows.Count && best < 0; i++)
+                    if (!used[i] && Math.Abs(rows[i].Pk - o.Pk) <= 0.0006 && Math.Abs(rows[i].Offset - o.Off) <= 0.003 && sameLine(rows[i], o)) best = i;
+                if (best < 0) { if (bad++ == 0) first = o.Line; continue; }
+                used[best] = true;
+                var m = rows[best];
+                wOff = Math.Max(wOff, Math.Abs(m.Offset - o.Off));
+                wXy = Math.Max(wXy, Math.Max(Math.Abs(m.X - o.X), Math.Abs(m.Y - o.Y)));
+                wZ = Math.Max(wZ, Math.Abs(m.Z - o.Z));
+                if (ground) wG = Math.Max(wG, Math.Abs(m.GroundZ - o.C7));
+            }
+            var left = rows.Where((r, i) => !used[i]).Take(4).Select(r => r.Pk.ToString("0.###", CultureInfo.InvariantCulture) + " " + r.Offset.ToString("0.###", CultureInfo.InvariantCulture) + " " + r.Code).ToList();
+            int extra = used.Count(u => !u);
+            Console.WriteLine("       {0}: {1} filas de tcpMDT en P.K. comunes, {2} sin pareja, {3} de más; desp. {4:0.0000}, X e Y {5:0.0000}, Z {6:0.0000}{7}", what, oracle.Count, bad, extra, wOff, wXy, wZ,
+                ground ? ", terreno " + wG.ToString("0.0000", CultureInfo.InvariantCulture) : "");
+            Check(oracle.Count == expected, what + ": filas de tcpMDT " + oracle.Count + " (esperadas " + expected + ")");
+            Check(bad == 0 && extra == 0, what + ": mismas líneas (sin pareja " + bad + " «" + first + "»; de más " + extra + ": " + string.Join(" | ", left) + ")");
+            Check(wXy <= 0.003 && wZ <= 0.003 && wG <= 0.005, what + ": X, Y y Z a ≤ 0,003 y terreno a ≤ 0,005");
+        }
+
+        /// <summary>T3.1 (RF-2, RF-6): nombres de las líneas.</summary>
+        static void TestSectionLines()
+        {
+            var p0 = Profiles027b().First();
+            var lines = SectionLines.Of(p0);
+            Check(lines.Select(l => l.Code).SequenceEqual(new[] { "CPT", "Cun", "Cun fondo", "PF", "Carril 1", "Eje", "Carril 1", "PF", "CPT" }), "PK 0: " + string.Join(", ", lines.Select(l => l.Code)));
+            Check(lines.Select(l => l.Side).SequenceEqual(new[] { -1, -1, -1, -1, -1, 0, 1, 1, 1 }) && lines[4].Name == "Carril 1.I" && lines[5].Name == "Eje", "lados y nombres");
+            // sección sintética: dos carriles y arcén a un lado, berma y muro al otro, sin cuneta y con un talud en dos tramos (banqueta)
+            Func<double, double, ProfileVertex> V = (x, z) => new ProfileVertex(x, z, z);
+            var s = new ProjectProfile { Pk = 10 };
+            foreach (var v in new[] { V(-20, 106), V(-16, 104), V(-12, 102), V(-8.5, 100), V(-7, 100), V(-3.5, 100), V(0, 100), V(3.5, 100), V(4.5, 99.9), V(4.5, 97), V(7, 96) }) s.Vertices.Add(v);
+            s.Kinds.AddRange(new[] { StretchKind.CutSlope, StretchKind.CutSlope, StretchKind.CutSlope, StretchKind.Shoulder, StretchKind.Lane, StretchKind.Lane, StretchKind.Lane, StretchKind.Verge, StretchKind.Wall, StretchKind.FillSlope });
+            foreach (var t in new[] { new[] { -25.0, 106 }, new[] { -20.0, 106 }, new[] { -19.0, 106 }, new[] { 6.0, 90 }, new[] { 25.0, 90 } }) s.Terrain.Add(new TraPoint { Offset = t[0], Elevation = t[1] });
+            var warn = new List<string>();
+            var got = SectionLines.Of(s, warn);
+            Check(got.Select(l => l.Name).SequenceEqual(new[] { "CPT.I", "Arcén 1.I", "Carril 2.I", "Carril 1.I", "Eje", "Carril 1.D", "Berma 1.D" }), "banqueta, arcén, dos carriles, berma y muro: " + string.Join(", ", got.Select(l => l.Name)));
+            Check(warn.Count == 1 && warn[0].Contains("derecho") && warn[0].Contains("no llega"), "el talud que no llega al terreno avisa");
+            Check(Math.Abs(got[0].Slope - (-50)) < 1e-6, "pendiente del talud: sube hacia fuera = negativa (" + got[0].Slope + ")");
+            s.Terrain.Clear();
+            Check(SectionLines.Of(s).All(l => l.Kind != SectionLineKind.SlopeToe), "sin terreno no hay cabeza ni pie de talud");
+            var noAxis = new ProjectProfile { Pk = 0 };
+            noAxis.Vertices.Add(V(1, 0)); noAxis.Vertices.Add(V(2, 0)); noAxis.Kinds.Add(StretchKind.Lane);
+            Check(ThrowsArgument(() => SectionLines.Of(noAxis)), "sin vértice en el eje");
+        }
+
+        /// <summary>T3.2 (RF-3, RF-5, RF-6): Líneas, Cunetas y Taludes frente a tcpMDT.</summary>
+        static void TestSegmentListings()
+        {
+            var axis = Axis027b(); var prof = Profiles027b();
+            var lines = SegmentListing.Lines(axis, prof, new SegmentLineSelection());
+            CompareListing(lines, "lineas_todo.txt", 474, (m, o) => m.Code == o.Code, "Líneas", false);
+            CompareListing(SegmentListing.Ditches(axis, prof, StakeSide.Both), "cunetas_ambos.txt", 126, (m, o) => m.Code == o.Code, "Cunetas", true);
+            CompareListing(SegmentListing.Slopes(axis, prof, StakeSide.Both), "taludes_ambos.txt", 91, (m, o) => m.Code == o.Code, "Taludes", true);
+            var onlyPf = SegmentListing.Lines(axis, prof.Take(3).ToList(), new SegmentLineSelection { Axis = false, Lanes = false, Shoulders = false, Verges = false, Ditches = false, Slopes = false, Side = StakeSide.Right });
+            Check(onlyPf.Rows.Count == 3 && onlyPf.Rows.All(r => r.Code == "PF" && r.Offset > 0), "solo el pie de firme de la derecha");
+            var depth = SegmentListing.Lines(axis, prof.Take(1).ToList(), new SegmentLineSelection(), p => 0.25);
+            var plain = SegmentListing.Lines(axis, prof.Take(1).ToList(), new SegmentLineSelection());
+            Check(plain.Rows.Zip(depth.Rows, (a, b) => new { a, b }).All(x => Math.Abs((x.a.Z - x.b.Z) - (x.a.Code == "Eje" || x.a.Code == "Carril 1" ? 0.25 : 0)) < 1e-9), "el espesor baja solo la plataforma");
+            Check(ThrowsArgument(() => SegmentListing.Lines(axis, new List<ProjectProfile>(), null)), "sin perfiles");
+        }
+
+        /// <summary>T3.3 (RF-4, RF-5): Plataformas y tabla de cotas.</summary>
+        static void TestSegmentPlatformAndElevations()
+        {
+            var axis = Axis027b(); var prof = Profiles027b();
+            var at = prof.Where(p => new[] { 100.0, 110, 120 }.Any(k => Math.Abs(p.Pk - k) < 1e-6)).ToList();
+            var t = SegmentListing.Platform(axis, at, StakeSide.Both);
+            var oracle = TcpRows(Pruebas25(Path.Combine("replanteo_027", "platafor_list.txt")));
+            Check(oracle.Count == 15 && t.Rows.Count == 15, "15 filas de plataforma (" + t.Rows.Count + ")");
+            double wXy = 0, wZ = 0, wG = 0, wS = 0;
+            for (int i = 0; i < 15 && i < t.Rows.Count; i++)
+            {
+                var o = oracle[i]; var m = t.Rows[i];
+                Check(m.Code == o.Code && Math.Abs(m.Offset - o.Off) <= 0.001 && Math.Abs(m.Pk - o.Pk) < 1e-6, "fila " + i + ": " + m.Code + " " + m.Offset);
+                wXy = Math.Max(wXy, Math.Max(Math.Abs(m.X - o.X), Math.Abs(m.Y - o.Y))); wZ = Math.Max(wZ, Math.Abs(m.Z - o.Z)); wG = Math.Max(wG, Math.Abs(m.GroundZ - o.C7));
+                if (m.Code != "0") wS = Math.Max(wS, Math.Abs(m.Slope - o.C6));
+                else Check(m.Slope == 0, "en el eje la pendiente es 0 (tcpMDT escribe 100000000)");
+            }
+            Console.WriteLine("       Plataformas frente a tcpMDT: X e Y {0:0.0000}, rasante {1:0.0000}, terreno {2:0.0000}, pendiente {3:0.0000} %", wXy, wZ, wG, wS);
+            Check(wXy <= 0.003 && wZ <= 0.003 && wG <= 0.005 && wS <= 0.2, "plataforma como tcpMDT");
+            var cot = SegmentListing.Elevations(prof.Where(p => p.Pk >= 99.9 && p.Pk <= 120.1).ToList(), new SegmentLineSelection());
+            var heads = cot.Columns.Select(c => c.Header).ToList();
+            Check(heads.SequenceEqual(new[] { "P.K.", "CPT.I", "Cun.I", "Cun fondo.I", "PF.I", "Carril 1.I", "Eje", "Carril 1.D", "PF.D", "CPT.D" }), "columnas de cotas: " + string.Join(", ", heads));
+            var text = cot.Format(false);
+            var rows = text.ToList();
+            Check(rows.Count == 6 && rows[0][heads.IndexOf("Eje")].Replace(',', '.') == "369.518", "6 P.K. y la cota 369,518 en el eje del PK 100 (" + rows.Count + ", " + rows[0][heads.IndexOf("Eje")] + ")");
+            Check(rows[1][heads.IndexOf("CPT.I")] == "" && rows[0][heads.IndexOf("CPT.I")] != "", "el PK 105 no tiene talud izquierdo (como tcpMDT) y el 100 sí");
+        }
     }
 }
