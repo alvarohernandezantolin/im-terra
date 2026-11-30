@@ -61,6 +61,8 @@ namespace CoreTests
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
             Run("Menú: el de la barra como el de MDT25 (spec 045)", TestMdtMenu);
             Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
+            Run("Superficies 046: triangulación de una malla", TestGridTriangulation);
+            RunRoad("Superficies 046: mallas frente a tcpMDT", TestGridTriangulationOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);

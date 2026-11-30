@@ -125,6 +125,112 @@ namespace CoreTests
             Check(!Enumerable.Range(0, plain.VertexCount).Any(plain.IsPinch) && plain.Validate(false).Count == 0 && plain.SimpleBoundaryLoops().Count == 1, "sin pinzas todo sigue igual");
         }
 
+        static string K046(string file) { return Pruebas25(Path.Combine("superficies_046", file)); }
+
+        /// <summary>Malla de celda 10 con los nodos en (1000 + 10c, 2000 + 10r); r crece hacia el norte; NaN = sin dato.</summary>
+        static GridDem Grid046(int cols, int rows, Func<int, int, double> z, double cell = 10, double x0 = 1000, double y0 = 2000)
+        {
+            var d = new float[cols * rows];
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++) d[(rows - 1 - r) * cols + c] = (float)z(c, r);
+            return new GridDem(cols, rows, x0 - cell / 2, y0 - cell / 2 + rows * cell, cell, cell, d);
+        }
+
+        /// <summary>Triángulos que no tienen pareja en la otra superficie (mismas esquinas a ≤ 1 mm en planta y cota).</summary>
+        static int UnmatchedTriangles(Tin a, Tin b)
+        {
+            Func<Tin, int, double[][]> corners = (t, k) => Enumerable.Range(0, 3).Select(i => { int v = t.T[3 * k + i]; return new[] { t.X[v], t.Y[v], t.Z[v] }; })
+                .OrderBy(p => Math.Round(p[0], 2)).ThenBy(p => Math.Round(p[1], 2)).ToArray();
+            Func<double[][], string> key = c => Math.Round((c[0][0] + c[1][0] + c[2][0]) / 3, 1).ToString("0.0", CultureInfo.InvariantCulture) + ";" +
+                Math.Round((c[0][1] + c[1][1] + c[2][1]) / 3, 1).ToString("0.0", CultureInfo.InvariantCulture);
+            var index = new Dictionary<string, double[][]>();
+            for (int k = 0; k < b.TriangleCount; k++) { var c = corners(b, k); index[key(c)] = c; }
+            int missing = 0;
+            for (int k = 0; k < a.TriangleCount; k++)
+            {
+                var c = corners(a, k);
+                double[][] o;
+                bool same = index.TryGetValue(key(c), out o);
+                for (int i = 0; same && i < 3; i++)
+                    for (int j = 0; j < 3; j++) if (Math.Abs(c[i][j] - o[i][j]) > 0.0011) same = false;
+                if (!same) missing++;
+            }
+            return missing;
+        }
+
+        /// <summary>T2 (RF-1 a RF-6): reglas de la triangulación de una malla, sin datos externos.</summary>
+        static void TestGridTriangulation()
+        {
+            // Celda alabeada: diagonal SO-NE y, con 4, centro a la media de las esquinas
+            var g = Grid046(2, 2, (c, r) => 100 + c + 2 * r + 5 * c * r);
+            var two = GridTriangulation.Create(g, new GridTriangulationOptions());
+            int sw = VertexAt(two, 1000, 2000), ne = VertexAt(two, 1010, 2010);
+            int t0, i0;
+            Check(two.TriangleCount == 2 && (two.FindEdge(sw, ne, out t0, out i0) || two.FindEdge(ne, sw, out t0, out i0)), "2 triángulos con la diagonal SO-NE");
+            var four = GridTriangulation.Create(g, new GridTriangulationOptions { PerCell = 4 });
+            int mid = VertexAt(four, 1005, 2005);
+            Check(four.TriangleCount == 4 && mid >= 0 && Math.Abs(four.Z[mid] - (100 + 101 + 102 + 108) / 4.0) < 1e-6, "4 triángulos con el centro a la media");
+
+            // Una celda con una esquina sin dato no se triangula, aunque tres basten para un triángulo
+            var hole = Grid046(4, 3, (c, r) => c == 1 && r == 1 ? double.NaN : c + r);
+            var h = GridTriangulation.Create(hole, new GridTriangulationOptions());
+            Check(h.TriangleCount == 4, "quedan las 2 celdas completas (" + h.TriangleCount + " triángulos)");
+
+            // Recuento previo = lo que se crea
+            var count = GridTriangulation.Count(hole, new GridTriangulationOptions { PerCell = 4 });
+            Check(count.SourceCell == 10 && count.SourceCells == 2 && count.Cells == 2 && count.Triangles == 8, "recuento: " + count.SourceCells + " celdas, " + count.Cells + " nuevas, " + count.Triangles + " triángulos");
+
+            // Otra dimensión: nodos en múltiplos, cota bilineal; un nodo que coincide no se pierde por un vecino vacío
+            var big = Grid046(5, 5, (c, r) => c == 4 && r == 4 ? double.NaN : 100 + c * r, 10, 1005, 2005);
+            var re = GridTriangulation.Create(big, new GridTriangulationOptions { CellSize = 5 });
+            Check(Enumerable.Range(0, re.VertexCount).All(v => Math.Abs(re.X[v] / 5 - Math.Round(re.X[v] / 5)) < 1e-9 && Math.Abs(re.Y[v] / 5 - Math.Round(re.Y[v] / 5)) < 1e-9), "nodos en múltiplos de 5");
+            int q = VertexAt(re, 1020, 2020);   // a media celda de cuatro nodos: media de 1, 2, 2 y 4
+            Check(q >= 0, "hay nodo en (1020, 2020)");
+            Check(Math.Abs(re.Z[q] - (101 + 102 + 102 + 104) / 4.0) < 1e-6, "cota bilineal en (1020, 2020): " + re.Z[q]);
+            Check(VertexAt(re, 1035, 2045) >= 0, "un nodo que cae sobre uno original se mantiene aunque el vecino no tenga dato");
+
+            // Contorno: los nodos de fuera no cuentan y no se recorta nada
+            var flat = Grid046(5, 5, (c, r) => 10);
+            var box = new List<XYZ> { new XYZ(999, 1999, 0), new XYZ(1022, 1999, 0), new XYZ(1022, 2031, 0), new XYZ(999, 2031, 0) };
+            var cut = GridTriangulation.Create(flat, new GridTriangulationOptions { Contour = new List<IList<XYZ>> { box } });
+            Check(cut.TriangleCount == 12 && cut.X.Take(cut.VertexCount).Max() == 1020 && cut.Y.Take(cut.VertexCount).Max() == 2030, "contorno: 2 x 3 celdas (" + cut.TriangleCount + ")");
+
+            // Errores
+            Check(SurfThrowsWith(() => GridTriangulation.Create(flat, new GridTriangulationOptions { CellSize = 500 }), "ninguna celda"), "celda mayor que la malla");
+            Check(SurfThrowsWith(() => GridTriangulation.Create(flat, new GridTriangulationOptions { CellSize = -1 }), "dimensión"), "dimensión negativa");
+            Check(SurfThrowsWith(() => GridTriangulation.Create(flat, new GridTriangulationOptions { PerCell = 3 }), "2 o 4"), "triángulos por celda");
+        }
+
+        /// <summary>T2, criterio 1: las siete superficies que creó tcpMDT con sus mallas.</summary>
+        static void TestGridTriangulationOracle()
+        {
+            var contour = new List<IList<XYZ>> { new List<XYZ> { new XYZ(262, 232, 0), new XYZ(303, 232, 0), new XYZ(303, 300, 0), new XYZ(262, 348, 0) } };
+            var cases = new[]
+            {
+                Tuple.Create("m1_2tri", "m1_alabeada", new GridTriangulationOptions()),
+                Tuple.Create("m1_4tri", "m1_alabeada", new GridTriangulationOptions { PerCell = 4 }),
+                Tuple.Create("m2b_2tri", "m2_sindato", new GridTriangulationOptions()),
+                Tuple.Create("m2b_4tri", "m2_sindato", new GridTriangulationOptions { PerCell = 4 }),
+                Tuple.Create("p10_2tri", "puntos_5m", new GridTriangulationOptions { CellSize = 10 }),
+                Tuple.Create("p25_2tri", "puntos_5m", new GridTriangulationOptions { CellSize = 2.5 }),
+                Tuple.Create("p5_contorno", "puntos_5m", new GridTriangulationOptions { Contour = contour })
+            };
+            foreach (var k in cases)
+            {
+                var grid = GridDem.ReadMde(K046(k.Item2 + ".MDE"));
+                var mine = GridTriangulation.Create(grid, k.Item3).ToTin();
+                var tcp = SupFile.Read(K046(k.Item1 + ".SUP"));
+                // tcpMDT deja algún nodo suelto (en p5_contorno, uno dentro del contorno sin celda completa); IM-Terra no lo guarda
+                int used = tcp.T.Distinct().Count();
+                Check(mine.TriangleCount == tcp.TriangleCount && mine.VertexCount == used && tcp.VertexCount - used <= 1,
+                    k.Item1 + ": " + mine.TriangleCount + " triángulos y " + mine.VertexCount + " vértices (tcpMDT " + tcp.TriangleCount + " y " + used + " usados de " + tcp.VertexCount + ")");
+                int missing = UnmatchedTriangles(mine, tcp);
+                Check(missing == 0, k.Item1 + ": " + missing + " triángulos distintos de los de tcpMDT");
+                Check(GridTriangulation.Count(grid, k.Item3).Triangles == tcp.TriangleCount, k.Item1 + ": el recuento previo es el de lo creado");
+                Console.WriteLine("       " + k.Item1 + ": " + mine.TriangleCount + " triángulos iguales a los de tcpMDT");
+            }
+        }
+
         static bool SurfThrowsWith(Action a, string containing)
         {
             try { a(); }
