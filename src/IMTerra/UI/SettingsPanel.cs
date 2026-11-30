@@ -166,6 +166,7 @@ namespace IMTerra.UI
                 else if (editor.Contains(nameof(LayerListEditor))) { ed = LayerListBox(f); span = true; lbl.Anchor = AnchorStyles.Left | AnchorStyles.Top; }
                 else if (editor.Contains(nameof(LayerNameEditor))) { ed = LayerCombo(f); span = true; }
                 else if (editor.Contains(nameof(SurfaceFileEditor))) { ed = FileBox(f); span = true; }
+                else if (editor.Contains(nameof(BoreholeLayerEditor))) ed = BoreholeLayerCombo(f);
                 else if (p.Name == "TextStyle") ed = StyleCombo(f);
                 else
                 {
@@ -459,6 +460,17 @@ namespace IMTerra.UI
             var p = f.Prop;
             var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill };
             foreach (var n in CadUtil.TextStyleNames()) cb.Items.Add(n);
+            f.Load = () => cb.Text = p.GetValue(_obj) as string ?? "";
+            cb.TextChanged += (s, e) => Set(p, cb.Text);
+            return cb;
+        }
+
+        /// <summary>Las capas de geotecnia que hay en el dibujo (spec 048).</summary>
+        Control BoreholeLayerCombo(Field f)
+        {
+            var p = f.Prop;
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill };
+            foreach (var n in Cad.GeotechService.Layers(Cad.CadUtil.Doc.Database)) cb.Items.Add(n);
             f.Load = () => cb.Text = p.GetValue(_obj) as string ?? "";
             cb.TextChanged += (s, e) => Set(p, cb.Text);
             return cb;

@@ -326,6 +326,30 @@ namespace IMTerra.Cad
                 }
                 Check("Vista previa " + set.Item1, true);
             }
+            // los cuadros de verdad, dibujados fuera de la pantalla: así se ve si algo se corta
+            foreach (var set in new[]
+            {
+                Tuple.Create("dlg_prospeccion", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Crear prospecciones", new BoreholeCreateOptions { Layer = "UG3" }, "Guarda en cada punto la profundidad a la que aparece una capa de geotecnia."))),
+                Tuple.Create("dlg_geotecnia", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Crear superficie geotécnica", new GeotechSurfaceCadOptions { Layer = "UG1" }, "La superficie del techo de una capa."))),
+                Tuple.Create("dlg_capas", (Func<System.Windows.Forms.Form>)(() => new LayerPickForm("Listar prospecciones", new[] { "UG1", "UG2", "UG3" })))
+            })
+            {
+                using (var f = set.Item2())
+                {
+                    f.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+                    f.Location = new System.Drawing.Point(-4000, -4000);
+                    f.ShowInTaskbar = false;
+                    f.Show();
+                    System.Windows.Forms.Application.DoEvents();
+                    using (var bmp = new Bitmap(f.Width, f.Height))
+                    {
+                        f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                        bmp.Save(Path.Combine(outDir, set.Item1 + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    Check("Cuadro " + set.Item1, true, f.Width + " × " + f.Height);
+                    f.Close();
+                }
+            }
             var help = GeneralCommands.Commands.Select(c => c[0]).ToList();
             var ribbon = CommandTable.Panels.SelectMany(p => p.Buttons).Select(b => b.Cmd).ToList();
             Check("Las cuatro órdenes en ITAYUDA y en la cinta", new[] { "ITPROSPCREAR", "ITPROSPLISTAR", "ITPROSPBORRAR", "ITSUPGEOTEC" }.All(c => help.Contains(c) && ribbon.Contains(c)));
