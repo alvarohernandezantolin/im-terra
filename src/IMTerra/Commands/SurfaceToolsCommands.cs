@@ -224,7 +224,6 @@ namespace IMTerra.Commands
                 SurfaceToolsService.DrawDrop(tr, db, drop, o);
                 tr.Commit();
             }
-            db.TransactionManager.QueueForGraphicsFlush();
             return "Distancia 3D recorrida: " + F3(drop.Length3D) + " m.\nProyección en 2D: " + F3(drop.Length2D) + " m.";
         }
 
