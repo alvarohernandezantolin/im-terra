@@ -14,7 +14,7 @@ namespace CoreTests
         {
             var p = CommandTable.Panels;
             string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Curvado", "Perfiles", "Volúmenes", "Diagrama de masas", "Superficies del trabajo", "Movimientos de tierras", "Mapas", "Mallas", "Curvas", "Transformaciones", "Bases", "Replanteo", "Ejes", "Alineaciones", "Rasantes", "Secciones", "Peraltes", "Segmentos", "Transversales", "Hojas", "Utilidades", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 8, 13, 14, 4, 4, 1, 1, 2, 5, 8, 11, 11, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
+            int[] counts = { 8, 13, 18, 4, 4, 1, 1, 2, 5, 8, 11, 11, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
             int[] large = { 3, 4, 3, 4, 2, 1, 1, 2, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 216, "total de botones: " + all.Count + " (esperados 216)");
+            Check(all.Count == 220, "total de botones: " + all.Count + " (esperados 220)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {
@@ -151,9 +151,9 @@ namespace CoreTests
             // identificadores de las pendientes y su explicación
             var ids = tree.All().Where(n => n.Id.Length > 0).Select(n => n.Id).ToList();
             Check(ids.Count == ids.Distinct().Count() && ids.Count > 100, "identificadores únicos (" + ids.Count + ")");
-            var geo = tree.All().First(n => n.Text == "Crear Prospecciones...");
+            var geo = tree.All().First(n => n.Text == "Curvar Cotas Especiales...");
             Check(geo.Kind == MenuKind.Pending && geo.Label.EndsWith("(pendiente)") && MdtMenu.Find(tree, geo.Id.ToLowerInvariant()) == geo, "pendiente con su marca");
-            Check(MdtMenu.Explain(geo).Contains("MDT25 > Superficies > Geotecnia") && MdtMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + MdtMenu.Explain(geo));
+            Check(MdtMenu.Explain(geo).Contains("MDT25 > Curvado/Cartografía") && MdtMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + MdtMenu.Explain(geo));
             Check(MdtMenu.Explain(MdtMenu.Find(tree, "P999999")).Contains("no está en el menú"), "identificador inexistente");
             Check(tree.All().First(n => n.Text == "Transferir Licencia...").Label.EndsWith("(no aplica)"), "las que no aplican");
             // mapa
