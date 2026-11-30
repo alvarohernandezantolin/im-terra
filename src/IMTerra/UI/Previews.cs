@@ -77,6 +77,8 @@ namespace IMTerra.UI
             if (typeof(StakeBasesOptions).IsAssignableFrom(t) || t == typeof(StakePkDespCadOptions) || t == typeof(BaseAxisCadOptions) || t == typeof(BaseFileCadOptions) || t == typeof(BaseCotaCadOptions) || t == typeof(BaseEditCadOptions) || t == typeof(StakeDrawOptions)) return Wrap((g, r, o) => StakePreview(g, r, o));
             if (t == typeof(CompareCadOptions)) return Wrap((g, r, o) => ComparePreview(g, r, o));
             if (t == typeof(EarthworksOptions) || t == typeof(SurfaceClipOptions) || t == typeof(SurfaceMergeOptions)) return Wrap((g, r, o) => EarthworksPreview(g, r, o));
+            if (t == typeof(SlopeToSurfaceCadOptions)) return Wrap((g, r, o) => SlopeToSurfacePreview(g, r, (SlopeToSurfaceCadOptions)o));
+            if (t == typeof(PondFillCadOptions)) return Wrap((g, r, o) => PondFillPreview(g, r, (PondFillCadOptions)o));
             if (t == typeof(CertificationCadOptions)) return Wrap((g, r, o) => CertificationPreview(g, r, o));
             if (t == typeof(ExecutedCadOptions)) return Wrap((g, r, o) => ExecutedPreview(g, r, o));
             if (typeof(CubicationBaseOptions).IsAssignableFrom(t)) return Wrap((g, r, o) => CubicationPreview(g, r, o));

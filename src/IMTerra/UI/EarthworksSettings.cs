@@ -145,5 +145,8 @@ namespace IMTerra.UI
         public EarthworksOptions Earth { get; set; } = new EarthworksOptions();
         public SurfaceClipOptions Clip { get; set; } = new SurfaceClipOptions();
         public SurfaceMergeOptions Merge { get; set; } = new SurfaceMergeOptions();
+        /// <summary>Talud entre superficies y relleno a cota (spec 047).</summary>
+        public SlopeToSurfaceCadOptions Slope { get; set; } = new SlopeToSurfaceCadOptions();
+        public PondFillCadOptions Pond { get; set; } = new PondFillCadOptions();
     }
 }

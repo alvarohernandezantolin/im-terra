@@ -127,6 +127,24 @@ namespace IMTerra.Cad
             return n;
         }
 
+        /// <summary>Polilíneas 3D en una capa (que se crea si falta); devuelve cuántas.</summary>
+        public static int DrawLines(Database db, string layer, short color, IList<IList<XYZ>> lines, IList<bool> closed)
+        {
+            int n = 0;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                CadUtil.EnsureLayer(tr, db, layer, color);
+                var ms = CadUtil.ModelSpace(tr, db);
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    if (lines[i].Count < 2) continue;
+                    AddPoly3d(tr, ms, layer, lines[i], closed[i]); n++;
+                }
+                tr.Commit();
+            }
+            return n;
+        }
+
         static void AddPoly3d(Transaction tr, BlockTableRecord ms, string layer, IList<XYZ> pts, bool closed)
         {
             var col = new Point3dCollection();
