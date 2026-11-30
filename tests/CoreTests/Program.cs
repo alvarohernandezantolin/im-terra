@@ -63,6 +63,8 @@ namespace CoreTests
             Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
             Run("Superficies 046: triangulación de una malla", TestGridTriangulation);
             RunRoad("Superficies 046: mallas frente a tcpMDT", TestGridTriangulationOracle, true);
+            Run("Superficies 046: caída de gota", TestDropPath);
+            RunRoad("Superficies 046: caída de gota frente a tcpMDT", TestDropPathOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
