@@ -51,6 +51,7 @@ Las letras (A, B, C…) son la nomenclatura de fases que ya usaba el proyecto; D
 | — | [047-talud-y-relleno](047-talud-y-relleno/spec.md) | Movimientos de tierras: talud desde un contorno hasta otra superficie (hacia dentro o hacia fuera) y relleno de un hueco a una cota | Hecha con reservas (30/11/2026) | 005, 008, 042, 043, 046 |
 | — | [048-geotecnia](048-geotecnia/spec.md) | Geotecnia: prospecciones (profundidad de cada capa en los puntos), su listado y borrado, y la superficie de una capa como malla | Hecha con reservas (30/11/2026) | 001, 005, 009, 021, 022a, 045 |
 | — | [049-edicion-de-curvado](049-edicion-de-curvado/spec.md) | Edición de curvado: cotas especiales, detectar errores, modificar curvas, añadir vértices y borrar curvado | Hecha con reservas (01/12/2026) | 001, 022b, 045 |
+| — | [050-lineas-de-rotura](050-lineas-de-rotura/spec.md) | Líneas de rotura: crear (puntos, números, intervalo, código, contorno, islas, paralela) y editar (modificar, 2D, 3D, cotas de superficie) | En desarrollo (01/12/2026) | 005, 021, 045, 049 |
 | — | [033-menu-barra-bricscad](033-menu-barra-bricscad/spec.md) | Menú «IM-Terra» en la barra de BricsCAD | Hecha con reservas (21/11/2026) | — |
 | — | [034-transversales-como-fichero](034-transversales-como-fichero/spec.md) | Transversales como fichero `.TRA`: obtener y editar (034a), dibujar (034b), crear (034c) | Hecha con reservas (24-25/11/2026) | — |
 | — | [035-guitarras](035-guitarras/spec.md) | Guitarras definibles: `.ITGTR`, importación de `.GTR` | Hecha con reservas (25/11/2026) | — |
