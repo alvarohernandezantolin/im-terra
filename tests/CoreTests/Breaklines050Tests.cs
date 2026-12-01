@@ -214,5 +214,81 @@ namespace CoreTests
             Same050(ours[0].Select(PointSequence.Vertex).ToList(), v4[v4.Count - 2].Pts, "v4, primera serie sin su inicio");
             Same050(ours[1].Select(PointSequence.Vertex).ToList(), v4[v4.Count - 1].Pts, "v4, segunda serie");
         }
+
+        // ------------------------------------------------------------------ T3: desplazada paralela
+
+        static List<XYZ> Base050()
+        {
+            return new List<XYZ> { new XYZ(280, 270, 46), new XYZ(280, 300, 48), new XYZ(300, 320, 50), new XYZ(330, 320, 50) };
+        }
+
+        static ParallelResult Parallel050(bool left, double sep, ParallelHeights mode = ParallelHeights.Repeat, double value = 0)
+        {
+            return ParallelLine.Build(Base050(), false, new ParallelOptions { Left = left, StartSeparation = sep, EndSeparation = sep, Heights = mode, Value = value });
+        }
+
+        static void TestBulgeFlatten()
+        {
+            var arc = ThreePointArc.FromBulge(new XYZ(0, 0, 1), new XYZ(10, 0, 3), 1, 0.05);
+            Check(arc.All(p => Math.Abs(CurveGeom.Dist(p, new XYZ(5, 0, 0)) - 5) < 1e-9) && arc.Skip(1).Take(arc.Count - 2).All(p => p.Y < 0), "bulge positivo: antihorario, por debajo");
+            Check(arc.Count > 4 && arc[0].Z == 1 && arc[arc.Count - 1].Z == 3, "con las cotas de los extremos");
+            Check(ThreePointArc.FromBulge(new XYZ(0, 0, 0), new XYZ(10, 0, 0), -1, 0.05).Skip(1).First().Y > 0, "bulge negativo: por arriba");
+            var flat = ThreePointArc.Flatten(new[] { new XYZ(0, 0, 0), new XYZ(10, 0, 0), new XYZ(10, 10, 0) }, new[] { 0.0, 0.0, 0.0 }, true, 0.05);
+            Check(flat.Count == 3, "sin arcos no cambia, y una cerrada no repite el primero");
+            var closed = ThreePointArc.Flatten(new[] { new XYZ(0, 0, 0), new XYZ(10, 0, 0) }, new[] { 0.0, 1.0 }, true, 0.05);
+            Check(closed.Count > 4 && closed[0].X == 0 && closed[closed.Count - 1].X < 10.001 && CurveGeom.Dist(closed[closed.Count - 1], closed[0]) > 1e-6, "el arco del tramo de cierre");
+        }
+
+        static void TestParallelLine()
+        {
+            var b = Base050();
+            Check(!ParallelLine.IsLeft(b, false, new XYZ(290, 285, 0)) && ParallelLine.IsLeft(b, false, new XYZ(260, 285, 0)), "el lado lo da el punto");
+
+            var r = Parallel050(false, 5);
+            Check(r.Points.Count == 4 && r.Bevels == 0 && string.Join(",", r.Source) == "0,1,2,3", "un vértice por vértice");
+            r = Parallel050(false, -5);
+            Check(Math.Abs(r.Points[0].X - 285) < 1e-9, "el signo de la separación no cuenta");
+            Check(Parallel050(true, 0).Points.Select((p, i) => CurveGeom.Dist(p, b[i])).Max() < 1e-9, "separación cero");
+
+            Check(Parallel050(true, 2, ParallelHeights.Constant, 45).Points.All(p => p.Z == 45), "cota constante");
+            var codes = ParallelLine.Build(b, false, new ParallelOptions { Left = true, StartSeparation = 2, EndSeparation = 2, Heights = ParallelHeights.Codes, Codes = new[] { "25", "BORDE", "-10", "MURO,5" } });
+            Check(Math.Abs(codes.Points[0].Z - 46.25) < 1e-9 && codes.Points[1].Z == 48 && Math.Abs(codes.Points[2].Z - 49.9) < 1e-9 && Math.Abs(codes.Points[3].Z - 50.05) < 1e-9 && codes.WithoutNumber == 1,
+                "por códigos: centímetros sobre la cota original; sin número, cero y se cuenta");
+            var manual = ParallelLine.Build(b, false, new ParallelOptions { Left = true, StartSeparation = 2, EndSeparation = 2, Heights = ParallelHeights.Manual, Manual = new[] { 40, double.NaN, 41, double.NaN } });
+            Check(manual.Points.Select(p => p.Z).SequenceEqual(new double[] { 40, 48, 41, 50 }), "manual: la dada o la original");
+
+            // «Extremos» con pendiente: la separación crece con la longitud y cada vértice suma su tanto por ciento (D-3)
+            var ends = ParallelLine.Build(b, false, new ParallelOptions { Left = true, StartSeparation = 2, EndSeparation = 6, Heights = ParallelHeights.Slope, Value = 10 });
+            double total = 60 + Math.Sqrt(800);
+            Check(Math.Abs(ends.Points[1].Z - (48 + 0.1 * (2 + 4 * 30 / total))) < 1e-9 && Math.Abs(ends.Points[2].Z - (50 + 0.1 * (2 + 4 * (total - 30) / total))) < 1e-9, "pendiente en los vértices intermedios");
+
+            // esquina muy aguda: chaflán a partir de 10 veces la separación (D-5)
+            var sharp = new List<XYZ> { new XYZ(0, 0, 1), new XYZ(100, 0, 2), new XYZ(0, 2, 3) };
+            var cut = ParallelLine.Build(sharp, false, new ParallelOptions { Left = false, StartSeparation = 1, EndSeparation = 1 });
+            Check(cut.Bevels == 1 && cut.Points.Count == 4 && cut.Points[1].Z == 2 && cut.Points[2].Z == 2 && cut.Points.All(p => p.X < 112), "chaflán por fuera de la punta: " + string.Join(" ", cut.Points));
+            Check(string.Join(",", cut.Source) == "0,1,1,2", "los dos del chaflán son del mismo vértice");
+            var back = ParallelLine.Build(new List<XYZ> { new XYZ(0, 0, 0), new XYZ(10, 0, 0), new XYZ(0, 0, 0) }, false, new ParallelOptions { StartSeparation = 1, EndSeparation = 1 });
+            Check(back.Bevels == 1 && back.Points.Count == 4, "media vuelta");
+
+            var square = new List<XYZ> { new XYZ(0, 0, 0), new XYZ(10, 0, 0), new XYZ(10, 10, 0), new XYZ(0, 10, 0) };
+            var inner = ParallelLine.Build(square, true, new ParallelOptions { Left = true, StartSeparation = 1, EndSeparation = 1 });
+            Check(inner.Closed && inner.Points.Count == 4 && inner.Points.All(p => (Math.Abs(p.X - 1) < 1e-9 || Math.Abs(p.X - 9) < 1e-9) && (Math.Abs(p.Y - 1) < 1e-9 || Math.Abs(p.Y - 9) < 1e-9)), "cerrada, por dentro");
+            var doubled = new List<XYZ> { new XYZ(0, 0, 0), new XYZ(0, 0, 0), new XYZ(10, 0, 0), new XYZ(20, 0, 0) };
+            var straight = ParallelLine.Build(doubled, false, new ParallelOptions { Left = true, StartSeparation = 1, EndSeparation = 1 });
+            Check(straight.Points.Count == 3 && straight.Points.All(p => Math.Abs(p.Y - 1) < 1e-9), "vértices repetidos y tramos alineados");
+            Check(ThrowsInv(() => ParallelLine.Build(new List<XYZ> { new XYZ(0, 0, 0), new XYZ(0, 0, 5) }, false, new ParallelOptions { StartSeparation = 1, EndSeparation = 1 })), "sin longitud en planta");
+        }
+
+        static void TestParallelLineOracle()
+        {
+            Same050(Parallel050(false, 5).Points, ReadDump050("v12_paralela_repetir")[1].Pts, "v12, repetir 5 a la derecha");
+            Same050(Parallel050(true, 3, ParallelHeights.Shift, 0.5).Points, ReadDump050("v13_paralela_desplazar")[1].Pts, "v13, desplazar 0,5 a la izquierda");
+            var ends = ParallelLine.Build(Base050(), false, new ParallelOptions { Left = true, StartSeparation = 2, EndSeparation = 6, Heights = ParallelHeights.Slope, Value = 10 });
+            var v14 = ReadDump050("v14_paralela_pendiente_extremos")[1].Pts;
+            Same050(new[] { ends.Points[0], ends.Points[3] }, new[] { v14[0], v14[3] }, "v14, los extremos");
+            var negative = Parallel050(false, -5, ParallelHeights.Slope, 10).Points;
+            var v15 = ReadDump050("v15_paralela_pendiente_negativa")[1].Pts;
+            Same050(new[] { negative[0], negative[1], negative[3] }, new[] { v15[0], v15[1], v15[3] }, "v15, vértices 1, 2 y 4 (el 3 de tcpMDT es incoherente)");
+        }
     }
 }
