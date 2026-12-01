@@ -1,6 +1,6 @@
 # Spec interna 049 — Edición de curvado: cotas especiales, modificar, añadir vértices, borrar y detectar errores
 
-**Estado:** Clarificada, pendiente de aprobación (30/11/2026; D-1 y D-2 decididas) · **Fase:** E2 · **Depende de:** 001 (curvado y etiquetas), 022b (curvas), 045 (menú) · **Estimación:** M (2-3 días)
+**Estado:** Aprobada (01/12/2026; D-1 y D-2 decididas el 30/11/2026) · **Fase:** E2 · **Depende de:** 001 (curvado y etiquetas), 022b (curvas), 045 (menú) · **Estimación:** M (2-3 días)
 
 ## Contexto y objetivo
 Son las **cinco entradas del menú *Curvado/Cartografía* que siguen «(pendiente)»**. Aprobado el grupo por Samuel el 30/11/2026 («Sí, adelante»). Con ellas ese menú queda sin pendientes.
@@ -29,14 +29,14 @@ Topógrafos y delineantes que repasan el curvado antes de entregar un plano.
 - RF-2: Después **vuelve al cuadro** con la misma cota, hasta *Cancelar*. Una cota fuera de la superficie dice «**Cota no definida en modelo digital**» y no dibuja [APP].
 
 ### Detectar errores (`ITCVERRORES`)
-- RF-3: Pide punto inicial, punto final e **intervalo de cota** (mayor que cero) y toma las curvas **con cota constante** que la línea corta, de cualquier capa, **en orden desde el punto inicial** [APP].
+- RF-3: Pide punto inicial, punto final e **intervalo de cota** (mayor que cero) y toma las curvas **con cota constante** que la línea corta, de cualquier capa **visible** (las apagadas o inutilizadas no cuentan, decisión **D-5**), **en orden desde el punto inicial** [APP].
 - RF-4: Marca en **rojo** cada curva, desde la segunda, cuya diferencia con la anterior no sea el intervalo en el **sentido de la serie** (±0,0001 m). El sentido es el de **la mayoría de los saltos** (decisión **D-2**); en empate, el del primero que no sea cero [APP].
 - RF-5: Informa de **cuántas** ha cortado y **cuántas** ha marcado; las cortadas sin cota constante no cuentan y se dice [REF][CÓDIGO].
 
 ### Modificar curvas (`ITCVMODIFICAR`)
 - RF-6: Se elige el método, **dos puntos** (por defecto) o **polilínea de referencia**, y se repite curva tras curva hasta Intro o Esc [APP].
-- RF-7: **Referencia:** para cada extremo de la referencia se toma el vértice más cercano de la curva (en planta); se quitan esos dos y los de en medio y en su lugar van **todos los vértices de la referencia**, en el orden que sigue el sentido de la curva. La curva conserva capa, cota y propiedades; **la referencia se borra** [APP].
-- RF-8: **Dos puntos:** cada punto debe estar sobre la curva; en una curva **abierta** se quitan los vértices que quedan **entre** ellos, sin tocar los extremos; en una **cerrada**, los del lado **más corto** (decisión **D-1**). Si un punto no está en la curva: «**Algún punto no pertenece a la polilínea**» [APP][REF].
+- RF-7: **Referencia:** para cada extremo de la referencia se toma el vértice más cercano de la curva (en planta); se quitan esos dos y los de en medio y en su lugar van **todos los vértices de la referencia**, en el orden que sigue el sentido de la curva. La curva conserva capa, cota y propiedades; **la referencia se borra**. En una **cerrada**, de los dos lados que hay entre esos vértices se quita el **más corto** (decisión **D-4**) y la referencia se coloca en el sentido que empalma [APP].
+- RF-8: **Dos puntos:** cada punto debe estar sobre la curva; en una curva **abierta** se quitan los vértices que quedan **entre** ellos, sin tocar los extremos; en una **cerrada**, los del lado **más corto**, medido **en metros en planta** (con empate, el de menos vértices; decisiones **D-1** y **D-3**). Si un punto no está en la curva: «**Algún punto no pertenece a la polilínea**» [APP][REF].
 
 ### Añadir vértices (`ITCVVERTICE`)
 - RF-9: Se designa la curva por un **tramo**, que se resalta; se pide el punto con las opciones **Siguiente** y **Anterior** para cambiar de tramo, y el vértice se inserta entre sus extremos. La curva conserva capa, cota y propiedades. Se repite hasta Intro o Esc [APP].
@@ -49,11 +49,11 @@ Topógrafos y delineantes que repasan el curvado antes de entregar un plano.
 - RF-12: Las cinco entradas del menú lanzan su orden y dejan de estar pendientes; cinta, `ITAYUDA`, README, y cuadro con vista previa donde hay opciones [CÓDIGO].
 
 ## Requisitos no funcionales
-- RNF-1: La geometría va en el núcleo, sin CAD, probada en `CoreTests` con los volcados de tcpMDT; sin dependencias nuevas ni cambios de formato.
+- RNF-1: La geometría va en el núcleo, sin CAD, probada en `CoreTests` con los volcados de tcpMDT; sin dependencias nuevas ni cambios de formato de fichero; la configuración gana una sección **opcional** que recuerda las opciones de estas órdenes.
 - RNF-2: Cada orden se deshace con un solo `U`.
 
 ## Casos límite
-Cota igual a la mínima o máxima de la superficie; superficie en malla; línea de comprobación que no corta nada o una sola curva; todas las curvas a la misma cota; intervalo decimal; curva cortada dos veces (cuenta cada corte, en su sitio de la serie); los dos extremos de la referencia junto al mismo vértice (se sustituye ese vértice); referencia igual a la curva; curva cerrada; curva 3D (los vértices nuevos toman la cota interpolada entre sus vecinos); tramo con arco (al insertar o quitar queda recto); polilínea en capa bloqueada; capas de curvado con entidades que no son curvas (no se tocan).
+Cota igual a la mínima o máxima de la superficie; superficie en malla; línea de comprobación que no corta nada o una sola curva; todas las curvas a la misma cota; intervalo decimal; curva cortada dos veces (cuenta cada corte, en su sitio de la serie); los dos extremos de la referencia junto al mismo vértice (se sustituye ese vértice); referencia igual a la curva; curva cerrada; curva 3D (los vértices nuevos toman la cota interpolada entre sus vecinos); tramo con arco (al insertar o quitar queda recto); polilínea en capa bloqueada; capas de curvado con entidades que no son curvas (no se tocan); polilínea ajustada con `PEDIT` (curva o *spline*): *Modificar* y *Añadir* no la editan y lo dicen, *Detectar errores* sí la cuenta, por su trazado.
 
 ## Fuera de alcance
 Las entidades «Curva de Nivel» propias de tcpMDT; suavizar al curvar (ya está *Suavizado*); quitar las marcas rojas automáticamente (se deshacen con `U`); curvar zonas altas y bajas.
@@ -69,6 +69,11 @@ Las entidades «Curva de Nivel» propias de tcpMDT; suavizar al curvar (ya está
 ## Decisiones de Samuel (30/11/2026)
 - **D-1 — Modificar por dos puntos:** «Quitar los intermedios».
 - **D-2 — Sentido en Detectar errores:** «El sentido de la mayoría».
+
+Al aprobar el plan (01/12/2026, «Plan aprobado», con sus tres recomendaciones):
+- **D-3 — «Lado más corto»:** en metros, en planta; con empate, el de menos vértices.
+- **D-4 — Referencia sobre una curva cerrada:** se quita el lado más corto.
+- **D-5 — Capas no visibles en Detectar errores:** no cuentan.
 
 ## Revisión de clarificación
 - **Rojo:** se cambia el color propio de la entidad a 1, como tcpMDT; no se toca la capa.
