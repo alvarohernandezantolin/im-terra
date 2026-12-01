@@ -572,6 +572,35 @@ namespace IMTerra.Cad
             }
             msg = ContourEditCommands.RunErase(db, new ContourEraseOptions { Layers = "CV-NORMALES,CV-MAESTRAS", Labels = true }, n => true, what => true);
             Check("Aceptados, los textos ajenos sobre su curva se borran", OfLayer<DBText>(db, "CV-COTAS").Count == 0 && msg.EndsWith("1 rótulo."), msg);
+
+            // «Borrar etiquetas» (ITBORRAETIQ) usa ahora la misma búsqueda: sigue borrando etiquetas y cotas, con sus marcadores
+            EraseAll(db);
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                ContourService.Draw(tr, db, Hole, CurveOptions(), out masters);
+                var lab = new ContourLabeler(tr, db, labels, Hole);
+                foreach (var cid in ContourLabeler.CurvesOnLayers(tr, db, new[] { "CV-MAESTRAS" }))
+                    lab.LabelAt(cid, lab.AutoDistances((Curve)tr.GetObject(cid, OpenMode.ForRead)));
+                own = lab.Count;
+                SpotService.Place(tr, db, P(1030.3, 2030.7), 100.42, new SpotOptions { Layer = "CV-COTAS" });
+                tr.Commit();
+            }
+            int placed = OfLayer<Entity>(db, "CV-COTAS").Count, removed, spots, others;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                removed = ContourLabeler.DeleteLabels(tr, db, "", null, true, false, false, out spots, out others);
+                tr.Commit();
+            }
+            int afterLabels = OfLayer<Entity>(db, "CV-COTAS").Count;
+            Check("Borrar etiquetas: solo los rótulos; la cota y su marcador siguen", removed == own && spots == 0 && afterLabels == placed - own && afterLabels > 1,
+                removed + " de " + own + " rótulos; quedan " + afterLabels + " de " + placed + " entidades");
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                removed = ContourLabeler.DeleteLabels(tr, db, "", null, false, true, false, out spots, out others);
+                tr.Commit();
+            }
+            Check("Borrar cotas: la cota y sus marcadores", removed == 1 && spots == 1 && OfLayer<Entity>(db, "CV-COTAS").Count == 0 && OfLayer<Polyline>(db, "CV-MAESTRAS").Count == 4,
+                removed + " cota; quedan " + OfLayer<Entity>(db, "CV-COTAS").Count + " entidades en CV-COTAS");
         }
 
         // ------------------------------------------------------------------ interfaz

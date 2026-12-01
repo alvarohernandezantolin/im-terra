@@ -10,4 +10,4 @@ En cada tarea van primero las pruebas.
 - [x] **T5** Menú, cinta (225), `ITAYUDA`, README y `MenuTests`. **RF-12.**
 - [x] **T6** `ITPRUEBA049` en BricsCAD V25: criterios 1 a 5 sobre entidades, arcos, 3D, cerradas, normal invertida, capa bloqueada, ajustadas, datos extendidos y rótulos. **Criterio 6 (sonda).**
 - [x] **T7** Pasada en pantalla de cada orden, con el menú y un solo `U` por orden. **Criterio 6 (pantalla), RNF-2.**
-- [ ] **T8** Validación RF por RF, batería completa, copia en `specs/`, `specs/README.md`, `ORDEN.md`, registro, memoria y versión instalada.
+- [x] **T8** Validación RF por RF, batería completa, copia en `specs/`, `specs/README.md`, `ORDEN.md`, registro, memoria y versión instalada.

@@ -1,6 +1,6 @@
 # Spec interna 049 — Edición de curvado: cotas especiales, modificar, añadir vértices, borrar y detectar errores
 
-**Estado:** Aprobada (01/12/2026; D-1 y D-2 decididas el 30/11/2026) · **Fase:** E2 · **Depende de:** 001 (curvado y etiquetas), 022b (curvas), 045 (menú) · **Estimación:** M (2-3 días)
+**Estado:** Hecha con reservas (01/12/2026; aprobada ese día; D-1 y D-2 decididas el 30/11/2026 y D-3 a D-5 con el plan; validación en `validacion.md`) · **Fase:** E2 · **Depende de:** 001 (curvado y etiquetas), 022b (curvas), 045 (menú) · **Estimación:** M (2-3 días)
 
 ## Contexto y objetivo
 Son las **cinco entradas del menú *Curvado/Cartografía* que siguen «(pendiente)»**. Aprobado el grupo por Samuel el 30/11/2026 («Sí, adelante»). Con ellas ese menú queda sin pendientes.
