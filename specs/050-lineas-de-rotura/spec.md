@@ -1,6 +1,6 @@
 # Spec interna 050 — Líneas de Rotura: crear y editar
 
-**Estado:** Aprobada (01/12/2026, «Sí, apruebo», con D-1 a D-4 como se proponían) · **Fase:** E2 · **Depende de:** 005 (superficies con roturas), 021 (puntos), 045 (menú), 049 (edición de polilíneas) · **Estimación:** L (4-5 días)
+**Estado:** Hecha con reservas (01/12/2026; aprobada ese día con D-1 a D-4, y D-5 a D-7 con el plan; validación en `VALIDACION_050.md`) · **Fase:** E2 · **Depende de:** 005 (superficies con roturas), 021 (puntos), 045 (menú), 049 (edición de polilíneas) · **Estimación:** L (4-5 días)
 
 ## Contexto y objetivo
 Del menú *Líneas Rotura* de MDT25, la parte que **crea y edita** las líneas: siete entradas «(pendiente)» y dos en parte (*Convertir a 3D* y *Asignar Cotas de Superficie*). Verificar, importar y exportar van en la 051; *Calcular Talud*, en la 052.
