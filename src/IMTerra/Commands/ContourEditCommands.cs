@@ -183,7 +183,7 @@ namespace IMTerra.Commands
             return "Curva modificada: " + edit.Removed + (edit.Removed == 1 ? " vértice quitado." : " vértices quitados.");
         }
 
-        static PromptEntityResult PickPolyline(string message, string keywords = null, bool allowLine = false)
+        internal static PromptEntityResult PickPolyline(string message, string keywords = null, bool allowLine = false)
         {
             var o = new PromptEntityOptions("\n" + message);
             if (keywords != null) o.SetMessageAndKeywords("\n" + message, keywords);
