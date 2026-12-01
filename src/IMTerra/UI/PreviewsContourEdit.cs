@@ -72,10 +72,13 @@ namespace IMTerra.UI
             var spot = p(0.82, 0.9);
             using (var pen = new Pen(stays, 1.4f)) { g.DrawLine(pen, spot.X - 4, spot.Y, spot.X + 4, spot.Y); g.DrawLine(pen, spot.X, spot.Y - 4, spot.X, spot.Y + 4); }
             Tag(g, spot.X, spot.Y - 11, "cota situada: se queda", stays);
-            Info(g, r, true,
-                layers.Count == 0 ? "Sin capas: no se borra ninguna curva" : "Se borran las curvas de: " + string.Join(", ", layers),
-                o.Labels ? "También los rótulos de curvas" : "Los rótulos de curvas se quedan",
-                "Antes de borrar se dice cuántas hay y se pide confirmación");
+            // una capa por línea: así se leen todas dentro del ancho de la vista previa
+            var lines = new List<string> { layers.Count == 0 ? "Sin capas: no se borra ninguna curva" : "Se borran las curvas de:" };
+            lines.AddRange(layers.Take(layers.Count > 5 ? 4 : 5).Select(l => "    " + l));
+            if (layers.Count > 5) lines.Add("    y " + (layers.Count - 4) + " capas más");
+            lines.Add(o.Labels ? "También los rótulos de curvas" : "Los rótulos de curvas se quedan");
+            lines.Add("Antes de borrar pide confirmación");
+            Info(g, r, true, lines.ToArray());
         }
     }
 }

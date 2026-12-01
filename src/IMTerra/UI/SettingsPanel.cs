@@ -254,6 +254,9 @@ namespace IMTerra.UI
             }
             double mag = Math.Max(Math.Abs(def), 1e-9);
             double inc = t != typeof(double) ? 1 : mag >= 20 ? 1 : mag >= 2 ? 0.5 : mag >= 0.5 ? 0.1 : Math.Pow(10, -dec);
+            // decimales y salto pedidos por la propia opción (p. ej. una cota, cuyo valor por defecto no dice nada)
+            var places = p.GetCustomAttribute<DecimalPlacesAttribute>();
+            if (places != null) { dec = places.Places; inc = places.Increment; }
             var nud = new NumericUpDown
             {
                 DecimalPlaces = dec,

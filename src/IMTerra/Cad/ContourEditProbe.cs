@@ -569,10 +569,19 @@ namespace IMTerra.Cad
                 tr.Commit();
             }
             msg = ContourEditCommands.RunErase(db, new ContourEraseOptions { Layers = "CV-NORMALES,CV-MAESTRAS", Labels = true }, n => true, what => true);
-            Check("Aceptados, los textos ajenos sobre su curva se borran", OfLayer<DBText>(db, "CV-COTAS").Count == 0, msg);
+            Check("Aceptados, los textos ajenos sobre su curva se borran", OfLayer<DBText>(db, "CV-COTAS").Count == 0 && msg.EndsWith("1 rótulo."), msg);
         }
 
         // ------------------------------------------------------------------ interfaz
+
+        static IEnumerable<System.Windows.Forms.Control> Descendants(System.Windows.Forms.Control root)
+        {
+            foreach (System.Windows.Forms.Control c in root.Controls)
+            {
+                yield return c;
+                foreach (var inner in Descendants(c)) yield return inner;
+            }
+        }
 
         void Interface(string outDir)
         {
@@ -596,7 +605,8 @@ namespace IMTerra.Cad
             }
             foreach (var set in new[]
             {
-                Tuple.Create("dlg_cota_especial", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Curvar cotas especiales", new SpecialContourOptions { Level = 102.5 }, "Superficie: hoyo   Cota mínima 100.000, máxima 110.000. Tras dibujar, el cuadro vuelve a salir; Cancelar termina."))),
+                Tuple.Create("dlg_cota_especial", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Curvar cotas especiales", new SpecialContourOptions { Level = 102.5 }, string.Format(Inv, "Superficie: hoyo   Cota mínima {0:0.000}, máxima {1:0.000}. Tras dibujar, el cuadro vuelve a salir; Cancelar termina.", Hole.MinZ, Hole.MaxZ)))),
+                Tuple.Create("dlg_cota_negativa", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Curvar cotas especiales", new SpecialContourOptions { Level = -12.125 }, "Cota por debajo del nivel del mar y con milímetros."))),
                 Tuple.Create("dlg_borrar_curvado", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Borrar curvado", new ContourEraseOptions { Layers = "CV-NORMALES,CV-MAESTRAS,CV-ESPECIAL" }, "Se borran las curvas de las capas indicadas y, si se quiere, los rótulos de curvas.")))
             })
                 Section("cuadro " + set.Item1, () =>
@@ -617,6 +627,12 @@ namespace IMTerra.Cad
                             bmp.Save(Path.Combine(outDir, set.Item1 + ".png"), System.Drawing.Imaging.ImageFormat.Png);
                         }
                         Check("Cuadro " + set.Item1, true, f.Width + " × " + f.Height);
+                        if (set.Item1 == "dlg_cota_negativa")
+                        {
+                            var number = Descendants(f).OfType<System.Windows.Forms.NumericUpDown>().FirstOrDefault();
+                            Check("La cota admite valores negativos y milímetros", number != null && number.Value == -12.125m && number.Minimum < -1000 && number.DecimalPlaces == 3,
+                                number == null ? "sin campo" : number.Value.ToString(Inv) + ", mínimo " + number.Minimum.ToString(Inv) + ", " + number.DecimalPlaces + " decimales");
+                        }
                         f.Close();
                     }
                 });

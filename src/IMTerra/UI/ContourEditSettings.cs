@@ -10,6 +10,7 @@ namespace IMTerra.UI
     public class SpecialContourOptions
     {
         [Category("1. Curva"), DisplayName("Cota a curvar"), Description("Cota de las curvas que se dibujan. Debe estar entre la mínima y la máxima de la superficie.")]
+        [Limits(-100000, 100000), DecimalPlaces(3, 1)]
         public double Level { get; set; } = 0;
 
         [Category("2. Dibujo"), DisplayName("Capa"), Description("Capa de las cotas especiales. Si no existe se crea en amarillo.")]

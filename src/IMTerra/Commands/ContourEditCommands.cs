@@ -355,7 +355,7 @@ namespace IMTerra.Commands
                 int curves = what.Curves.Count, labels = what.Labels.Entities.Count;
                 ContourEditService.Erase(tr, what);
                 tr.Commit();
-                return "Curvado borrado: " + curves + " curvas y " + labels + " rótulos." + locked;
+                return "Curvado borrado: " + curves + (curves == 1 ? " curva y " : " curvas y ") + labels + (labels == 1 ? " rótulo." : " rótulos.") + locked;
             }
         }
 
