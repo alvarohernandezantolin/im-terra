@@ -373,5 +373,65 @@ namespace CoreTests
             var ri = ElevationAssign.Assign(interpolated.Pts, false, points, null, true);
             Same050(interpolated.Pts.Select((p, i) => new XYZ(p.X, p.Y, ri.Z[i])).ToList(), ReadDump050("v24_despues_3d_interp")[0].Pts, "v24, puntos e interpolar");
         }
+
+        // ------------------------------------------------------------------ T5: edición de vértices
+
+        static string Edit050(VertexEdit e)
+        {
+            return string.Join(" ", e.Items.Select(i => (i.Source < 0 ? "+" : i.Source.ToString()) + "(" + i.Point.X.ToString("0.#", CultureInfo.InvariantCulture) + "," + i.Point.Z.ToString("0.#", CultureInfo.InvariantCulture) + ")" + (i.Straight ? "r" : "") + (i.Bulge.HasValue ? "b" + i.Bulge.Value.ToString("0.##", CultureInfo.InvariantCulture) : "")));
+        }
+
+        static CurveLine Row050(bool closed, params double[] xs)
+        {
+            return new CurveLine(xs.Select(x => new XYZ(x, 0, x / 10)), closed);
+        }
+
+        static void TestBreaklineVertexEdit()
+        {
+            var line = Row050(false, 0, 10, 20, 30);
+            var moved = CurveVertexEdit.Move(line, 2, new XYZ(25, 0, 99));
+            Check(Edit050(moved) == "0(0,0) 1(10,1)r +(25,99)r 3(30,3)" && moved.Removed == 1 && moved.Added == 1, "mover: con la cota del punto y rectos sus dos tramos: " + Edit050(moved));
+            var inserted = CurveVertexEdit.InsertVertex(line, 1, new XYZ(15, 0, 99));
+            Check(Edit050(inserted) == "0(0,0) 1(10,1)r +(15,99)r 2(20,2) 3(30,3)", "insertar con su cota: " + Edit050(inserted));
+            var removed = CurveVertexEdit.RemoveAt(line, 1);
+            Check(Edit050(removed) == "0(0,0)r 2(20,2) 3(30,3)" && removed.Removed == 1, "quitar: " + Edit050(removed));
+            Check(CurveVertexEdit.RemoveAt(line, 0).Items.Count == 3, "también un extremo");
+            Check(ThrowsInv(() => CurveVertexEdit.RemoveAt(Row050(false, 0, 10), 0)), "no deja menos de dos");
+            Check(ThrowsInv(() => CurveVertexEdit.RemoveAt(Row050(true, 0, 10, 20), 0)), "una cerrada no baja de tres");
+
+            var other = new[] { new XYZ(30, 0, 3), new XYZ(40, 0, 4), new XYZ(50, 0, 5) };
+            var bulges = new[] { 0.5, -0.25, 0.0 };
+            var tail = CurveVertexEdit.Join(line, other, bulges, 0.001);
+            Check(Edit050(tail) == "0(0,0) 1(10,1) 2(20,2) 3(30,3)b0.5 +(40,4)b-0.25 +(50,5)b0" && tail.Added == 2, "unir al final, con sus arcos: " + Edit050(tail));
+            var reversed = CurveVertexEdit.Join(line, other.Reverse().ToArray(), new[] { 0.25, -0.5, 0.0 }, 0.001);
+            Check(Edit050(reversed) == Edit050(tail), "al final y al revés da lo mismo: " + Edit050(reversed));
+            var ahead = new[] { new XYZ(-20, 0, -2), new XYZ(-10, 0, -1), new XYZ(0, 0, 0) };
+            var head = CurveVertexEdit.Join(line, ahead, new[] { 0.5, -0.25, 0.0 }, 0.001);
+            Check(Edit050(head) == "+(-20,-2)b0.5 +(-10,-1)b-0.25 0(0,0) 1(10,1) 2(20,2) 3(30,3)", "unir al principio: " + Edit050(head));
+            var headReversed = CurveVertexEdit.Join(line, ahead.Reverse().ToArray(), new[] { 0.25, -0.5, 0.0 }, 0.001);
+            Check(Edit050(headReversed) == Edit050(head), "al principio y al revés: " + Edit050(headReversed));
+            Check(CurveVertexEdit.Join(line, new[] { new XYZ(30.0009, 0, 7), new XYZ(40, 0, 4) }, null, 0.001).Items.Count == 5, "a menos de 1 mm se tocan (manda el vértice de la primera)");
+            Check(ThrowsInv(() => CurveVertexEdit.Join(line, new[] { new XYZ(30.002, 0, 3), new XYZ(40, 0, 4) }, null, 0.001)), "sin tocarse no se unen");
+            Check(ThrowsInv(() => CurveVertexEdit.Join(Row050(true, 0, 10, 20), other, null, 0.001)), "una cerrada no admite uniones");
+        }
+
+        static void TestBreaklineVertexEditOracle()
+        {
+            var pts = Points050();
+            int repeated;
+            Func<string, XYZ> at = name => PointSequence.Vertex(PointSequence.ByName(pts, name, out repeated));
+            var line = ReadDump050("v25_antes_mod")[0].Pts;
+
+            var edit = CurveVertexEdit.Move(new CurveLine(line, false), 3, at("8"));
+            edit = CurveVertexEdit.InsertVertex(edit.ToLine(), 2, at("6"));
+            Same050(edit.ToLine().Pts, ReadDump050("v26_despues_mod")[0].Pts, "v26, mover e insertar");
+
+            edit = CurveVertexEdit.RemoveAt(edit.ToLine(), 1);
+            Same050(edit.ToLine().Pts, ReadDump050("v27_despues_borrar")[0].Pts, "v27, borrar");
+
+            var other = ReadDump050("v28_antes_unir").First(d => d.Layer == "ROT-LINEAS" && d.Pts.Count == 2).Pts;
+            edit = CurveVertexEdit.Join(edit.ToLine(), other, null, 0.001);
+            Same050(edit.ToLine().Pts, ReadDump050("v29_despues_unir").First(d => d.Layer == "ROT-LINEAS").Pts, "v29, unir");
+        }
     }
 }

@@ -12,6 +12,8 @@ namespace IMTerra.Core
         public XYZ Point;
         /// <summary>El tramo que empieza en este vértice no es ninguno de los originales: queda recto (sin arco).</summary>
         public bool Straight;
+        /// <summary>Si tiene valor, el «bulge» del tramo que empieza aquí, en lugar del original o del recto (al unir otra polilínea con arcos).</summary>
+        public double? Bulge;
     }
 
     /// <summary>
@@ -204,6 +206,71 @@ namespace IMTerra.Core
                 if (i == segment) res.Items.Add(new VertexItem { Point = new XYZ(p.X, p.Y, a.Z + (b.Z - a.Z) * t) });
             }
             MarkStraight(res, curve);
+            return res;
+        }
+
+        // ------------------------------------------------------------------ líneas de rotura: mover, insertar, quitar y unir (spec 050, RF-10 a RF-12)
+
+        /// <summary>Lleva un vértice a otro sitio, con la cota que traiga el punto.</summary>
+        public static VertexEdit Move(CurveLine curve, int vertex, XYZ p)
+        {
+            if (vertex < 0 || vertex >= curve.Count) throw new ArgumentOutOfRangeException(nameof(vertex));
+            var res = new VertexEdit { Closed = curve.Closed, Removed = 1, Added = 1 };
+            for (int i = 0; i < curve.Count; i++) res.Items.Add(i == vertex ? new VertexItem { Point = p } : Keep(curve, i));
+            MarkStraight(res, curve);
+            return res;
+        }
+
+        /// <summary>Como <see cref="Insert"/>, pero el vértice conserva la cota del punto (en una línea de rotura la cota es la del punto topográfico).</summary>
+        public static VertexEdit InsertVertex(CurveLine curve, int segment, XYZ p)
+        {
+            var res = Insert(curve, segment, p);
+            res.Items[segment + 1].Point = p;
+            return res;
+        }
+
+        public static VertexEdit RemoveAt(CurveLine curve, int vertex)
+        {
+            if (vertex < 0 || vertex >= curve.Count) throw new ArgumentOutOfRangeException(nameof(vertex));
+            if (curve.Count <= (curve.Closed ? 3 : 2))
+                throw new InvalidOperationException(curve.Closed ? TooFew : "La polilínea necesita al menos dos vértices.");
+            var res = new VertexEdit { Closed = curve.Closed, Removed = 1 };
+            for (int i = 0; i < curve.Count; i++) if (i != vertex) res.Items.Add(Keep(curve, i));
+            MarkStraight(res, curve);
+            return res;
+        }
+
+        /// <summary>
+        /// Añade otra polilínea abierta que comparta un extremo (en planta, a <paramref name="tolerance"/> o menos). El vértice compartido es el de la
+        /// primera. <paramref name="otherBulges"/> (uno por vértice, o null) conserva los arcos de la que se añade.
+        /// </summary>
+        public static VertexEdit Join(CurveLine curve, IList<XYZ> other, IList<double> otherBulges, double tolerance)
+        {
+            const string NotJoined = "No se han unido las polilíneas";
+            if (curve.Closed || curve.Count < 2 || other == null || other.Count < 2) throw new InvalidOperationException(NotJoined + ": las dos tienen que ser abiertas.");
+            XYZ start = curve.Pts[0], end = curve.Pts[curve.Count - 1];
+            Func<XYZ, XYZ, bool> touch = (a, b) => CurveGeom.Dist(a, b) <= tolerance;
+            int m = other.Count;
+            bool atEnd = touch(end, other[0]) || touch(end, other[m - 1]);
+            bool reverse;
+            if (atEnd) reverse = !touch(end, other[0]);
+            else if (touch(start, other[m - 1])) reverse = false;
+            else if (touch(start, other[0])) reverse = true;
+            else throw new InvalidOperationException(NotJoined + ": no comparten ningún extremo.");
+
+            var pts = reverse ? other.Reverse().ToList() : other.ToList();
+            // al dar la vuelta, cada tramo cambia de dueño y el arco de sentido
+            Func<int, double> bulge = i => otherBulges == null || i >= m - 1 ? 0 : reverse ? -otherBulges[m - 2 - i] : otherBulges[i];
+
+            var res = new VertexEdit { Added = m - 1 };
+            if (!atEnd)
+                for (int i = 0; i < m - 1; i++) res.Items.Add(new VertexItem { Point = pts[i], Bulge = bulge(i) });
+            for (int i = 0; i < curve.Count; i++) res.Items.Add(Keep(curve, i));
+            if (atEnd)
+            {
+                res.Items[res.Items.Count - 1].Bulge = bulge(0);
+                for (int i = 1; i < m; i++) res.Items.Add(new VertexItem { Point = pts[i], Bulge = bulge(i) });
+            }
             return res;
         }
 
