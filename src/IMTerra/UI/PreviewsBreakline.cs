@@ -35,21 +35,24 @@ namespace IMTerra.UI
             Prepare(g, r);
             var p = SampleArea(r, out var area);
             var color = LayerColor(o.Layer, CadColor(o.Color));
-            // tres puntos en línea y un arco por tres puntos, dividido con la flecha elegida (en la muestra, 100 m de ancho)
+            // dos puntos y, en «Punto más cercano», un arco por tres puntos dividido con la flecha elegida (en la muestra, 100 m de ancho)
+            var nearest = o as BreakNearestOptions;
             var line = new List<XYZ> { new XYZ(6, 15, 0), new XYZ(30, 30, 0) };
-            var arc = ThreePointArc.Build(new XYZ(30, 30, 0), new XYZ(60, 70, 0), new XYZ(92, 30, 0), Math.Max(0.001, o.ArcSag) * 20);
+            var arc = nearest != null
+                ? ThreePointArc.Build(new XYZ(30, 30, 0), new XYZ(60, 70, 0), new XYZ(92, 30, 0), Math.Max(0.001, nearest.ArcSag) * 20)
+                : new List<XYZ> { new XYZ(30, 30, 0), new XYZ(60, 70, 0), new XYZ(92, 30, 0) };
             line.AddRange(arc.Skip(1));
             using (var pen = new Pen(color, 2.2f)) g.DrawLines(pen, line.Select(v => p(v.X / 100, v.Y / 100)).ToArray());
             using (var b = new SolidBrush(color)) foreach (var v in arc) { var q = p(v.X / 100, v.Y / 100); g.FillEllipse(b, q.X - 2, q.Y - 2, 4, 4); }
             SamplePoint(g, p(0.06, 0.15), "101", BreakPoint);
             SamplePoint(g, p(0.30, 0.30), "102", BreakPoint);
-            SamplePoint(g, p(0.60, 0.70), "103 (paso)", BreakPoint);
+            SamplePoint(g, p(0.60, 0.70), nearest != null ? "103 (paso)" : "103", BreakPoint);
             SamplePoint(g, p(0.92, 0.30), "104", BreakPoint);
             SamplePoint(g, p(0.65, 0.2), "otro punto", BreakPoint);
             Info(g, r, true,
                 "Capa «" + (o.Layer ?? "").Trim() + "»; si es nueva, color " + o.Color + " y " + (o.Linetype ?? "").Trim(),
                 "Polilínea 3D con las cotas de los puntos",
-                "Los arcos se dividen con flecha de " + o.ArcSag.ToString("0.###", CultureInfo.InvariantCulture) + " m");
+                nearest != null ? "Los arcos se dividen con flecha de " + nearest.ArcSag.ToString("0.###", CultureInfo.InvariantCulture) + " m" : "Une los puntos en el orden en que se den");
         }
 
         /// <summary>El color ACI como lo da el CAD.</summary>

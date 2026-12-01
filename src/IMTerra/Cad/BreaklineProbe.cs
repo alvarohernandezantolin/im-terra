@@ -506,7 +506,8 @@ namespace IMTerra.Cad
             CodeBreakOptions.DrawingCodes = CodeBreaklines.CodesIn(_points);
             foreach (var set in new[]
             {
-                Tuple.Create("previa_lineas", (object)new BreakLineOptions()),
+                Tuple.Create("previa_lineas", (object)new BreakNearestOptions()),
+                Tuple.Create("previa_lineas_numeros", (object)new BreakLineOptions()),
                 Tuple.Create("previa_codigo", (object)new CodeBreakOptions { Code = "BT" }),
                 Tuple.Create("previa_codigo_seguidos", (object)new CodeBreakOptions { Code = "BT", Consecutive = true }),
                 Tuple.Create("previa_paralela_repetir", (object)new BreakParallelOptions()),
@@ -527,7 +528,7 @@ namespace IMTerra.Cad
                 });
             foreach (var set in new[]
             {
-                Tuple.Create("dlg_lineas", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Línea de rotura por punto más cercano", new BreakLineOptions(), "Cada punto que indique toma el punto topográfico más cercano."))),
+                Tuple.Create("dlg_lineas", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Línea de rotura por punto más cercano", new BreakNearestOptions(), "Cada punto que indique toma el punto topográfico más cercano."))),
                 Tuple.Create("dlg_codigo", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Líneas de rotura por código", new CodeBreakOptions { Code = "BT" }, "Une en orden de número los puntos del código."))),
                 Tuple.Create("dlg_paralela", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Desplazada paralela", new BreakParallelOptions { Heights = CotasParalela.Desplazar, Increment = -0.15 }, "Crea una línea paralela a otra."))),
                 Tuple.Create("dlg_a2d", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Convertir líneas de rotura a 2D", new BreakTo2DOptions(), "Deja las polilíneas en 2D a cota 0."))),

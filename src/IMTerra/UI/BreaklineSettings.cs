@@ -10,10 +10,10 @@ namespace IMTerra.UI
     // Líneas de rotura (spec 050): opciones de ITROTPUNTO, ITROTNUM, ITROTINT, ITROTCOD, ITROTPARALELA, ITROTDOSD e ITROTTRESD, que se muestran en
     // cuadros con vista previa (Previews.For). Se guardan en %APPDATA%\IMTerra\config.xml dentro de AppSettings.LineasRotura (sección opcional).
 
-    /// <summary>Capa y arcos de las líneas dibujadas a partir de puntos (ITROTPUNTO, ITROTNUM, ITROTINT).</summary>
+    /// <summary>Capa de las líneas dibujadas a partir de puntos (ITROTNUM, ITROTINT y, con sus arcos, ITROTPUNTO).</summary>
     public class BreakLineOptions
     {
-        [Category("1. Capa"), DisplayName("Capa"), Description("Capa de las líneas de rotura. Se puede elegir una de la lista o escribir una nueva. Al pedir el primer punto, la opción «Capa» la toma de una entidad.")]
+        [Category("1. Capa"), DisplayName("Capa"), Description("Capa de las líneas de rotura. Se puede elegir una de la lista o escribir una nueva. Con «Designar» se toma de un objeto del dibujo.")]
         [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
         public string Layer { get; set; } = "ROT-LINEAS";
 
@@ -23,7 +23,11 @@ namespace IMTerra.UI
 
         [Category("1. Capa"), DisplayName("Tipo de línea si es nueva"), Description("Tipo de línea de la capa si hay que crearla. Si no está cargado se busca en los ficheros .lin.")]
         public string Linetype { get; set; } = "Continuous";
+    }
 
+    /// <summary>Línea de rotura por punto más cercano (ITROTPUNTO): la capa y la flecha de los arcos.</summary>
+    public class BreakNearestOptions : BreakLineOptions
+    {
         [Category("2. Arcos"), DisplayName("Flecha de los arcos (m)"), Description("Las líneas de rotura son 3D y no admiten arcos: el arco por tres puntos se divide en tramos rectos que no se apartan de él más que esta distancia. Solo en «Punto más cercano».")]
         [Limits(0.001, 100), DecimalPlaces(3, 0.01)]
         public double ArcSag { get; set; } = 0.05;
@@ -163,7 +167,7 @@ namespace IMTerra.UI
 
     public class BreaklineSettings
     {
-        public BreakLineOptions Lines { get; set; } = new BreakLineOptions();
+        public BreakNearestOptions Lines { get; set; } = new BreakNearestOptions();
         public CodeBreakOptions Codes { get; set; } = new CodeBreakOptions();
         public BreakParallelOptions Parallel { get; set; } = new BreakParallelOptions();
         public BreakTo2DOptions To2D { get; set; } = new BreakTo2DOptions();
