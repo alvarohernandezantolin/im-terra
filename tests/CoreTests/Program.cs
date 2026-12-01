@@ -77,6 +77,8 @@ namespace CoreTests
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
             RunRoad("Geotecnia 048: superficie geotécnica frente a el programa de referencia", TestGeotechSurfaceOracle, true);
             Run("Geotecnia 048: superficie geotécnica, rendimiento", TestGeotechSurfaceSpeed);
+            Run("Curvado 049: detectar errores", TestContourCheck);
+            RunRoad("Curvado 049: detectar errores frente a el programa de referencia", TestContourCheckOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
