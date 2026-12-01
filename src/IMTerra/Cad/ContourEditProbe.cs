@@ -503,8 +503,10 @@ namespace IMTerra.Cad
             string msg = ContourEditCommands.RunAddVertex(db, id, segment, P(1085, 2060));
             Check("Añadir vértice: los vértices de el programa de referencia", segment == 1 && Same(Read(db, id), Dumped049("v10_anadir.txt", "1C3")), Text(Read(db, id)) + " | " + msg);
             var path = Open(db, id, (tr, e) => ContourEditService.SegmentPath(tr, ContourEditService.ReadEditable(tr, id), 1));
-            using (var marks = new TempGraphics()) marks.AddPolyline(path, 6, false, path[0].Z);
-            Check("El tramo se puede resaltar a la cota de la curva", path.Count == 17 && path.All(v => Math.Abs(v.Z - 70) < 1e-9), path.Count + " puntos");
+            double width = ContourEditService.HighlightWidth(), drawn;
+            using (var marks = new TempGraphics()) drawn = marks.AddPolyline(path, 6, false, path[0].Z, width).ConstantWidth;
+            Check("El tramo se puede resaltar a la cota de la curva y con grueso", path.Count == 17 && path.All(v => Math.Abs(v.Z - 70) < 1e-9) && width > 0 && Math.Abs(drawn - width) < 1e-9,
+                path.Count + " puntos, grueso " + width.ToString("0.###", Inv));
         }
 
         // ------------------------------------------------------------------ borrar

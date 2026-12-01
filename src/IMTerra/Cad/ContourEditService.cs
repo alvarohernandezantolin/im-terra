@@ -221,6 +221,13 @@ namespace IMTerra.Cad
             return 0.001;
         }
 
+        /// <summary>Grueso del resaltado de un tramo, para que se vea sea cual sea el zoom: una fracción de la altura de la vista (0 si no se sabe).</summary>
+        public static double HighlightWidth()
+        {
+            try { return Convert.ToDouble(AcApp.GetSystemVariable("VIEWSIZE")) * 0.005; }
+            catch (System.Exception) { return 0; }
+        }
+
         /// <summary>El punto de la polilínea más cercano en planta (con sus arcos).</summary>
         static Point3d ClosestInPlan(Curve c, Point3d p)
         {

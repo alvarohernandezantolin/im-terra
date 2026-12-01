@@ -285,7 +285,7 @@ namespace IMTerra.Commands
                                 List<XYZ> path;
                                 using (var tr = db.TransactionManager.StartOpenCloseTransaction()) path = ContourEditService.SegmentPath(tr, poly, segment);
                                 marks.RemoveLast();
-                                marks.AddPolyline(path, 6, false, path[0].Z);
+                                marks.AddPolyline(path, 6, false, path[0].Z, ContourEditService.HighlightWidth());
                                 const string msg = "\nPunto del vértice nuevo o [Siguiente/Anterior]: ";
                                 var ppo = new PromptPointOptions(msg) { AllowNone = true };
                                 ppo.SetMessageAndKeywords(msg, "Siguiente Anterior");
