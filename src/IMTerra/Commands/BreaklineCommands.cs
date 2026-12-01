@@ -322,8 +322,11 @@ namespace IMTerra.Commands
 
         internal static string RunInterval(Database db, string start, string end, int step, BreakLineOptions o)
         {
-            var r = PointSequence.Interval(BreaklineService.ReadPoints(db, false), start, end, step);
+            var all = BreaklineService.ReadPoints(db, false);
+            var r = PointSequence.Interval(all, start, end, step);
             if (r.Error != null) throw new InvalidOperationException(r.Error);
+            var names = new HashSet<string>(r.Points.Select(p => p.Name), StringComparer.OrdinalIgnoreCase);
+            if (all.Count(p => names.Contains(p.Name ?? "")) > r.Points.Count) CadUtil.Msg("** Hay puntos de la serie con el mismo nombre: se usa el primero de cada uno.");
             NoZNote(r.Points);
             return Draw(db, r.Points.Select(PointSequence.Vertex).ToList(), false, o);
         }
