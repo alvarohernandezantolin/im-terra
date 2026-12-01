@@ -266,6 +266,55 @@ namespace CoreTests
             Check(segment == 1 && SameAsTcp049(e, At049("v10_anadir.txt", "1C3")), "añadir vértice: " + Xy049(e));
         }
 
+        // ------------------------------------------------------------------ T3: cotas especiales
+
+        static void TestSpecialContour()
+        {
+            // pirámide invertida: la curva intermedia es cerrada; la cota mínima y la máxima están dentro del rango
+            var pit = Pit047().ToTin();
+            Check(SpecialContour.InRange(pit, 102) && SpecialContour.InRange(pit, pit.MinZ) && SpecialContour.InRange(pit, pit.MaxZ), "dentro de la superficie");
+            Check(!SpecialContour.InRange(pit, pit.MaxZ + 0.001) && !SpecialContour.InRange(pit, pit.MinZ - 0.001) && !SpecialContour.InRange(pit, double.NaN), "fuera de la superficie");
+            var surface = pit;
+            var lines = SpecialContour.Lines(surface, 102);
+            Check(lines.Count == 1 && lines[0].Closed && lines[0].Count == 18, "una cerrada de 18 vértices: " + string.Join(" ", lines.Select(l => l.Count + (l.Closed ? "c" : "a"))));
+            Check(lines[0].Pts.All(p => p.Z == 102) && CurveGeom.Dist(lines[0].Pts[0], lines[0].Pts[17]) > 1e-9, "sin vértice repetido y a su cota");
+            Check(SpecialContour.Lines(surface, pit.MaxZ + 5).Count == 0, "fuera no hay curvas");
+        }
+
+        /// <summary>Las dos polilíneas tienen los mismos vértices (≤ 1 mm); en las abiertas vale el orden inverso y en las cerradas, además, otro principio.</summary>
+        static bool SameCurve049(CurveLine a, CurveLine b)
+        {
+            if (a.Count != b.Count || a.Closed != b.Closed) return false;
+            int n = a.Count;
+            for (int shift = 0; shift < (a.Closed ? n : 1); shift++)
+                foreach (int dir in new[] { 1, -1 })
+                {
+                    int from = a.Closed ? shift : (dir > 0 ? 0 : n - 1);
+                    if (Enumerable.Range(0, n).All(i => CurveGeom.Dist(a.Pts[i], b.Pts[((from + dir * i) % n + n) % n]) <= 0.001)) return true;
+                }
+            return false;
+        }
+
+        static void TestSpecialContourOracle()
+        {
+            var surface = SupFile.Read(K049("hoyo.SUP"));
+            var tcp = ReadDump049("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").ToList();
+            foreach (var k in new[] { Tuple.Create(102.5, 1), Tuple.Create(106.25, 4) })
+            {
+                var mine = SpecialContour.Lines(surface, k.Item1);
+                var theirs = tcp.Where(d => Math.Abs(d.Z - k.Item1) < 1e-6).Select(d => d.Line).ToList();
+                Check(mine.Count == k.Item2 && theirs.Count == k.Item2, "curvas a " + k.Item1 + ": " + mine.Count + " y tcpMDT " + theirs.Count);
+                foreach (var c in mine)
+                {
+                    var match = theirs.FirstOrDefault(t => SameCurve049(c, t));
+                    Check(match != null, "curva a " + k.Item1 + " sin igual en tcpMDT (" + c.Count + " vértices)");
+                    theirs.Remove(match);
+                }
+                Console.WriteLine("       {0}: {1} curvas, {2} vértices, iguales que tcpMDT", k.Item1.ToString(CultureInfo.InvariantCulture), mine.Count, mine.Sum(l => l.Count));
+            }
+            Check(!SpecialContour.InRange(surface, 115), "115 está fuera (máxima " + surface.MaxZ + ")");
+        }
+
         static void TestContourCheckOracle()
         {
             // cada ensayo: volcado, línea de comprobación y curvas que deben quedar en rojo
