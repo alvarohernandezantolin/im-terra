@@ -41,6 +41,11 @@ namespace IMTerra.UI
             if (t == typeof(GridSurfaceOptions)) return Wrap((g, r, o) => GridSurfacePreview(g, r, (GridSurfaceOptions)o));
             if (t == typeof(SpecialContourOptions)) return Wrap((g, r, o) => SpecialContourPreview(g, r, (SpecialContourOptions)o));
             if (t == typeof(ContourEraseOptions)) return Wrap((g, r, o) => ContourErasePreview(g, r, (ContourEraseOptions)o));
+            if (t == typeof(BreakLineOptions)) return Wrap((g, r, o) => BreakLinePreview(g, r, (BreakLineOptions)o));
+            if (t == typeof(CodeBreakOptions)) return Wrap((g, r, o) => CodeBreakPreview(g, r, (CodeBreakOptions)o));
+            if (t == typeof(BreakParallelOptions)) return Wrap((g, r, o) => BreakParallelPreview(g, r, (BreakParallelOptions)o));
+            if (t == typeof(BreakTo2DOptions)) return Wrap((g, r, o) => BreakTo2DPreview(g, r, (BreakTo2DOptions)o));
+            if (t == typeof(BreakTo3DOptions)) return Wrap((g, r, o) => BreakTo3DPreview(g, r, (BreakTo3DOptions)o));
             if (t == typeof(BoreholeCreateOptions)) return Wrap((g, r, o) => BoreholePreview(g, r, (BoreholeCreateOptions)o));
             if (t == typeof(GeotechSurfaceCadOptions)) return Wrap((g, r, o) => GeotechSurfacePreview(g, r, (GeotechSurfaceCadOptions)o));
             if (t == typeof(SurfaceAsOptions)) return Wrap((g, r, o) => SurfaceAsPreview(g, r, (SurfaceAsOptions)o));

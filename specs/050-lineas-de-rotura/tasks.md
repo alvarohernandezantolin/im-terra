@@ -8,7 +8,7 @@ En cada tarea van primero las pruebas.
 - [x] **T3** `ParallelLine`: lado, inglete y chaflán, extremos, cerradas, arcos, las seis cotas; `v12`, `v13` y `v14`. **RF-7, RF-8.** Hecho cuando: criterio 3.
 - [x] **T4** `ElevationAssign` y `SurfaceDrape`: orden de fuentes, interpolación y extrapolación, cerradas, vértices sin cota, fuera de la superficie; `v18`, `v20`, `v22` y `v24`. **RF-13 a RF-16.** Hecho cuando: criterios 4 y 5.
 - [x] **T5** `CurveVertexEdit`: mover, quitar y unir; `v26`, `v27` y `v29`. **RF-10 a RF-12.** Hecho cuando: criterio 6.
-- [ ] **T6** CAD: servicio, las once órdenes, cuadros con vista previa y configuración. Compila *Completa* y *Mínima*. **RF-1 a RF-16, RNF-1.**
+- [x] **T6** CAD: servicio, las once órdenes, cuadros con vista previa y configuración. Compila *Completa* y *Mínima*. **RF-1 a RF-16, RNF-1.**
 - [ ] **T7** Menú, cinta (236), `ITAYUDA`, README y `MenuTests`. **RF-17.**
 - [ ] **T8** `ITPRUEBA050` en BricsCAD V25 (avisando antes). **Criterio 7 (sonda), RNF-2, RNF-3.**
 - [ ] **T9** Pasada en pantalla de cada orden, con el menú y un solo `U` por orden. **Criterio 7 (pantalla).**

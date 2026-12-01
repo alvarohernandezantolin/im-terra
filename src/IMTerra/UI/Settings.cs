@@ -1331,6 +1331,7 @@ namespace IMTerra.UI
         public GeotechSettings Geotecnia { get; set; } = new GeotechSettings();
         /// <summary>Cotas especiales, detectar errores, modificar y borrar curvado (spec 049); sección opcional de config.xml.</summary>
         public ContourEditSettings EdicionCurvado { get; set; } = new ContourEditSettings();
+        public BreaklineSettings LineasRotura { get; set; } = new BreaklineSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
