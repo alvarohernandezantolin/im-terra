@@ -14,7 +14,7 @@ namespace CoreTests
         {
             var p = CommandTable.Panels;
             string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Curvado", "Perfiles", "Volúmenes", "Diagrama de masas", "Superficies del trabajo", "Movimientos de tierras", "Mapas", "Mallas", "Curvas", "Transformaciones", "Bases", "Replanteo", "Ejes", "Alineaciones", "Rasantes", "Secciones", "Peraltes", "Segmentos", "Transversales", "Hojas", "Utilidades", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 8, 13, 18, 4, 4, 1, 1, 2, 5, 8, 11, 11, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
+            int[] counts = { 8, 13, 18, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
             int[] large = { 3, 4, 3, 4, 2, 1, 1, 2, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 220, "total de botones: " + all.Count + " (esperados 220)");
+            Check(all.Count == 225, "total de botones: " + all.Count + " (esperados 225)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {
@@ -151,9 +151,16 @@ namespace CoreTests
             // identificadores de las pendientes y su explicación
             var ids = tree.All().Where(n => n.Id.Length > 0).Select(n => n.Id).ToList();
             Check(ids.Count == ids.Distinct().Count() && ids.Count > 100, "identificadores únicos (" + ids.Count + ")");
-            var geo = tree.All().First(n => n.Text == "Curvar Cotas Especiales...");
+            var geo = tree.All().First(n => n.Text == "Importar GML Catastro");
             Check(geo.Kind == MenuKind.Pending && geo.Label.EndsWith("(pendiente)") && BarMenu.Find(tree, geo.Id.ToLowerInvariant()) == geo, "pendiente con su marca");
-            Check(BarMenu.Explain(geo).Contains("REF25 > Curvado/Cartografía") && BarMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + BarMenu.Explain(geo));
+            Check(BarMenu.Explain(geo).Contains("REF25 > Parcelas") && BarMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + BarMenu.Explain(geo));
+            // spec 049: las cinco de edición de curvado, con su orden
+            var edition = new[] { "Curvar Cotas Especiales...=ITCURVAESP", "Modificar Curvas=ITCVMODIFICAR", "Añadir Vertices=ITCVVERTICE", "Borrar Curvado=ITCVBORRAR", "Detectar Errores=ITCVERRORES" };
+            foreach (string pair in edition)
+            {
+                var node = tree.All().First(n => n.Text == pair.Split('=')[0] && n.Path.EndsWith("Curvado/Cartografía"));
+                Check(node.Kind == MenuKind.Command && node.Cmd == pair.Split('=')[1], pair + ": " + node.Kind + " " + node.Cmd);
+            }
             Check(BarMenu.Explain(BarMenu.Find(tree, "P999999")).Contains("no está en el menú"), "identificador inexistente");
             Check(tree.All().First(n => n.Text == "Transferir Licencia...").Label.EndsWith("(no aplica)"), "las que no aplican");
             // mapa
@@ -161,6 +168,10 @@ namespace CoreTests
             Check(map.Count == 26 && map.Sum(c => c.Total) == 639, "mapa: 25 submenús y las sueltas suman 639 (" + map.Count + ", " + map.Sum(c => c.Total) + ")");
             var sup = map.First(c => c.Menu == "Superficies");
             Check(sup.Total == 40 && sup.Done + sup.Partial + sup.Native >= 30, "Superficies: " + sup.Done + "/" + sup.Partial + "/" + sup.Native + "/" + sup.Pending);
+            var curvado = map.First(c => c.Menu == "Curvado/Cartografía");
+            Check(curvado.Done == 20 && curvado.Pending == 0, "Curvado sin pendientes: " + curvado.Done + " hechas, " + curvado.Pending + " pendientes");
+            Check(map.Sum(c => c.Done) == 255 && map.Sum(c => c.Partial) == 62 && map.Sum(c => c.Pending) == 278,
+                "menú: " + map.Sum(c => c.Done) + " hechas, " + map.Sum(c => c.Partial) + " en parte, " + map.Sum(c => c.Pending) + " pendientes");
             Console.WriteLine("       " + BarMenu.Report(REF, false).Replace("\n", "\n       "));
             Check(ThrowsFormat(() => BarMenu.Parse(">A\n    B")), "sangrado incorrecto");
 
