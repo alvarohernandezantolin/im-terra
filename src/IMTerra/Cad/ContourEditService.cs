@@ -144,7 +144,7 @@ namespace IMTerra.Cad
                 if (item.Source >= 0)
                 {
                     points.Add(pl.GetPoint2dAt(item.Source));
-                    bulges.Add(item.Straight ? 0 : pl.GetBulgeAt(item.Source));
+                    bulges.Add(item.Bulge ?? (item.Straight ? 0 : pl.GetBulgeAt(item.Source)));
                     starts.Add(pl.GetStartWidthAt(item.Source));
                     ends.Add(pl.GetEndWidthAt(item.Source));
                 }
@@ -152,7 +152,7 @@ namespace IMTerra.Cad
                 {
                     var q = new Point3d(item.Point.X, item.Point.Y, item.Point.Z).TransformBy(toPlane);
                     points.Add(new Point2d(q.X, q.Y));
-                    bulges.Add(0); starts.Add(width); ends.Add(width);
+                    bulges.Add(item.Bulge ?? 0); starts.Add(width); ends.Add(width);
                 }
             }
             // BricsCAD no admite quitar todos los vértices (eDegenerateGeometry): primero se añaden los nuevos y después se quitan los antiguos
@@ -192,12 +192,12 @@ namespace IMTerra.Cad
                 if (item.Source >= 0)
                 {
                     var s = olds[item.Source];
-                    v = new Vertex2d(s.Position, item.Straight ? 0 : s.Bulge, s.StartWidth, s.EndWidth, s.Tangent);
+                    v = new Vertex2d(s.Position, item.Bulge ?? (item.Straight ? 0 : s.Bulge), s.StartWidth, s.EndWidth, s.Tangent);
                 }
                 else
                 {
                     var q = new Point3d(item.Point.X, item.Point.Y, item.Point.Z).TransformBy(toPlane);
-                    v = new Vertex2d(new Point3d(q.X, q.Y, elevation), 0, pl.DefaultStartWidth, pl.DefaultEndWidth, 0);
+                    v = new Vertex2d(new Point3d(q.X, q.Y, elevation), item.Bulge ?? 0, pl.DefaultStartWidth, pl.DefaultEndWidth, 0);
                 }
                 pl.AppendVertex(v);
                 tr.AddNewlyCreatedDBObject(v, true);
