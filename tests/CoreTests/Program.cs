@@ -83,6 +83,9 @@ namespace CoreTests
             RunRoad("Curvado 049: cotas especiales frente a tcpMDT", TestSpecialContourOracle, true);
             Run("Curvado 049: detectar errores", TestContourCheck);
             RunRoad("Curvado 049: detectar errores frente a tcpMDT", TestContourCheckOracle, true);
+            Run("Roturas 050: puntos, números e intervalo", TestPointSequence);
+            RunRoad("Roturas 050: puntos, números e intervalo frente a tcpMDT", TestPointSequenceOracle, true);
+            Run("Roturas 050: arco por tres puntos", TestThreePointArc);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
