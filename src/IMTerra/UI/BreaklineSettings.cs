@@ -7,7 +7,7 @@ using System.Windows.Forms.Design;
 
 namespace IMTerra.UI
 {
-    // Líneas de rotura (spec 050): opciones de ITROTPUNTO, ITROTNUM, ITROTINT, ITROTCOD, ITROTPARALELA, ITROT2D e ITROT3D, que se muestran en
+    // Líneas de rotura (spec 050): opciones de ITROTPUNTO, ITROTNUM, ITROTINT, ITROTCOD, ITROTPARALELA, ITROTDOSD e ITROTTRESD, que se muestran en
     // cuadros con vista previa (Previews.For). Se guardan en %APPDATA%\IMTerra\config.xml dentro de AppSettings.LineasRotura (sección opcional).
 
     /// <summary>Capa y arcos de las líneas dibujadas a partir de puntos (ITROTPUNTO, ITROTNUM, ITROTINT).</summary>
@@ -129,7 +129,7 @@ namespace IMTerra.UI
         public string PointCode { get; set; } = "";
     }
 
-    /// <summary>Convertir líneas de rotura a 2D (ITROT2D).</summary>
+    /// <summary>Convertir líneas de rotura a 2D (ITROTDOSD).</summary>
     public class BreakTo2DOptions
     {
         [Category("1. Polilíneas"), DisplayName("Capas"), Description("Se convierten las polilíneas de estas capas. Sin ninguna, se designan en el dibujo.")]
@@ -141,7 +141,7 @@ namespace IMTerra.UI
         public bool OnlyOnPoints { get; set; } = true;
     }
 
-    /// <summary>Convertir líneas de rotura a 3D (ITROT3D).</summary>
+    /// <summary>Convertir líneas de rotura a 3D (ITROTTRESD).</summary>
     public class BreakTo3DOptions
     {
         [Category("1. Polilíneas"), DisplayName("Capas"), Description("Se convierten las polilíneas 2D de estas capas. Sin ninguna, se designan en el dibujo. Las que ya son 3D no se tocan.")]

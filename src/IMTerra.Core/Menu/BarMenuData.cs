@@ -141,23 +141,23 @@ namespace IMTerra.Core
   Exportar...|ITPUNEXP
 >Líneas Rotura
   Importar...
-  Punto más Cercano...
+  Punto más Cercano...|ITROTPUNTO
   >Crear Líneas de Rotura
-    Números de Punto...
-    Intervalo...
-    Código...
+    Números de Punto...|ITROTNUM
+    Intervalo...|ITROTINT
+    Código...|ITROTCOD
     ~
     Hallar Contorno|ITSUPCONTORNO
-  Línea de Contorno...|ITSUPCREAR
-  Islas...|ITSUPCREAR
-  Desplazada Paralela...
+  Línea de Contorno...|ITROTCONTORNO
+  Islas...|ITROTISLAS
+  Desplazada Paralela...|ITROTPARALELA
   Calcular Talud...
   ~
   >Editar Líneas de Rotura
-    Modificar Líneas
-    Convertir a 2D...
-    Convertir a 3D...|~ITELEVSUP
-    Asignar Cotas de Superficie|~ITELEVSUP
+    Modificar Líneas|ITROTMODIFICAR
+    Convertir a 2D...|ITROTDOSD
+    Convertir a 3D...|ITROTTRESD
+    Asignar Cotas de Superficie|ITROTCOTAS
   ~
   Verificar Líneas...|~ITSUPCREAR
   Siguiente Error
