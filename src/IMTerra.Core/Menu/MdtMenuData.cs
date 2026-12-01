@@ -247,17 +247,17 @@ namespace IMTerra.Core
   Exportar Malla...|ITMALCREAR
 >Curvado/Cartografía
   Curvar...|ITCURVAR
-  Curvar Cotas Especiales...
+  Curvar Cotas Especiales...|ITCURVAESP
   ~
   Etiquetado...|ITETIQ
   Borrar Etiquetas...|ITBORRAETIQ
   Situar Cotas...|ITCOTAS
   ~
   Cambiar Cota|ITCVCOTA
-  Modificar Curvas
-  Añadir Vertices
-  Borrar Curvado
-  Detectar Errores
+  Modificar Curvas|ITCVMODIFICAR
+  Añadir Vertices|ITCVVERTICE
+  Borrar Curvado|ITCVBORRAR
+  Detectar Errores|ITCVERRORES
   ~
   Generalización|ITCVGENERALIZAR
   Filtrado|ITCVFILTRAR

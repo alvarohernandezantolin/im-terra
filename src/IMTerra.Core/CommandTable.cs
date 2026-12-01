@@ -74,7 +74,9 @@ namespace IMTerra.Core
                 B("Curvar", "ITCURVAR", 0xEA5C, "Curvas de nivel"),
                 B("Etiquetar curvas", "ITETIQ", 0xEAC1, "Etiquetar curvas de nivel"),
                 B("Borrar etiquetas", "ITBORRAETIQ", 0xEAC2, "Borrar etiquetas"),
-                B("Situar cotas", "ITCOTAS", 0xEA83, "Cotas de terreno: puntos, rejilla, zonas llanas y pistas")),
+                B("Situar cotas", "ITCOTAS", 0xEA83, "Cotas de terreno: puntos, rejilla, zonas llanas y pistas"),
+                B("Cotas especiales", "ITCURVAESP", 0xEA5C, "Dibujar las curvas de una cota concreta de la superficie actual, una cota cada vez"),
+                B("Borrar curvado", "ITCVBORRAR", 0xEAC2, "Borrar de una vez las curvas de las capas del curvado y sus rótulos, con confirmación")),
 
             P("Perfiles", 2,
                 B("Longitudinal", "ITPERLON", 0xEB51, "Perfil longitudinal"),
@@ -133,7 +135,10 @@ namespace IMTerra.Core
                 B("Normales y directoras", "ITCVSEPARAR", 0xEB20, "Pasar las curvas a la capa de directoras o de normales según su cota"),
                 B("Cambiar cota", "ITCVCOTA", 0xEB13, "Cambiar la cota de una polilínea, de un vértice o interpolarla entre dos vértices"),
                 B("Elevar a las curvas", "ITCVELEVAR", 0xEB51, "Dar a una polilínea la cota de las curvas de nivel que cruza"),
-                B("Interpolar", "ITCVINTERPOLAR", 0xEAB8, "Crear curvas intermedias entre dos curvas por casado de vértices")),
+                B("Interpolar", "ITCVINTERPOLAR", 0xEAB8, "Crear curvas intermedias entre dos curvas por casado de vértices"),
+                B("Modificar curvas", "ITCVMODIFICAR", 0xEA5C, "Corregir el trazado de una curva: quitar los vértices entre dos puntos o sustituir un trozo por una polilínea de referencia"),
+                B("Añadir vértice", "ITCVVERTICE", 0xEA6A, "Insertar un vértice en el tramo señalado de una curva"),
+                B("Detectar errores", "ITCVERRORES", 0xEB12, "Marcar en rojo las curvas que, a lo largo de una línea, no cambian de cota en el intervalo indicado")),
 
             P("Transformaciones", 3,
                 B("Sistemas locales", "ITTRDEFINIR", 0xEB1A, "Calcular una transformación (traslación, Helmert, afín, proyectiva; 2D, 3D, 2D+1D) con pares de puntos o parámetros y guardar el .NTR"),
