@@ -41,7 +41,7 @@ namespace IMTerra.UI
             if (t == typeof(GridSurfaceOptions)) return Wrap((g, r, o) => GridSurfacePreview(g, r, (GridSurfaceOptions)o));
             if (t == typeof(SpecialContourOptions)) return Wrap((g, r, o) => SpecialContourPreview(g, r, (SpecialContourOptions)o));
             if (t == typeof(ContourEraseOptions)) return Wrap((g, r, o) => ContourErasePreview(g, r, (ContourEraseOptions)o));
-            if (t == typeof(BreakLineOptions)) return Wrap((g, r, o) => BreakLinePreview(g, r, (BreakLineOptions)o));
+            if (t == typeof(BreakLineOptions) || t == typeof(BreakNearestOptions)) return Wrap((g, r, o) => BreakLinePreview(g, r, (BreakLineOptions)o));
             if (t == typeof(CodeBreakOptions)) return Wrap((g, r, o) => CodeBreakPreview(g, r, (CodeBreakOptions)o));
             if (t == typeof(BreakParallelOptions)) return Wrap((g, r, o) => BreakParallelPreview(g, r, (BreakParallelOptions)o));
             if (t == typeof(BreakTo2DOptions)) return Wrap((g, r, o) => BreakTo2DPreview(g, r, (BreakTo2DOptions)o));

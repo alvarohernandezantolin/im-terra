@@ -125,6 +125,17 @@ namespace IMTerra.Commands
             return point != null;
         }
 
+        /// <summary>El cuadro de capa de «Por números» y «Por intervalo», sin la flecha de los arcos; lo elegido se recuerda con lo de «Punto más cercano».</summary>
+        static BreakLineOptions EditLayer(string title, string help)
+        {
+            var kept = Settings.Lines;
+            var o = new BreakLineOptions { Layer = kept.Layer, Color = kept.Color, Linetype = kept.Linetype };
+            if (!OptionsForm.Edit(title, ref o, help)) return null;
+            kept.Layer = o.Layer; kept.Color = o.Color; kept.Linetype = o.Linetype;
+            AppSettings.Save();
+            return o;
+        }
+
         static void PickLayer(BreakLineOptions o)
         {
             var peo = new PromptEntityOptions("\nDesigne una entidad de la capa: ") { AllowObjectOnLockedLayer = true };
@@ -152,9 +163,10 @@ namespace IMTerra.Commands
                     if (line.Pts.Count > 1) marks.AddPolyline(line.Pts, 3);
                     bool first = line.Pts.Count == 0;
                     string keywords = first ? (layerOptions != null ? "Capa" : null) : "Cerrar Deshacer Arco";
+                    // BricsCAD recorta lo que va detrás de las opciones entre corchetes: las indicaciones van delante
                     string msg = first
-                        ? "\nPrimer punto" + (layerOptions != null ? " o [Capa]" : "") + " <terminar>: "
-                        : "\nOtro punto o [Cerrar/Deshacer/Arco] <fin de línea>: ";
+                        ? (layerOptions != null ? "\nPrimer punto (Intro termina) o [Capa]: " : "\nPrimer punto <terminar>: ")
+                        : "\nOtro punto (Intro acaba la línea) o [Cerrar/Deshacer/Arco]: ";
                     var ppo = new PromptPointOptions(msg) { AllowNone = true };
                     if (keywords != null) ppo.SetMessageAndKeywords(msg, keywords);
                     if (!first)
@@ -289,10 +301,8 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var points = RequirePoints(db, false);
                 if (points == null) return;
-                var o = Settings.Lines;
-                if (!OptionsForm.Edit("Línea de rotura por números de punto", ref o, "Teclee los números de los puntos. C cierra, D deshace el último e Intro acaba la línea; Intro en el primer punto termina.")) return;
-                Settings.Lines = o;
-                AppSettings.Save();
+                var o = EditLayer("Línea de rotura por números de punto", "Teclee los números de los puntos. C cierra, D deshace el último e Intro acaba la línea; Intro en el primer punto termina.");
+                if (o == null) return;
                 while (true)
                 {
                     var line = new TypedLine();
@@ -302,7 +312,7 @@ namespace IMTerra.Commands
                             marks.RemoveLast();
                             if (line.Points.Count > 1) marks.AddPolyline(line.Points.Select(PointSequence.Vertex).ToList(), 3);
                             CadUtil.Ed.UpdateScreen();
-                            string text = AskText(line.Points.Count == 0 ? "Primer punto <terminar>: " : "Otro punto [C = cerrar, D = deshacer] <fin de línea>: ");
+                            string text = AskText(line.Points.Count == 0 ? "Primer punto <terminar>: " : "Otro punto (C = cerrar, D = deshacer; Intro acaba la línea): ");
                             if (text == null) return;
                             if (text.Length == 0) break;
                             bool done = line.Enter(points, text, out string message);
@@ -338,10 +348,8 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 if (RequirePoints(db, false) == null) return;
-                var o = Settings.Lines;
-                if (!OptionsForm.Edit("Línea de rotura por intervalo", ref o, "Une los puntos de una serie numérica. Se pide una línea tras otra; Intro en el punto inicial termina.")) return;
-                Settings.Lines = o;
-                AppSettings.Save();
+                var o = EditLayer("Línea de rotura por intervalo", "Une los puntos de una serie numérica. Se pide una línea tras otra; Intro en el punto inicial termina.");
+                if (o == null) return;
                 while (true)
                 {
                     string start = AskText("Punto inicial <terminar>: ");
@@ -474,7 +482,7 @@ namespace IMTerra.Commands
                     marks.AddPolyline(Square(pts[i]), 2, true, 0, ContourEditService.HighlightWidth() / 2);
                     CadUtil.Ed.UpdateScreen();
                     double current = double.IsNaN(res[i]) ? pts[i].Z : res[i];
-                    string msg = "\nCota del vértice " + (i + 1) + " de " + pts.Count + " o [Atrás] <" + current.ToString("0.000", Inv) + ">: ";
+                    string msg = "\nCota del vértice " + (i + 1) + " de " + pts.Count + " <" + current.ToString("0.000", Inv) + "> o [Atrás]: ";
                     var pdo = new PromptDoubleOptions(msg) { AllowNone = true };
                     pdo.SetMessageAndKeywords(msg, "Atrás");
                     var r = CadUtil.Ed.GetDouble(pdo);
@@ -674,7 +682,7 @@ namespace IMTerra.Commands
                     var poly = Reread(db, id);
                     at = at.Clamp(poly.Line);
                     Highlight(db, marks, poly, at, ref shown);
-                    var r = AskPoint("Punto adonde mover el vértice señalado o [Insertar/Borrar/Siguiente/Anterior/Unir] <otra polilínea>: ", "Insertar Borrar Siguiente Anterior Unir");
+                    var r = AskPoint("Punto adonde mover el vértice señalado (Intro: otra polilínea) o [Insertar/Borrar/Siguiente/Anterior/Unir]: ", "Insertar Borrar Siguiente Anterior Unir");
                     try
                     {
                         if (r.Status == PromptStatus.None) return true;
@@ -697,7 +705,7 @@ namespace IMTerra.Commands
                                     poly = Reread(db, id);
                                     at = at.Clamp(poly.Line);
                                     Highlight(db, marks, poly, at, ref shown);
-                                    var i = AskPoint("Punto del vértice nuevo o [Siguiente/Anterior] <volver>: ", "Siguiente Anterior");
+                                    var i = AskPoint("Punto del vértice nuevo (Intro: volver) o [Siguiente/Anterior]: ", "Siguiente Anterior");
                                     if (i.Status == PromptStatus.Keyword) { at = EditCursor.Walk(poly.Line, at, i.StringResult == "Anterior" ? -1 : 1); continue; }
                                     if (i.Status == PromptStatus.None) break;
                                     if (i.Status != PromptStatus.OK) return false;
