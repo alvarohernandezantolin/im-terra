@@ -492,6 +492,15 @@ namespace IMTerra.Cad
 
         // ------------------------------------------------------------------ interfaz
 
+        static IEnumerable<System.Windows.Forms.Control> Descendants(System.Windows.Forms.Control root)
+        {
+            foreach (System.Windows.Forms.Control c in root.Controls)
+            {
+                yield return c;
+                foreach (var inner in Descendants(c)) yield return inner;
+            }
+        }
+
         void Interface(string outDir)
         {
             CodeBreakOptions.DrawingCodes = CodeBreaklines.CodesIn(_points);
@@ -542,6 +551,13 @@ namespace IMTerra.Cad
                             bmp.Save(Path.Combine(outDir, set.Item1 + ".png"), System.Drawing.Imaging.ImageFormat.Png);
                         }
                         Check("Cuadro " + set.Item1, true, f.Width + " × " + f.Height);
+                        if (set.Item1 == "dlg_codigo")
+                        {
+                            var combo = Descendants(f).OfType<System.Windows.Forms.ComboBox>().FirstOrDefault(c => c.Items.Cast<object>().Any(i => Equals(i, "LTE")));
+                            Check("El código se elige de la lista de los del dibujo o se escribe",
+                                combo != null && combo.Items.Count == 13 && combo.Text == "BT" && combo.DropDownStyle == System.Windows.Forms.ComboBoxStyle.DropDown,
+                                combo == null ? "sin lista" : combo.Items.Count + " códigos, «" + combo.Text + "»");
+                        }
                         f.Close();
                     }
                 });

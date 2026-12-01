@@ -121,7 +121,7 @@ namespace IMTerra.UI
                 o.Source == OrigenParalela.Puntos ? "La base se dibuja antes indicando puntos" : "La base es una polilínea que se designa",
                 heights,
                 "Capa «" + (o.Layer ?? "").Trim() + "»; color " + o.Color + " si es nueva",
-                o.CreatePoints ? "Con puntos: nivel " + Levels.Name((int)o.Level) + ", código «" + (o.PointCode ?? "").Trim() + "»" : "Sin puntos nuevos");
+                o.CreatePoints ? "Con puntos: nivel " + Levels.Name((int)o.Level).Replace('_', ' ') + ", código «" + (o.PointCode ?? "").Trim() + "»" : "Sin puntos nuevos");
         }
 
         static string LayersText(string layers)

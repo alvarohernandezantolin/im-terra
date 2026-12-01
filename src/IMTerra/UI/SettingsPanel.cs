@@ -167,6 +167,7 @@ namespace IMTerra.UI
                 else if (editor.Contains(nameof(LayerNameEditor))) { ed = LayerCombo(f); span = true; }
                 else if (editor.Contains(nameof(SurfaceFileEditor))) { ed = FileBox(f); span = true; }
                 else if (editor.Contains(nameof(BoreholeLayerEditor))) ed = BoreholeLayerCombo(f);
+                else if (editor.Contains(nameof(PointCodeEditor))) { ed = PointCodeCombo(f); span = true; }
                 else if (p.Name == "TextStyle") ed = StyleCombo(f);
                 else
                 {
@@ -414,6 +415,17 @@ namespace IMTerra.UI
             row.Controls.Add(cb, 0, 0);
             row.Controls.Add(pick, 1, 0);
             return row;
+        }
+
+        /// <summary>Código de punto: se escribe o se elige entre los que hay en el dibujo.</summary>
+        Control PointCodeCombo(Field f)
+        {
+            var p = f.Prop;
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill, Margin = new Padding(3) };
+            foreach (var code in CodeBreakOptions.DrawingCodes) cb.Items.Add(code);
+            f.Load = () => cb.Text = p.GetValue(_obj) as string ?? "";
+            cb.TextChanged += (s, e) => Set(p, cb.Text);
+            return cb;
         }
 
         Control LayerListBox(Field f)
