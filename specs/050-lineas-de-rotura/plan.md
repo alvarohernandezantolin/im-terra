@@ -19,7 +19,7 @@ Con el núcleo ya compilado y `base050.SUP`, usar `ISurface.AddBreaks` + `TryGet
 
 ### CAD (`IMTerra`)
 - `Cad\BreaklineService.cs`: leer los puntos, crear la polilínea, convertir entre 2D y 3D copiando propiedades, aplicar la edición con `ContourEditService.Apply`.
-- `Commands\BreaklineCommands.cs`: `ITROTPUNTO`, `ITROTNUM`, `ITROTINT`, `ITROTCOD`, `ITROTCONTORNO`, `ITROTISLAS`, `ITROTPARALELA`, `ITROTMODIFICAR`, `ITROT2D`, `ITROT3D`, `ITROTCOTAS`; cada una con su `Run…` interno para la sonda.
+- `Commands\BreaklineCommands.cs`: `ITROTPUNTO`, `ITROTNUM`, `ITROTINT`, `ITROTCOD`, `ITROTCONTORNO`, `ITROTISLAS`, `ITROTPARALELA`, `ITROTMODIFICAR`, `ITROTDOSD`, `ITROTTRESD`, `ITROTCOTAS`; cada una con su `Run…` interno para la sonda.
 - `UI\BreaklineSettings.cs` y `UI\PreviewsBreakline.cs`: cuadros y vistas previas; sección opcional `LineasRotura` en `config.xml`.
 - `Cad\BreaklineProbe.cs`: `ITPRUEBA050`.
 - `CommandTable.cs` (panel nuevo «Líneas de rotura», 11 botones: cinta de 225 a 236), `MdtMenuData.cs`, `Plugin.cs` (`ITAYUDA`) y `README.md`. Menú: de 278 a **271 pendientes** y de 62 a **60 en parte** (RF-17).

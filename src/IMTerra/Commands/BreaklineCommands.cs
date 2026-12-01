@@ -857,7 +857,7 @@ namespace IMTerra.Commands
             return ids == null || ids.Length == 0 ? null : ids;
         }
 
-        [CommandMethod("ITCP", "ITROT2D", CommandFlags.Modal)]
+        [CommandMethod("ITCP", "ITROTDOSD", CommandFlags.Modal)]
         public void To2DCmd()
         {
             try
@@ -873,7 +873,7 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Fail(ex); }
         }
 
-        [CommandMethod("ITCP", "ITROT3D", CommandFlags.Modal)]
+        [CommandMethod("ITCP", "ITROTTRESD", CommandFlags.Modal)]
         public void To3DCmd()
         {
             try

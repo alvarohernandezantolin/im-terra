@@ -45,8 +45,8 @@ Comunes: se elige antes la **capa** (existente, designada o nueva con nombre, co
 - RF-12: **Unir** añade otra polilínea que **comparta un extremo** (a menos de 0,001 m) y la borra; si no, «**No se han unido las polilíneas**» y no cambia nada [APP][REF].
 
 ### Convertir y dar cota
-- RF-13 (`ITROT2D`): por capas o designando, deja las polilíneas en **2D a cota 0**; con *solo si los vértices coinciden con puntos* (marcado) se saltan las demás; informa de cuántas [APP].
-- RF-14 (`ITROT3D`): por capas o designando, pasa a **3D** sin añadir vértices. Orden de las cotas, cada fuente con su casilla (*Puntos* marcada; *Superficie* e *Interpolar* sin marcar): **punto** coincidente en planta; **superficie** actual; **interpolación** lineal por longitud en planta, prolongando la pendiente contigua en los extremos [APP][REF].
+- RF-13 (`ITROTDOSD`): por capas o designando, deja las polilíneas en **2D a cota 0**; con *solo si los vértices coinciden con puntos* (marcado) se saltan las demás; informa de cuántas [APP].
+- RF-14 (`ITROTTRESD`): por capas o designando, pasa a **3D** sin añadir vértices. Orden de las cotas, cada fuente con su casilla (*Puntos* marcada; *Superficie* e *Interpolar* sin marcar): **punto** coincidente en planta; **superficie** actual; **interpolación** lineal por longitud en planta, prolongando la pendiente contigua en los extremos [APP][REF].
 - RF-15: Una polilínea con algún vértice que **se quede sin cota** con las fuentes marcadas **no se convierte** y se dice cuántas; sin ninguna casilla, «**Elija algún método para asignar la cota**» [REF].
 - RF-16 (`ITROTCOTAS`): con la superficie actual, da cota a las polilíneas designadas e **inserta un vértice en cada cruce con una arista** de los triángulos; el resultado es 3D. Lo que queda fuera conserva su cota, con un vértice en el borde, y **se avisa** de cuántos vértices quedan fuera. Sin superficie, «**No hay superficie**» [APP].
 
@@ -86,6 +86,7 @@ Al aprobar el plan (01/12/2026, «Sí, apruebo el plan», con sus tres recomenda
 - **D-7 — Marcas de arco en *Código*** (`CI`, `CC`, `CF`, `CP`): vértices unidos con rectas; `CP` cierra; se avisa de que los arcos los dibuja `ITPUNCOD`.
 
 ## Revisión de clarificación
+- **Nombres de orden (01/12/2026, en el desarrollo):** la tabla de la cinta solo admite letras, así que las órdenes de RF-13 y RF-14 se llaman `ITROTDOSD` e `ITROTTRESD`.
 - **«Punto topográfico»:** los puntos de IM-Terra y los que ya leen sus órdenes de puntos, con su nombre y su código.
 - **«Coincidente en planta»:** a 0,001 m o menos (*Dist. Máx. entre Vértices y Puntos* de tcpMDT) [REF].
 - **Editar en su sitio:** IM-Terra conserva la entidad cuando el tipo no cambia (como en la 049); tcpMDT la sustituye. Al pasar de 2D a 3D o al revés, la entidad es nueva y copia capa, color, tipo de línea y datos extendidos.
