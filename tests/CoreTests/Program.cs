@@ -77,6 +77,8 @@ namespace CoreTests
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
             RunRoad("Geotecnia 048: superficie geotécnica frente a tcpMDT", TestGeotechSurfaceOracle, true);
             Run("Geotecnia 048: superficie geotécnica, rendimiento", TestGeotechSurfaceSpeed);
+            Run("Curvado 049: modificar y añadir vértices", TestCurveVertexEdit);
+            RunRoad("Curvado 049: modificar y añadir vértices frente a tcpMDT", TestCurveVertexEditOracle, true);
             Run("Curvado 049: detectar errores", TestContourCheck);
             RunRoad("Curvado 049: detectar errores frente a tcpMDT", TestContourCheckOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
