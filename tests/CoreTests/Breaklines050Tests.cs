@@ -151,5 +151,68 @@ namespace CoreTests
             Check(straight.Count == 3 && straight[1].Z == 2, "alineados: dos tramos rectos");
             Check(ThreePointArc.Build(a, a, b, 0.05).Count == 2, "punto de paso repetido: un tramo recto");
         }
+
+        // ------------------------------------------------------------------ T2: líneas por código
+
+        static string Lines050(CodeBreaklineResult r)
+        {
+            return string.Join(" | ", r.Lines.Select(l => Names050(l.Points) + (l.Closed ? " (cerrada)" : "")));
+        }
+
+        static void CheckCode050(string codes, string code, string expected, string what, bool consecutive = false)
+        {
+            var pts = codes.Split(';').Select((c, i) => Pt050((i + 1).ToString(), i, 0, 0, c)).ToList();
+            string got = Lines050(CodeBreaklines.Build(pts, code, consecutive));
+            Check(got == expected, what + ": " + got);
+        }
+
+        static void TestCodeBreaklines()
+        {
+            CheckCode050("A;A;B;A", "A", "1,2,4", "sin marcas se une todo, en orden de número");
+            CheckCode050("A I;A;A I;A", "A", "1,2 | 3,4", "cada I empieza una línea");
+            CheckCode050("A;A F;A;A", "A", "1,2 | 3,4", "F termina; el siguiente sin marca abre otra");
+            CheckCode050("A I;A;A C;A;A", "A", "1,2,3 (cerrada) | 4,5", "C cierra");
+            CheckCode050("A;A C", "A", "1,2", "con dos vértices no se puede cerrar");
+            CheckCode050("A F;A;A;A I", "A", "2,3", "las líneas de un punto no se dibujan");
+            CheckCode050("X,A I;A,Y;Z,A F", "a", "1,2,3", "compuestos y sin distinguir mayúsculas");
+            CheckCode050("A B;A;AB;A", "A", "2,4", "el código tiene que ser exacto");
+            CheckCode050("A CI;A CC;A CF;A CP", "A", "1,2,3,4 (cerrada)", "marcas de arco: rectas, y CP cierra (D-7)");
+
+            var gaps = new[] { "1", "2", "3", "5", "6", "9", "P7", "P8" }.Select((n, i) => Pt050(n, i, 0, 0, "A")).ToList();
+            Check(Lines050(CodeBreaklines.Build(gaps, "A", true)) == "1,2,3 | 5,6 | P7,P8", "solo consecutivos: " + Lines050(CodeBreaklines.Build(gaps, "A", true)));
+            var shuffled = new[] { "10", "2", "1" }.Select((n, i) => Pt050(n, i, 0, 0, "A")).ToList();
+            Check(Lines050(CodeBreaklines.Build(shuffled, "A", false)) == "1,2,10", "orden por número, no de lista ni alfabético");
+
+            var r = CodeBreaklines.Build(new List<PointRecord> { Pt050("1", 0, 0, 0, "A CI"), Pt050("2", 1, 0, 0, "A"), Pt050("3", 2, 0, 0, "B") }, "A", false);
+            Check(r.Matched == 2 && r.ArcMarks == 1 && r.Singles == 0, "cuenta los puntos y las marcas de arco");
+            r = CodeBreaklines.Build(new List<PointRecord> { Pt050("1", 0, 0, 0, "A") }, "A", false);
+            Check(r.Lines.Count == 0 && r.Matched == 1 && r.Singles == 1, "un solo punto");
+            Check(CodeBreaklines.Build(new List<PointRecord>(), "A", false).Matched == 0 && CodeBreaklines.Build(shuffled, "  ", false).Matched == 0, "sin puntos o sin código");
+            var list = CodeBreaklines.CodesIn(new[] { Pt050("1", 0, 0, 0, "b I, a"), Pt050("2", 0, 0, 0, "A CI,B"), Pt050("3", 0, 0, 0, ""), Pt050("4", 0, 0, 0, null) });
+            Check(string.Join(",", list) == "a,b", "lista de códigos: separa, quita las marcas y no repite: " + string.Join(",", list));
+        }
+
+        static void TestCodeBreaklinesOracle()
+        {
+            var pts = Points050();
+            Check(string.Join(",", CodeBreaklines.CodesIn(pts)) == "AES,ALB,ARBOL,BMU,BT,CAS,CMI,EXP,LBD,LBI,LEL,LTE,PTE", "la lista de códigos de tcpMDT: " + string.Join(",", CodeBreaklines.CodesIn(pts)));
+
+            var lte = CodeBreaklines.Build(pts, "LTE", false);
+            Check(Lines050(lte) == "40,42,46,47", "LTE: " + Lines050(lte));
+            Same050(lte.Lines[0].Points.Skip(1).Select(PointSequence.Vertex).ToList(), ReadDump050("v6_codigo_LTE")[0].Pts, "v6 más el punto de inicio (D-1)");
+
+            var bt = CodeBreaklines.Build(pts, "BT", false);
+            Check(bt.Lines.Count == 3 && Names050(bt.Lines.Select(l => l.Points[0])) == "29,48,93", "BT: tres líneas que empiezan en sus I: " + Lines050(bt));
+            var withoutStarts = bt.Lines.SelectMany(l => l.Points.Skip(1)).Select(PointSequence.Vertex).ToList();
+            Same050(withoutStarts, ReadDump050("v5_codigo_BT_no")[0].Pts, "v5, quitando los inicios");
+
+            // con «solo consecutivos» tcpMDT dibujó 30-38 y 54-62; aquí entran además los inicios (29, y 48 con el 49)
+            var runs = CodeBreaklines.Build(pts, "BT", true);
+            Check(Lines050(runs) == "29,30,31,32,33,34,35,36,37,38 | 48,49 | 54,55,56,57,58,59,60,61,62", "consecutivos: " + Lines050(runs));
+            var v4 = ReadDump050("v4_codigo_BT_si");
+            var ours = new[] { runs.Lines[0].Points.Skip(1).ToList(), runs.Lines[2].Points };
+            Same050(ours[0].Select(PointSequence.Vertex).ToList(), v4[v4.Count - 2].Pts, "v4, primera serie sin su inicio");
+            Same050(ours[1].Select(PointSequence.Vertex).ToList(), v4[v4.Count - 1].Pts, "v4, segunda serie");
+        }
     }
 }
