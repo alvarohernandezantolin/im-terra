@@ -88,6 +88,9 @@ namespace CoreTests
             Run("Roturas 050: arco por tres puntos", TestThreePointArc);
             Run("Roturas 050: líneas por código", TestCodeBreaklines);
             RunRoad("Roturas 050: líneas por código frente a el programa de referencia", TestCodeBreaklinesOracle, true);
+            Run("Roturas 050: tramos con bulge", TestBulgeFlatten);
+            Run("Roturas 050: desplazada paralela", TestParallelLine);
+            RunRoad("Roturas 050: desplazada paralela frente a el programa de referencia", TestParallelLineOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);

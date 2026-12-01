@@ -29,6 +29,33 @@ namespace IMTerra.Core
             return res;
         }
 
+        /// <summary>El tramo de polilínea con <paramref name="bulge"/> (positivo = antihorario) dividido en rectas, con los dos extremos.</summary>
+        public static List<XYZ> FromBulge(XYZ start, XYZ end, double bulge, double maxSag)
+        {
+            if (Math.Abs(bulge) < 1e-12 || CurveGeom.Dist(start, end) < 1e-9) return new List<XYZ> { start, end };
+            double dx = end.X - start.X, dy = end.Y - start.Y, len = Math.Sqrt(dx * dx + dy * dy);
+            double theta = 4 * Math.Atan(bulge), r = len / (2 * Math.Abs(Math.Sin(theta / 2))), off = (len / 2) / Math.Tan(theta / 2);
+            var res = new List<XYZ> { start };
+            Append(res, (start.X + end.X) / 2 - dy / len * off, (start.Y + end.Y) / 2 + dx / len * off, r, Math.Sign(bulge), start, end, maxSag);
+            return res;
+        }
+
+        /// <summary>Una polilínea con arcos como lista de vértices rectos; en una cerrada no se repite el primero. <paramref name="bulges"/>: uno por vértice.</summary>
+        public static List<XYZ> Flatten(IList<XYZ> vertices, IList<double> bulges, bool closed, double maxSag)
+        {
+            var res = new List<XYZ>();
+            int n = vertices.Count;
+            if (n == 0) return res;
+            res.Add(vertices[0]);
+            for (int i = 0; i < (closed ? n : n - 1); i++)
+            {
+                var part = FromBulge(vertices[i], vertices[(i + 1) % n], bulges != null && i < bulges.Count ? bulges[i] : 0, maxSag);
+                for (int k = 1; k < part.Count; k++)
+                    if (!(closed && i == n - 1 && k == part.Count - 1)) res.Add(part[k]);
+            }
+            return res;
+        }
+
         static void Append(List<XYZ> res, double cx, double cy, double r, double turn, XYZ from, XYZ to, double maxSag)
         {
             double a0 = Math.Atan2(from.Y - cy, from.X - cx), a1 = Math.Atan2(to.Y - cy, to.X - cx);
