@@ -290,5 +290,88 @@ namespace CoreTests
             var v15 = ReadDump050("v15_paralela_pendiente_negativa")[1].Pts;
             Same050(new[] { negative[0], negative[1], negative[3] }, new[] { v15[0], v15[1], v15[3] }, "v15, vértices 1, 2 y 4 (el 3 de tcpMDT es incoherente)");
         }
+
+        // ------------------------------------------------------------------ T4: cotas, 2D, 3D y aristas
+
+        static List<XYZ> Flat050(params double[] xy)
+        {
+            var res = new List<XYZ>();
+            for (int i = 0; i < xy.Length; i += 2) res.Add(new XYZ(xy[i], xy[i + 1], 0));
+            return res;
+        }
+
+        static string Z050(double[] z) { return string.Join(" ", z.Select(v => double.IsNaN(v) ? "-" : v.ToString("0.###", CultureInfo.InvariantCulture))); }
+
+        static void TestElevationAssign()
+        {
+            var points = new PointIndex(new[] { Pt050("1", 0, 0, 10), Pt050("2", 30, 0, 40), Pt050("3", 40, 0, double.NaN), Pt050("4", 50.0008, 0, 7) }, 0.001);
+            double z;
+            Check(points.TryZ(0.0005, 0, out z) && z == 10 && !points.TryZ(0.002, 0, out z), "coincide a 1 mm o menos");
+            Check(!points.TryZ(40, 0, out z) && points.TryZ(50, 0, out z) && z == 7, "un punto sin cota no la da");
+            Check(points.AllOn(Flat050(0, 0, 40, 0)) && !points.AllOn(Flat050(0, 0, 20, 0)), "todos los vértices sobre puntos (tengan cota o no)");
+
+            var line = Flat050(0, 0, 10, 0, 30, 0, 45, 0);
+            var r = ElevationAssign.Assign(line, false, points, null, false);
+            Check(Z050(r.Z) == "10 - 40 -" && r.Missing == 2 && r.FromPoints == 2, "solo puntos: " + Z050(r.Z));
+            SurfaceZ surface = delegate (double x, double y, out double h) { h = 100 + x; return x < 20; };
+            r = ElevationAssign.Assign(line, false, points, surface, false);
+            Check(Z050(r.Z) == "10 110 40 -" && r.FromSurface == 1 && r.Missing == 1, "el punto manda sobre la superficie: " + Z050(r.Z));
+            r = ElevationAssign.Assign(line, false, points, null, true);
+            Check(Z050(r.Z) == "10 20 40 55" && r.Interpolated == 2 && r.Missing == 0, "interpola y prolonga: " + Z050(r.Z));
+            r = ElevationAssign.Assign(Flat050(0, 0, 10, 0, 20, 0), false, points, null, true);
+            Check(r.Missing == 2, "con una sola cota no se interpola: " + Z050(r.Z));
+            r = ElevationAssign.Assign(Flat050(0, 0, 10, 0, 30, 0, 30, 10, 0, 10), true, points, null, true);
+            double back = 10 + 10 + 30 + 10; // de (30,0) a (0,0) dando la vuelta
+            Check(r.Missing == 0 && Math.Abs(r.Z[1] - 20) < 1e-9 && Math.Abs(r.Z[3] - (40 - 30 * 10 / (back - 10))) < 1e-9, "cerrada: también dando la vuelta: " + Z050(r.Z));
+            Check(ElevationAssign.Assign(line, false, null, null, false).Missing == 4, "sin fuentes");
+        }
+
+        static void TestSurfaceDrape()
+        {
+            // plano z = x + y partido por la diagonal de (10,0) a (0,10)
+            var tin = new Tin(new double[] { 0, 10, 10, 0 }, new double[] { 0, 0, 10, 10 }, new double[] { 0, 10, 20, 10 }, new[] { 0, 1, 3, 1, 2, 3 });
+            var r = SurfaceDrape.Drape(tin, new[] { new XYZ(-5, 4, 1), new XYZ(15, 4, 3) }, false);
+            Check(r.Points.Count == 5 && string.Join(" ", r.Points.Select(p => p.X.ToString("0.#", CultureInfo.InvariantCulture))) == "-5 0 6 10 15", "vértices en los bordes y en la diagonal: " + string.Join(" ", r.Points));
+            Check(r.Points[0].Z == 1 && r.Points[4].Z == 3 && Math.Abs(r.Points[1].Z - 4) < 1e-9 && Math.Abs(r.Points[2].Z - 10) < 1e-9 && Math.Abs(r.Points[3].Z - 14) < 1e-9, "fuera conserva la suya; dentro, la de la superficie");
+            Check(r.Outside == 2 && r.Added == 3 && r.Inside == 0, "cuenta");
+            r = SurfaceDrape.Drape(tin, new[] { new XYZ(5, 5, 0), new XYZ(10, 0.0004, 0) }, false);
+            Check(r.Points.Count == 2 && Math.Abs(r.Points[0].Z - 10) < 1e-9 && r.Inside == 2, "un corte pegado a un vértice no se repite");
+            r = SurfaceDrape.Drape(tin, new[] { new XYZ(1, 1, 0), new XYZ(9, 1, 0), new XYZ(9, 9, 0) }, true);
+            Check(r.Points.Count > 3 && CurveGeom.Dist(r.Points[0], r.Points[r.Points.Count - 1]) > 0.5 && r.Points.All(p => Math.Abs(p.Z - p.X - p.Y) < 1e-9), "cerrada: con el tramo de cierre y sin repetir el primero");
+        }
+
+        static void TestElevationOracle()
+        {
+            var tin = SupFile.Read(K050("base050.SUP"));
+            var after = ReadDump050("v18_cotas_superficie");
+            foreach (var line in ReadDump050("v17_antes_cotas"))
+            {
+                var got = SurfaceDrape.Drape(tin, line.Pts, line.Closed);
+                var want = after.First(d => CurveGeom.Dist(d.Pts[0], line.Pts[0]) < 0.001);
+                Same050(got.Points, want.Pts, "v18, desde " + line.Pts[0]);
+            }
+
+            var points = new PointIndex(Points050(), 0.001);
+            var flat = ReadDump050("v19_antes_2d");
+            var flattened = ReadDump050("v20_despues_2d");
+            var onPoints = flat.Where(l => points.AllOn(l.Pts)).ToList();
+            Check(onPoints.Count == 1 && flattened.Count(l => l.Type == "LWPOLYLINE") == 1, "v20: solo la que pasa por puntos");
+            Same050(onPoints[0].Pts, flattened.First(l => l.Type == "LWPOLYLINE").Pts, "v20, en planta", 0.001, false);
+
+            SurfaceZ z = delegate (double x, double y, out double h) { return tin.TryGetZ(x, y, out h); };
+            var before = ReadDump050("v21_antes_3d");
+            var converted = ReadDump050("v22_despues_3d");
+            foreach (var line in before)
+            {
+                var r = ElevationAssign.Assign(line.Pts, line.Closed, points, z, true);
+                Check(r.Missing == 0, "v22: todos los vértices con cota");
+                var want = converted.First(d => CurveGeom.Dist(d.Pts[0], line.Pts[0]) < 0.001);
+                Same050(line.Pts.Select((p, i) => new XYZ(p.X, p.Y, r.Z[i])).ToList(), want.Pts, "v22, desde " + line.Pts[0]);
+            }
+
+            var interpolated = ReadDump050("v23_antes_3d_interp")[0];
+            var ri = ElevationAssign.Assign(interpolated.Pts, false, points, null, true);
+            Same050(interpolated.Pts.Select((p, i) => new XYZ(p.X, p.Y, ri.Z[i])).ToList(), ReadDump050("v24_despues_3d_interp")[0].Pts, "v24, puntos e interpolar");
+        }
     }
 }

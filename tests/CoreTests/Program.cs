@@ -91,6 +91,9 @@ namespace CoreTests
             Run("Roturas 050: tramos con bulge", TestBulgeFlatten);
             Run("Roturas 050: desplazada paralela", TestParallelLine);
             RunRoad("Roturas 050: desplazada paralela frente a tcpMDT", TestParallelLineOracle, true);
+            Run("Roturas 050: cotas de los vértices", TestElevationAssign);
+            Run("Roturas 050: cotas en las aristas", TestSurfaceDrape);
+            RunRoad("Roturas 050: cotas, 2D y 3D frente a tcpMDT", TestElevationOracle, true);
             Run("Listados: formato de números (spec 009)", TestListingFormat);
             Run("Listados: reparto en bloques (spec 009)", TestListingSplit);
             Run("Listados: CSV (spec 009)", TestListingCsv);
