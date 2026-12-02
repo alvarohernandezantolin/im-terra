@@ -50,6 +50,9 @@ namespace IMTerra.UI
             if (t == typeof(RotExportSettings)) return Wrap((g, r, o) => RotExportPreview(g, r, (RotExportSettings)o));
             if (t == typeof(RotImportSettings)) return Wrap((g, r, o) => RotImportPreview(g, r, (RotImportSettings)o));
             if (t == typeof(TaludSettings)) return Wrap((g, r, o) => TaludPreview(g, r, (TaludSettings)o));
+            if (t == typeof(CrossPointsSettings)) return Wrap((g, r, o) => CrossPointsPreview(g, r, (CrossPointsSettings)o));
+            if (t == typeof(ProfilePointsSettings)) return Wrap((g, r, o) => ProfilePointsPreview(g, r, (ProfilePointsSettings)o));
+            if (t == typeof(AttrTextSettings)) return Wrap((g, r, o) => AttrTextPreview(g, r, (AttrTextSettings)o));
             if (t == typeof(BoreholeCreateOptions)) return Wrap((g, r, o) => BoreholePreview(g, r, (BoreholeCreateOptions)o));
             if (t == typeof(GeotechSurfaceCadOptions)) return Wrap((g, r, o) => GeotechSurfacePreview(g, r, (GeotechSurfaceCadOptions)o));
             if (t == typeof(SurfaceAsOptions)) return Wrap((g, r, o) => SurfaceAsPreview(g, r, (SurfaceAsOptions)o));

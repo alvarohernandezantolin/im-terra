@@ -48,6 +48,14 @@ namespace IMTerra.UI
             };
         }
 
+        /// <summary>Para las sondas: órdenes de la cinta cuyo glifo no está en Font-GIS (saldrían con iniciales); null si no hay fuente.</summary>
+        internal static List<string> MissingGlyphs()
+        {
+            if (_font == null) LoadFont();
+            if (_font == null) return null;
+            return CommandTable.Panels.SelectMany(p => p.Buttons).Where(b => !_font.CharacterToGlyphMap.ContainsKey(b.Glyph)).Select(b => b.Cmd).Distinct().ToList();
+        }
+
         /// <summary>
         /// Fuente de iconos: junto a la DLL (Location o CodeBase) o, si no está o no se puede abrir, la copia que va
         /// dentro de la propia DLL extraída a %LOCALAPPDATA%\IMTerra. Si nada funciona se avisa del motivo.

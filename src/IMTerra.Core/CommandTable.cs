@@ -48,6 +48,11 @@ namespace IMTerra.Core
                 B("Interpolar", "ITPUNINTERP", 0xEA7B, "Crear puntos interpolados entre dos puntos"),
                 B("Rejilla", "ITPUNREJILLA", 0xEB25, "Crear puntos en una rejilla rectangular o triangular"),
                 B("En pendiente", "ITPUNPEND", 0xEB20, "Crear puntos a partir de un punto con una pendiente dada"),
+                B("Entrada de puntos", "ITPUNENTRADA", 0xEA59, "Teclear puntos en una tabla (nombre, nivel, X, Y, Z y código) y crearlos al aceptar"),
+                B("Vértices de superficie", "ITPUNVERSUP", 0xEA5A, "Crear un punto por vértice de la superficie actual (código SUP-nombre)"),
+                B("Eje y transversales", "ITPUNEJETRA", 0xEB52, "Crear puntos con los vértices de los perfiles transversales (.TRA) de un eje"),
+                B("Eje y longitudinal", "ITPUNEJELON", 0xEB51, "Crear puntos sobre el eje con los vértices del perfil longitudinal (.LON)"),
+                B("Atributos a texto", "ITPUNATRTXT", 0xEAC1, "Convertir los puntos en puntos simples y textos (nombre, cota y código) en capas separadas"),
                 B("Comparar cotas", "ITPUNCOMP", 0xEB12, "Comparar las cotas de los puntos con la superficie actual")),
 
             P("Superficies", 3,

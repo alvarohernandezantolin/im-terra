@@ -14,7 +14,7 @@ namespace CoreTests
         {
             var p = CommandTable.Panels;
             string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Líneas de rotura", "Curvado", "Perfiles", "Volúmenes", "Diagrama de masas", "Superficies del trabajo", "Movimientos de tierras", "Mapas", "Mallas", "Curvas", "Transformaciones", "Bases", "Replanteo", "Ejes", "Alineaciones", "Rasantes", "Secciones", "Peraltes", "Segmentos", "Transversales", "Hojas", "Utilidades", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 8, 13, 18, 18, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
+            int[] counts = { 8, 18, 18, 18, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
             int[] large = { 3, 4, 3, 3, 4, 2, 1, 1, 2, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 243, "total de botones: " + all.Count + " (esperados 243)");
+            Check(all.Count == 248, "total de botones: " + all.Count + " (esperados 248)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {
@@ -175,6 +175,12 @@ namespace CoreTests
                 var node = tree.All().First(n => n.Text == pair.Split('=')[0] && n.Path.Contains("Líneas Rotura"));
                 Check(node.Kind == MenuKind.Command && node.Cmd == pair.Split('=')[1], pair + ": " + node.Kind + " " + node.Cmd);
             }
+            // spec 053: Puntos ▸ Crear Puntos
+            foreach (string pair in new[] { "Convertir Atributos a Texto=ITPUNATRTXT", "Convertir Vértices de Superficie=ITPUNVERSUP", "Convertir Eje y Perfiles Transversales=ITPUNEJETRA", "Convertir Eje y Perfil Longitudinal=ITPUNEJELON", "Entrada de Puntos...=ITPUNENTRADA" })
+            {
+                var node = tree.All().First(n => n.Text == pair.Split('=')[0] && n.Path.Contains("Crear Puntos"));
+                Check(node.Kind == MenuKind.Command && node.Cmd == pair.Split('=')[1], pair + ": " + node.Kind + " " + node.Cmd);
+            }
             Check(BarMenu.Explain(BarMenu.Find(tree, "P999999")).Contains("no está en el menú"), "identificador inexistente");
             Check(tree.All().First(n => n.Text == "Transferir Licencia...").Label.EndsWith("(no aplica)"), "las que no aplican");
             // mapa
@@ -186,7 +192,7 @@ namespace CoreTests
             Check(curvado.Done == 20 && curvado.Pending == 0, "Curvado sin pendientes: " + curvado.Done + " hechas, " + curvado.Pending + " pendientes");
             var rot = map.First(c => c.Menu == "Líneas Rotura");
             Check(rot.Pending == 0 && rot.Partial == 0, "Líneas Rotura sin pendientes: " + rot.Done + "/" + rot.Partial + "/" + rot.Pending);
-            Check(map.Sum(c => c.Done) == 271 && map.Sum(c => c.Partial) == 59 && map.Sum(c => c.Pending) == 265,
+            Check(map.Sum(c => c.Done) == 276 && map.Sum(c => c.Partial) == 59 && map.Sum(c => c.Pending) == 260,
                 "menú: " + map.Sum(c => c.Done) + " hechas, " + map.Sum(c => c.Partial) + " en parte, " + map.Sum(c => c.Pending) + " pendientes");
             Console.WriteLine("       " + BarMenu.Report(REF, false).Replace("\n", "\n       "));
             Check(ThrowsFormat(() => BarMenu.Parse(">A\n    B")), "sangrado incorrecto");

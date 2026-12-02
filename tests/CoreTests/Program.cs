@@ -80,6 +80,14 @@ namespace CoreTests
             RunRoad("Talud 052: redondeo y cota variable frente a el programa de referencia", TestRoundVariable052, true);
             Run("Talud 052: casos límite", TestLimits052);
             Run("Talud 052: rendimiento", TestSpeed052);
+            Run("Puntos 053: puntos coincidentes y numeración", TestNearIndex053);
+            RunRoad("Puntos 053: vértices de superficie frente a el programa de referencia", TestVerSup053, true);
+            RunRoad("Puntos 053: eje y transversales frente a el programa de referencia", TestEjeTra053, true);
+            RunRoad("Puntos 053: eje y longitudinal frente a el programa de referencia", TestEjeLon053, true);
+            Run("Puntos 053: atributos a texto", TestAttributeText053);
+            RunRoad("Puntos 053: entrada de puntos frente a el programa de referencia", TestPointEntry053, true);
+            RunRoad("Puntos 053: casos límite", TestLimits053, true);
+            Run("Puntos 053: rendimiento", TestSpeed053);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
