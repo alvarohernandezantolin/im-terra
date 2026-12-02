@@ -140,7 +140,7 @@ namespace IMTerra.Core
   ~
   Exportar...|ITPUNEXP
 >Líneas Rotura
-  Importar...
+  Importar...|ITROTIMPORTAR
   Punto más Cercano...|ITROTPUNTO
   >Crear Líneas de Rotura
     Números de Punto...|ITROTNUM
@@ -159,12 +159,12 @@ namespace IMTerra.Core
     Convertir a 3D...|ITROTTRESD
     Asignar Cotas de Superficie|ITROTCOTAS
   ~
-  Verificar Líneas...|~ITSUPCREAR
-  Siguiente Error
-  Borrar Errores
-  Margen de Localización
+  Verificar Líneas...|ITROTVERIFICAR
+  Siguiente Error|ITROTSIGUIENTE
+  Borrar Errores|ITROTBORRARERR
+  Margen de Localización|ITROTMARGEN
   ~
-  Exportar...
+  Exportar...|ITROTEXPORTAR
 >Superficies
   Importar Superficie...|ITSUPACT
   Crear Superficie...|ITSUPCREAR

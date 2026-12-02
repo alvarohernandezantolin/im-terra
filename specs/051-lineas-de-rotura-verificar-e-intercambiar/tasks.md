@@ -1,0 +1,14 @@
+# Tareas 051 — Líneas de Rotura: verificar e intercambiar `.ROT`
+
+Plan aprobado el 02/12/2026. **T1 a T9 hechas el 02/12/2026** (T6 a T8: compila para BricsCAD V25; `CoreTests` con solo los 5 fallos conocidos; menú 270/59/266 y 242 botones) (`CoreTests`: 13 pruebas de *Roturas 051* en verde; el TCP y el ASCII salen idénticos a `exp_tcp.ROT` y `exp_ascii.txt`; verificar coincide con `w1` y `w7`; 20 000 tramos en 0,15 s). Tests primero en cada tarea; `Rot051Tests.cs` en `tests\CoreTests`, con `ITCP_PRUEBAS25` apuntando a `Referencias\Analisis_tcp_MDT\_pruebas`. Al acabar cada tarea: compilar, `CoreTests` en verde y marcarla aquí. De T1 a T5 solo núcleo.
+
+- [x] **T0** — Este fichero y el estado en `ORDEN.md`, ficha y registro.
+- [x] **T1** — Modelo (`RotModel.cs`) y **TCP**, lector y escritor (`RotTcp.cs`), con `RotPointMatch.cs`. RF-12 a RF-14, RF-16 a RF-18. Pruebas: exportar `w8` → `exp_tcp.ROT` (como conjunto por capa, omitida `ROT-MIXTA`, punto insertado en un tramo), importar `imp3.ROT` → `w10` y los casos propios (`C` suelta, `c`, tabuladores, `:ARC`, número inexistente con su línea, BOM).
+- [x] **T2** — **ASCII**, lector y escritor (`RotAscii.cs`). RF-15, RF-19. Pruebas: `w8` → `exp_ascii.txt` (con Z siempre en las 3D, D-4) y `exp_ascii.txt` → `w11`; ida y vuelta con el TCP.
+- [x] **T3** — **Verificar**, primera parte (`RotVerify.cs`): vértices sueltos, puntos en línea, cotas distintas. RF-2, RF-3, RF-5, RF-7. Pruebas: `w1` (seis sueltos, punto 65).
+- [x] **T4** — **Verificar**, cruces con rejilla y 20 000 tramos en menos de 5 s. RF-4, RNF-4. Pruebas: `w1` (dos cruces en planta, a cota 0).
+- [x] **T5** — Segmentos sin incluir (`RotVerify.cs`, con `TriMesh` de `base050.SUP`), marcas y encuadre (`RotMarks.cs`). RF-6, RF-9 a RF-11. Pruebas: `w7` (cinco segmentos distintos; centro y radio en planta ≤ 1 mm), orden de las marcas y altura de la vista = 2 × margen.
+- [x] **T6** — Servicio CAD (`Cad\RotService.cs`): leer líneas, marcar y limpiar, siguiente, crear puntos, importar (3D, 2D, arcos), exportar, *Borrar capas* con confirmación (P-2), `ZoomCenter`. RF-1, RF-8, RF-17, RF-20.
+- [x] **T7** — Órdenes (`Commands\RotCommands.cs`), opciones (`UI\RotSettings.cs`, opcionales en `config.xml`) y cuadros con vista previa (`UI\PreviewsRot.cs`). RF-1, RF-10, RF-11, RF-12, RF-17, RNF-2.
+- [x] **T8** — Menú (las seis entradas; 270/59/266 en `MenuTests`), cinta (seis botones), `ITAYUDA`, README. RF-21.
+- [x] **T9** (02/12/2026: sonda 59 OK, pasada en pantalla y `VALIDACION_051.md`) — Sonda `ITPRUEBA051` con BricsCAD cerrado (copia de `config.xml` antes y después); **aviso y espero** antes de abrir BricsCAD o tomar la pantalla; pasada en pantalla de las seis órdenes; `VALIDACION_051.md` RF por RF; copia de spec, plan, tareas y validación a `im-terra\specs\051-…\`, fila en `specs\README.md`, `ORDEN.md`, `REGISTRO.md`, memoria e instalación de la versión en desarrollo (`deploy\bricscad\actualizar-desarrollo.ps1`).
