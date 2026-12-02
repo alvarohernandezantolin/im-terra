@@ -172,5 +172,7 @@ namespace IMTerra.UI
         public BreakParallelOptions Parallel { get; set; } = new BreakParallelOptions();
         public BreakTo2DOptions To2D { get; set; } = new BreakTo2DOptions();
         public BreakTo3DOptions To3D { get; set; } = new BreakTo3DOptions();
+        /// <summary>Verificar e intercambiar (spec 051).</summary>
+        public RotSettings Rot { get; set; } = new RotSettings();
     }
 }
