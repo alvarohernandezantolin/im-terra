@@ -77,14 +77,14 @@ namespace IMTerra.Core
   Convertir Entidades de Dibujo...|ITPUNCONV
   >Crear Puntos
     Convertir Vértices de Polilínea...|ITPUNCONV
-    Convertir Atributos a Texto
-    Convertir Vértices de Superficie
+    Convertir Atributos a Texto|ITPUNATRTXT
+    Convertir Vértices de Superficie|ITPUNVERSUP
     Convertir Caras 3D|ITPUNCONV
-    Convertir Eje y Perfiles Transversales
-    Convertir Eje y Perfil Longitudinal
+    Convertir Eje y Perfiles Transversales|ITPUNEJETRA
+    Convertir Eje y Perfil Longitudinal|ITPUNEJELON
     Convertir a Bloques con Atributos|!Los puntos de IM-Terra ya son bloques con atributos.
     ~
-    Entrada de Puntos...
+    Entrada de Puntos...|ITPUNENTRADA
     Interpolar...|ITPUNINTERP
     Insertar Puntos en Pendiente|ITPUNPEND
     Rejilla...|ITPUNREJILLA

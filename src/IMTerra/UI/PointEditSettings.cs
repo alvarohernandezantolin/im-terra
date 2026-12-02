@@ -355,5 +355,9 @@ namespace IMTerra.UI
         public InterpolateEditOptions Interpolate { get; set; } = new InterpolateEditOptions();
         public GridEditOptions Grid { get; set; } = new GridEditOptions();
         public SlopeEditOptions Slope { get; set; } = new SlopeEditOptions();
+        /// <summary>Crear Puntos (spec 053).</summary>
+        public CrossPointsSettings CrossPoints { get; set; } = new CrossPointsSettings();
+        public ProfilePointsSettings ProfilePoints { get; set; } = new ProfilePointsSettings();
+        public AttrTextSettings AttrText { get; set; } = new AttrTextSettings();
     }
 }
