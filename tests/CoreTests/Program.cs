@@ -72,6 +72,14 @@ namespace CoreTests
             Run("Tierras 047: talud entre superficies", TestSlopeToSurface);
             RunRoad("Tierras 047: talud entre superficies frente a el programa de referencia", TestSlopeToSurfaceOracle, true);
             Run("Tierras 047: talud entre superficies, rendimiento", TestSlopeToSurfaceSpeed);
+            RunRoad("Talud 052: techo de la polilínea abierta frente a el programa de referencia", TestOpenRoof052, true);
+            RunRoad("Talud 052: contacto de la polilínea abierta frente a el programa de referencia", TestOpenContact052, true);
+            RunRoad("Talud 052: contacto de la polilínea cerrada frente a el programa de referencia", TestClosedContact052, true);
+            RunRoad("Talud 052: líneas de rotura frente a el programa de referencia", TestRoturas052, true);
+            RunRoad("Talud 052: peines frente a el programa de referencia", TestCombs052, true);
+            RunRoad("Talud 052: redondeo y cota variable frente a el programa de referencia", TestRoundVariable052, true);
+            Run("Talud 052: casos límite", TestLimits052);
+            Run("Talud 052: rendimiento", TestSpeed052);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

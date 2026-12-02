@@ -105,6 +105,7 @@ namespace IMTerra
             new[] { "ITROTBORRARERR", "Borrar errores: quita los círculos de las capas de error, sin borrar las capas" },
             new[] { "ITROTEXPORTAR", "Exportar líneas de rotura a un fichero ref (.ROT, con números de punto) o ASCII (con coordenadas)" },
             new[] { "ITROTIMPORTAR", "Importar líneas de rotura de un fichero ref (.ROT) o ASCII, en la capa de su cabecera" },
+            new[] { "ITROTTALUD", "Calcular talud: contacto de los taludes de una polilínea con la superficie actual (ascendente y descendente, por tramo, esquinas redondeadas), con líneas de rotura y peines" },
             new[] { "CURVADO", "" },
             new[] { "ITCURVAR", "Generar curvas de nivel de la superficie actual" },
             new[] { "ITETIQ", "Etiquetar curvas de nivel (automático por separación o alineado por la máxima pendiente, manual, líneas de dirección)" },

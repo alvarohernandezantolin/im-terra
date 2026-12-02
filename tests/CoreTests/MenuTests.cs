@@ -14,7 +14,7 @@ namespace CoreTests
         {
             var p = CommandTable.Panels;
             string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Líneas de rotura", "Curvado", "Perfiles", "Volúmenes", "Diagrama de masas", "Superficies del trabajo", "Movimientos de tierras", "Mapas", "Mallas", "Curvas", "Transformaciones", "Bases", "Replanteo", "Ejes", "Alineaciones", "Rasantes", "Secciones", "Peraltes", "Segmentos", "Transversales", "Hojas", "Utilidades", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 8, 13, 18, 17, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
+            int[] counts = { 8, 13, 18, 18, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 5, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
             int[] large = { 3, 4, 3, 3, 4, 2, 1, 1, 2, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 242, "total de botones: " + all.Count + " (esperados 242)");
+            Check(all.Count == 243, "total de botones: " + all.Count + " (esperados 243)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {
@@ -167,7 +167,7 @@ namespace CoreTests
                 "Punto más Cercano...=ITROTPUNTO", "Números de Punto...=ITROTNUM", "Intervalo...=ITROTINT", "Código...=ITROTCOD", "Línea de Contorno...=ITROTCONTORNO",
                 "Islas...=ITROTISLAS", "Desplazada Paralela...=ITROTPARALELA", "Modificar Líneas=ITROTMODIFICAR", "Convertir a 2D...=ITROTDOSD",
                 "Convertir a 3D...=ITROTTRESD", "Asignar Cotas de Superficie=ITROTCOTAS",
-                "Importar...=ITROTIMPORTAR", "Verificar Líneas...=ITROTVERIFICAR", "Siguiente Error=ITROTSIGUIENTE", "Borrar Errores=ITROTBORRARERR",
+                "Importar...=ITROTIMPORTAR", "Verificar Líneas...=ITROTVERIFICAR", "Siguiente Error=ITROTSIGUIENTE", "Borrar Errores=ITROTBORRARERR", "Calcular Talud...=ITROTTALUD",
                 "Margen de Localización=ITROTMARGEN", "Exportar...=ITROTEXPORTAR"
             };
             foreach (string pair in breaklines)
@@ -185,8 +185,8 @@ namespace CoreTests
             var curvado = map.First(c => c.Menu == "Curvado/Cartografía");
             Check(curvado.Done == 20 && curvado.Pending == 0, "Curvado sin pendientes: " + curvado.Done + " hechas, " + curvado.Pending + " pendientes");
             var rot = map.First(c => c.Menu == "Líneas Rotura");
-            Check(rot.Pending == 1 && rot.Partial == 0, "Líneas Rotura: solo queda Calcular Talud: " + rot.Done + "/" + rot.Partial + "/" + rot.Pending);
-            Check(map.Sum(c => c.Done) == 270 && map.Sum(c => c.Partial) == 59 && map.Sum(c => c.Pending) == 266,
+            Check(rot.Pending == 0 && rot.Partial == 0, "Líneas Rotura sin pendientes: " + rot.Done + "/" + rot.Partial + "/" + rot.Pending);
+            Check(map.Sum(c => c.Done) == 271 && map.Sum(c => c.Partial) == 59 && map.Sum(c => c.Pending) == 265,
                 "menú: " + map.Sum(c => c.Done) + " hechas, " + map.Sum(c => c.Partial) + " en parte, " + map.Sum(c => c.Pending) + " pendientes");
             Console.WriteLine("       " + BarMenu.Report(REF, false).Replace("\n", "\n       "));
             Check(ThrowsFormat(() => BarMenu.Parse(">A\n    B")), "sangrado incorrecto");
