@@ -151,7 +151,7 @@ namespace IMTerra.Core
   Línea de Contorno...|ITROTCONTORNO
   Islas...|ITROTISLAS
   Desplazada Paralela...|ITROTPARALELA
-  Calcular Talud...
+  Calcular Talud...|ITROTTALUD
   ~
   >Editar Líneas de Rotura
     Modificar Líneas|ITROTMODIFICAR

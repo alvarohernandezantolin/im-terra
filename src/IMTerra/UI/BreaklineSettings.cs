@@ -174,5 +174,7 @@ namespace IMTerra.UI
         public BreakTo3DOptions To3D { get; set; } = new BreakTo3DOptions();
         /// <summary>Verificar e intercambiar (spec 051).</summary>
         public RotSettings Rot { get; set; } = new RotSettings();
+        /// <summary>Calcular Talud (spec 052).</summary>
+        public TaludSettings Talud { get; set; } = new TaludSettings();
     }
 }

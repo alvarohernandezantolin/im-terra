@@ -11,6 +11,9 @@ namespace IMTerra.Core
         /// <summary>Vértices (sentido antihorario) con la cota del plano.</summary>
         public double[] X, Y, Z;
         public double X0, Y0, Z0, A, B;
+        /// <summary>Verdadero en las facetas de un vértice redondeado (cono discretizado, spec 052); <see cref="CX"/>, <see cref="CY"/> es el vértice.</summary>
+        public bool Cone;
+        public double CX, CY;
         public double ZAt(double x, double y) { return Z0 + A * (x - X0) + B * (y - Y0); }
 
         /// <summary>Verdadero si (x, y) cae en la faceta (con la tolerancia dada).</summary>

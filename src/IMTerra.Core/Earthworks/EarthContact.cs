@@ -279,14 +279,26 @@ namespace IMTerra.Core
 
         int Collect(Tin tin, SlopeRoof roof, List<Seg> segs)
         {
+            Func<double, double, bool> skip = null;
+            if (!Poly.IsConvex) skip = (x, y) => Poly.Contains(x, y);          // tramos bajo la poligonal cóncava
+            return CollectFacets(tin, roof.Facets, roof.Cut, skip, segs);
+        }
+
+        /// <summary>
+        /// Intersección de las facetas de un techo con los triángulos del TIN (spec 052: la usan los techos de poligonales cerradas y abiertas).
+        /// <paramref name="cut"/> es verdadero si el techo sube hacia fuera (ascendente); <paramref name="skipMid"/>, si no es null, descarta los tramos
+        /// cuyo punto medio cumple la condición.
+        /// </summary>
+        internal static int CollectFacets(Tin tin, IList<RoofFacet> facets, bool cut, Func<double, double, bool> skipMid, List<Seg> segs)
+        {
             int count = 0;
             var tris = new List<int>();
-            foreach (var f in roof.Facets)
+            foreach (var f in facets)
             {
                 // solo importa la parte del techo cuya cota cae dentro del rango de cotas del terreno (el resto no puede cortarlo)
                 var fp = new List<double[]>();
                 for (int k = 0; k < f.X.Length; k++) fp.Add(new[] { f.X[k], f.Y[k] });
-                var reach = roof.Cut ? new HalfPlane(-f.A, -f.B, tin.MaxZ + 1e-3 - f.Z0 + f.A * f.X0 + f.B * f.Y0)
+                var reach = cut ? new HalfPlane(-f.A, -f.B, tin.MaxZ + 1e-3 - f.Z0 + f.A * f.X0 + f.B * f.Y0)
                                      : new HalfPlane(f.A, f.B, f.Z0 - f.A * f.X0 - f.B * f.Y0 - tin.MinZ + 1e-3);
                 fp = ConvexClip.Clip(fp, reach);
                 if (fp == null) continue;
@@ -352,7 +364,7 @@ namespace IMTerra.Core
                         }
                     if (best < 1e-12) continue;
                     var p1 = pts[bi]; var p2 = pts[bj];
-                    if (!Poly.IsConvex && Poly.Contains((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)) continue;   // tramos bajo la poligonal cóncava
+                    if (skipMid != null && skipMid((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)) continue;
                     segs.Add(new Seg
                     {
                         X1 = p1[0], Y1 = p1[1], Z1 = z1 + ta * (p1[0] - x1) + tb * (p1[1] - y1),
@@ -549,10 +561,13 @@ namespace IMTerra.Core
         }
 
         /// <summary>Verdadero si el punto cae (a menos de 1 µm) sobre una arista del TIN.</summary>
-        public static bool OnTinEdge(Tin tin, double x, double y)
+        public static bool OnTinEdge(Tin tin, double x, double y) { return OnTinEdge(tin, x, y, 1e-6); }
+
+        /// <summary>Verdadero si el punto cae a menos de <paramref name="tol"/> (m) de una arista del TIN.</summary>
+        public static bool OnTinEdge(Tin tin, double x, double y, double tol)
         {
             var tris = new List<int>();
-            tin.TrianglesInBox(x - 1e-6, y - 1e-6, x + 1e-6, y + 1e-6, tris);
+            tin.TrianglesInBox(x - tol, y - tol, x + tol, y + tol, tris);
             foreach (int t in tris)
                 for (int k = 0; k < 3; k++)
                 {
@@ -562,7 +577,7 @@ namespace IMTerra.Core
                     double s = ((x - tin.X[a]) * dx + (y - tin.Y[a]) * dy) / l2;
                     if (s < -1e-9 || s > 1 + 1e-9) continue;
                     double qx = tin.X[a] + s * dx, qy = tin.Y[a] + s * dy;
-                    if ((x - qx) * (x - qx) + (y - qy) * (y - qy) < 1e-12) return true;
+                    if ((x - qx) * (x - qx) + (y - qy) * (y - qy) < tol * tol) return true;
                 }
             return false;
         }

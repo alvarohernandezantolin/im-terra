@@ -145,7 +145,7 @@ namespace IMTerra.Cad
             return n;
         }
 
-        static void AddPoly3d(Transaction tr, BlockTableRecord ms, string layer, IList<XYZ> pts, bool closed)
+        internal static void AddPoly3d(Transaction tr, BlockTableRecord ms, string layer, IList<XYZ> pts, bool closed)
         {
             var col = new Point3dCollection();
             foreach (var p in pts) col.Add(new Point3d(p.X, p.Y, p.Z));

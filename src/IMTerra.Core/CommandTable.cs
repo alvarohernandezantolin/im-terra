@@ -87,7 +87,8 @@ namespace IMTerra.Core
                 B("Margen", "ITROTMARGEN", 0xEA5C, "Margen de localización de Siguiente error (la vista tiene el doble de alto)"),
                 B("Borrar errores", "ITROTBORRARERR", 0xEAC2, "Borrar los círculos de las capas de error, sin borrar las capas"),
                 B("Exportar", "ITROTEXPORTAR", 0xEA98, "Exportar las líneas de rotura a un fichero TCP (.ROT) o ASCII"),
-                B("Importar", "ITROTIMPORTAR", 0xEB37, "Importar líneas de rotura de un fichero TCP (.ROT) o ASCII")),
+                B("Importar", "ITROTIMPORTAR", 0xEB37, "Importar líneas de rotura de un fichero TCP (.ROT) o ASCII"),
+                B("Calcular talud", "ITROTTALUD", 0xEB41, "Calcular el contacto de los taludes de una polilínea con la superficie actual, con líneas de rotura y peines")),
 
             P("Curvado", 4,
                 B("Curvar", "ITCURVAR", 0xEA5C, "Curvas de nivel"),
