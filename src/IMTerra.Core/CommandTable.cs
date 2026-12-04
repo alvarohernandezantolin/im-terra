@@ -53,6 +53,13 @@ namespace IMTerra.Core
                 B("Eje y transversales", "ITPUNEJETRA", 0xEB52, "Crear puntos con los vértices de los perfiles transversales (.TRA) de un eje"),
                 B("Eje y longitudinal", "ITPUNEJELON", 0xEB51, "Crear puntos sobre el eje con los vértices del perfil longitudinal (.LON)"),
                 B("Atributos a texto", "ITPUNATRTXT", 0xEAC1, "Convertir los puntos en puntos simples y textos (nombre, cota y código) en capas separadas"),
+                B("Buscar punto", "ITPUNBUSCAR", 0xEA60, "Centrar la vista en un punto por su nombre, con un margen alrededor"),
+                B("Hipervínculo", "ITPUNHIPER", 0xEB35, "Abrir, asignar o quitar el hipervínculo (fichero o dirección web) de los puntos"),
+                B("Cambiar escala", "ITPUNESCALA", 0xEB01, "Cambiar la altura de los puntos por altura o por escala del plano, con los bloques que coinciden con ellos"),
+                B("Formato", "ITPUNFORMATO", 0xEB63, "Cambiar el aspecto de los puntos: símbolo, color, 3D, decimales y tamaño y colocación de los textos"),
+                B("Incertidumbres", "ITPUNINC", 0xEA6E, "Asignar o quitar incertidumbres X, Y, Z a los puntos"),
+                B("Girar 3D", "ITPUNGIRARTRESD", 0xEB1B, "Girar puntos en gradianes alrededor de un eje X, Y o Z (regla de la mano derecha)"),
+                B("Intercambio de ejes", "ITPUNEJES", 0xEAA1, "Permutar o cambiar de signo X, Y, Z de polilíneas o de un fichero de puntos"),
                 B("Comparar cotas", "ITPUNCOMP", 0xEB12, "Comparar las cotas de los puntos con la superficie actual")),
 
             P("Superficies", 3,

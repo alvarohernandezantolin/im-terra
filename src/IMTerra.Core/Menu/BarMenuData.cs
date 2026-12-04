@@ -89,25 +89,25 @@ namespace IMTerra.Core
     Insertar Puntos en Pendiente|ITPUNPEND
     Rejilla...|ITPUNREJILLA
   ~
-  Buscar Punto
-  Abrir Hipervínculo
+  Buscar Punto|ITPUNBUSCAR
+  Abrir Hipervínculo|ITPUNHIPER
   Editar...|_PROPERTIES
   Mover|_MOVE
   Borrar|_ERASE
-  Cambiar Escala...|~ITPUNVIS
+  Cambiar Escala...|ITPUNESCALA
   >Modificar Puntos
     Cambiar Cotas...|ITPUNCOTA
     Cambiar Nivel...|ITPUNNIVEL
     Cambiar Codigos...|ITPUNCODIGO
     Cambiar Capa...|ITPUNCAPA
-    Cambiar Formato...
-    Cambiar Incertidumbres...
+    Cambiar Formato...|ITPUNFORMATO
+    Cambiar Incertidumbres...|ITPUNINC
     ~
     Girar Puntos...|ITPUNGIRAR
-    Girar Puntos (3D)...
+    Girar Puntos (3D)...|ITPUNGIRARTRESD
     Trasladar Puntos...|ITPUNTRASL
     Renumerar Puntos...|ITPUNRENUM
-    Intercambio de Ejes
+    Intercambio de Ejes|ITPUNEJES
     Filtrar Puntos...|ITPUNFILTRO
     ~
     Mover Atributos|!Los atributos de los puntos son parte de su bloque.

@@ -88,6 +88,13 @@ namespace CoreTests
             RunRoad("Puntos 053: entrada de puntos frente a el programa de referencia", TestPointEntry053, true);
             RunRoad("Puntos 053: casos límite", TestLimits053, true);
             Run("Puntos 053: rendimiento", TestSpeed053);
+            RunRoad("Puntos 054: buscar punto", TestLocate054, true);
+            Run("Puntos 054: cambiar escala y bloques que coinciden", TestScale054);
+            Run("Puntos 054: incertidumbres", TestUncertainty054);
+            RunRoad("Puntos 054: giro 3D frente a el programa de referencia", TestRotate3D054, true);
+            RunRoad("Puntos 054: intercambio de ejes frente a el programa de referencia", TestAxisSwap054, true);
+            Run("Puntos 054: formato y símbolos", TestPointStyle054);
+            Run("Puntos 054: rendimiento", TestSpeed054);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
