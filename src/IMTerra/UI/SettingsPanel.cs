@@ -219,6 +219,13 @@ namespace IMTerra.UI
         {
             if (_loading) return;
             p.SetValue(_obj, v);
+            // Una opción que cambia otras (p. ej. la escala recalcula la altura, spec 054) pide que se vuelvan a leer
+            if (p.GetCustomAttribute<RefreshPropertiesAttribute>() != null)
+            {
+                _loading = true;
+                try { foreach (var o in _fields) if (o.Prop != p) o.Load?.Invoke(); }
+                finally { _loading = false; }
+            }
             UpdateEnabled();
             ValueChanged?.Invoke(this, EventArgs.Empty);
         }

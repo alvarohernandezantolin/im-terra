@@ -359,5 +359,12 @@ namespace IMTerra.UI
         public CrossPointsSettings CrossPoints { get; set; } = new CrossPointsSettings();
         public ProfilePointsSettings ProfilePoints { get; set; } = new ProfilePointsSettings();
         public AttrTextSettings AttrText { get; set; } = new AttrTextSettings();
+        /// <summary>Modificar y localizar (spec 054).</summary>
+        public LocateOptions Locate { get; set; } = new LocateOptions();
+        public ScaleEditOptions Scale { get; set; } = new ScaleEditOptions();
+        public UncertaintyOptions Uncertainty { get; set; } = new UncertaintyOptions();
+        public PointStyleSettings Format { get; set; } = new PointStyleSettings();
+        public Rotate3DOptions Rotate3D { get; set; } = new Rotate3DOptions();
+        public AxisSwapFileOptions AxisSwap { get; set; } = new AxisSwapFileOptions();
     }
 }

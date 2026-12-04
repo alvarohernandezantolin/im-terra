@@ -44,7 +44,7 @@ namespace IMTerra.Commands
         /// Selección común (RF-1): los puntos preseleccionados o, si no hay, el cuadro «Selección de puntos» (todos o designados en pantalla, con
         /// criterios por números, código, nivel, capa, cotas y grupo). Devuelve <c>null</c> si se cancela o no queda ninguno.
         /// </summary>
-        static List<EditPoint> ChoosePoints(Database db, out List<EditPoint> all, out PointGroups groups)
+        internal static List<EditPoint> ChoosePoints(Database db, out List<EditPoint> all, out PointGroups groups)
         {
             all = ReadAll(db, out groups);
             if (all.Count == 0) { CadUtil.Msg("No hay puntos de IM-Terra en el dibujo: impórtelos con ITPUNIMP."); return null; }
@@ -88,7 +88,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>Aplica el resultado en una transacción, con los grupos si cambian, y cuenta lo hecho.</summary>
-        static ApplyReport Apply(Database db, EditResult r, string what, PointGroups groupsToWrite = null, bool movesPoints = false)
+        internal static ApplyReport Apply(Database db, EditResult r, string what, PointGroups groupsToWrite = null, bool movesPoints = false)
         {
             foreach (string w in r.Warnings.Distinct().Take(10)) CadUtil.Msg(w);
             if (r.IsEmpty && groupsToWrite == null) { CadUtil.Msg(what + ": ningún punto cambia."); return null; }

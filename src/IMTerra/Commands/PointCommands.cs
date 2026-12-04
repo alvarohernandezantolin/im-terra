@@ -256,6 +256,14 @@ namespace IMTerra.Commands
                 }
                 var codes = pts.GroupBy(p => p.Code ?? "").OrderByDescending(g => g.Count()).Take(15);
                 CadUtil.Msg("Códigos: " + string.Join(", ", codes.Select(g => (g.Key.Length == 0 ? "(sin código)" : g.Key) + " " + g.Count())));
+                int withInc = 0, withLink = 0; // spec 054
+                foreach (var id in ids)
+                {
+                    var br = (BlockReference)tr.GetObject(id, OpenMode.ForRead);
+                    if (PointModifyService.ReadUncertainty(br) != null) withInc++;
+                    if (PointModifyService.Links(br).Count > 0) withLink++;
+                }
+                CadUtil.Msg("Con incertidumbres: " + withInc + "; con hipervínculo: " + withLink);
                 var dup = pts.GroupBy(p => p.Name).Where(g => g.Count() > 1).Select(g => g.Key).Take(10).ToList();
                 if (dup.Count > 0) CadUtil.Msg("Nombres repetidos: " + string.Join(", ", dup));
                 tr.Commit();

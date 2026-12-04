@@ -6,6 +6,9 @@ namespace IMTerra.Core
 {
     public enum RotateMode { Absolute, Relative }
 
+    /// <summary>Eje de un giro 3D.</summary>
+    public enum Axis3 { X, Y, Z }
+
     /// <summary>Girar y trasladar puntos (spec 021, RF-10 y RF-11), con las reglas observadas en tcpMDT (Funciones_probadas §25.7 y §25.13).</summary>
     public static class Transform
     {
@@ -34,6 +37,52 @@ namespace IMTerra.Core
                 r.Modified.Add(q);
             }
             r.Info.Add(r.Modified.Count + " puntos girados " + turn.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + " gon.");
+            return r;
+        }
+
+        /// <summary>
+        /// Giro 3D (spec 054, RF-4, D-6): gira los puntos <paramref name="angleGon"/> gradianes alrededor de la paralela al eje
+        /// <paramref name="axis"/> que pasa por (<paramref name="ox"/>, <paramref name="oy"/>, <paramref name="oz"/>), por la <b>regla de la mano
+        /// derecha</b> (positivo antihorario visto desde la punta del eje; en Z, al revés que <see cref="Rotate"/>) [APP §70]. Los puntos sin cota se
+        /// giran en Z (siguen sin cota) y se omiten, con aviso, en X e Y.
+        /// </summary>
+        public static EditResult Rotate3D(IEnumerable<EditPoint> points, double ox, double oy, double oz, Axis3 axis, double angleGon)
+        {
+            var r = new EditResult();
+            if (double.IsNaN(angleGon) || double.IsInfinity(angleGon) || double.IsNaN(ox) || double.IsNaN(oy) || double.IsNaN(oz))
+            { r.Warnings.Add("El ángulo y el origen deben ser números."); return r; }
+            double t = GonToRad(angleGon), c = Math.Cos(t), s = Math.Sin(t);
+            int noZ = 0;
+            foreach (var p in points)
+            {
+                r.Selected++;
+                double x = p.X, y = p.Y, z = p.Z;
+                if (axis == Axis3.Z)
+                {
+                    double dx = p.X - ox, dy = p.Y - oy;
+                    x = ox + dx * c - dy * s; y = oy + dx * s + dy * c;
+                }
+                else
+                {
+                    if (!p.HasZ) { noZ++; continue; }
+                    if (axis == Axis3.X)
+                    {
+                        double dy = p.Y - oy, dz = p.Z - oz;
+                        y = oy + dy * c - dz * s; z = oz + dy * s + dz * c;
+                    }
+                    else
+                    {
+                        double dz = p.Z - oz, dx = p.X - ox;
+                        z = oz + dz * c - dx * s; x = ox + dz * s + dx * c;
+                    }
+                }
+                if (x == p.X && y == p.Y && (z == p.Z || (double.IsNaN(z) && double.IsNaN(p.Z)))) continue;
+                var q = p.Clone();
+                q.X = x; q.Y = y; q.Z = z;
+                r.Modified.Add(q);
+            }
+            if (noZ > 0) r.Warnings.Add(noZ + " puntos sin cota no se giran alrededor del eje " + axis + ".");
+            r.Info.Add(r.Modified.Count + " puntos girados " + angleGon.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + " gon alrededor del eje " + axis + ".");
             return r;
         }
 
