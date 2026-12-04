@@ -73,7 +73,7 @@ namespace IMTerra.Core
 >Puntos
   Importar...|ITPUNIMP
   Insertar...|ITPUNINS
-  Insertar Nube de Puntos...
+  Insertar Nube de Puntos...|ITPUNNUBE
   Convertir Entidades de Dibujo...|ITPUNCONV
   >Crear Puntos
     Convertir Vértices de Polilínea...|ITPUNCONV
@@ -116,18 +116,18 @@ namespace IMTerra.Core
     Borrar Atributos Adicionales|!Los atributos de los puntos son parte de su bloque.
   ~
   Listar Puntos...|ITPUNLIST
-  Rotular Puntos...|~ITPUNLIST
+  Rotular Puntos...|ITPUNROTULAR
   Información...|ITPUNINFO
   >Códigos
     Dibujar a partir de Códigos|ITPUNCOD
-    Clasificar Puntos por Niveles|~ITPUNNIVEL
-    Asignar Códigos a partir de Polilíneas
+    Clasificar Puntos por Niveles|ITPUNCLASIFICAR
+    Asignar Códigos a partir de Polilíneas|ITPUNCODPOL
     ~
     Quitar Códigos...|ITPUNCODIGO
     Añadir Códigos...|ITPUNCODIGO
     ~
     Base de Datos de Códigos...|ITPUNCOD
-    Listado de Códigos Diferentes...
+    Listado de Códigos Diferentes...|ITPUNCODDIF
   ~
   >Utilidades
     Redibujar Puntos|ITPUNVIS
@@ -136,7 +136,7 @@ namespace IMTerra.Core
     ~
     Grupos de puntos...|ITPUNGRUPO
     ~
-    Comparación de puntos...|~ITPUNCOMP
+    Comparación de puntos...|ITPUNCOMPARAR
   ~
   Exportar...|ITPUNEXP
 >Líneas Rotura

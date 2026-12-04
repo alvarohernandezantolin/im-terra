@@ -6,6 +6,21 @@ namespace IMTerra.Core
     /// <summary>Reparto de un listado en bloques de N líneas (spec 009, RF-6 y RF-7).</summary>
     public static class ListingSplit
     {
+        /// <summary>Líneas por tabla para repartir <paramref name="rows"/> filas en <paramref name="tables"/> tablas (spec 055, RF-6).</summary>
+        public static int LinesFor(int rows, int tables)
+        {
+            if (rows <= 0) return 0;
+            if (tables <= 0) return rows;
+            return (rows + tables - 1) / tables;
+        }
+
+        /// <summary>Tablas necesarias para <paramref name="rows"/> filas de <paramref name="lines"/> líneas (al menos una).</summary>
+        public static int TablesFor(int rows, int lines)
+        {
+            if (rows <= 0 || lines <= 0) return 1;
+            return (rows + lines - 1) / lines;
+        }
+
         /// <summary>
         /// Bloques de como máximo <paramref name="linesPerBlock"/> filas, cada uno con el título y las columnas del original.
         /// Con 0 filas o con N ≤ 0 sale un solo bloque (con todo, o vacío).

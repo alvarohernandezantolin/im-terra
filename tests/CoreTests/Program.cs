@@ -95,6 +95,13 @@ namespace CoreTests
             RunRoad("Puntos 054: intercambio de ejes frente a tcpMDT", TestAxisSwap054, true);
             Run("Puntos 054: formato y símbolos", TestPointStyle054);
             Run("Puntos 054: rendimiento", TestSpeed054);
+            RunRoad("Puntos 055: clasificar por niveles frente a tcpMDT", TestClassify055, true);
+            RunRoad("Puntos 055: códigos a partir de polilíneas frente a tcpMDT", TestCodePoly055, true);
+            RunRoad("Puntos 055: códigos diferentes frente a tcpMDT", TestDistinct055, true);
+            RunRoad("Puntos 055: escritura de la BDC", TestBdcWriter055, true);
+            RunRoad("Puntos 055: comparación de dos ficheros frente a tcpMDT", TestCompareFiles055, true);
+            Run("Puntos 055: reparto en tablas", TestSplit055);
+            RunRoad("Puntos 055: rendimiento", TestSpeed055, true);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
