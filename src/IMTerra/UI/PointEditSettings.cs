@@ -366,5 +366,10 @@ namespace IMTerra.UI
         public PointStyleSettings Format { get; set; } = new PointStyleSettings();
         public Rotate3DOptions Rotate3D { get; set; } = new Rotate3DOptions();
         public AxisSwapFileOptions AxisSwap { get; set; } = new AxisSwapFileOptions();
+        /// <summary>Códigos y resto (spec 055).</summary>
+        public ClassifyOptions Classify { get; set; } = new ClassifyOptions();
+        public CodePolyOptions CodePoly { get; set; } = new CodePolyOptions();
+        public RotulateOptions Rotulate { get; set; } = new RotulateOptions();
+        public CompareFilesOptions CompareFiles { get; set; } = new CompareFilesOptions();
     }
 }

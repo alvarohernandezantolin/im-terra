@@ -24,13 +24,20 @@ namespace IMTerra.Cad
         /// </summary>
         public static int DrawTables(Transaction tr, Database db, ListingTable listing, ListingOptions o, Point3d origin, out bool fallback)
         {
+            return DrawTables(tr, db, listing, o, origin, false, out fallback);
+        }
+
+        /// <summary>Como el anterior; con <paramref name="textsAndLines"/> se dibuja directamente con textos y líneas, sin avisar (spec 055, P-1).</summary>
+        public static int DrawTables(Transaction tr, Database db, ListingTable listing, ListingOptions o, Point3d origin, bool textsAndLines, out bool fallback)
+        {
             var blocks = ListingSplit.Blocks(listing, o.LinesPerTable);
             var ms = CadUtil.ModelSpace(tr, db);
             string layer = CadUtil.CleanSymbolName(string.IsNullOrWhiteSpace(o.Layer) ? "ITCP-LISTADOS" : o.Layer);
             CadUtil.EnsureLayer(tr, db, layer, 7);
             double h = o.TextHeight > 0 ? o.TextHeight : 2.5;
             double x = origin.X;
-            fallback = Environment.GetEnvironmentVariable("ITCP_SIN_TABLA") != null;
+            fallback = textsAndLines || Environment.GetEnvironmentVariable("ITCP_SIN_TABLA") != null;
+            bool warn = !textsAndLines;
             string why = fallback ? "variable ITCP_SIN_TABLA" : null;
             foreach (var block in blocks)
             {
@@ -44,7 +51,7 @@ namespace IMTerra.Cad
                 if (fallback) width = DrawFallback(tr, db, ms, block, o, layer, pos, h);
                 x += width + 2 * h;
             }
-            if (fallback) CadUtil.Msg("IM-Terra: no se pudo crear la tabla nativa (" + why + "); el listado se dibuja con textos y líneas.");
+            if (fallback && warn) CadUtil.Msg("IM-Terra: no se pudo crear la tabla nativa (" + why + "); el listado se dibuja con textos y líneas.");
             return blocks.Count;
         }
 
