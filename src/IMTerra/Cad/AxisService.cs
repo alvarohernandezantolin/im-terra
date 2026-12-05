@@ -145,8 +145,10 @@ namespace IMTerra.Cad
                 xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)axis.Alignments.Count));
                 foreach (var a in axis.Alignments)
                 {
-                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(int)a.Kind));
-                    if (a.Kind == AlignmentKind.Unknown) { xd.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, a.RawLine ?? "")); continue; }
+                    // los tipos de la spec 058 (11, 21, 31, 40-43, 50) van como el texto de su línea, igual que una desconocida
+                    bool asText = a.Kind != AlignmentKind.Fixed && a.Kind != AlignmentKind.Rotating && a.Kind != AlignmentKind.Mobile;
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(int)(asText ? AlignmentKind.Unknown : a.Kind)));
+                    if (asText) { xd.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, a.Kind == AlignmentKind.Unknown ? a.RawLine ?? "" : AlignmentCodes.FormatLine(a))); continue; }
                     foreach (double d in new[] { a.X1, a.Y1, a.X2, a.Y2, a.Radius, a.A1, a.A2, a.Offset }) xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, d));
                 }
             }
@@ -223,7 +225,7 @@ namespace IMTerra.Cad
                 if (p >= xd.Length) throw new InvalidOperationException("Los datos de las alineaciones están incompletos.");
                 var kind = (AlignmentKind)Convert.ToInt32(xd[p++].Value, CultureInfo.InvariantCulture);
                 var a = new AxisAlignment { Kind = kind };
-                if (kind == AlignmentKind.Unknown) { a.RawLine = xd[p++].Value as string ?? ""; axis.Alignments.Add(a); continue; }
+                if (kind == AlignmentKind.Unknown) { axis.Alignments.Add(AlignmentCodes.ParseLine(xd[p++].Value as string ?? "")); continue; }
                 if (p + 7 >= xd.Length) throw new InvalidOperationException("Los datos de las alineaciones están incompletos.");
                 a.X1 = ToDouble(xd[p].Value, 0); a.Y1 = ToDouble(xd[p + 1].Value, 0); a.X2 = ToDouble(xd[p + 2].Value, 0); a.Y2 = ToDouble(xd[p + 3].Value, 0);
                 a.Radius = ToDouble(xd[p + 4].Value, 0); a.A1 = ToDouble(xd[p + 5].Value, 0); a.A2 = ToDouble(xd[p + 6].Value, 0); a.Offset = ToDouble(xd[p + 7].Value, 0);

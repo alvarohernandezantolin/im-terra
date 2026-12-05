@@ -216,11 +216,12 @@ namespace IMTerra.Core
                 B("Adaptar a recta", "ITEJERECTA", 0xEA59, "Sustituir una curva o clotoide por las dos rectas que se cortan en su vértice")),
 
             P("Alineaciones", 3,
-                B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Recalcular un eje con alineaciones tipadas (fija 2P1R, giratoria y móvil), del dibujo o de un .EJE"),
+                B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (11 tipos; se calculan fija 2P1R, fija 3P, móvil y giratoria) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),
                 B("Listar alineaciones", "ITALINLISTAR", 0xEA59, "Alineaciones del eje (tipo, radio, A1, A2, puntos) y elementos que resultan"),
                 B("Editar alineación", "ITALINEDITAR", 0xEA76, "Cambiar el radio, A1, A2, un punto o el retranqueo de una alineación y recalcular"),
                 B("Importar alineaciones", "ITALINIMPORTAR", 0xEB13, "Dibujar un .EJE de tcpMDT con su bloque de alineaciones"),
-                B("Exportar alineaciones", "ITALINEXPORTAR", 0xEB30, "Escribir el eje en un .EJE con su bloque de alineaciones")),
+                B("Exportar alineaciones", "ITALINEXPORTAR", 0xEB30, "Escribir el eje en un .EJE con su bloque de alineaciones"),
+                B("Librería de alineaciones", "ITALINLIBRERIA", 0xEA02, "Guardar grupos de elementos de trazado por categorías (libAlin.ini con el formato de tcpMDT) y dibujarlos con otro origen, azimut y PK")),
 
             P("Dibujar alineaciones", 1,
                 B("Dibujar alineaciones", "ITALINDIBUJAR", 0xEB6F, "Paleta con los 14 procedimientos de dibujo de rectas, curvas y clotoides, y la configuración (capa, colores, Modificar elementos)"),

@@ -120,6 +120,12 @@ namespace CoreTests
             Run("Alineaciones 057: sustituir", TestSubstitute057);
             Run("Alineaciones 057: convertir a eje frente a tcpMDT y clotoide entre radios", TestAxis057);
             Run("Alineaciones 057: rendimiento", TestSpeed057);
+            Run("Alineaciones 058: .ALN y códigos de los 11 tipos frente a tcpMDT", TestAln058);
+            RunRoad("Alineaciones 058: resultado por fila y alineación de cada elemento", TestSolve058);
+            RunRoad("Alineaciones 058: editor (fijar, invertir, insertar, dibujar) frente a tcpMDT", TestEditor058);
+            Run("Alineaciones 058: eje sin alineaciones → fijas e invertir el eje", TestEditorFromAxis058);
+            Run("Alineaciones 058: librería frente al libAlin.ini de tcpMDT", TestLibrary058);
+            Run("Alineaciones 058: rendimiento", TestSpeed058);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
