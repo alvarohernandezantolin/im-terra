@@ -143,7 +143,7 @@ namespace IMTerra.Core
 
         static AxisElement Copy(AxisElement e)
         {
-            return new AxisElement { Kind = e.Kind, Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Length = e.Length, Radius = e.Radius, ClothoidA = e.ClothoidA, Entering = e.Entering };
+            return e.Clone();
         }
 
         static void Renumber(PlanAxis axis, double pk0)

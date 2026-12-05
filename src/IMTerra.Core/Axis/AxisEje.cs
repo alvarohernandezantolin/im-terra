@@ -34,7 +34,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Eje de un .EJE de rectas y arcos: cada nodo salvo el último inicia un elemento cuya longitud es la diferencia de PK con el siguiente.
-        /// Admite clotoides de entrada (A y R) y de salida (A y R = 0, con el radio de la curva anterior); una clotoide entre dos curvas se rechaza. Las alineaciones tipadas se ignoran con un aviso.
+        /// Admite clotoides de entrada (A y R), de salida (A y R = 0, con el radio de la curva anterior) y entre dos curvas del mismo sentido (A y el radio de su final; spec 057). Las alineaciones tipadas se ignoran con un aviso.
         /// </summary>
         /// <exception cref="ArgumentException">Menos de dos nodos, clotoides, PK que no avanzan.</exception>
         public static PlanAxis FromDocument(EjeDocument doc)
@@ -69,31 +69,30 @@ namespace IMTerra.Core
             return axis;
         }
 
-        /// <summary>Elemento que empieza en el nodo: recta, arco o clotoide (de entrada si el radio no es 0; de salida si es 0, con el radio del elemento anterior).</summary>
+        /// <summary>
+        /// Elemento que empieza en el nodo: recta, arco o clotoide. La clotoide lleva el radio de su final y empieza con el del elemento
+        /// anterior (el programa de referencia, §31 y §73): de entrada si el anterior acaba en recta, de salida si su radio es 0 y, si los dos son finitos,
+        /// entre dos radios (spec 057, P-1).
+        /// </summary>
         static AxisElement NodeElement(PlanAxis axis, EjeDocument doc, int i, EjeElement n0, double len)
         {
             double a = Math.Abs(n0.ClothoidParameter);
             if (a == 0) return n0.Radius == 0 ? AxisElement.NewLine(n0.Pk, n0.X, n0.Y, n0.Azimuth, len) : AxisElement.NewArc(n0.Pk, n0.X, n0.Y, n0.Azimuth, len, n0.Radius);
             AxisElement prev = axis.Elements.Count > 0 ? axis.Elements[axis.Elements.Count - 1] : null;
-            bool prevCurved = prev != null && (prev.Kind == AxisKind.Arc || (prev.Kind == AxisKind.Clothoid && prev.Entering));
+            double r0 = prev == null ? 0 : prev.RadiusAt(prev.Length), r1 = n0.Radius;
             string nodo = "nodo " + (i + 1) + ": ";
-            double radius = n0.Radius, expected;
-            bool entering = radius != 0;
-            if (entering)
-            {
-                if (prevCurved)
-                    throw new ArgumentException(nodo + "clotoide entre dos curvas (A " + a.ToString("0.###", CultureInfo.InvariantCulture) + ", radio " + radius.ToString("0.###", CultureInfo.InvariantCulture)
-                        + "): no se admite todavía (spec 006b, fuera de alcance)");
-            }
-            else
-            {
-                if (!prevCurved) throw new ArgumentException(nodo + "clotoide de salida sin curva anterior de la que tomar el radio");
-                radius = prev.Radius;
-            }
-            expected = a * a / Math.Abs(radius);
+            if (r0 == 0 && r1 == 0) throw new ArgumentException(nodo + "clotoide de salida sin curva anterior de la que tomar el radio");
+            double k0 = r0 == 0 ? 0 : 1 / r0, k1 = r1 == 0 ? 0 : 1 / r1;
+            if (r0 != 0 && r1 != 0 && Math.Sign(r0) != Math.Sign(r1))
+                throw new ArgumentException(nodo + "clotoide entre dos curvas de sentido contrario (radios " + r0.ToString("0.###", CultureInfo.InvariantCulture) + " y " + r1.ToString("0.###", CultureInfo.InvariantCulture) + "): no se admite");
+            if (r0 != 0 && r1 != 0 && Math.Abs(k1 - k0) < 1e-12)
+                throw new ArgumentException(nodo + "clotoide entre dos curvas del mismo radio (" + r1.ToString("0.###", CultureInfo.InvariantCulture) + "): no tiene longitud posible");
+            double expected = a * a * Math.Abs(k1 - k0);
+            string formula = r0 == 0 || r1 == 0 ? "A²/R" : "A²·|1/R1 − 1/R0|";
             if (Math.Abs(expected - len) > 0.0005)
-                axis.Issues.Add(new AxisIssue { Vertex = i, Pk = n0.Pk, X = n0.X, Y = n0.Y, Message = nodo + "la longitud de la clotoide (" + len.ToString("0.####", CultureInfo.InvariantCulture) + " m) no coincide con A²/R (" + expected.ToString("0.####", CultureInfo.InvariantCulture) + " m)" });
-            return AxisElement.NewClothoid(n0.Pk, n0.X, n0.Y, n0.Azimuth, len, a, radius, entering);
+                axis.Issues.Add(new AxisIssue { Vertex = i, Pk = n0.Pk, X = n0.X, Y = n0.Y, Message = nodo + "la longitud de la clotoide (" + len.ToString("0.####", CultureInfo.InvariantCulture) + " m) no coincide con " + formula + " (" + expected.ToString("0.####", CultureInfo.InvariantCulture) + " m)" });
+            bool entering = Math.Abs(k1) > Math.Abs(k0);
+            return AxisElement.NewClothoid(n0.Pk, n0.X, n0.Y, n0.Azimuth, len, a, entering ? r1 : r0, entering, entering ? r0 : r1);
         }
 
         /// <summary>Lee un .EJE como eje.</summary>

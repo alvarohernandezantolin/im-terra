@@ -25,6 +25,33 @@ namespace IMTerra.Core
         public double ClothoidA;
         /// <summary>Clotoide de entrada (curvatura 0 → 1/Radius) si true; de salida (1/Radius → 0) si false. Solo para las clotoides.</summary>
         public bool Entering;
+        /// <summary>
+        /// Radio con signo del extremo menos curvo de la clotoide (spec 057, P-1): 0 = infinito, la clotoide de siempre (0 ↔ R); distinto de 0, la
+        /// clotoide entre dos radios finitos del mismo signo, con <see cref="Radius"/> en el extremo más curvo. La longitud es A²·|1/Radius − 1/Radius2|.
+        /// </summary>
+        public double Radius2;
+
+        /// <summary>true si es una clotoide entre dos radios finitos (<see cref="Radius2"/> ≠ 0).</summary>
+        public bool IsBetweenRadii { get { return Kind == AxisKind.Clothoid && Radius2 != 0; } }
+
+        /// <summary>
+        /// Radio del extremo menos curvo deducido de la longitud, el parámetro y el radio del extremo más curvo: |1/R2| = |1/R| − L/A² con el signo de R
+        /// (0 si sale una clotoide normal, con L = A²/|R|). Lo usan los datos del eje en el dibujo, que no lo guardan.
+        /// </summary>
+        public static double Radius2From(double radius, double length, double a)
+        {
+            if (radius == 0 || a <= 0) return 0;
+            double k = 1.0 / Math.Abs(radius) - length / (a * a);
+            if (k * Math.Abs(radius) < 1e-9) return 0;
+            return Math.Sign(radius) / k;
+        }
+
+        /// <summary>La clotoide entre radios como elemento de trazado (curvatura lineal de 1/Re a 1/Rs).</summary>
+        TraceElement AsTrace()
+        {
+            double re = Entering ? Radius2 : Radius, rs = Entering ? Radius : Radius2;
+            return new TraceElement { Kind = TraceKind.Clothoid, X = X, Y = Y, Azimuth = Azimuth, Re = re, Rs = rs, A = ClothoidA, Length = Length };
+        }
 
         public double EndPk { get { return Pk + Length; } }
         /// <summary>Azimut al final (gon, en [0, 400)).</summary>
@@ -33,6 +60,7 @@ namespace IMTerra.Core
             get
             {
                 if (Kind == AxisKind.Line) return Azimuth;
+                if (IsBetweenRadii) return AsTrace().EndAzimuth;
                 if (Kind == AxisKind.Clothoid) return AxisMath.NormGon(Azimuth + Math.Sign(Radius) * AxisMath.RadToGon(Length / (2 * Math.Abs(Radius))));
                 return AxisMath.NormGon(Azimuth + AxisMath.RadToGon(Length / Radius));
             }
@@ -43,6 +71,7 @@ namespace IMTerra.Core
         {
             if (Kind == AxisKind.Line) return 0;
             if (Kind == AxisKind.Arc) return Radius;
+            if (IsBetweenRadii) return AsTrace().RadiusAt(s);
             double d = Entering ? s : Length - s;
             return d <= 1e-12 ? 0 : Math.Sign(Radius) * ClothoidA * ClothoidA / d;
         }
@@ -57,6 +86,7 @@ namespace IMTerra.Core
                 x = X + s * sa; y = Y + s * ca; azimuthGon = Azimuth;
                 return;
             }
+            if (IsBetweenRadii) { AsTrace().PointAt(s, out x, out y, out azimuthGon); return; }
             if (Kind == AxisKind.Clothoid) { ClothoidPoint(s, sa, ca, out x, out y, out azimuthGon); return; }
             double r = Math.Abs(Radius);
             double phi = s / r; // ángulo recorrido (≥ 0)
@@ -113,10 +143,13 @@ namespace IMTerra.Core
         }
 
         /// <summary>Clotoide con el radio con signo del extremo curvo: de entrada (curvatura 0 al inicio) o de salida (curvatura 0 al final).</summary>
-        public static AxisElement NewClothoid(double pk, double x, double y, double azimuthGon, double length, double a, double signedRadius, bool entering)
+        public static AxisElement NewClothoid(double pk, double x, double y, double azimuthGon, double length, double a, double signedRadius, bool entering, double radius2 = 0)
         {
-            return new AxisElement { Kind = AxisKind.Clothoid, Pk = pk, X = x, Y = y, Azimuth = AxisMath.NormGon(azimuthGon), Length = length, Radius = signedRadius, ClothoidA = a, Entering = entering };
+            return new AxisElement { Kind = AxisKind.Clothoid, Pk = pk, X = x, Y = y, Azimuth = AxisMath.NormGon(azimuthGon), Length = length, Radius = signedRadius, ClothoidA = a, Entering = entering, Radius2 = radius2 };
         }
+
+        /// <summary>Copia del elemento.</summary>
+        public AxisElement Clone() { return (AxisElement)MemberwiseClone(); }
 
         public static AxisElement NewArc(double pk, double x, double y, double azimuthGon, double length, double signedRadius)
         {

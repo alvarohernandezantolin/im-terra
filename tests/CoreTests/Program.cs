@@ -112,6 +112,14 @@ namespace CoreTests
             Run("Alineaciones 056: clotoides entre curvas frente a el programa de referencia", TestClothoidsCurves056);
             Run("Alineaciones 056: clotoides tangentes frente a el programa de referencia", TestClothoidsTangent056);
             Run("Alineaciones 056: rendimiento", TestSpeed056);
+            Run("Alineaciones 057: partir y unir frente a el programa de referencia", TestSplitJoin057);
+            Run("Alineaciones 057: agrupar frente a el programa de referencia", TestChain057);
+            Run("Alineaciones 057: copiar, desplazar y girar frente a el programa de referencia", TestTransform057);
+            Run("Alineaciones 057: adaptar a rectas y conectar frente a el programa de referencia", TestAdaptConnect057);
+            Run("Alineaciones 057: edición dentro del grupo", TestGroupEdit057);
+            Run("Alineaciones 057: sustituir", TestSubstitute057);
+            Run("Alineaciones 057: convertir a eje frente a el programa de referencia y clotoide entre radios", TestAxis057);
+            Run("Alineaciones 057: rendimiento", TestSpeed057);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
