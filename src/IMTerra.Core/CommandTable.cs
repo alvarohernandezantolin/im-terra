@@ -216,7 +216,7 @@ namespace IMTerra.Core
                 B("Adaptar a recta", "ITEJERECTA", 0xEA59, "Sustituir una curva o clotoide por las dos rectas que se cortan en su vértice")),
 
             P("Alineaciones", 3,
-                B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (11 tipos; se calculan fija 2P1R, fija 3P, móvil y giratoria) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),
+                B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (se calculan los 11 tipos de tcpMDT: fijas, móviles, giratorias, acopladas y enlace) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),
                 B("Listar alineaciones", "ITALINLISTAR", 0xEA59, "Alineaciones del eje (tipo, radio, A1, A2, puntos) y elementos que resultan"),
                 B("Editar alineación", "ITALINEDITAR", 0xEA76, "Cambiar el radio, A1, A2, un punto o el retranqueo de una alineación y recalcular"),
                 B("Importar alineaciones", "ITALINIMPORTAR", 0xEB13, "Dibujar un .EJE de tcpMDT con su bloque de alineaciones"),

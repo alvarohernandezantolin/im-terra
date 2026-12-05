@@ -27,22 +27,26 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Calcula. Antes, como tcpMDT, la fija 3P con sus tres puntos pasa a fija 2P1R. Tras calcular, la giratoria toma el A2 calculado.
+        /// Calcula. La fija 3P se queda como tal en la tabla, como en tcpMDT, con el radio que sale de sus tres puntos (spec 059, D-4); el cálculo la
+        /// trata como 2P1R. Tras calcular, la giratoria toma el A2 calculado y la retrogiratoria el A1.
         /// </summary>
         public AlignmentSolution Evaluate()
         {
+            Last = AlignmentSolver.TrySolve(Rows, StartPk);
             for (int i = 0; i < Rows.Count; i++)
             {
                 var r = Rows[i];
                 if (r.Kind == AlignmentKind.Fixed3P && !double.IsNaN(r.X1) && !double.IsNaN(r.Y1) && !double.IsNaN(r.X2) && !double.IsNaN(r.Y2) && !double.IsNaN(r.X3) && !double.IsNaN(r.Y3))
                 {
-                    try { Rows[i] = AlignmentSolver.ThreePointsToFixed(r); } catch (ArgumentException) { }
+                    try { r.Radius = AlignmentSolver.ThreePointsToFixed(r).Radius; } catch (ArgumentException) { }
                 }
             }
-            Last = AlignmentSolver.TrySolve(Rows, StartPk);
             if (Last.Ok)
                 for (int i = 0; i < Rows.Count && i < Last.Alignments.Count; i++)
+                {
                     if (Rows[i].Kind == AlignmentKind.Rotating) Rows[i].A2 = Last.Alignments[i].A2;
+                    if (Rows[i].Kind == AlignmentKind.RetroRotating) Rows[i].A1 = Last.Alignments[i].A1;
+                }
             return Last;
         }
 

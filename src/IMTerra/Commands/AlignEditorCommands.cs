@@ -184,7 +184,21 @@ namespace IMTerra.Commands
                         case AlignEditorAction.PickP1:
                         case AlignEditorAction.PickP2:
                         case AlignEditorAction.PickP3:
-                            if (s.Row < s.Editor.Rows.Count && Prompts.Point(act == AlignEditorAction.PickP1 ? "Punto P1: " : act == AlignEditorAction.PickP2 ? "Punto P2: " : "Punto P3 (intermedio): ", out p))
+                            if (s.Row < s.Editor.Rows.Count && act == AlignEditorAction.PickP1 && s.Editor.Rows[s.Row].Kind == AlignmentKind.Fixed3P)
+                            {
+                                // Fija 3P: como el «...» de tcpMDT, los tres puntos seguidos (spec 059, RF-7; §75.5)
+                                Point3d p1, pp, p2;
+                                if (Prompts.Point("Seleccione el punto inicial: ", out p1) && Prompts.Point("Seleccione un punto de paso: ", out pp) && Prompts.Point("Seleccione el punto final: ", out p2))
+                                {
+                                    var a = s.Editor.Rows[s.Row];
+                                    a.X1 = p1.X; a.Y1 = p1.Y; a.X3 = pp.X; a.Y3 = pp.Y; a.X2 = p2.X; a.Y2 = p2.Y;
+                                    s.Dirty = true;
+                                }
+                                break;
+                            }
+                            bool three = s.Row < s.Editor.Rows.Count && s.Editor.Rows[s.Row].Kind == AlignmentKind.Fixed3P;
+                            if (s.Row < s.Editor.Rows.Count && Prompts.Point(act == AlignEditorAction.PickP1 ? "Punto P1: " : act == AlignEditorAction.PickP2 ? (three ? "Seleccione el punto final: " : "Punto P2: ")
+                                : "Seleccione un punto de paso: ", out p))
                             {
                                 var a = s.Editor.Rows[s.Row];
                                 if (act == AlignEditorAction.PickP1) { a.X1 = p.X; a.Y1 = p.Y; }

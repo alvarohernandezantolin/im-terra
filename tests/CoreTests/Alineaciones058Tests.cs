@@ -86,9 +86,9 @@ namespace CoreTests
             bad[5].Radius = 1; // móvil imposible
             var sb = AlignmentSolver.TrySolve(bad, 0);
             Check(sb.FailedIndex == 5 && sb.Axis == null && sb.Message.Length > 0, "fila que falla: " + sb.FailedIndex + " " + sb.Message);
-            // tipo no soportado
+            // tipo no soportado (desde la 059 se calculan los 11 de tcpMDT; queda el desconocido)
             var uns = eje.Alignments.Select(a => a.Clone()).ToList();
-            uns[5] = new AxisAlignment { Kind = AlignmentKind.MobileSpecial, Radius = 400 };
+            uns[5] = new AxisAlignment { Kind = AlignmentKind.Unknown, Radius = 400 };
             var su = AlignmentSolver.TrySolve(uns, 0);
             Check(su.FailedIndex == 5 && su.Message.Contains("Alineación no soportada"), su.Message);
         }
@@ -140,10 +140,10 @@ namespace CoreTests
             Pt056(lx, ly, 418609.4563, 4167267.5558, "dibujar: final de la primera recta", 5e-3);
             double fx, fy; els[12].EndPoint(out fx, out fy);
             Pt056(fx, fy, 419076.1648, 4167150.6459, "dibujar: final del eje", 5e-3);
-            // Fija 3P → 2P1R
+            // Fija 3P: se calcula como 2P1R y, desde la 059 (D-4), se queda como Fija 3P en la tabla con su radio
             var p3 = new AlignmentEditor(new[] { new AxisAlignment { Kind = AlignmentKind.Fixed3P, X1 = 0, Y1 = 100, X2 = 100, Y2 = 0, X3 = 70.710678, Y3 = 70.710678 } }, 0);
             p3.Evaluate();
-            Check(p3.Rows[0].Kind == AlignmentKind.Fixed && Math.Abs(p3.Rows[0].Radius - 100) < 1e-4, "fija 3P → 2P1R a derechas R 100 (" + p3.Rows[0].Radius + ")");
+            Check(p3.Rows[0].Kind == AlignmentKind.Fixed3P && Math.Abs(p3.Rows[0].Radius - 100) < 1e-4, "fija 3P a derechas R 100 (" + p3.Rows[0].Radius + ")");
         }
 
         static void TestEditorFromAxis058()

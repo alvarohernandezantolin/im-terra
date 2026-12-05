@@ -35,6 +35,7 @@ namespace IMTerra.Core
         {
             var nodes = new List<EjeElement>();
             foreach (var e in Elements)
+            {
                 nodes.Add(new EjeElement
                 {
                     Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth,
@@ -43,6 +44,13 @@ namespace IMTerra.Core
                     // entre dos radios, el del final (su radio inicial es el del elemento anterior)
                     Radius = e.Kind != AxisKind.Clothoid ? e.Radius : e.Entering ? e.Radius : e.Radius2
                 });
+                // un arco de más de 200 gon va en dos nodos iguales, como lo escribe tcpMDT 25 (spec 059, §75.3)
+                if (e.Kind == AxisKind.Arc && e.Radius != 0 && e.Length / Math.Abs(e.Radius) > Math.PI)
+                {
+                    double x, y, az; e.PointAt(e.Length / 2, out x, out y, out az);
+                    nodes.Add(new EjeElement { Pk = e.Pk + e.Length / 2, X = x, Y = y, Azimuth = az, Radius = e.Radius });
+                }
+            }
             if (Elements.Count > 0)
             {
                 var last = Elements[Elements.Count - 1];
