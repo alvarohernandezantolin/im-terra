@@ -310,5 +310,6 @@ namespace IMTerra.UI
         public AlignEditOptions AlignEdit { get; set; } = new AlignEditOptions();
         public AlignExportOptions AlignExport { get; set; } = new AlignExportOptions();
         public AlignImportOptions AlignImport { get; set; } = new AlignImportOptions();
+        public TraceDrawSettings AlignDraw { get; set; } = new TraceDrawSettings();
     }
 }

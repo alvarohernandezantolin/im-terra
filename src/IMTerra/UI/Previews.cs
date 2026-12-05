@@ -58,6 +58,7 @@ namespace IMTerra.UI
             if (t == typeof(PointStyleSettings)) return Wrap((g, r, o) => PointStylePreview(g, r, (PointStyleSettings)o));
             if (t == typeof(Rotate3DOptions)) return Wrap((g, r, o) => Rotate3DPreview(g, r, (Rotate3DOptions)o));
             if (t == typeof(AxisSwapOptions) || t == typeof(AxisSwapFileOptions)) return Wrap((g, r, o) => AxisSwapPreview(g, r, (AxisSwapOptions)o));
+            if (t == typeof(TraceConfig)) return Wrap((g, r, o) => TraceConfigPreview(g, r, (TraceConfig)o));
             if (t == typeof(ClassifyOptions)) return Wrap((g, r, o) => ClassifyPreview(g, r, (ClassifyOptions)o));
             if (t == typeof(CodePolyOptions)) return Wrap((g, r, o) => CodePolyPreview(g, r, (CodePolyOptions)o));
             if (t == typeof(RotulateOptions)) return Wrap((g, r, o) => RotulatePreview(g, r, (RotulateOptions)o));
