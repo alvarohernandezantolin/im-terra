@@ -282,30 +282,30 @@ Perfil Rápido|~ITCOMPARAR
   Calcular Alineaciones...|ITALINCALCULAR
   ~
   >Rectas
-    Recta Aislada...|~ITALINCALCULAR
+    Recta Aislada...|ITALINRECTA
     ~
-    Recta entre curvas|~ITALINCALCULAR
+    Recta entre curvas|ITALINRECTACURVAS
   >Curvas
-    Curva Aislada...|~ITALINCALCULAR
+    Curva Aislada...|ITALINCURVA
     ~
-    Curva por origen y centro|~ITALINCALCULAR
-    Curva por tres puntos|~ITALINCALCULAR
+    Curva por origen y centro|ITALINCURVACENTRO
+    Curva por tres puntos|ITALINCURVATRESP
     ~
-    Curva tangente a dos rectas o curvas|~ITALINCALCULAR
+    Curva tangente a dos rectas o curvas|ITALINCURVATAN
   >Clotoides
-    Clotoide Aislada...|~ITALINCALCULAR
+    Clotoide Aislada...|ITALINCLOT
     ~
-    Clotoide-Curva-Clotoide entre rectas|~ITALINCALCULAR
-    Clotoide-Clotoide entre rectas|~ITALINCALCULAR
+    Clotoide-Curva-Clotoide entre rectas|ITALINCLCURCL
+    Clotoide-Clotoide entre rectas|ITALINCLCL
     ~
-    Clotoide-Recta-Clotoide entre curvas|~ITALINCALCULAR
-    Clotoide-Clotoide entre curvas|~ITALINCALCULAR
+    Clotoide-Recta-Clotoide entre curvas|ITALINCLRECCL
+    Clotoide-Clotoide entre curvas|ITALINCLCLCURVAS
     ~
-    Clotoide entre dos curvas|~ITALINCALCULAR
+    Clotoide entre dos curvas|ITALINCLCURVAS
     ~
-    Tangente a Recta y Curva|~ITALINCALCULAR
-    Tangente a Recta y Punto Final|~ITALINCALCULAR
-  Dibujar Alineaciones...|~ITEJE
+    Tangente a Recta y Curva|ITALINCLTANCURVA
+    Tangente a Recta y Punto Final|ITALINCLTANPUNTO
+  Dibujar Alineaciones...|ITALINDIBUJAR
   ~
   Editar...|~ITALINEDITAR
   Borrar|~ITALINEDITAR

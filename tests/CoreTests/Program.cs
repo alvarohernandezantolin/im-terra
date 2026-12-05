@@ -102,6 +102,16 @@ namespace CoreTests
             RunRoad("Puntos 055: comparación de dos ficheros frente a tcpMDT", TestCompareFiles055, true);
             Run("Puntos 055: reparto en tablas", TestSplit055);
             RunRoad("Puntos 055: rendimiento", TestSpeed055, true);
+            Run("Alineaciones 056: elemento de trazado (clotoide R1-R2, invertir, discretizar)", TestElement056);
+            Run("Alineaciones 056: aislados y detalles frente a tcpMDT", TestIsolated056);
+            Run("Alineaciones 056: curvas por puntos", TestByPoints056);
+            Run("Alineaciones 056: curva tangente a dos rectas frente a tcpMDT", TestArcTangent056);
+            Run("Alineaciones 056: curva entre curvas", TestArcBetween056);
+            Run("Alineaciones 056: recta entre curvas frente a tcpMDT", TestLineBetween056);
+            Run("Alineaciones 056: clotoides entre rectas frente a tcpMDT", TestClothoidsLines056);
+            Run("Alineaciones 056: clotoides entre curvas frente a tcpMDT", TestClothoidsCurves056);
+            Run("Alineaciones 056: clotoides tangentes frente a tcpMDT", TestClothoidsTangent056);
+            Run("Alineaciones 056: rendimiento", TestSpeed056);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
