@@ -189,7 +189,7 @@ namespace IMTerra
             new[] { "ITEJEIMPORTAR", "Importar un .EJE de el programa de referencia (rectas, arcos y clotoides) como eje" },
             new[] { "ITEJECLOTOIDE", "Adaptar a clotoide: clotoide de entrada, arco y clotoide de salida en un vértice entre dos rectas, con el radio y el parámetro A o la longitud" },
             new[] { "ITEJERECTA", "Adaptar a recta: sustituye una curva o clotoide por las rectas que se cortan en su vértice" },
-            new[] { "ITALINCALCULAR", "Calcular alineaciones: editor «Cálculo de Alineaciones» (tabla de alineaciones y eje resultante; .EJE y .ALN; dibujar y crear el eje)" },
+            new[] { "ITALINCALCULAR", "Calcular alineaciones: editor «Cálculo de Alineaciones» (tabla con los 11 tipos de alineación de el programa de referencia, todos calculados, y eje resultante; .EJE y .ALN; dibujar y crear el eje)" },
             new[] { "ITALINLIBRERIA", "Librería de alineaciones: guardar grupos de elementos de trazado por categorías y dibujarlos en otro sitio" },
             new[] { "ITALINLISTAR", "Listar alineaciones: tipo, radio, A1, A2, puntos y retranqueo, y los elementos que resultan" },
             new[] { "ITALINEDITAR", "Editar alineación: cambia un dato de una alineación (radio, A1, A2, punto o retranqueo) y recalcula el eje" },

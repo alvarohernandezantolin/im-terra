@@ -101,11 +101,13 @@ namespace IMTerra.Core
             }
         }
 
-        /// <summary>true para los tipos que IM-Terra calcula (spec 058, D-1): fija 2P1R, fija 3P, móvil y giratoria.</summary>
+        /// <summary>true para los tipos que IM-Terra calcula: los 11 de el programa de referencia (spec 059; la 058 solo calculaba fija, fija 3P, móvil y giratoria).</summary>
         public static bool Supported(AlignmentKind k)
         {
-            return k == AlignmentKind.Fixed || k == AlignmentKind.Fixed3P || k == AlignmentKind.Mobile || k == AlignmentKind.Rotating;
+            return k != AlignmentKind.Unknown;
         }
+
+        public static bool IsMobile(AlignmentKind k) { return k == AlignmentKind.Mobile || k == AlignmentKind.MobileSpecial; }
 
         public static bool IsCoupled(AlignmentKind k)
         {
