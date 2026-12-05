@@ -70,6 +70,23 @@ namespace IMTerra.UI
             return bmp;
         }
 
+        /// <summary>Pide un texto en un cuadro pequeño; null si se anula.</summary>
+        public static string AskText(IWin32Window owner, string title, string label, string def)
+        {
+            using (var f = new Form())
+            {
+                Setup(f, title, 320, 96);
+                f.Controls.Add(new Label { Text = label, Left = 10, Top = 14, Width = 70 });
+                var tb = new TextBox { Left = 84, Top = 10, Width = 222, Text = def ?? "" };
+                f.Controls.Add(tb);
+                var ok = new Button { Text = "Aceptar", DialogResult = DialogResult.OK, Left = 120, Top = 56, Width = 90, Height = 28 };
+                var cancel = new Button { Text = "Anular", DialogResult = DialogResult.Cancel, Left = 216, Top = 56, Width = 90, Height = 28 };
+                f.Controls.Add(ok); f.Controls.Add(cancel);
+                f.AcceptButton = ok; f.CancelButton = cancel;
+                return f.ShowDialog(owner) == DialogResult.OK ? tb.Text : null;
+            }
+        }
+
         /// <summary>Pide un número en un cuadro pequeño; false si se anula.</summary>
         public static bool AskNumber(IWin32Window owner, string title, string label, double def, out double v)
         {
@@ -350,9 +367,9 @@ namespace IMTerra.UI
         readonly Label _err = new Label();
         public string AxisName; public double StartPk, Speed; public string Category; public bool Export;
 
-        public TraceAxisForm(string name, double pk, double length, double speed, string category, bool export)
+        public TraceAxisForm(string name, double pk, double length, double speed, string category, bool export, string title = "Convertir a Eje")
         {
-            TraceUi.Setup(this, "Convertir a Eje", 340, 290);
+            TraceUi.Setup(this, title, 340, 290);
             int y = 14;
             Row("Nombre", _name, ref y); Row("P.K.", _pk, ref y); Row("Longitud", _len, ref y);
             var g = new GroupBox { Text = "Instrucción", Left = 10, Top = y, Width = 320, Height = 80 };

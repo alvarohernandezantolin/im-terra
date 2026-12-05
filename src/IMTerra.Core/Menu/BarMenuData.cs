@@ -317,7 +317,7 @@ Perfil Rápido|~ITCOMPARAR
   Sustituir|ITALINSUSTITUIR
   Adaptar a Rectas|ITALINADAPTAR
   ~
-  Librería de Alineaciones...
+  Librería de Alineaciones...|ITALINLIBRERIA
   ~
   Conectar Elementos|ITALINCONECTAR
   Agrupar Elementos|ITALINAGRUPAR

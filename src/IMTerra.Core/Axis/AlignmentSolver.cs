@@ -19,12 +19,102 @@ namespace IMTerra.Core
 
         /// <summary>Elementos (rectas, arcos y clotoides) que resultan de las alineaciones, con el PK inicial dado.</summary>
         /// <exception cref="ArgumentException">Una alineación no se puede calcular (mensaje con su número y el motivo).</exception>
-        public static PlanAxis Solve(IList<AxisAlignment> alignments, double startPk)
+        public static PlanAxis Solve(IList<AxisAlignment> alignments, double startPk) { return Solve(alignments, startPk, null); }
+
+        /// <summary>
+        /// Como <see cref="Solve(IList{AxisAlignment}, double)"/>, sin excepción (spec 058, P-1): el eje, la alineación de la que sale cada elemento y,
+        /// si algo falla, el índice de la alineación y el motivo. Antes de calcular se comprueba, en orden, que cada alineación tenga sus datos.
+        /// </summary>
+        public static AlignmentSolution TrySolve(IList<AxisAlignment> alignments, double startPk)
+        {
+            var res = new AlignmentSolution();
+            if (alignments == null || alignments.Count == 0) { res.Message = "El eje no tiene alineaciones"; return res; }
+            for (int i = 0; i < alignments.Count; i++)
+            {
+                string m = Missing(alignments[i]);
+                if (m != null) { res.FailedIndex = i; res.Message = m; return res; }
+            }
+            var owner = new List<int>();
+            try
+            {
+                res.Axis = Solve(alignments, startPk, owner);
+                res.Owner.AddRange(owner);
+                res.Alignments.AddRange(res.Axis.Alignments);
+            }
+            catch (ArgumentException e)
+            {
+                res.Axis = null;
+                var m = System.Text.RegularExpressions.Regex.Match(e.Message, @"^Alineación (\d+): (.*)$", System.Text.RegularExpressions.RegexOptions.Singleline);
+                if (m.Success) { res.FailedIndex = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) - 1; res.Message = m.Groups[2].Value; }
+                else { res.FailedIndex = 0; res.Message = e.Message; }
+            }
+            return res;
+        }
+
+        /// <summary>Lo que le falta a una alineación para calcularse (mensajes de el programa de referencia, <c>alin.msg</c> 26), o null.</summary>
+        static string Missing(AxisAlignment a)
+        {
+            if (!AlignmentCodes.Supported(a.Kind)) return "Alineación no soportada";
+            bool p1 = !double.IsNaN(a.X1) && !double.IsNaN(a.Y1), p2 = !double.IsNaN(a.X2) && !double.IsNaN(a.Y2);
+            switch (a.Kind)
+            {
+                case AlignmentKind.Fixed:
+                    if (!p1) return "No se ha designado el punto inicial";
+                    if (!p2) return "No se ha designado el punto final";
+                    return null;
+                case AlignmentKind.Fixed3P:
+                    if (!p1) return "No se ha designado el punto inicial";
+                    if (!p2) return "No se ha designado el punto final";
+                    if (double.IsNaN(a.X3) || double.IsNaN(a.Y3)) return "No se ha designado el punto de paso";
+                    return null;
+                case AlignmentKind.Rotating:
+                    if (!p1) return "No se ha designado el punto de paso";
+                    if (double.IsNaN(a.Radius) || a.Radius == 0) return "El radio no puede ser cero";
+                    return null;
+                default:
+                    if (double.IsNaN(a.Radius) || a.Radius == 0) return "El radio no puede ser cero";
+                    return null;
+            }
+        }
+
+        /// <summary>La fija 3P como fija 2P1R: la circunferencia por P1, el punto intermedio (X3, Y3) y P2, con el radio + si gira a derechas (spec 058, P-2).</summary>
+        public static AxisAlignment ThreePointsToFixed(AxisAlignment a)
+        {
+            double ax = a.X1, ay = a.Y1, bx = a.X3, by = a.Y3, cx = a.X2, cy = a.Y2;
+            double d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+            if (Math.Abs(d) < 1e-9) throw new ArgumentException("los tres puntos están alineados");
+            double a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+            double ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+            double r = Math.Sqrt((ax - ux) * (ax - ux) + (ay - uy) * (ay - uy));
+            double cross = (bx - ax) * (cy - by) - (by - ay) * (cx - bx);
+            var f = a.Clone();
+            f.Kind = AlignmentKind.Fixed;
+            f.Radius = cross < 0 ? r : -r; // giro horario (a derechas) = radio positivo
+            f.X3 = f.Y3 = 0;
+            return f;
+        }
+
+        static PlanAxis Solve(IList<AxisAlignment> alignments, double startPk, List<int> owner)
         {
             if (alignments == null || alignments.Count == 0) throw new ArgumentException("El eje no tiene alineaciones");
             int n = alignments.Count;
+            var conv = new List<AxisAlignment>();
             for (int i = 0; i < n; i++)
-                if (alignments[i].Kind == AlignmentKind.Unknown) throw Fail(i, "tipo de alineación no soportado");
+            {
+                var a = alignments[i];
+                if (!AlignmentCodes.Supported(a.Kind)) throw Fail(i, "Alineación no soportada");
+                if (a.Kind == AlignmentKind.Fixed3P)
+                {
+                    try { a = ThreePointsToFixed(a); } catch (ArgumentException e) { throw Fail(i, e.Message); }
+                }
+                else a = a.Clone();
+                if (a.Kind == AlignmentKind.Fixed && double.IsNaN(a.Radius)) a.Radius = 0;
+                if (double.IsNaN(a.A1)) a.A1 = 0;
+                if (double.IsNaN(a.A2)) a.A2 = 0;
+                if (double.IsNaN(a.Offset)) a.Offset = 0;
+                conv.Add(a);
+            }
+            alignments = conv;
             if (alignments[0].Kind != AlignmentKind.Fixed) throw Fail(0, "la primera alineación debe ser fija");
             if (alignments[n - 1].Kind != AlignmentKind.Fixed) throw Fail(n - 1, "la última alineación debe ser fija");
             if (alignments[0].A1 > 0) throw Fail(0, "la clotoide inicial no puede ser el origen de un eje: inserte antes una curva");
@@ -41,7 +131,7 @@ namespace IMTerra.Core
                 }
             var issues = new List<AxisIssue>();
             ComputeVariableLoci(alignments, loci, input, issues);
-            var axis = Chain(alignments, loci, startPk);
+            var axis = Chain(alignments, loci, startPk, owner);
             axis.Issues.AddRange(issues);
             axis.Alignments.AddRange(alignments);
             return axis;
@@ -212,19 +302,23 @@ namespace IMTerra.Core
             public double X, Y, H; // posición y rumbo (rad)
             public double Pk;
             public PlanAxis Axis;
+            /// <summary>Alineación de cada elemento añadido (spec 058, P-1); null si no se pide.</summary>
+            public List<int> Owner;
+            public int Current;
 
             public void Add(AxisElement e)
             {
                 e.Pk = Pk; Axis.Elements.Add(e);
+                if (Owner != null) Owner.Add(Current);
                 double x, y; e.EndPoint(out x, out y);
                 X = x; Y = y; H = AxisMath.GonToRad(e.EndAzimuth); Pk += e.Length;
             }
         }
 
-        static PlanAxis Chain(IList<AxisAlignment> al, Locus[] loci, double startPk)
+        static PlanAxis Chain(IList<AxisAlignment> al, Locus[] loci, double startPk, List<int> owner)
         {
             int n = al.Count;
-            var st = new State { Axis = new PlanAxis(), Pk = startPk };
+            var st = new State { Axis = new PlanAxis(), Pk = startPk, Owner = owner };
             var a0 = al[0]; var l0 = loci[0];
             st.X = a0.X1; st.Y = a0.Y1;
             if (l0.IsLine) st.H = l0.Az;
@@ -236,6 +330,7 @@ namespace IMTerra.Core
             for (int i = 0; i < n; i++)
             {
                 var a = al[i]; var L = loci[i];
+                st.Current = i;
                 bool last = i == n - 1;
                 var an = last ? null : al[i + 1]; var Ln = last ? null : loci[i + 1];
                 if (L.IsLine) AddLine(st, a, L, an, Ln, last, i);
@@ -313,5 +408,20 @@ namespace IMTerra.Core
             if (a.A2 > 0 && !last && Ln.IsLine)
                 st.Add(AxisElement.NewClothoid(0, st.X, st.Y, AxisMath.RadToGon(st.H), len2, a.A2, sr, false));
         }
+    }
+
+    /// <summary>Resultado de <see cref="AlignmentSolver.TrySolve"/> (spec 058, P-1).</summary>
+    public sealed class AlignmentSolution
+    {
+        /// <summary>El eje calculado; null si alguna alineación falla.</summary>
+        public PlanAxis Axis;
+        /// <summary>Índice de la alineación de la que sale cada elemento del eje.</summary>
+        public readonly List<int> Owner = new List<int>();
+        /// <summary>Alineaciones tal como quedan tras calcular (la giratoria con su A2 calculado; la fija 3P como 2P1R).</summary>
+        public readonly List<AxisAlignment> Alignments = new List<AxisAlignment>();
+        /// <summary>Índice de la alineación que falla, o −1.</summary>
+        public int FailedIndex = -1;
+        public string Message = "";
+        public bool Ok { get { return Axis != null; } }
     }
 }
