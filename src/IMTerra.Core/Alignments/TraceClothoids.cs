@@ -16,6 +16,7 @@ namespace IMTerra.Core
         /// <summary>Clotoide de 0 a R con parámetro A: longitud, ángulo, coordenadas del final y abscisa m y retranqueo p del centro.</summary>
         internal static void Shift(double a, double r, out double length, out double tau, out double m, out double p)
         {
+            if (a <= 0) { length = tau = m = p = 0; return; } // sin clotoide (spec 057, D-4)
             length = a * a / r;
             tau = length / (2 * r);
             double x, y;
@@ -36,11 +37,14 @@ namespace IMTerra.Core
             return s;
         }
 
-        /// <summary>Clotoide-curva-clotoide entre rectas (RF-8), con los parámetros A1 y A2.</summary>
-        public static TraceSolution CurveClothoidLines(TraceRef l1, TraceRef l2, double radius, double a1, double a2)
+        /// <summary>
+        /// Clotoide-curva-clotoide entre rectas (RF-8), con los parámetros A1 y A2. Con <paramref name="allowZero"/> (Edición de Curva, spec 057
+        /// D-4) un parámetro 0 quiere decir que no hay clotoide en ese lado: la curva puede ser asimétrica o quedar sola.
+        /// </summary>
+        public static TraceSolution CurveClothoidLines(TraceRef l1, TraceRef l2, double radius, double a1, double a2, bool allowZero = false)
         {
             radius = Math.Abs(radius);
-            if (!(radius > 0) || !(a1 > 0) || !(a2 > 0)) throw new TraceException("El radio y los parámetros deben ser mayores que 0");
+            if (allowZero ? !(radius > 0) || a1 < 0 || a2 < 0 : !(radius > 0) || !(a1 > 0) || !(a2 > 0)) throw new TraceException("El radio y los parámetros deben ser mayores que 0");
             var c = TraceCorner.Of(l1, l2, NoCross);
             double L1, t1, m1, p1, L2, t2, m2, p2;
             Shift(a1, radius, out L1, out t1, out m1, out p1);
@@ -55,17 +59,21 @@ namespace IMTerra.Core
             double T1 = -(cx * c.D1x + cy * c.D1y - m1), T2 = cx * c.D2x + cy * c.D2y + m2;
             double sr = c.Sign * radius;
             var s = new TraceSolution();
-            var k1 = TraceElement.NewClothoid(c.Vx - T1 * c.D1x, c.Vy - T1 * c.D1y, c.Az1, 0, sr, a1);
-            s.New.Add(k1);
-            double x, y; k1.EndPoint(out x, out y);
-            double az = k1.EndAzimuth;
-            if (arcAngle * radius > TraceFit.Tol)
+            double x = c.Vx - T1 * c.D1x, y = c.Vy - T1 * c.D1y, az = c.Az1;
+            if (a1 > 0)
             {
+                var k1 = TraceElement.NewClothoid(x, y, az, 0, sr, a1);
+                s.New.Add(k1);
+                k1.EndPoint(out x, out y); az = k1.EndAzimuth;
+            }
+            if (arcAngle * radius > TraceFit.Tol || (a1 <= 0 && a2 <= 0))
+            {
+                if (!(arcAngle * radius > TraceFit.Tol)) throw new TraceException("La curva no tiene desarrollo");
                 var arc = TraceElement.NewArc(x, y, az, sr, arcAngle * radius);
                 s.New.Add(arc);
                 arc.EndPoint(out x, out y); az = arc.EndAzimuth;
             }
-            s.New.Add(TraceElement.NewClothoid(x, y, az, sr, 0, a2));
+            if (a2 > 0) s.New.Add(TraceElement.NewClothoid(x, y, az, sr, 0, a2));
             var res = Finish(s, l1, l2);
             if (res == null) throw new TraceException("No hay soluciones: las clotoides no caben en las rectas");
             return res;

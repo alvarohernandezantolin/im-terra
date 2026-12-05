@@ -172,14 +172,33 @@ namespace IMTerra.Core
             return pts;
         }
 
-        /// <summary>El elemento como <see cref="AxisElement"/> (rectas, curvas y clotoides 0 ↔ R); la clotoide entre dos radios finitos no tiene equivalente.</summary>
+        /// <summary>
+        /// El elemento como <see cref="AxisElement"/>: rectas, curvas y clotoides, también la clotoide entre dos radios finitos (spec 057, P-1:
+        /// <see cref="AxisElement.Radius2"/> = radio del extremo menos curvo).
+        /// </summary>
         public AxisElement ToAxisElement()
         {
             if (Kind == TraceKind.Line) return AxisElement.NewLine(Pk, X, Y, Azimuth, Length);
             if (Kind == TraceKind.Arc) return AxisElement.NewArc(Pk, X, Y, Azimuth, Length, Radius);
             if (Re == 0) return AxisElement.NewClothoid(Pk, X, Y, Azimuth, Length, A, Rs, true);
             if (Rs == 0) return AxisElement.NewClothoid(Pk, X, Y, Azimuth, Length, A, Re, false);
-            throw new TraceException("La clotoide entre dos radios finitos no puede pasarse a un elemento de eje");
+            bool entering = Math.Abs(K(Rs)) > Math.Abs(K(Re));
+            return AxisElement.NewClothoid(Pk, X, Y, Azimuth, Length, A, entering ? Rs : Re, entering, entering ? Re : Rs);
+        }
+
+        /// <summary>El elemento de un eje como elemento de trazado (para *Desagrupar* un eje, spec 057).</summary>
+        public static TraceElement FromAxisElement(AxisElement e)
+        {
+            TraceElement t;
+            if (e.Kind == AxisKind.Line) t = NewLine(e.X, e.Y, e.Azimuth, e.Length);
+            else if (e.Kind == AxisKind.Arc) t = NewArc(e.X, e.Y, e.Azimuth, e.Radius, e.Length);
+            else
+            {
+                double re = e.Entering ? e.Radius2 : e.Radius, rs = e.Entering ? e.Radius : e.Radius2;
+                t = new TraceElement { Kind = TraceKind.Clothoid, X = e.X, Y = e.Y, Azimuth = AxisMath.NormGon(e.Azimuth), Re = re, Rs = rs, A = e.ClothoidA, Length = e.Length };
+            }
+            t.Pk = e.Pk;
+            return t;
         }
 
         public override string ToString()

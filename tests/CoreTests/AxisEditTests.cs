@@ -91,7 +91,7 @@ namespace CoreTests
             var cat = a.Clone(); cat.Category = "Carretera general"; cat.Speed = 100;
             Check(AxisEje.ToText(cat).StartsWith("* Carretera_general  100.000 0"), "categoría con espacios: «_» en la cabecera");
 
-            // clotoide entre dos curvas: rechazo con mensaje (006b: fuera de alcance)
+            // clotoide entre dos curvas del mismo radio: rechazo con mensaje (la de radios distintos se admite desde la 057)
             string clo = "* Generica 80.000 0\r\n\r\n 0.0 0.0 0.0 100.0 0.0 100.0\r\n 50.0 50.0 0.0 100.0 80.0 100.0\r\n 80.0 80.0 0.0 100.0 0.0 0.0\r\n";
             bool bad = false; string msg = "";
             try { AxisEje.FromDocument(EjeFile.Parse(clo, "c.EJE")); } catch (ArgumentException e) { bad = true; msg = e.Message; }

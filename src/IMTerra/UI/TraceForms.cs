@@ -87,7 +87,7 @@ namespace IMTerra.UI
     }
 
     /// <summary>Qué pide el cuadro de un elemento aislado al cerrarse (P-4: se cierra, la orden lo hace y se vuelve a abrir).</summary>
-    public enum TraceFormAction { Cancel, Ok, Apply, PickOrigin, PickAzimuth, PickLength }
+    public enum TraceFormAction { Cancel, Ok, Apply, PickOrigin, PickAzimuth, PickLength, Previous, Next }
 
     /// <summary>Valores del cuadro de un elemento aislado.</summary>
     public sealed class TraceFormState
@@ -130,8 +130,17 @@ namespace IMTerra.UI
 
         static string Title(TraceKind k) { return k == TraceKind.Line ? "Recta" : k == TraceKind.Arc ? "Curva Circular" : "Clotoide"; }
 
-        public TraceElementForm(TraceFormState state)
+        readonly bool _inGroup, _lockStart;
+
+        public TraceElementForm(TraceFormState state) : this(state, false, false) { }
+
+        /// <summary>
+        /// Con <paramref name="inGroup"/> (cuadros <c>_ag</c> de tcpMDT, spec 057) el cuadro se abre desde la lista «Alineaciones»: sin «&lt;» ni
+        /// *Aplicar* y con *Anterior…/Siguiente…*. Con <paramref name="lockStart"/> el origen y el azimut son los del final del anterior.
+        /// </summary>
+        public TraceElementForm(TraceFormState state, bool inGroup, bool lockStart)
         {
+            _inGroup = inGroup; _lockStart = lockStart;
             _s = state.Clone();
             Text = Title(_s.Kind);
             Font = new Font("Segoe UI", 9f);
@@ -148,7 +157,7 @@ namespace IMTerra.UI
             AddField(grp, "Y", "Y", 10, 50, false, null);
             var pickO = new Button { Text = "<", Left = 250, Top = 34, Width = 28, Height = 26 };
             pickO.Click += (s, e) => Close(TraceFormAction.PickOrigin);
-            grp.Controls.Add(pickO);
+            if (!_inGroup) grp.Controls.Add(pickO);
             y += 92;
             var par = new GroupBox { Text = "Parámetros", Left = 10, Top = y, Width = 290, Height = _s.Kind == TraceKind.Line ? 82 : _s.Kind == TraceKind.Arc ? 194 : 222 };
             Controls.Add(par);
@@ -182,7 +191,8 @@ namespace IMTerra.UI
             Controls.Add(note);
 
             _ok = Btn("Aceptar", 10, () => Close(TraceFormAction.Ok));
-            _apply = Btn("Aplicar", 100, () => Close(TraceFormAction.Apply));
+            _apply = _inGroup ? Btn("Anterior...", 100, () => Close(TraceFormAction.Previous)) : Btn("Aplicar", 100, () => Close(TraceFormAction.Apply));
+            if (_inGroup) Btn("Siguiente...", 410, () => Close(TraceFormAction.Next));
             _details = Btn("Detalles...", 190, ShowDetails);
             _invert = Btn("Invertir", 280, Invert);
             var cancel = Btn("Cancelar", 500, () => Close(TraceFormAction.Cancel));
@@ -201,12 +211,13 @@ namespace IMTerra.UI
         void AddField(Control parent, string key, string label, int x, int y, bool readOnly, TraceFormAction? pick)
         {
             parent.Controls.Add(new Label { Text = label, Left = x, Top = y + 3, Width = 100 });
+            if (_lockStart && (key == "X" || key == "Y" || key == "Az")) readOnly = true;
             var tb = new TextBox { Left = x + 104, Top = y, Width = 128, ReadOnly = readOnly, TabStop = !readOnly };
             tb.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Commit(key); } };
             tb.Leave += (s, e) => Commit(key);
             parent.Controls.Add(tb);
             _box[key] = tb;
-            if (pick.HasValue)
+            if (pick.HasValue && !_inGroup)
             {
                 var b = new Button { Text = "<", Left = x + 240, Top = y - 1, Width = 28, Height = 24 };
                 var act = pick.Value;
@@ -280,7 +291,7 @@ namespace IMTerra.UI
             try { _element = _s.Build(); _error.Text = ""; }
             catch (TraceException ex) { _element = null; _error.Text = ex.Message; }
             bool ok = _element != null;
-            if (_ok != null) { _ok.Enabled = ok; _apply.Enabled = ok; _details.Enabled = ok; _invert.Enabled = ok; }
+            if (_ok != null) { _ok.Enabled = ok; _apply.Enabled = ok; _details.Enabled = ok; _invert.Enabled = ok && !_inGroup; }
             _view.Invalidate();
         }
 
@@ -315,7 +326,7 @@ namespace IMTerra.UI
 
         void Close(TraceFormAction a)
         {
-            if (a == TraceFormAction.Ok || a == TraceFormAction.Apply)
+            if (a == TraceFormAction.Ok || a == TraceFormAction.Apply || a == TraceFormAction.Previous || a == TraceFormAction.Next)
             {
                 foreach (var k in _box.Keys.ToList()) if (!_box[k].ReadOnly && _box[k].Focused) Commit(k);
                 if (_element == null) return;

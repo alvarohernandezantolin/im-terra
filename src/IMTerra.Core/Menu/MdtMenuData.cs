@@ -307,23 +307,23 @@ Perfil Rápido|~ITCOMPARAR
     Tangente a Recta y Punto Final|ITALINCLTANPUNTO
   Dibujar Alineaciones...|ITALINDIBUJAR
   ~
-  Editar...|~ITALINEDITAR
-  Borrar|~ITALINEDITAR
-  Partir|~ITALINEDITAR
-  Unir|~ITALINEDITAR
-  Copiar|~ITALINEDITAR
-  Desplazar|~ITALINEDITAR
-  Girar|~ITALINEDITAR
-  Sustituir|~ITALINEDITAR
-  Adaptar a Rectas|~ITALINEDITAR
+  Editar...|ITALINMODIFICAR
+  Borrar|ITALINBORRAR
+  Partir|ITALINPARTIR
+  Unir|ITALINUNIR
+  Copiar|ITALINCOPIAR
+  Desplazar|ITALINDESPLAZAR
+  Girar|ITALINGIRAR
+  Sustituir|ITALINSUSTITUIR
+  Adaptar a Rectas|ITALINADAPTAR
   ~
   Librería de Alineaciones...
   ~
-  Conectar Elementos
-  Agrupar Elementos
-  Desagrupar Elementos
+  Conectar Elementos|ITALINCONECTAR
+  Agrupar Elementos|ITALINAGRUPAR
+  Desagrupar Elementos|ITALINDESAGRUPAR
   ~
-  Convertir a Eje...|~ITALINCALCULAR
+  Convertir a Eje...|ITALINEJE
 >Ejes
   Importar Eje...|ITEJEIMPORTAR
   Dibujar Eje|ITEJE

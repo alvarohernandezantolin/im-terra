@@ -39,7 +39,9 @@ namespace IMTerra.Core
                 {
                     Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth,
                     ClothoidParameter = e.Kind == AxisKind.Clothoid ? e.ClothoidA : 0,
-                    Radius = e.Kind == AxisKind.Clothoid && !e.Entering ? 0 : e.Radius // la clotoide de salida lleva radio 0 (el del arco anterior)
+                    // la clotoide lleva el radio de su final (tcpMDT 25, §31 y §73): la de entrada, el de la curva; la de salida, 0; la de
+                    // entre dos radios, el del final (su radio inicial es el del elemento anterior)
+                    Radius = e.Kind != AxisKind.Clothoid ? e.Radius : e.Entering ? e.Radius : e.Radius2
                 });
             if (Elements.Count > 0)
             {
@@ -53,7 +55,7 @@ namespace IMTerra.Core
         public PlanAxis Clone()
         {
             var c = new PlanAxis { Name = Name, Category = Category, Speed = Speed };
-            foreach (var e in Elements) c.Elements.Add(new AxisElement { Kind = e.Kind, Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Length = e.Length, Radius = e.Radius, ClothoidA = e.ClothoidA, Entering = e.Entering });
+            foreach (var e in Elements) c.Elements.Add(e.Clone());
             foreach (var a in Alignments) c.Alignments.Add(a.Clone());
             foreach (var i in Issues) c.Issues.Add(new AxisIssue { Vertex = i.Vertex, Pk = i.Pk, X = i.X, Y = i.Y, Message = i.Message });
             return c;

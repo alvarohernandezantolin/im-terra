@@ -133,7 +133,8 @@ namespace IMTerra.Cad
                 xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, first.X)); xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, first.Y));
                 foreach (var e in axis.Elements)
                 {
-                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(e.Kind == AxisKind.Line ? 0 : e.Kind == AxisKind.Arc ? 1 : e.Entering ? 2 : 3)));
+                    // tipos 4 y 5: clotoide entre dos radios de entrada y de salida (spec 057, P-1); su R2 se deduce de L, A y R
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(e.Kind == AxisKind.Line ? 0 : e.Kind == AxisKind.Arc ? 1 : (e.Entering ? 2 : 3) + (e.IsBetweenRadii ? 2 : 0))));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Length));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Radius));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.ClothoidA));
@@ -203,7 +204,7 @@ namespace IMTerra.Cad
                 double len = ToDouble(xd[p + 1].Value, 0), radius = ToDouble(xd[p + 2].Value, 0), a = ToDouble(xd[p + 3].Value, 0);
                 AxisElement e = kind == 0 ? AxisElement.NewLine(pk, x, y, az, len)
                     : kind == 1 ? AxisElement.NewArc(pk, x, y, az, len, radius)
-                    : AxisElement.NewClothoid(pk, x, y, az, len, a, radius, kind == 2);
+                    : AxisElement.NewClothoid(pk, x, y, az, len, a, radius, kind == 2 || kind == 4, kind >= 4 ? AxisElement.Radius2From(radius, len, a) : 0);
                 axis.Elements.Add(e);
                 e.EndPoint(out x, out y); az = e.EndAzimuth; pk = e.EndPk;
             }

@@ -188,7 +188,7 @@ namespace IMTerra.Cad
 
         // ------------------------------------------------------------- dibujo
 
-        static int ColorFor(TraceKind k, TraceConfig c)
+        internal static int ColorFor(TraceKind k, TraceConfig c)
         {
             if (c.ByLayer) return 256;
             return k == TraceKind.Line ? c.LineColor : k == TraceKind.Arc ? c.ArcColor : c.ClothoidColor;
