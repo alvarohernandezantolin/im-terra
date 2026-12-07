@@ -34,6 +34,18 @@ namespace IMTerra.Core
         public List<EjeElement> ToNodes()
         {
             var nodes = new List<EjeElement>();
+            // un eje que empieza en una clotoide con curvatura finita (recortado dentro de ella) lleva antes un arco de 1 m con el radio de ese
+            // punto, que da el radio inicial a la clotoide (tcpMDT 25, §76.7)
+            if (Elements.Count > 0 && Elements[0].Kind == AxisKind.Clothoid)
+            {
+                var c0 = Elements[0]; double r0 = c0.RadiusAt(0);
+                if (r0 != 0)
+                {
+                    var stub = AxisElement.NewArc(c0.Pk, c0.X, c0.Y, c0.Azimuth, 1, r0);
+                    double sx, sy, saz; stub.PointAt(-1, out sx, out sy, out saz);
+                    nodes.Add(new EjeElement { Pk = c0.Pk - 1, X = sx, Y = sy, Azimuth = saz, ClothoidParameter = 0, Radius = r0 });
+                }
+            }
             foreach (var e in Elements)
             {
                 nodes.Add(new EjeElement
@@ -55,7 +67,8 @@ namespace IMTerra.Core
             {
                 var last = Elements[Elements.Count - 1];
                 double x, y; last.EndPoint(out x, out y);
-                nodes.Add(new EjeElement { Pk = last.EndPk, X = x, Y = y, Azimuth = last.EndAzimuth, Radius = 0 });
+                // una clotoide cortada por el final: el nodo final copia la A y el radio de la original (tcpMDT 25, §76.7)
+                nodes.Add(new EjeElement { Pk = last.EndPk, X = x, Y = y, Azimuth = last.EndAzimuth, ClothoidParameter = last.EndNodeA, Radius = last.EndNodeRadius });
             }
             return nodes;
         }

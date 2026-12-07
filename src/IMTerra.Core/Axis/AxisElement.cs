@@ -31,6 +31,12 @@ namespace IMTerra.Core
         /// </summary>
         public double Radius2;
 
+        /// <summary>
+        /// Clotoide cortada por el final al recortar el eje (spec 060, D-5): la A y el radio de la clotoide original, que tcpMDT copia en el nodo final
+        /// del .EJE (§76.7). 0 si no procede.
+        /// </summary>
+        public double EndNodeA, EndNodeRadius;
+
         /// <summary>true si es una clotoide entre dos radios finitos (<see cref="Radius2"/> ≠ 0).</summary>
         public bool IsBetweenRadii { get { return Kind == AxisKind.Clothoid && Radius2 != 0; } }
 

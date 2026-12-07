@@ -78,26 +78,10 @@ namespace IMTerra.Cad
         /// <summary>Vértices (con bulge) del eje: un vértice por elemento y el final del último.</summary>
         public static AxisVertices VerticesOf(PlanAxis axis, double elevation, double clothoidInterval = 1.0)
         {
+            // los mismos vértices que la paralela (spec 060): un vértice cada intervalo exacto en las clotoides, como tcpMDT 25 (§76.5)
+            var p = AxisPolyline.Of(axis, clothoidInterval);
             var v = new AxisVertices { Elevation = elevation };
-            if (!(clothoidInterval > 0)) clothoidInterval = 1.0;
-            foreach (var e in axis.Elements)
-            {
-                if (e.Kind == AxisKind.Clothoid)
-                {
-                    // clotoide discretizada: un vértice cada intervalo (al menos 2 tramos) y el siguiente elemento cierra el último
-                    int n = (int)Math.Max(2, Math.Ceiling(e.Length / clothoidInterval));
-                    for (int k = 0; k < n; k++)
-                    {
-                        double px, py, pa; e.PointAt(e.Length * k / n, out px, out py, out pa);
-                        v.X.Add(px); v.Y.Add(py); v.Bulge.Add(0);
-                    }
-                    continue;
-                }
-                v.X.Add(e.X); v.Y.Add(e.Y);
-                v.Bulge.Add(e.Kind == AxisKind.Line ? 0 : (e.Radius < 0 ? 1 : -1) * Math.Tan(e.Length / Math.Abs(e.Radius) / 4));
-            }
-            double x, y; axis.EndPoint(out x, out y);
-            v.X.Add(x); v.Y.Add(y); v.Bulge.Add(0);
+            v.X.AddRange(p.X); v.Y.AddRange(p.Y); v.Bulge.AddRange(p.Bulge);
             return v;
         }
 

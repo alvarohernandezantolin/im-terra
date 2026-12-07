@@ -215,6 +215,18 @@ namespace IMTerra.Core
                 B("Adaptar a clotoide", "ITEJECLOTOIDE", 0xEA76, "Encajar clotoide de entrada, arco y clotoide de salida en un vértice entre dos rectas del eje"),
                 B("Adaptar a recta", "ITEJERECTA", 0xEA59, "Sustituir una curva o clotoide por las dos rectas que se cortan en su vértice")),
 
+            P("Crear y editar ejes", 3,
+                B("Dibujar eje", "ITEJEDIBUJAR", 0xEB6F, "Dibujar un eje punto a punto: recta, curva y clotoides de entrada y salida, con verificación de cada tramo"),
+                B("Entrada de eje", "ITEJEENTRADA", 0xEA6A, "Tabla de nodos del eje (PK, X, Y, azimut, radio, parámetro y longitud) de un eje, un .EJE o nuevo"),
+                B("Eje circular", "ITEJECIRCULAR", 0xEA66, "Eje circular de cuatro cuartos de vuelta por centro, radio y origen"),
+                B("Paralela a eje", "ITEJEPARALELA", 0xEA59, "Paralela a un eje a una distancia (+ a la derecha) como polilínea de la capa del eje"),
+                B("Buscar eje", "ITEJEBUSCAR", 0xEA5A, "Lista de los ejes del dibujo: zoom al eje, listar o zoom a un P.K. con radio"),
+                B("Adaptar a curva", "ITEJECURVA", 0xEA66, "Sustituir un vértice entre dos rectas por una curva del radio dado"),
+                B("Editar vértice", "ITEJEEDITAR", 0xEA76, "Cambiar el radio y los parámetros de entrada y salida de una curva o clotoide del eje"),
+                B("Desplazar PK", "ITEJEPK", 0xEA83, "Cambiar el PK inicial de un eje desplazando todos los demás"),
+                B("Recortar eje", "ITEJERECORTAR", 0xEAC3, "Recortar un eje entre dos PK, también dentro de una clotoide"),
+                B("Invertir eje", "ITEJEINVERTIR", 0xEA6A, "Recorrer el eje en sentido contrario conservando el PK inicial")),
+
             P("Alineaciones", 3,
                 B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (se calculan los 11 tipos de tcpMDT: fijas, móviles, giratorias, acopladas y enlace) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),
                 B("Listar alineaciones", "ITALINLISTAR", 0xEA59, "Alineaciones del eje (tipo, radio, A1, A2, puntos) y elementos que resultan"),

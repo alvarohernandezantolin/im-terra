@@ -326,24 +326,24 @@ Perfil Rápido|~ITCOMPARAR
   Convertir a Eje...|ITALINEJE
 >Ejes
   Importar Eje...|ITEJEIMPORTAR
-  Dibujar Eje|ITEJE
+  Dibujar Eje|ITEJEDIBUJAR
   Convertir Polilínea a Eje|ITEJE
   >Crear eje
-    Entrada de Eje...
-    Eje Circular
-    Paralela a Eje
+    Entrada de Eje...|ITEJEENTRADA
+    Eje Circular|ITEJECIRCULAR
+    Paralela a Eje|ITEJEPARALELA
     Dibujar como Eje Civil
   ~
-  Buscar Eje...
+  Buscar Eje...|ITEJEBUSCAR
   >Editar eje
     Adaptar a Recta|ITEJERECTA
-    Adaptar a Curva|~ITEJE
+    Adaptar a Curva|ITEJECURVA
     Adaptar a Clotoide|ITEJECLOTOIDE
-    Editar Vértice...|~ITALINEDITAR
+    Editar Vértice...|ITEJEEDITAR
     ~
-    Desplazar PK
-    Recortar Eje...|~ITSEGEXTRAER
-    Invertir Eje
+    Desplazar PK|ITEJEPK
+    Recortar Eje...|ITEJERECORTAR
+    Invertir Eje|ITEJEINVERTIR
   ~
   Listar Eje|ITEJELISTAR
   Revisar Eje...
