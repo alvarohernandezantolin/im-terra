@@ -255,7 +255,8 @@ namespace CoreTests
             try { AxisClothoid.Insert(keep, 0, 100, 60, 60); } catch (ArgumentException) { }
             Check(keep.Elements.Count == 2 && Near(keep.Length, 600, 1e-9), "el eje no cambia si no cabe");
             // datos no válidos y vértice que no une dos rectas
-            foreach (var t in new[] { new[] { 0.0, 40, 40 }, new[] { 100.0, 0, 40 }, new[] { 100.0, 40, -1 }, new[] { double.NaN, 40, 40 } })
+            // (A = 0 se admite desde la spec 060: curva sin clotoide)
+            foreach (var t in new[] { new[] { 0.0, 40, 40 }, new[] { 100.0, 40, -1 }, new[] { double.NaN, 40, 40 } })
             {
                 bad = false; try { AxisClothoid.Insert(ClotTwoLines(60), 0, t[0], t[1], t[2]); } catch (ArgumentException) { bad = true; }
                 Check(bad, "datos no válidos (" + t[0] + ", " + t[1] + ", " + t[2] + "): error");
@@ -303,10 +304,9 @@ namespace CoreTests
                     same = a.Kind == b.Kind && a.Entering == b.Entering && Near(a.X, b.X, 1e-8) && Near(a.Y, b.Y, 1e-8) && Near(AxisMath.DiffGon(a.Azimuth, b.Azimuth), 0, 1e-8) && Near(a.Radius, b.Radius, 1e-9) && Near(a.ClothoidA, b.ClothoidA, 1e-12) && Near(a.Pk, b.Pk, 1e-9);
                 }
                 Check(same, "invertir dos veces = original");
-                // recortar: por la mitad de la clotoide no se puede; entre elementos o dentro de una recta sí
-                bool bad = false; string msg = "";
-                try { AxisEdit.Trim(ax, 1000 + 55, 1000 + 120); } catch (ArgumentException e) { bad = true; msg = e.Message; }
-                Check(bad && msg.Contains("clotoide"), "recortar dentro de una clotoide: " + msg);
+                // recortar: por la mitad de una clotoide se puede desde la spec 060 (clotoide entre dos radios); también entre elementos o dentro de una recta
+                var inner = AxisEdit.Trim(ax, 1000 + 55, 1000 + 120);
+                Check(inner.Elements.Count >= 1 && Near(inner.StartPk, 1055, 1e-9) && Near(inner.EndPk, 1120, 1e-9), "recortar dentro de una clotoide: " + inner.StartPk + " a " + inner.EndPk);
                 var t = AxisEdit.Trim(ax, 1000 + 20, 1000 + 125);
                 Check(t.Elements.Count == 5 && Near(t.StartPk, 1020, 1e-9) && t.Elements[1].Kind == AxisKind.Clothoid && Near(t.Elements[1].Pk, 1050, 1e-9), "recortar por rectas conserva las clotoides enteras y los PK");
             }

@@ -318,7 +318,7 @@ namespace CoreTests
             Check(ax.Alignments.Count == 2 && ax.Elements.Count == 2, "dos rectas fijas: 2 alineaciones y 2 elementos");
             var cl = AxisClothoid.Insert(ax, 0, 150, 60, 50);
             Check(cl.Alignments.Count == 0 && cl.Issues.Any(i => i.Message.Contains("alineaciones fijas, móviles") && i.Message.Contains("eliminado")), "adaptar a clotoide elimina las alineaciones y avisa");
-            Check(AxisClothoid.ToLine(cl, 2).Alignments.Count == 0 && AxisEdit.Reverse(ax).Alignments.Count == 0 && AxisEdit.Reverse(ax).Issues.Any(i => i.Message.Contains("invertirlo")) && AxisEdit.Trim(ax, 10, 100).Issues.Any(i => i.Message.Contains("recortarlo")), "adaptar a recta, invertir y recortar también");
+            Check(AxisClothoid.ToLine(cl, 2).Alignments.Count == 0 && AxisEdit.Reverse(ax).Alignments.Count == 2 && AxisEdit.Trim(ax, 10, 100).Issues.Any(i => i.Message.Contains("recortarlo")), "adaptar a recta y recortar también; invertir las invierte con el eje (spec 060, D-4)");
             Check(AxisEdit.ShiftPk(ax, 5).Alignments.Count == 2, "desplazar el PK conserva las alineaciones");
 
             // rendimiento: 200 alineaciones (rectas fijas en zigzag: cada par de puntos es una recta y las consecutivas se cortan en el punto común)
