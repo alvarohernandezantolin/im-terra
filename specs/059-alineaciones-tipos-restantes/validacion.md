@@ -40,7 +40,7 @@
   - `t40_LA100` y `t40_L100_LA100` son la misma geometría (D-2) y tcpMDT da hasta 28 mm de diferencia entre ellos;
   - en `t31` tcpMDT mueve 11 mm la tangencia de la móvil R 400 con la fija 7, que en el `Eje1.EJE` original IM-Terra calcula a 0,0 mm.
 - Por eso la prueba exige ≤ 2 mm en los nodos del tipo nuevo (≤ 1 cm en la retrogiratoria) y ≤ 3 cm y 0,011 gon en el resto.
-  - **Es más que el 1 cm de P-5.** Se propuso a Samuel dejarlo así y declararlo. Sigue pendiente de su confirmación.
+  - **Es más que el 1 cm de P-5.** Samuel lo confirma el 07/12/2026 («Sí, vale»): se deja así y queda declarado.
 
 ## RF por RF
 | RF | Resultado | Cómo |
@@ -62,7 +62,6 @@
 - **Fija 3P:** IM-Terra da el radio exacto de los tres puntos; tcpMDT, 0,19 mm distinto.
 
 ## Lo que no queda verificado
-- **La tolerancia de 3 cm** del eje entero, a falta de que Samuel la confirme (supera el 1 cm de P-5).
 - **Acopladas con R 0 (recta)** y **enlaces o acopladas con clotoides:** sin oráculo de tcpMDT.
 - **La regla de *A1 A2*** y **Fija C+R+Az:** fuera de alcance.
 - **En pantalla no se han probado** las acopladas y el enlace como inserción nueva; sí se han abierto y aceptado desde los oráculos en la sonda y en pantalla.
