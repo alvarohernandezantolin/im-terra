@@ -227,6 +227,12 @@ namespace IMTerra.Core
                 B("Recortar eje", "ITEJERECORTAR", 0xEAC3, "Recortar un eje entre dos PK, también dentro de una clotoide"),
                 B("Invertir eje", "ITEJEINVERTIR", 0xEA6A, "Recorrer el eje en sentido contrario conservando el PK inicial")),
 
+            P("Acotar y rotular ejes", 3,
+                B("Acotar eje", "ITEJEACOTAR", 0xEA5A, "Acotar un eje, varios o todos: marcas cortas y largas, puntos singulares con sus radios y parámetros, PI, PKs específicos y nombre"),
+                B("Borrar acotación", "ITEJEDESACOTAR", 0xEAC3, "Borrar las marcas y los textos de la acotación de un eje"),
+                B("Rotular alineaciones", "ITEJEROTULAR", 0xEA6A, "Cuadros con los datos de cada curva del eje (radio, longitud, tangente, parámetro) en bloques con atributos"),
+                B("Diagrama de curvatura", "ITEJECURVATURA", 0xEA66, "Diagrama de curvatura del eje: ordenada = factor / radio, con los PK y los elementos")),
+
             P("Alineaciones", 3,
                 B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (se calculan los 11 tipos de tcpMDT: fijas, móviles, giratorias, acopladas y enlace) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),
                 B("Listar alineaciones", "ITALINLISTAR", 0xEA59, "Alineaciones del eje (tipo, radio, A1, A2, puntos) y elementos que resultan"),

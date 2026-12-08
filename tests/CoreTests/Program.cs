@@ -138,6 +138,12 @@ namespace CoreTests
             Run("Ejes 060: dibujar eje punto a punto frente a tcpMDT", TestDrawer060);
             Run("Ejes 060: adaptar a curva y editar vértice", TestVertex060);
             Run("Ejes 060: rendimiento", TestSpeed060);
+            Run("Ejes 061: formatos de la acotación", TestDimFormat061);
+            Run("Ejes 061: acotación frente a tcpMDT (§77)", TestDimension061);
+            Run("Ejes 061: casos límite de la acotación", TestDimEdge061);
+            Run("Ejes 061: unidades de curva y vértices", TestUnits061);
+            Run("Ejes 061: diagrama de curvatura frente a tcpMDT", TestDiagram061);
+            Run("Ejes 061: cuadros de alineaciones frente a tcpMDT", TestTables061);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

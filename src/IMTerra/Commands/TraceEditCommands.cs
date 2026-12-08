@@ -760,13 +760,14 @@ namespace IMTerra.Commands
                 }
                 var opt = AppSettings.Current.Axis.Convert;
                 double len = els.Sum(e => e.Length);
-                string name, cat; double pk, speed; bool export;
-                using (var f = new TraceAxisForm(string.IsNullOrWhiteSpace(opt.Name) ? "Eje1" : opt.Name, pk0, len, opt.Speed, opt.Category, opt.Export))
+                string name, cat; double pk, speed; bool export, dimension;
+                var dc = AppSettings.Current.Axis.Dimension;
+                using (var f = new TraceAxisForm(string.IsNullOrWhiteSpace(opt.Name) ? "Eje1" : opt.Name, pk0, len, opt.Speed, opt.Category, opt.Export, "Convertir a Eje", dc.OnConvert))
                 {
                     if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
-                    name = f.AxisName; pk = f.StartPk; speed = f.Speed; cat = f.Category; export = f.Export;
+                    name = f.AxisName; pk = f.StartPk; speed = f.Speed; cat = f.Category; export = f.Export; dimension = f.Dimension;
                 }
-                opt.Name = name; opt.Speed = speed; opt.Category = cat; opt.Export = export;
+                opt.Name = name; opt.Speed = speed; opt.Category = cat; opt.Export = export; dc.OnConvert = dimension;
                 AppSettings.Save();
                 string path = "";
                 if (export)
@@ -780,7 +781,8 @@ namespace IMTerra.Commands
                     }
                 }
                 ObjectId axisId;
-                CadUtil.Msg(RunToAxis(db, ids, els, name, pk, speed, cat, path, out axisId));
+                string made = RunToAxis(db, ids, els, name, pk, speed, cat, path, out axisId);
+                CadUtil.Msg(dimension && !axisId.IsNull ? made + "\n" + AxisDimensionService.RunDimension(db, axisId, dc.ToOptions()) : made);
             }
             catch (System.Exception ex) { Fail(ex); }
         }

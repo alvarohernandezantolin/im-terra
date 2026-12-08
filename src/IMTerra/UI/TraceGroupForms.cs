@@ -364,10 +364,13 @@ namespace IMTerra.UI
     {
         readonly TextBox _name = new TextBox(), _pk = new TextBox(), _len = new TextBox(), _speed = new TextBox(), _cat = new TextBox();
         readonly CheckBox _export = new CheckBox { Text = "Exportar a fichero", AutoSize = true };
+        readonly CheckBox _dim = new CheckBox { Text = "Acotar Eje", AutoSize = true };
         readonly Label _err = new Label();
         public string AxisName; public double StartPk, Speed; public string Category; public bool Export;
+        /// <summary>☑ <i>Acotar Eje</i> (spec 061, RF-7): acota el eje al crearlo con lo guardado en la acotación.</summary>
+        public bool Dimension;
 
-        public TraceAxisForm(string name, double pk, double length, double speed, string category, bool export, string title = "Convertir a Eje")
+        public TraceAxisForm(string name, double pk, double length, double speed, string category, bool export, string title = "Convertir a Eje", bool dimension = false)
         {
             TraceUi.Setup(this, title, 340, 290);
             int y = 14;
@@ -376,7 +379,8 @@ namespace IMTerra.UI
             g.Controls.Add(new Label { Text = "Velocidad", Left = 10, Top = 23, Width = 90 }); _speed.SetBounds(110, 20, 190, 23); g.Controls.Add(_speed);
             g.Controls.Add(new Label { Text = "Categoría", Left = 10, Top = 50, Width = 90 }); _cat.SetBounds(110, 47, 190, 23); g.Controls.Add(_cat);
             Controls.Add(g); y += 88;
-            _export.Left = 12; _export.Top = y; Controls.Add(_export); y += 26;
+            _export.Left = 12; _export.Top = y; Controls.Add(_export); y += 24;
+            _dim.Left = 12; _dim.Top = y; _dim.Checked = dimension; Controls.Add(_dim); y += 24;
             _err.SetBounds(10, y, 320, 20); _err.ForeColor = Color.Firebrick; Controls.Add(_err);
             _name.Text = name; _pk.Text = pk.ToString("0.###", TraceUi.Inv); _len.Text = TraceUi.F3(length); _len.ReadOnly = true;
             _speed.Text = speed.ToString("0.###", TraceUi.Inv); _cat.Text = category; _export.Checked = export;
@@ -397,7 +401,7 @@ namespace IMTerra.UI
             if (string.IsNullOrWhiteSpace(_name.Text)) { _err.Text = "Escriba el nombre del eje."; return; }
             if (!TraceUi.TryParse(_pk.Text, out StartPk)) { _err.Text = "P.K. no válido."; return; }
             if (!TraceUi.TryParse(_speed.Text, out Speed) || Speed < 0) { _err.Text = "Velocidad no válida."; return; }
-            AxisName = _name.Text.Trim(); Category = _cat.Text.Trim(); Export = _export.Checked;
+            AxisName = _name.Text.Trim(); Category = _cat.Text.Trim(); Export = _export.Checked; Dimension = _dim.Checked;
             DialogResult = DialogResult.OK; Close();
         }
 

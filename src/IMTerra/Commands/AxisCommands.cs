@@ -249,6 +249,9 @@ namespace IMTerra.Commands
             var old = (Polyline)tr.GetObject(oldId, OpenMode.ForWrite);
             string layer = old.Layer; double elevation = old.Elevation;
             string path = AxisService.EjePath(tr, oldId);
+            // la acotación (spec 061) apunta al manejador del eje: al sustituirlo deja de valer y se borra
+            int dimmed = AxisDimensionService.Clear(tr, db, oldId);
+            if (dimmed > 0 && sb != null) sb.Append(" Se ha borrado la acotación del eje (").Append(dimmed).Append(" entidades): vuelva a acotarlo.");
             old.Erase();
             var id = AxisService.Create(tr, db, axis, layer, elevation, path, interval);
             if (updateFile && !string.IsNullOrWhiteSpace(path))
