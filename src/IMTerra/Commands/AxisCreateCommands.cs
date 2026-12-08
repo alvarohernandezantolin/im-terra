@@ -266,15 +266,20 @@ namespace IMTerra.Commands
         /// <summary>El cuadro final de los comandos de creación (nombre, PK, velocidad, categoría y exportar) y la creación del eje.</summary>
         static void FinishNew(Database db, PlanAxis axis, string title)
         {
-            using (var f = new TraceAxisForm(string.IsNullOrWhiteSpace(Opt.Name) ? "Eje1" : Opt.Name, axis.StartPk, axis.Length, Opt.Speed, Opt.Category, Opt.Export, title))
+            bool circular = title == "Eje Circular";
+            var dc = AppSettings.Current.Axis.Dimension;
+            using (var f = new TraceAxisForm(string.IsNullOrWhiteSpace(Opt.Name) ? "Eje1" : Opt.Name, axis.StartPk, axis.Length, Opt.Speed, Opt.Category, Opt.Export, title, circular ? dc.OnCircular : dc.OnDraw))
             {
                 if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
                 var shifted = Math.Abs(f.StartPk - axis.StartPk) > 1e-12 ? AxisEdit.ShiftPk(axis, f.StartPk - axis.StartPk) : axis;
                 shifted.Name = f.AxisName; shifted.Speed = f.Speed; shifted.Category = f.Category;
                 string path = f.Export ? AskSavePath(f.AxisName) : null;
-                RunNewAxis(db, shifted, path);
-                Opt.Name = f.AxisName; Opt.Speed = f.Speed; Opt.Category = f.Category; Opt.Export = f.Export; AppSettings.Save();
-                CadUtil.Msg(Summary(shifted) + (path != null ? " Exportado a " + path + "." : ""));
+                var created = RunNewAxis(db, shifted, path);
+                Opt.Name = f.AxisName; Opt.Speed = f.Speed; Opt.Category = f.Category; Opt.Export = f.Export;
+                if (circular) dc.OnCircular = f.Dimension; else dc.OnDraw = f.Dimension;
+                AppSettings.Save();
+                string dimMsg = f.Dimension ? "\n" + AxisDimensionService.RunDimension(db, created, dc.ToOptions()) : "";
+                CadUtil.Msg(Summary(shifted) + (path != null ? " Exportado a " + path + "." : "") + dimMsg);
             }
         }
 

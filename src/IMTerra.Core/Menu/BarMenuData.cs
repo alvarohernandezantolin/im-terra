@@ -349,8 +349,8 @@ Perfil Rápido|~ITCOMPARAR
   Revisar Eje...
   Borrar Eje|_ERASE
   ~
-  Acotar Eje
-  Borrar acotación
+  Acotar Eje|ITEJEACOTAR
+  Borrar acotación|ITEJEDESACOTAR
   ~
   >Utilidades
     Convertir Ejes...
@@ -358,8 +358,8 @@ Perfil Rápido|~ITCOMPARAR
     Distancias entre Ejes
     Intersecciones entre Ejes...
     ~
-    Dibujar Diagrama Curvatura
-    Rotular Alineaciones
+    Dibujar Diagrama Curvatura|ITEJECURVATURA
+    Rotular Alineaciones|ITEJEROTULAR
     Convertir Eje a Polilínea|~ITSEGAPOLILINEA
     ~
     Listado de Visibilidad...

@@ -213,11 +213,12 @@ namespace IMTerra.Commands
                             break;
                         case AlignEditorAction.Accept:
                             double len = s.Editor.Last != null && s.Editor.Last.Ok ? s.Editor.Last.Axis.Length : 0;
-                            string name, cat; double pk, speed; bool export;
-                            using (var f = new TraceAxisForm(s.Name, s.Editor.StartPk, len, s.Speed, s.Category, opt.Export, "Calcular Alineaciones"))
+                            string name, cat; double pk, speed; bool export, dimension;
+                            var dc = AppSettings.Current.Axis.Dimension;
+                            using (var f = new TraceAxisForm(s.Name, s.Editor.StartPk, len, s.Speed, s.Category, opt.Export, "Calcular Alineaciones", dc.OnCalc))
                             {
                                 if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) break;
-                                name = f.AxisName; pk = f.StartPk; speed = f.Speed; cat = f.Category; export = f.Export;
+                                name = f.AxisName; pk = f.StartPk; speed = f.Speed; cat = f.Category; export = f.Export; dimension = f.Dimension;
                             }
                             string path = "";
                             if (export)
@@ -227,10 +228,11 @@ namespace IMTerra.Commands
                                     FileName = string.IsNullOrEmpty(dwg) ? name : Path.GetFileNameWithoutExtension(dwg) })
                                     if (dlg.ShowDialog() == DialogResult.OK) path = dlg.FileName;
                             }
-                            opt.Name = name; opt.Speed = speed; opt.Category = cat; opt.Export = export;
+                            opt.Name = name; opt.Speed = speed; opt.Category = cat; opt.Export = export; dc.OnCalc = dimension;
                             AppSettings.Save();
                             ObjectId created;
-                            CadUtil.Msg(RunAccept(db, s.Editor, name, pk, speed, cat, source, path, out created));
+                            string accepted = RunAccept(db, s.Editor, name, pk, speed, cat, source, path, out created);
+                            CadUtil.Msg(dimension && !created.IsNull ? accepted + "\n" + AxisDimensionService.RunDimension(db, created, dc.ToOptions()) : accepted);
                             return;
                     }
                 }
