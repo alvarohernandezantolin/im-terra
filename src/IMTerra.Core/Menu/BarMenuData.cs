@@ -363,7 +363,7 @@ Perfil Rápido|~ITCOMPARAR
     Convertir Eje a Polilínea|ITEJEAPOLI
     ~
     Listado de Visibilidad...
-    Comprobar Normativa...
+    Comprobar Normativa...|ITEJENORMATIVA
   Exportar Eje|ITEJEEXPORTAR
 >Longitudinales
   Obtener Perfil|~ITPERLON

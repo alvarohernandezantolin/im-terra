@@ -35,5 +35,16 @@ namespace IMTerra.UI
         [Category("3. Eje a polilínea"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de las clotoides.")]
         [Limits(0.001, 100000)]
         public double PolyInterval { get; set; } = 1;
+
+        [Category("4. Comprobar normativa"), DisplayName("Velocidad de proyecto (km/h)"), Description("Velocidad de proyecto de la norma 3.1-IC (spec 062b).")]
+        [Limits(1, 300)]
+        public double NormSpeed { get; set; } = 80;
+        [Category("4. Comprobar normativa"), DisplayName("Grupo de carreteras"), Description("1, 2 o 3 (tablas de radio mínimo de la 3.1-IC).")]
+        [Limits(1, 3)]
+        public int NormGroup { get; set; } = 1;
+        [Category("4. Comprobar normativa"), DisplayName("Sentido de circulación único"), Description("Coordinación de radios para sentido único.")]
+        public bool NormOneWay { get; set; } = false;
+        [Category("4. Comprobar normativa"), DisplayName("Mostrar también lo que se cumple"), Description("Abre una segunda ventana con las comprobaciones que se cumplen.")]
+        public bool NormShowPassed { get; set; } = false;
     }
 }

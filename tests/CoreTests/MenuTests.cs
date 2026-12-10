@@ -14,7 +14,7 @@ namespace CoreTests
         {
             var p = CommandTable.Panels;
             string[] titles = { "Puntos", "Edición de puntos", "Superficies", "Líneas de rotura", "Curvado", "Perfiles", "Volúmenes", "Diagrama de masas", "Superficies del trabajo", "Movimientos de tierras", "Mapas", "Mallas", "Curvas", "Transformaciones", "Bases", "Replanteo", "Ejes", "Crear y editar ejes", "Acotar y rotular ejes", "Utilidades de ejes", "Alineaciones", "Dibujar alineaciones", "Editar alineaciones", "Rasantes", "Secciones", "Peraltes", "Segmentos", "Transversales", "Hojas", "Utilidades", "Viales", "Infraestructuras", "Imágenes", "Presentación", "Ayuda" };
-            int[] counts = { 8, 31, 18, 18, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 10, 4, 3, 6, 15, 13, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
+            int[] counts = { 8, 31, 18, 18, 6, 4, 1, 1, 2, 5, 8, 11, 14, 6, 10, 6, 7, 10, 4, 4, 6, 15, 13, 7, 4, 5, 29, 28, 6, 5, 3, 2, 6, 3, 2 };
             int[] large = { 3, 4, 3, 3, 4, 2, 1, 1, 2, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1 };
             Check(p.Count == titles.Length, "paneles: " + p.Count + " (esperados " + titles.Length + ")");
             for (int i = 0; i < Math.Min(p.Count, titles.Length); i++)
@@ -25,7 +25,7 @@ namespace CoreTests
                 Check(p[i].Large >= 1 && p[i].Large <= p[i].Buttons.Count, "grandes dentro del rango en " + titles[i]);
             }
             var all = p.SelectMany(x => x.Buttons).ToList();
-            Check(all.Count == 307, "total de botones: " + all.Count + " (esperados 307)");
+            Check(all.Count == 308, "total de botones: " + all.Count + " (esperados 308)");
             Check(all.Select(b => b.Cmd).Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Count, "comandos repetidos en la tabla");
             foreach (var b in all)
             {
@@ -228,7 +228,7 @@ namespace CoreTests
             Check(rot.Pending == 0 && rot.Partial == 0, "Líneas Rotura sin pendientes: " + rot.Done + "/" + rot.Partial + "/" + rot.Pending);
             var pun = map.First(c => c.Menu == "Puntos");
             Check(pun.Pending == 0 && pun.Partial == 0, "Puntos sin pendientes ni «en parte» (spec 055): " + pun.Done + "/" + pun.Partial + "/" + pun.Pending);
-            Check(map.Sum(c => c.Done) == 334 && map.Sum(c => c.Partial) == 26 && map.Sum(c => c.Pending) == 235,
+            Check(map.Sum(c => c.Done) == 335 && map.Sum(c => c.Partial) == 26 && map.Sum(c => c.Pending) == 234,
                 "menú: " + map.Sum(c => c.Done) + " hechas, " + map.Sum(c => c.Partial) + " en parte, " + map.Sum(c => c.Pending) + " pendientes");
             Console.WriteLine("       " + BarMenu.Report(REF, false).Replace("\n", "\n       "));
             Check(ThrowsFormat(() => BarMenu.Parse(">A\n    B")), "sangrado incorrecto");

@@ -150,6 +150,12 @@ namespace CoreTests
             Run("Ejes 062: distancias, casos límite", TestDistancesEdge062);
             Run("Ejes 062: intersecciones frente a el programa de referencia (§78.2)", TestIntersections062);
             Run("Ejes 062: intersecciones con arcos y clotoides", TestIntersectionsGeometry062);
+            Run("Ejes 062b: alineaciones de la normativa", TestAlignments062b);
+            Run("Ejes 062b: reglas de la norma 3.1-IC (§79)", TestNorm31IC062b);
+            Run("Ejes 062b: normativa de Eje1 frente a el programa de referencia (§78.4)", TestNormEje1062b);
+            Run("Ejes 062b: normativa de las 16 pasadas frente a el programa de referencia (§79)", TestNormRuns062b);
+            Run("Ejes 062b: cumplimientos frente a el programa de referencia", TestNormPassed062b);
+            Run("Ejes 062b: normativa, casos límite", TestNormEdge062b);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
