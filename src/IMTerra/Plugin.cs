@@ -209,6 +209,7 @@ namespace IMTerra
             new[] { "ITEJEAPOLI", "Convertir eje a polilínea: arcos con bulge y clotoides discretizadas; borra el eje y su acotación" },
             new[] { "ITEJENORMATIVA", "Comprobar normativa: el eje en planta con la norma 3.1-IC (rectas, radios, clotoides y coordinación), con apartado, valor y referencia" },
             new[] { "ITEJECONVERTIR", "Convertir ejes: .EJE a LandXML, Clip (PLT), Inroads, Topograph, Tritón/FastSurvey/SurvCE o Ferrovial y al revés (dibuja el eje convertido)" },
+            new[] { "ITEJEVISIBILIDAD", "Listado de visibilidad de un segmento (.ITSEG): distancia de parada de la 3.1-IC y distancia disponible por PK, con obstáculo, despeje y velocidad equivalente" },
             new[] { "ITALINCALCULAR", "Calcular alineaciones: editor «Cálculo de Alineaciones» (tabla con los 11 tipos de alineación de tcpMDT, todos calculados, y eje resultante; .EJE y .ALN; dibujar y crear el eje)" },
             new[] { "ITALINLIBRERIA", "Librería de alineaciones: guardar grupos de elementos de trazado por categorías y dibujarlos en otro sitio" },
             new[] { "ITALINLISTAR", "Listar alineaciones: tipo, radio, A1, A2, puntos y retranqueo, y los elementos que resultan" },

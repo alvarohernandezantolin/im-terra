@@ -10,25 +10,37 @@ namespace IMTerra.UI
     /// <summary>
     /// Ventana de listado (spec 009, RF-5): el listado formateado en una rejilla de solo lectura, con Copiar (al portapapeles,
     /// separado por tabuladores), Tabla en el dibujo, Guardar CSV y Guardar texto. La rejilla es virtual para que un listado de
-    /// miles de filas se abra al instante. La tabla en el dibujo la crea quien abre la ventana si <see cref="DrawTableRequested"/>.
+    /// miles de filas se abra al instante. La tabla en el dibujo la crea quien abre la ventana si <see cref="DrawTableRequested"/>. Con varias
+    /// tablas, cada una en su pestaña; los botones actúan sobre la activa (<see cref="SelectedTable"/>).
     /// </summary>
     public class ListingForm : Form
     {
-        readonly ListingTable _table;
+        readonly ListingTable[] _tables;
+        readonly string[][][] _allCells;
         readonly ListingOptions _opt;
-        readonly string[][] _cells;
-        readonly DataGridView _grid = new DataGridView();
+        readonly TabControl _tabs;
 
         /// <summary>El usuario pulsó «Tabla en el dibujo» (la ventana se ha cerrado con Aceptar).</summary>
         public bool DrawTableRequested { get; private set; }
 
-        public ListingForm(ListingTable table, ListingOptions options)
-        {
-            _table = table;
-            _opt = options;
-            _cells = table.Format(options.DecimalComma);
+        /// <summary>La tabla de la pestaña activa (con una sola tabla, esa): la que copian, guardan o dibujan los botones (spec 062d, P-5).</summary>
+        public ListingTable SelectedTable { get { return _tables[_tabs == null ? 0 : Math.Max(0, _tabs.SelectedIndex)]; } }
 
-            Text = table.Title + " (" + table.Rows.Count + " filas)";
+        ListingTable _table { get { return SelectedTable; } }
+        string[][] _cells { get { return _allCells[_tabs == null ? 0 : Math.Max(0, _tabs.SelectedIndex)]; } }
+
+        public ListingForm(ListingTable table, ListingOptions options) : this(new[] { table }, options, table.Title) { }
+
+        /// <summary>Varias tablas, una por pestaña, como el visor de listados de tcpMDT (spec 062d, D-9).</summary>
+        public ListingForm(System.Collections.Generic.IList<ListingTable> tables, ListingOptions options, string title)
+        {
+            if (tables == null || tables.Count == 0) throw new ArgumentException("No hay tablas que mostrar.");
+            _tables = new ListingTable[tables.Count];
+            _allCells = new string[tables.Count][][];
+            for (int k = 0; k < tables.Count; k++) { _tables[k] = tables[k]; _allCells[k] = tables[k].Format(options.DecimalComma); }
+            _opt = options;
+
+            Text = tables.Count == 1 ? tables[0].Title + " (" + tables[0].Rows.Count + " filas)" : title;
             Width = 820;
             Height = 560;
             StartPosition = FormStartPosition.CenterParent;
@@ -36,36 +48,19 @@ namespace IMTerra.UI
             ShowIcon = false;
             Font = new Font("Segoe UI", 9f);
 
-            _grid.Dock = DockStyle.Fill;
-            _grid.ReadOnly = true;
-            _grid.AllowUserToAddRows = false;
-            _grid.AllowUserToDeleteRows = false;
-            _grid.AllowUserToResizeRows = false;
-            _grid.RowHeadersVisible = false;
-            _grid.VirtualMode = true;
-            _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            _grid.BackgroundColor = SystemColors.Window;
-            _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            _grid.DefaultCellStyle.Font = new Font("Consolas", 9f);
-            foreach (var c in table.Columns)
+            Control body;
+            if (tables.Count == 1) body = Grid(0);
+            else
             {
-                var col = new DataGridViewTextBoxColumn
+                _tabs = new TabControl { Dock = DockStyle.Fill };
+                for (int k = 0; k < tables.Count; k++)
                 {
-                    HeaderText = c.Header,
-                    SortMode = DataGridViewColumnSortMode.NotSortable,
-                    AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
-                    MinimumWidth = 50
-                };
-                col.DefaultCellStyle.Alignment = c.Align == ListingAlign.Right ? DataGridViewContentAlignment.MiddleRight : DataGridViewContentAlignment.MiddleLeft;
-                col.HeaderCell.Style.Alignment = col.DefaultCellStyle.Alignment;
-                _grid.Columns.Add(col);
+                    var page = new TabPage(tables[k].Title + " (" + tables[k].Rows.Count + ")");
+                    page.Controls.Add(Grid(k));
+                    _tabs.TabPages.Add(page);
+                }
+                body = _tabs;
             }
-            _grid.RowCount = _cells.Length;
-            _grid.CellValueNeeded += (s, e) =>
-            {
-                if (e.RowIndex >= 0 && e.RowIndex < _cells.Length && e.ColumnIndex >= 0 && e.ColumnIndex < _cells[e.RowIndex].Length)
-                    e.Value = _cells[e.RowIndex][e.ColumnIndex];
-            };
 
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
             var close = new Button { Text = "Cerrar", DialogResult = DialogResult.Cancel, Width = 90 };
@@ -84,8 +79,41 @@ namespace IMTerra.UI
             buttons.Controls.Add(copy);
             CancelButton = close;
 
-            Controls.Add(_grid);
+            Controls.Add(body);
             Controls.Add(buttons);
+        }
+
+        /// <summary>Rejilla virtual de solo lectura de la tabla <paramref name="k"/>.</summary>
+        DataGridView Grid(int k)
+        {
+            var table = _tables[k]; var cells = _allCells[k];
+            var grid = new DataGridView
+            {
+                Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false, AllowUserToResizeRows = false,
+                RowHeadersVisible = false, VirtualMode = true, SelectionMode = DataGridViewSelectionMode.FullRowSelect, BackgroundColor = SystemColors.Window,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+            };
+            grid.DefaultCellStyle.Font = new Font("Consolas", 9f);
+            foreach (var c in table.Columns)
+            {
+                var col = new DataGridViewTextBoxColumn
+                {
+                    HeaderText = c.Header,
+                    SortMode = DataGridViewColumnSortMode.NotSortable,
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+                    MinimumWidth = 50
+                };
+                col.DefaultCellStyle.Alignment = c.Align == ListingAlign.Right ? DataGridViewContentAlignment.MiddleRight : DataGridViewContentAlignment.MiddleLeft;
+                col.HeaderCell.Style.Alignment = col.DefaultCellStyle.Alignment;
+                grid.Columns.Add(col);
+            }
+            grid.RowCount = cells.Length;
+            grid.CellValueNeeded += (s, e) =>
+            {
+                if (e.RowIndex >= 0 && e.RowIndex < cells.Length && e.ColumnIndex >= 0 && e.ColumnIndex < cells[e.RowIndex].Length)
+                    e.Value = cells[e.RowIndex][e.ColumnIndex];
+            };
+            return grid;
         }
 
         void CopyToClipboard()

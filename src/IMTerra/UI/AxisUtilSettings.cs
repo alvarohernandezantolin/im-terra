@@ -53,5 +53,24 @@ namespace IMTerra.UI
         [Category("5. Convertir ejes"), DisplayName("Formato de salida"), Description("Último formato elegido para convertir desde .EJE (0 LandXML … 5 Ferrovial; spec 062c).")]
         [Limits(0, 5)]
         public int ConvertOutput { get; set; } = 0;
+
+        [Category("6. Listado de visibilidad"), DisplayName("Segmento"), Description("Último segmento (.ITSEG) estudiado (spec 062d).")]
+        public string VisibSegment { get; set; } = "";
+        [Category("6. Listado de visibilidad"), DisplayName("Intervalo (m)"), Description("Distancia entre las filas del listado.")]
+        [Limits(0.001, 100000)]
+        public double VisibInterval { get; set; } = 5;
+        [Category("6. Listado de visibilidad"), DisplayName("Sentido inverso"), Description("Hacia los PK menores.")]
+        public bool VisibReverse { get; set; } = false;
+        [Category("6. Listado de visibilidad"), DisplayName("Velocidad de operación"), Description("Distancia de parada con la velocidad de operación (como tcpMDT, da la de proyecto mientras el segmento no tenga velocidades de operación).")]
+        public bool VisibOperating { get; set; } = false;
+        [Category("6. Listado de visibilidad"), DisplayName("Altura de vista del conductor (m)"), Description("Sobre la rasante (norma 3.1-IC: 1,10).")]
+        [Limits(0, 100)]
+        public double VisibEyeHeight { get; set; } = 1.1;
+        [Category("6. Listado de visibilidad"), DisplayName("Altura del obstáculo (m)"), Description("Sobre la rasante (norma 3.1-IC: 0,50).")]
+        [Limits(0, 100)]
+        public double VisibTargetHeight { get; set; } = 0.5;
+        [Category("6. Listado de visibilidad"), DisplayName("Desplazamiento del conductor (m)"), Description("A la derecha del eje, en los dos sentidos; se usa como mínimo 0,5, como tcpMDT.")]
+        [Limits(0, 100)]
+        public double VisibOffset { get; set; } = 1.5;
     }
 }
