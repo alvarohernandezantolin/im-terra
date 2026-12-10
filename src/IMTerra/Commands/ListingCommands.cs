@@ -92,6 +92,22 @@ namespace IMTerra.Commands
             };
         }
 
+        /// <summary>Pide el origen y dibuja el listado como tabla (o tablas) en el dibujo.</summary>
+        internal static void DrawTable(ListingTable listing, ListingOptions o)
+        {
+            if (!Prompts.Point("Origen de la tabla (esquina superior izquierda): ", out Point3d origin)) return;
+            int n;
+            bool fallback;
+            var db = CadUtil.Doc.Database;
+            using (var lk = CadUtil.Doc.LockDocument())
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                n = ListingService.DrawTables(tr, db, listing, o, origin, out fallback);
+                tr.Commit();
+            }
+            CadUtil.Msg(string.Format("Listado dibujado: {0} filas en {1} {2}{3}.", listing.Rows.Count, n, n == 1 ? "tabla" : "tablas", fallback ? " (textos y líneas)" : ""));
+        }
+
         /// <summary>Entrega el listado en el destino elegido; la ventana puede pedir además la tabla en el dibujo.</summary>
         internal static void Deliver(ListingTable listing, ListingOptions o, string fileName)
         {
@@ -107,17 +123,7 @@ namespace IMTerra.Commands
             }
             if (dest == ListingDestination.Tabla)
             {
-                if (!Prompts.Point("Origen de la tabla (esquina superior izquierda): ", out Point3d origin)) return;
-                int n;
-                bool fallback;
-                var db = CadUtil.Doc.Database;
-                using (var lk = CadUtil.Doc.LockDocument())
-                using (var tr = db.TransactionManager.StartTransaction())
-                {
-                    n = ListingService.DrawTables(tr, db, listing, o, origin, out fallback);
-                    tr.Commit();
-                }
-                CadUtil.Msg(string.Format("Listado dibujado: {0} filas en {1} {2}{3}.", listing.Rows.Count, n, n == 1 ? "tabla" : "tablas", fallback ? " (textos y líneas)" : ""));
+                DrawTable(listing, o);
                 return;
             }
             if (dest == ListingDestination.Csv)

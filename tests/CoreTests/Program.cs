@@ -166,6 +166,11 @@ namespace CoreTests
             Run("Ejes 062c: ida y vuelta en los seis formatos (RF-4)", TestRoundTrip062c);
             Run("Ejes 062c: conversión, casos límite", TestConvertEdge062c);
             Run("Ejes 062c: tabla de nodos, Insertar, Desplazar P.K. e Invertir (RF-6)", TestEntryTable062c);
+            Run("Ejes 062d: distancia de parada (3.1-IC, ES-Visibilidad.dat)", TestStoppingDistance062d);
+            Run("Ejes 062d: tabla D.Parada frente a el programa de referencia (v01, v03, v06, w01)", TestStopTable062d);
+            Run("Ejes 062d: distancia disponible frente a el programa de referencia (V1-V3, w01-w06)", TestVisibility062d);
+            Run("Ejes 062d: tablas del listado frente al texto de el programa de referencia", TestVisibilityTables062d);
+            Run("Ejes 062d: visibilidad, casos límite", TestVisibilityEdge062d);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

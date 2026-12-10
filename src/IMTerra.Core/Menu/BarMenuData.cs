@@ -362,7 +362,7 @@ Perfil Rápido|~ITCOMPARAR
     Rotular Alineaciones|ITEJEROTULAR
     Convertir Eje a Polilínea|ITEJEAPOLI
     ~
-    Listado de Visibilidad...
+    Listado de Visibilidad...|ITEJEVISIBILIDAD
     Comprobar Normativa...|ITEJENORMATIVA
   Exportar Eje|ITEJEEXPORTAR
 >Longitudinales

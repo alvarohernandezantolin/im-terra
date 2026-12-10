@@ -239,7 +239,8 @@ namespace IMTerra.Core
                 B("Intersecciones entre ejes", "ITEJEINTERSEC", 0xEA66, "Cruces de un conjunto de ejes (del dibujo o de ficheros .EJE) con el PK en cada uno; dibuja los rótulos"),
                 B("Eje a polilínea", "ITEJEAPOLI", 0xEAC3, "Convertir un eje a polilínea (arcos con bulge y clotoides discretizadas) borrando el eje y su acotación"),
                 B("Comprobar normativa", "ITEJENORMATIVA", 0xEB41, "Comprobar el eje en planta con la norma 3.1-IC: rectas, radios, clotoides y coordinación de radios, con el apartado, el valor y la referencia"),
-                B("Convertir ejes", "ITEJECONVERTIR", 0xEA83, "Convertir ejes entre .EJE y LandXML, Clip (PLT), Inroads, Topograph, Tritón/FastSurvey/SurvCE y Ferrovial, de ida y de vuelta")),
+                B("Convertir ejes", "ITEJECONVERTIR", 0xEA83, "Convertir ejes entre .EJE y LandXML, Clip (PLT), Inroads, Topograph, Tritón/FastSurvey/SurvCE y Ferrovial, de ida y de vuelta"),
+                B("Listado de visibilidad", "ITEJEVISIBILIDAD", 0xEA5A, "Distancia de parada (3.1-IC) y distancia disponible por PK de un segmento, con lo que tapa la visual y la velocidad equivalente")),
 
             P("Alineaciones", 3,
                 B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (se calculan los 11 tipos de el programa de referencia: fijas, móviles, giratorias, acopladas y enlace) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),
