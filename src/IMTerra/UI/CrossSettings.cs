@@ -308,5 +308,8 @@ namespace IMTerra.UI
         public CrossManualOptions Manual { get; set; } = new CrossManualOptions();
 
         public CrossVolumeCadOptions Volume { get; set; } = new CrossVolumeCadOptions();
+        public CrossAddOptions Add { get; set; } = new CrossAddOptions();
+        public CrossPlanPointsOptions PlanPoints { get; set; } = new CrossPlanPointsOptions();
+        public CrossCutsOptions Cuts { get; set; } = new CrossCutsOptions();
     }
 }
