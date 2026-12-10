@@ -177,6 +177,11 @@ namespace CoreTests
             Run("Rasantes 063: Adaptar a Longitudinal frente a el programa de referencia (o06)", TestAdapt063);
             Run("Rasantes 063: Rasante Automática (A1 = a01; A2-A4)", TestAuto063);
             Run("Rasantes 063: casos límite", TestGradeEdge063);
+            Run("Transversales 063b: Convertir Cortes frente a el programa de referencia (t03)", TestCutsToTra063b);
+            Run("Transversales 063b: cortes rechazados y sentido (P-1)", TestCutsReject063b);
+            Run("Transversales 063b: Propiedades de Solera8.TRA", TestCrossProperties063b);
+            Run("Transversales 063b: Añadir Perfiles frente a el programa de referencia (t01)", TestCrossAdd063b);
+            Run("Transversales 063b: Proyectar Puntos en Planta frente a el programa de referencia (t02)", TestCrossPlanPoints063b);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

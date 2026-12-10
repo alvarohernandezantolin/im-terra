@@ -156,7 +156,7 @@ namespace IMTerra.Commands
         // ------------------------------------------------------------------ Elegir una matriz y su eje
 
         /// <summary>Designa la línea de eje de un perfil dibujado y devuelve su matriz.</summary>
-        static CrossLink PickProfileLink(out string key, out int number)
+        internal static CrossLink PickProfileLink(out string key, out int number)
         {
             key = null; number = 0;
             var ids = Prompts.Select("Designe el eje de un perfil dibujado: ", "LINE");
@@ -171,7 +171,7 @@ namespace IMTerra.Commands
             }
         }
 
-        static PlanAxis AxisOf(CrossLink link)
+        internal static PlanAxis AxisOf(CrossLink link)
         {
             if (!string.IsNullOrWhiteSpace(link.AxisPath) && File.Exists(link.AxisPath)) return CrossCommands.LoadAxisFile(link.AxisPath);
             string p; var axis = CrossCommands.PickAxis(out p);

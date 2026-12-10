@@ -467,7 +467,7 @@ Perfil Rápido|~ITCOMPARAR
     Convertir Longitudinal...|ITTRACONVLON
     Convertir Sección Sencilla...|ITTRACONVSEC
     ~
-    Convertir Cortes
+    Convertir Cortes|ITTRACONVCORTES
     Interpolar Cortes...|ITTRAINTERPOLAR
     Entrada Manual...|ITTRAMANUAL
   ~
@@ -486,15 +486,15 @@ Perfil Rápido|~ITCOMPARAR
   Dibujar Perfiles...|ITTRADIBUJAR
   Dibujar en Fases...|~ITCOMPARAR
   >Dibujo
-    Añadir Perfiles al Dibujo...
+    Añadir Perfiles al Dibujo...|ITTRAANADIR
     ~
     Dibujar en Planta...|ITTRAPLANTA
-    Dibujar Perfiles Esviados...
-    Dibujar Cortes
+    Dibujar Perfiles Esviados...|~ITTRADIBUJAR
+    Dibujar Cortes|ITTRACORTES
     ~
     Proyectar Polilíneas...|ITTRAPROYPOL
     Proyectar Puntos|ITTRAPROYPUN
-    Proyectar Puntos en Planta
+    Proyectar Puntos en Planta|ITTRAPLANTAPUN
     Rotular Distancia y Cota en Perfil|ITTRAROTULAR
   ~
   Listar Perfiles...|ITTRALISTAR
@@ -509,9 +509,9 @@ Perfil Rápido|~ITCOMPARAR
     Cotas de Longitudinal...|ITTRACOTASLON
     Insertar Polilíneas|ITTRAINSERTARPOL
     ~
-    Eliminar Refuerzo del Segmento...
+    Eliminar Refuerzo del Segmento...|!El segmento de IM-Terra (.ITSEG) no guarda refuerzo: no hay marcas que eliminar.
   ~
-  Propiedades...
+  Propiedades...|ITTRAPROPIEDADES
 ~
 >Secciones
   Definir - Editar...|~ITSEGDEFINIR
