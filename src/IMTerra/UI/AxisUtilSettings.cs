@@ -46,5 +46,12 @@ namespace IMTerra.UI
         public bool NormOneWay { get; set; } = false;
         [Category("4. Comprobar normativa"), DisplayName("Mostrar también lo que se cumple"), Description("Abre una segunda ventana con las comprobaciones que se cumplen.")]
         public bool NormShowPassed { get; set; } = false;
+
+        [Category("5. Convertir ejes"), DisplayName("Formato de entrada"), Description("Último formato elegido para convertir a .EJE (0 LandXML … 5 Ferrovial; spec 062c).")]
+        [Limits(0, 5)]
+        public int ConvertInput { get; set; } = 0;
+        [Category("5. Convertir ejes"), DisplayName("Formato de salida"), Description("Último formato elegido para convertir desde .EJE (0 LandXML … 5 Ferrovial; spec 062c).")]
+        [Limits(0, 5)]
+        public int ConvertOutput { get; set; } = 0;
     }
 }

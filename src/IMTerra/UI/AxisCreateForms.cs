@@ -174,6 +174,8 @@ namespace IMTerra.UI
         readonly Label _err = new Label();
         public double Speed; public string Category;
         public AxisEntryTable Table { get { return _t; } }
+        /// <summary>true si se ha cambiado algún nodo (spec 062c, P-3: las alineaciones de un .EJE solo se conservan si no se toca nada).</summary>
+        public bool Modified { get; private set; }
 
         public AxisEntryForm(AxisEntryTable table)
         {
@@ -190,7 +192,11 @@ namespace IMTerra.UI
             _grid.CellEndEdit += (o, e) => Commit(e.RowIndex, e.ColumnIndex);
             Controls.Add(_grid);
             _err.SetBounds(10, 376, 690, 18); _err.ForeColor = Color.Firebrick; Controls.Add(_err);
-            TraceUi.Btn(this, "Borrar", 10, 398, 90, () => { if (_grid.CurrentCell != null) { _t.Delete(_grid.CurrentCell.RowIndex); Fill(); } });
+            TraceUi.Btn(this, "Borrar", 10, 398, 90, () => { if (_grid.CurrentCell != null) { _t.Delete(_grid.CurrentCell.RowIndex); Modified = true; Fill(); } });
+            // spec 062c (RF-6): los botones del panel del editor de ejes de tcpMDT
+            TraceUi.Btn(this, "Insertar...", 106, 398, 90, Insert);
+            TraceUi.Btn(this, "Desplazar P.K....", 202, 398, 120, Shift);
+            TraceUi.Btn(this, "Invertir", 328, 398, 90, () => Do(() => _t.Reverse()));
             var ok = TraceUi.Btn(this, "Aceptar", 520, 398, 90, Accept);
             var cancel = TraceUi.Btn(this, "Anular", 616, 398, 90, () => { DialogResult = DialogResult.Cancel; Close(); });
             AcceptButton = ok; CancelButton = cancel;
@@ -222,9 +228,51 @@ namespace IMTerra.UI
             return v;
         }
 
+        /// <summary>Aplica un cambio a la tabla y la vuelve a llenar; un error se muestra sin cerrar.</summary>
+        void Do(Action a)
+        {
+            _err.Text = "";
+            try { a(); Modified = true; }
+            catch (ArgumentException ex) { _err.Text = ex.Message; }
+            Fill();
+        }
+
+        /// <summary>*Insertar…*: un tramo al final con radio, parámetro y longitud (los del último tramo por defecto; P-5).</summary>
+        void Insert()
+        {
+            var last = _t.Rows.Count >= 2 ? _t.Rows[_t.Rows.Count - 2] : new EntryRow { Length = 100 };
+            using (var f = new Form())
+            {
+                TraceUi.Setup(f, "Insertar tramo al final", 300, 150);
+                var boxes = new TextBox[3]; string[] labels = { "Radio", "Parámetro", "Longitud" }; double[] defs = { last.Radius, last.Parameter, last.Length };
+                for (int k = 0; k < 3; k++)
+                {
+                    f.Controls.Add(new Label { Text = labels[k], Left = 10, Top = 14 + 28 * k, Width = 110 });
+                    boxes[k] = new TextBox { Left = 130, Top = 10 + 28 * k, Width = 156, Text = defs[k].ToString("0.###", TraceUi.Inv) };
+                    f.Controls.Add(boxes[k]);
+                }
+                var ok = new Button { Text = "Aceptar", DialogResult = DialogResult.OK, Left = 110, Top = 112, Width = 86, Height = 28 };
+                var cancel = new Button { Text = "Anular", DialogResult = DialogResult.Cancel, Left = 200, Top = 112, Width = 86, Height = 28 };
+                f.Controls.Add(ok); f.Controls.Add(cancel); f.AcceptButton = ok; f.CancelButton = cancel;
+                if (f.ShowDialog(this) != DialogResult.OK) return;
+                double rad, par, len;
+                if (!TraceUi.TryParse(boxes[0].Text, out rad) || !TraceUi.TryParse(boxes[1].Text, out par) || !TraceUi.TryParse(boxes[2].Text, out len)) { _err.Text = "Valor no válido."; return; }
+                Do(() => _t.Append(rad, par, par > 0 ? double.NaN : len));
+            }
+        }
+
+        /// <summary>*Desplazar P.K.…*: el nuevo PK inicial.</summary>
+        void Shift()
+        {
+            double pk;
+            if (!TraceUi.AskNumber(this, "Desplazar P.K.", "P.K. inicial", _t.Rows[0].Pk, out pk)) return;
+            Do(() => _t.ShiftPk(pk));
+        }
+
         void Commit(int row, int col)
         {
             _err.Text = "";
+            Modified = true;
             try
             {
                 var r = _t.Rows[row];

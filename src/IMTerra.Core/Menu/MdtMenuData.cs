@@ -346,14 +346,14 @@ Perfil Rápido|~ITCOMPARAR
     Invertir Eje|ITEJEINVERTIR
   ~
   Listar Eje|ITEJELISTAR
-  Revisar Eje...
+  Revisar Eje...|ITEJEREVISAR
   Borrar Eje|_ERASE
   ~
   Acotar Eje|ITEJEACOTAR
   Borrar acotación|ITEJEDESACOTAR
   ~
   >Utilidades
-    Convertir Ejes...
+    Convertir Ejes...|ITEJECONVERTIR
     ~
     Distancias entre Ejes|ITEJEDISTANCIAS
     Intersecciones entre Ejes...|ITEJEINTERSEC

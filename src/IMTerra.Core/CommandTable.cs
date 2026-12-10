@@ -218,6 +218,7 @@ namespace IMTerra.Core
             P("Crear y editar ejes", 3,
                 B("Dibujar eje", "ITEJEDIBUJAR", 0xEB6F, "Dibujar un eje punto a punto: recta, curva y clotoides de entrada y salida, con verificación de cada tramo"),
                 B("Entrada de eje", "ITEJEENTRADA", 0xEA6A, "Tabla de nodos del eje (PK, X, Y, azimut, radio, parámetro y longitud) de un eje, un .EJE o nuevo"),
+                B("Revisar eje", "ITEJEREVISAR", 0xEA76, "Revisar los nodos de un eje, un .EJE o un LandXML en la tabla de Entrada de Eje (insertar, desplazar P.K., invertir) y guardarlo como .EJE o LandXML"),
                 B("Eje circular", "ITEJECIRCULAR", 0xEA66, "Eje circular de cuatro cuartos de vuelta por centro, radio y origen"),
                 B("Paralela a eje", "ITEJEPARALELA", 0xEA59, "Paralela a un eje a una distancia (+ a la derecha) como polilínea de la capa del eje"),
                 B("Buscar eje", "ITEJEBUSCAR", 0xEA5A, "Lista de los ejes del dibujo: zoom al eje, listar o zoom a un P.K. con radio"),
@@ -237,7 +238,8 @@ namespace IMTerra.Core
                 B("Distancias entre ejes", "ITEJEDISTANCIAS", 0xEA5A, "Distancias entre dos ejes por PK: puntos de ambos, distancia con signo, perpendicular al principal o al secundario, con desplazamientos"),
                 B("Intersecciones entre ejes", "ITEJEINTERSEC", 0xEA66, "Cruces de un conjunto de ejes (del dibujo o de ficheros .EJE) con el PK en cada uno; dibuja los rótulos"),
                 B("Eje a polilínea", "ITEJEAPOLI", 0xEAC3, "Convertir un eje a polilínea (arcos con bulge y clotoides discretizadas) borrando el eje y su acotación"),
-                B("Comprobar normativa", "ITEJENORMATIVA", 0xEB41, "Comprobar el eje en planta con la norma 3.1-IC: rectas, radios, clotoides y coordinación de radios, con el apartado, el valor y la referencia")),
+                B("Comprobar normativa", "ITEJENORMATIVA", 0xEB41, "Comprobar el eje en planta con la norma 3.1-IC: rectas, radios, clotoides y coordinación de radios, con el apartado, el valor y la referencia"),
+                B("Convertir ejes", "ITEJECONVERTIR", 0xEA83, "Convertir ejes entre .EJE y LandXML, Clip (PLT), Inroads, Topograph, Tritón/FastSurvey/SurvCE y Ferrovial, de ida y de vuelta")),
 
             P("Alineaciones", 3,
                 B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (se calculan los 11 tipos de tcpMDT: fijas, móviles, giratorias, acopladas y enlace) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),

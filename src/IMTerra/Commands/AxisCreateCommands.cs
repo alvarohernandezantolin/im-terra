@@ -404,6 +404,85 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Fail(ex); }
         }
 
+        // ------------------------------------------------------------- Revisar Eje (spec 062c, RF-6)
+
+        /// <summary>Lee un .EJE o un LandXML (con la alineación elegida) para revisarlo; null si se anula la elección de alineación.</summary>
+        internal static EjeDocument ReadReviewFile(string path, Func<System.Collections.Generic.IList<string>, int> choose)
+        {
+            if (!Path.GetExtension(path).Equals(".xml", StringComparison.OrdinalIgnoreCase)) return EjeFile.Read(path);
+            int i = choose(AxisConverter.AlignmentNames(path));
+            return i < 0 ? null : AxisConverter.Read(path, AxisFormat.LandXml, i);
+        }
+
+        /// <summary>
+        /// Guarda el eje revisado de un fichero como .EJE o LandXML (según la extensión). Sin cambios en los nodos (P-3) se guardan los del fichero con su
+        /// bloque de alineaciones; con cambios, los de la tabla, sin alineaciones. La cabecera lleva la velocidad y la categoría de la tabla.
+        /// </summary>
+        internal static string RunReviewSave(EjeDocument original, AxisEntryTable table, bool modified, string path)
+        {
+            var doc = new EjeDocument { HasHeader = true, Speed = table.Speed, Norm = AxisConvertCommands.HeaderCategory(table.Category), Extra = original.HasHeader && original.Norm != null ? original.Extra : "0" };
+            doc.Elements.AddRange(modified ? table.Nodes() : original.Elements);
+            if (!modified) doc.Alignments.AddRange(original.Alignments);
+            AxisEje.FromDocument(doc); // comprueba que sigue siendo un eje
+            bool xml = Path.GetExtension(path).Equals(".xml", StringComparison.OrdinalIgnoreCase);
+            if (xml) AxisConverter.Write(doc, AxisFormat.LandXml, path, true); else EjeFile.Write(doc, path, true);
+            return "Eje guardado en " + path + (xml ? " (LandXML)" : "") + ": " + (doc.Elements.Count - 1) + " tramos"
+                + (doc.Alignments.Count > 0 ? ", con sus " + doc.Alignments.Count + " alineaciones" : "") + ".";
+        }
+
+        [CommandMethod("ITCP", "ITEJEREVISAR", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ReviewCmd()
+        {
+            try
+            {
+                var db = CadUtil.Doc.Database;
+                var po = new PromptEntityOptions("\nRevisar Eje\nSeleccione eje/Fichero: ") { AllowNone = false };
+                po.SetRejectMessage("\nLa entidad no es un eje"); po.AddAllowedClass(typeof(Polyline), false); po.AddAllowedClass(typeof(Polyline2d), false);
+                po.Keywords.Add("Fichero");
+                var pr = CadUtil.Ed.GetEntity(po);
+                if (pr.Status == PromptStatus.Keyword)
+                {
+                    string path;
+                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de MDT o LandXML (*.EJE;*.xml)|*.EJE;*.xml|Eje de MDT (*.EJE)|*.EJE|LandXML (*.xml)|*.xml|Todos (*.*)|*.*" })
+                    {
+                        if (dlg.ShowDialog() != DialogResult.OK) return;
+                        path = dlg.FileName;
+                    }
+                    var doc = ReadReviewFile(path, names => AxisConvertForm.ChooseAlignment(null, names));
+                    if (doc == null) return;
+                    var table = AxisEntryTable.FromNodes(doc.Elements, doc.HasHeader && doc.Speed > 0 ? doc.Speed : Opt.Speed, doc.Norm ?? Opt.Category);
+                    using (var f = new AxisEntryForm(table))
+                    {
+                        f.Text = "Revisar Eje - " + Path.GetFileName(path);
+                        if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
+                        if (f.Modified && doc.Alignments.Count > 0
+                            && !Prompts.YesNo("El eje tiene asociadas alineaciones fijas, móviles, etc. Al haber cambiado los nodos, se guardará sin ellas. ¿Continuar?", false)) return;
+                        using (var dlg = new SaveFileDialog { Title = "Guardar eje", Filter = "Eje de MDT (*.EJE)|*.EJE|LandXML (*.xml)|*.xml", FileName = Path.GetFileNameWithoutExtension(path) + ".EJE", InitialDirectory = Path.GetDirectoryName(path), OverwritePrompt = true })
+                        {
+                            if (dlg.ShowDialog() != DialogResult.OK) return;
+                            CadUtil.Msg(RunReviewSave(doc, table, f.Modified, dlg.FileName));
+                        }
+                    }
+                    return;
+                }
+                if (pr.Status != PromptStatus.OK) return;
+                var sb = new StringBuilder();
+                var axis = LoadAxis(db, pr.ObjectId, sb);
+                var t = AxisEntryTable.FromNodes(axis.ToNodes(), axis.Speed, axis.Category);
+                using (var f = new AxisEntryForm(t))
+                {
+                    f.Text = "Revisar Eje - " + axis.Name;
+                    if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
+                    if (!f.Modified && t.Speed == axis.Speed && t.Category == axis.Category) { CadUtil.Msg("Eje sin cambios."); return; }
+                    if (axis.Alignments.Count > 0
+                        && !Prompts.YesNo("El eje tiene asociadas alineaciones fijas, móviles, etc. Al sustituir el eje se eliminarán. ¿Continuar?", false)) return;
+                    ObjectId created;
+                    CadUtil.Msg(RunEntry(db, t, axis.Name, pr.ObjectId, null, out created) + sb);
+                }
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
         // ------------------------------------------------------------- Buscar Eje
 
         internal static List<AxisSearchRow> FindAxes(Database db)
