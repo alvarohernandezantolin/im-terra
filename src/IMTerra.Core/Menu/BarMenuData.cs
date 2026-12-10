@@ -355,12 +355,12 @@ Perfil Rápido|~ITCOMPARAR
   >Utilidades
     Convertir Ejes...
     ~
-    Distancias entre Ejes
-    Intersecciones entre Ejes...
+    Distancias entre Ejes|ITEJEDISTANCIAS
+    Intersecciones entre Ejes...|ITEJEINTERSEC
     ~
     Dibujar Diagrama Curvatura|ITEJECURVATURA
     Rotular Alineaciones|ITEJEROTULAR
-    Convertir Eje a Polilínea|~ITSEGAPOLILINEA
+    Convertir Eje a Polilínea|ITEJEAPOLI
     ~
     Listado de Visibilidad...
     Comprobar Normativa...

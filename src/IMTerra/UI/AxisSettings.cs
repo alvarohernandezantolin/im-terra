@@ -313,5 +313,7 @@ namespace IMTerra.UI
         public TraceDrawSettings AlignDraw { get; set; } = new TraceDrawSettings();
         /// <summary>Acotación de ejes y diagrama de curvatura (spec 061).</summary>
         public AxisDimSettings Dimension { get; set; } = new AxisDimSettings();
+        /// <summary>Utilidades de ejes: distancias, intersecciones y eje a polilínea (spec 062).</summary>
+        public AxisUtilSettings Util { get; set; } = new AxisUtilSettings();
     }
 }

@@ -144,6 +144,12 @@ namespace CoreTests
             Run("Ejes 061: unidades de curva y vértices", TestUnits061);
             Run("Ejes 061: diagrama de curvatura frente a el programa de referencia", TestDiagram061);
             Run("Ejes 061: cuadros de alineaciones frente a el programa de referencia", TestTables061);
+            Run("Ejes 062: eje a polilínea frente a el programa de referencia (§78.3)", TestToPolyline062);
+            Run("Ejes 062: eje a polilínea, casos límite", TestToPolylineEdge062);
+            Run("Ejes 062: distancias entre ejes frente a el programa de referencia (§78.1)", TestDistances062);
+            Run("Ejes 062: distancias, casos límite", TestDistancesEdge062);
+            Run("Ejes 062: intersecciones frente a el programa de referencia (§78.2)", TestIntersections062);
+            Run("Ejes 062: intersecciones con arcos y clotoides", TestIntersectionsGeometry062);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
