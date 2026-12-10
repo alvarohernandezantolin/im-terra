@@ -156,6 +156,16 @@ namespace CoreTests
             Run("Ejes 062b: normativa de las 16 pasadas frente a el programa de referencia (§79)", TestNormRuns062b);
             Run("Ejes 062b: cumplimientos frente a el programa de referencia", TestNormPassed062b);
             Run("Ejes 062b: normativa, casos límite", TestNormEdge062b);
+            Run("Ejes 062c: LandXML escrito frente a el programa de referencia (c01)", TestLandXmlWrite062c);
+            Run("Ejes 062c: LandXML leído (c01 y editor de ejes)", TestLandXmlRead062c);
+            Run("Ejes 062c: LandXML, casos", TestLandXmlCases062c);
+            Run("Ejes 062c: Clip PLT y Ferrovial frente a el programa de referencia (c02, c06, r02)", TestClipFerrovial062c);
+            Run("Ejes 062c: Inroads, Topograph y Tritón frente a el programa de referencia (c03-c05, D-4)", TestInroadsTopographTriton062c);
+            Run("Ejes 062c: lecturas y vueltas frente a el programa de referencia (r01, r03-r05)", TestReadBack062c);
+            Run("Ejes 062c: Solera y N4 en los seis formatos frente a el programa de referencia (Paso 0 bis)", TestrefMore062c);
+            Run("Ejes 062c: ida y vuelta en los seis formatos (RF-4)", TestRoundTrip062c);
+            Run("Ejes 062c: conversión, casos límite", TestConvertEdge062c);
+            Run("Ejes 062c: tabla de nodos, Insertar, Desplazar P.K. e Invertir (RF-6)", TestEntryTable062c);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

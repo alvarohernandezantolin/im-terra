@@ -103,6 +103,29 @@ namespace IMTerra.Core
             Recalculate(Math.Max(0, i - 1));
         }
 
+        /// <summary>
+        /// *Insertar* (spec 062c, RF-6, P-5): añade un tramo al final del eje, con el radio, el parámetro y la longitud dados (como <see cref="SetData"/> en
+        /// el nodo final, que pasa a ser el inicio del tramo nuevo).
+        /// </summary>
+        public void Append(double radius, double parameter, double length) { SetData(Rows.Count - 1, radius, parameter, length); }
+
+        /// <summary>*Desplazar P.K.* (spec 062c, RF-6): el eje empieza en <paramref name="startPk"/> y todos los PK se desplazan igual (<see cref="AxisEdit.ShiftPk"/>).</summary>
+        public void ShiftPk(double startPk)
+        {
+            if (double.IsNaN(startPk) || double.IsInfinity(startPk)) throw new ArgumentException("PK no válido");
+            double d = startPk - Rows[0].Pk;
+            foreach (var r in Rows) r.Pk += d;
+        }
+
+        /// <summary>*Invertir* (spec 062c, RF-6): el eje recorrido al revés con el mismo PK inicial (<see cref="AxisEdit.Reverse"/>).</summary>
+        /// <exception cref="ArgumentException">La tabla no forma un eje.</exception>
+        public void Reverse()
+        {
+            var rev = AxisEdit.Reverse(ToAxis(null));
+            var t = FromNodes(rev.ToNodes(), Speed, Category);
+            Rows.Clear(); Rows.AddRange(t.Rows);
+        }
+
         /// <summary>Recalcula los nodos desde el siguiente al <paramref name="from"/>.</summary>
         void Recalculate(int from)
         {
