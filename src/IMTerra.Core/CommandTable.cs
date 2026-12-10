@@ -236,7 +236,8 @@ namespace IMTerra.Core
             P("Utilidades de ejes", 3,
                 B("Distancias entre ejes", "ITEJEDISTANCIAS", 0xEA5A, "Distancias entre dos ejes por PK: puntos de ambos, distancia con signo, perpendicular al principal o al secundario, con desplazamientos"),
                 B("Intersecciones entre ejes", "ITEJEINTERSEC", 0xEA66, "Cruces de un conjunto de ejes (del dibujo o de ficheros .EJE) con el PK en cada uno; dibuja los rótulos"),
-                B("Eje a polilínea", "ITEJEAPOLI", 0xEAC3, "Convertir un eje a polilínea (arcos con bulge y clotoides discretizadas) borrando el eje y su acotación")),
+                B("Eje a polilínea", "ITEJEAPOLI", 0xEAC3, "Convertir un eje a polilínea (arcos con bulge y clotoides discretizadas) borrando el eje y su acotación"),
+                B("Comprobar normativa", "ITEJENORMATIVA", 0xEB41, "Comprobar el eje en planta con la norma 3.1-IC: rectas, radios, clotoides y coordinación de radios, con el apartado, el valor y la referencia")),
 
             P("Alineaciones", 3,
                 B("Calcular alineaciones", "ITALINCALCULAR", 0xEB6F, "Editor «Cálculo de Alineaciones»: tabla de alineaciones tipadas (se calculan los 11 tipos de tcpMDT: fijas, móviles, giratorias, acopladas y enlace) con el eje resultante; abrir y guardar .EJE y .ALN, dibujar y crear el eje"),

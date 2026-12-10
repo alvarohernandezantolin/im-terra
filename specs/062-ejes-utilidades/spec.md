@@ -42,7 +42,7 @@ Proyectistas de viales y minería que comparan dos ejes (distancias entre PK equ
 - Eje con acotación: *Convertir a Polilínea* la borra (`AxisDimensionService.Clear`).
 
 ## Fuera de alcance (con su destino)
-- **062b, *Comprobar Normativa*:** spec propia (el oráculo de 15 filas está en `_pruebas\ejes_062\normativa_eje1_planta.txt`).
+- **062b, *Comprobar Normativa*:** spec propia (el oráculo de 16 filas está en `_pruebas\ejes_062\normativa_eje1_planta.txt`).
 - ***Listado de Visibilidad*:** necesita rasante y superficie (MDT): se hará con las specs de longitudinales.
 - ***Convertir Ejes…*** (formatos de otros programas) y ***Revisar Eje…*** (aplicación externa, no observable): aplazadas; el menú los sigue marcando como pendientes.
 - Las **cotas** de las intersecciones y *Cambiar Rasante* (rasantes); la opción *Fichero* de *Distancias* y los `.SEG`.
