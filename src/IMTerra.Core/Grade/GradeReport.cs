@@ -12,7 +12,7 @@ namespace IMTerra.Core
         public double Pk, Elevation, Slope;
         /// <summary>Kv o radio, tangente y flecha (0 si no procede).</summary>
         public double Parameter, Tangent, Sag;
-        /// <summary>Cota del terreno (NaN si no hay terreno) y cota roja = rasante − terreno (terraplén +, desmonte −).</summary>
+        /// <summary>Cota del terreno (NaN si no hay terreno) y cota roja = terreno − rasante (desmonte +, terraplén −), como el programa de referencia (spec 063, D-5).</summary>
         public double Ground = double.NaN, Red = double.NaN;
     }
 
@@ -54,20 +54,20 @@ namespace IMTerra.Core
             if (ground != null)
             {
                 double g = ground(pk);
-                if (!double.IsNaN(g) && !double.IsNaN(z)) { r.Ground = g; r.Red = z - g; }
+                if (!double.IsNaN(g) && !double.IsNaN(z)) { r.Ground = g; r.Red = g - z; }
             }
             return r;
         }
 
-        /// <summary>Máximos de la cota roja: terraplén (mayor valor positivo) y desmonte (menor valor negativo); NaN si no hay.</summary>
+        /// <summary>Máximos de la cota roja: terraplén (el valor más negativo) y desmonte (el más positivo); NaN si no hay.</summary>
         public static void RedExtremes(List<GradeRow> rows, out double maxFill, out double maxCut, out double fillPk, out double cutPk)
         {
             maxFill = double.NaN; maxCut = double.NaN; fillPk = double.NaN; cutPk = double.NaN;
             foreach (var r in rows)
             {
                 if (double.IsNaN(r.Red)) continue;
-                if (r.Red > 0 && (double.IsNaN(maxFill) || r.Red > maxFill)) { maxFill = r.Red; fillPk = r.Pk; }
-                if (r.Red < 0 && (double.IsNaN(maxCut) || r.Red < maxCut)) { maxCut = r.Red; cutPk = r.Pk; }
+                if (r.Red < 0 && (double.IsNaN(maxFill) || r.Red < maxFill)) { maxFill = r.Red; fillPk = r.Pk; }
+                if (r.Red > 0 && (double.IsNaN(maxCut) || r.Red > maxCut)) { maxCut = r.Red; cutPk = r.Pk; }
             }
         }
 

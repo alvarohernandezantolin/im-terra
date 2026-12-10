@@ -425,10 +425,10 @@ Perfil Rápido|~ITCOMPARAR
   Importar Rasante...|ITRASIMPORTAR
   Definir Rasante a partir de Polilínea...|ITRASDEFINIR
   Definir Rasante|ITRASDEFINIR
-  Rasante Automática
+  Rasante Automática|ITRASAUTO
   Entrada de Rasante...|ITRASDEFINIR
   ~
-  Dibujar Rasante...|~ITRASDEFINIR
+  Dibujar Rasante...|~ITRASIMPORTAR
   Dibujar Rasante en Planta...|ITRASPLANTA
   Borrar Rasante|_ERASE
   ~
@@ -440,20 +440,20 @@ Perfil Rápido|~ITCOMPARAR
   >Modificar
     Desplazar P.K...|ITRASEDITAR
     Desplazar Cotas...|ITRASEDITAR
-    Adaptar a Longitudinal...
+    Adaptar a Longitudinal...|ITRASADAPTAR
     Invertir Rasante...|ITRASEDITAR
   ~
-  Revisar Rasante|~ITSEGVERIFICAR
+  Revisar Rasante|ITRASREVISAR
   Listar Rasante...|ITRASLISTAR
-  Analizar Puntos en Perfil
+  Analizar Puntos en Perfil|ITRASANALIZAR
   ~
   Exportar Rasante...|ITRASEXPORTAR
   ~
   >Utilidades
     Copiar Terreno a Rasante|ITRASTERRENO
-    Copiar Rasante a Terreno
+    Copiar Rasante a Terreno|ITRASALON
     ~
-    Comparar Rasantes...
+    Comparar Rasantes...|ITRASCOMPARAR
 >Transversales
   Obtener Perfiles|ITTRAOBTENER
   Obtener Perfiles Esviados|ITTRAESVIADOS

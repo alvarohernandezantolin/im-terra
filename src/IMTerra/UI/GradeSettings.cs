@@ -151,7 +151,7 @@ namespace IMTerra.UI
         [Limits(0, 100000)]
         public double Interval { get; set; } = 20;
 
-        [Category("2. Terreno"), DisplayName("Cota roja con el terreno del perfil"), Description("Añade la cota del terreno y la cota roja (rasante − terreno; terraplén +, desmonte −) con los máximos.")]
+        [Category("2. Terreno"), DisplayName("Cota roja con el terreno del perfil"), Description("Añade la cota del terreno y la cota roja (terreno − rasante, como el programa de referencia: desmonte +, terraplén −) con los máximos.")]
         public bool WithTerrain { get; set; } = true;
 
         [Category("3. Salida"), DisplayName("Guardar en fichero"), Description("Escribe también el listado en un fichero de texto.")]
@@ -243,5 +243,10 @@ namespace IMTerra.UI
         public GradeExportOptions Export { get; set; } = new GradeExportOptions();
         public GradeTerrainOptions Terrain { get; set; } = new GradeTerrainOptions();
         public GradePlanOptions Plan { get; set; } = new GradePlanOptions();
+        public GradeAnalyzeOptions Analyze { get; set; } = new GradeAnalyzeOptions();
+        public GradeCompareCadOptions Compare { get; set; } = new GradeCompareCadOptions();
+        public GradeToLonOptions ToLon { get; set; } = new GradeToLonOptions();
+        public GradeAdaptOptions Adapt { get; set; } = new GradeAdaptOptions();
+        public GradeAutoOptions Auto { get; set; } = new GradeAutoOptions();
     }
 }
