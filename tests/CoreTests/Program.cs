@@ -171,6 +171,12 @@ namespace CoreTests
             Run("Ejes 062d: distancia disponible frente a tcpMDT (V1-V3, w01-w06)", TestVisibility062d);
             Run("Ejes 062d: tablas del listado frente al texto de tcpMDT", TestVisibilityTables062d);
             Run("Ejes 062d: visibilidad, casos límite", TestVisibilityEdge062d);
+            Run("Rasantes 063: Analizar Puntos en Perfil frente a tcpMDT (o01)", TestAnalyze063);
+            Run("Rasantes 063: Comparar Rasantes frente a tcpMDT (o02)", TestCompare063);
+            Run("Rasantes 063: Copiar Rasante a Terreno frente a tcpMDT (o04, o05)", TestToLon063);
+            Run("Rasantes 063: Adaptar a Longitudinal frente a tcpMDT (o06)", TestAdapt063);
+            Run("Rasantes 063: Rasante Automática (A1 = a01; A2-A4)", TestAuto063);
+            Run("Rasantes 063: casos límite", TestGradeEdge063);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
