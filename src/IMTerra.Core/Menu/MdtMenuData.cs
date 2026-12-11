@@ -367,23 +367,23 @@ Perfil Rápido|~ITCOMPARAR
   Exportar Eje|ITEJEEXPORTAR
 >Longitudinales
   Obtener Perfil|~ITPERLON
-  Obtener Perfil por Regresión
+  Obtener Perfil por Regresión|ITPERREGRESION
   Obtener de Varios Ejes|~ITPERLON
   Obtener de Varias Superficies|~ITCOMPARAR
   >Crear Perfil
     Convertir de Polilínea 3D|~ITSEGDEPOLILINEA
-    Convertir Perfil de Dibujo
+    Convertir Perfil de Dibujo|ITPERDEDIBUJO
     ~
-    Convertir de Transversales...
+    Convertir de Transversales...|ITPERDETRA
     Convertir de Segmento...|~ITSEGPERFILES
-    Convertir un PK de Transversales...
+    Convertir un PK de Transversales...|ITPERPKTRA
     ~
-    Entrada de Perfil...
+    Entrada de Perfil...|ITPERENTRADA
   ~
   >Editar
-    Desplazar P.K....
-    Desplazar Cotas...
-    Invertir Perfil...
+    Desplazar P.K....|ITPEREDITAR
+    Desplazar Cotas...|ITPEREDITAR
+    Invertir Perfil...|ITPEREDITAR
   Borrar Perfil...
   ~
   Listar Perfil|ITPERLIST
@@ -410,10 +410,10 @@ Perfil Rápido|~ITCOMPARAR
     Insertar Textos...
   ~
   >Utilidades
-    Mezclar Longitudinales...
-    Mezclar con Transversales...
+    Mezclar Longitudinales...|ITPERMEZCLAR
+    Mezclar con Transversales...|ITPERMEZCLATRA
     ~
-    Comparación de Perfiles...
+    Comparación de Perfiles...|ITPERCOMPARAR
   >Líneas Eléctricas
     Definir Catenaria...
     Borrar Catenaria...

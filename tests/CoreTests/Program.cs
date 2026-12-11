@@ -182,6 +182,14 @@ namespace CoreTests
             Run("Transversales 063b: Propiedades de Solera8.TRA", TestCrossProperties063b);
             Run("Transversales 063b: Añadir Perfiles frente a tcpMDT (t01)", TestCrossAdd063b);
             Run("Transversales 063b: Proyectar Puntos en Planta frente a tcpMDT (t02)", TestCrossPlanPoints063b);
+            Run("Longitudinales 064a: Desplazar P.K., Desplazar Cotas e Invertir frente a tcpMDT (e01-e03)", TestLonEdit064a);
+            Run("Longitudinales 064a: Mezclar Longitudinales frente a tcpMDT (m01)", TestLonMerge064a);
+            Run("Longitudinales 064a: Mezclar con Transversales frente a tcpMDT (x01)", TestLonMergeTra064a);
+            Run("Longitudinales 064a: Comparación de Perfiles frente a tcpMDT (c01)", TestLonCompare064a);
+            Run("Longitudinales 064a: Convertir de Transversales y un PK frente a tcpMDT (t01, t02, p01)", TestLonFromTra064a);
+            Run("Longitudinales 064a: Obtener Perfil por Regresión (r02-r04, D-7)", TestLonRegression064a);
+            Run("Longitudinales 064a: Convertir Perfil de Dibujo (d01, d02)", TestLonFromDrawing064a);
+            Run("Longitudinales 064a: Entrada de Perfil (n01)", TestLonManual064a);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
