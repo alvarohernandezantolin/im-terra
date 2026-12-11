@@ -190,6 +190,12 @@ namespace CoreTests
             Run("Longitudinales 064a: Obtener Perfil por Regresión (r02-r04, D-7)", TestLonRegression064a);
             Run("Longitudinales 064a: Convertir Perfil de Dibujo (d01, d02)", TestLonFromDrawing064a);
             Run("Longitudinales 064a: Entrada de Perfil (n01)", TestLonManual064a);
+            Run("Longitudinales 064b: vínculo del perfil dibujado", TestProfileLink064b);
+            Run("Longitudinales 064b: Propiedades frente a el programa de referencia", TestProfileProperties064b);
+            Run("Longitudinales 064b: Proyectar Puntos en Perfil frente a el programa de referencia", TestProjectPoints064b);
+            Run("Longitudinales 064b: Proyectar Polilínea en Perfil frente a el programa de referencia", TestProjectPolyline064b);
+            Run("Longitudinales 064b: Proyectar Puntos y Longitudinal en Planta frente a el programa de referencia", TestPlanPoints064b);
+            Run("Longitudinales 064b: Rotular, Insertar Bloques e Insertar Textos frente a el programa de referencia", TestLabels064b);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

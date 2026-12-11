@@ -384,10 +384,10 @@ Perfil Rápido|~ITCOMPARAR
     Desplazar P.K....|ITPEREDITAR
     Desplazar Cotas...|ITPEREDITAR
     Invertir Perfil...|ITPEREDITAR
-  Borrar Perfil...
+  Borrar Perfil...|ITPERBORRAR
   ~
   Listar Perfil|ITPERLIST
-  Revisar Perfil...
+  Revisar Perfil...|ITPERREVISAR
   ~
   Dibujar Perfil Simple...|ITPERLON
   Dibujar Perfil Compuesto...|ITSEGPERFILES
@@ -397,17 +397,17 @@ Perfil Rápido|~ITCOMPARAR
     ~
     Dibujar Hojas de Cartografía...
     ~
-    Incorpora Perfil al Dibujo...
-    Proyectar Polilínea en Perfil...
-    Proyectar Puntos en Perfil
+    Incorpora Perfil al Dibujo...|ITPERINCORPORA
+    Proyectar Polilínea en Perfil...|ITPERPROYPOL
+    Proyectar Puntos en Perfil|ITPERPROYPUN
     ~
-    Proyectar Puntos en Planta
-    Proyectar Longitudinal en Planta...
+    Proyectar Puntos en Planta|ITPERPLANTAPUN
+    Proyectar Longitudinal en Planta...|ITPERAPLANTA
     ~
     Dibujar Sección en Perfil
-    Rotular P.K. y Cota en Perfil
-    Insertar Bloques...
-    Insertar Textos...
+    Rotular P.K. y Cota en Perfil|ITPERROTULAR
+    Insertar Bloques...|ITPERBLOQUE
+    Insertar Textos...|ITPERTEXTO
   ~
   >Utilidades
     Mezclar Longitudinales...|ITPERMEZCLAR
@@ -420,7 +420,7 @@ Perfil Rápido|~ITCOMPARAR
     ~
     Listar Catenaria...
   ~
-  Propiedades...
+  Propiedades...|ITPERPROPIEDADES
 >Rasantes
   Importar Rasante...|ITRASIMPORTAR
   Definir Rasante a partir de Polilínea...|ITRASDEFINIR
