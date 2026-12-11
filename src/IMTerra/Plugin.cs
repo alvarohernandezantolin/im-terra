@@ -159,6 +159,8 @@ namespace IMTerra
             new[] { "ITPERCATENARIA", "Líneas eléctricas: definir los apoyos (.CTN), verificar la distancia mínima al terreno y dibujar la catenaria sobre el perfil" },
             new[] { "ITPERCATBORRAR", "Borrar la catenaria (apoyos y curva) dibujada sobre el perfil" },
             new[] { "ITPERCATLISTAR", "Listar la catenaria: parámetros y apoyos de un fichero .CTN" },
+            new[] { "ITPERHOJAS", "Dibujar Hojas de Cartografía: marcos de las hojas de papel del perfil sobre la planta del eje (formatos de HOJAS.DAT), con su solape" },
+            new[] { "ITPERSECCION", "Dibujar Sección en Perfil: sección terminada de un PK del segmento sobre su perfil compuesto, con «P.K.: … Sd: … St: …», marco y bloque" },
             new[] { "VOLÚMENES", "" },
             new[] { "ITVOLUMEN", "Cubicación entre dos superficies (desmonte y terraplén): por mallas, como Diferencia de Superficies y de Mallas de el programa de referencia, o por triangulación exacta; con contorno, factores, filtro de cotas, tierra vegetal, capas de volúmenes, zonas, mapa de celdas coloreadas e informe (texto y CSV)" },
             new[] { "MAPAS DEL TERRENO", "" },

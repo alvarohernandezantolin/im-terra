@@ -223,5 +223,8 @@ namespace IMTerra.UI
         public LonTextOptions Text { get; set; } = new LonTextOptions();
         // Líneas Eléctricas (spec 064c)
         public LonCatenaryOptions Catenary { get; set; } = new LonCatenaryOptions();
+        // Hojas de Cartografía y Sección en Perfil (spec 064d)
+        public LonSheetsOptions Sheets { get; set; } = new LonSheetsOptions();
+        public LonSectionOptions Section { get; set; } = new LonSectionOptions();
     }
 }

@@ -201,6 +201,11 @@ namespace CoreTests
             Run("Longitudinales 064c: Verificar catenaria frente a el programa de referencia", TestCatenaryVerify064c);
             Run("Longitudinales 064c: Listar catenaria frente a el programa de referencia", TestCatenaryListing064c);
             Run("Longitudinales 064c: casos límite de la catenaria", TestCatenaryEdge064c);
+            Run("Longitudinales 064d: formatos de papel (HOJAS.DAT)", TestPaperFormats064d);
+            Run("Longitudinales 064d: longitud de perfil por hoja", TestSheetLength064d);
+            Run("Longitudinales 064d: Hojas de Cartografía frente a el programa de referencia", TestCartoSheets064d);
+            Run("Longitudinales 064d: sección en perfil frente a ITAREAS", TestProfileSection064d);
+            Run("Longitudinales 064d: segmento en el vínculo del perfil", TestProfileLinkSegment064d);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);
