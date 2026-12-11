@@ -1333,6 +1333,8 @@ namespace IMTerra.UI
         public ContourEditSettings EdicionCurvado { get; set; } = new ContourEditSettings();
         public BreaklineSettings LineasRotura { get; set; } = new BreaklineSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
+        /// <summary>Longitudinales ▸ ficheros .LON (spec 064a); sección opcional de config.xml.</summary>
+        public LonToolsSettings Longitudinales { get; set; } = new LonToolsSettings();
         /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
         public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
         public SheetSettings Sheets { get; set; } = new SheetSettings();
