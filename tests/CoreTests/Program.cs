@@ -196,6 +196,11 @@ namespace CoreTests
             Run("Longitudinales 064b: Proyectar Polilínea en Perfil frente a tcpMDT", TestProjectPolyline064b);
             Run("Longitudinales 064b: Proyectar Puntos y Longitudinal en Planta frente a tcpMDT", TestPlanPoints064b);
             Run("Longitudinales 064b: Rotular, Insertar Bloques e Insertar Textos frente a tcpMDT", TestLabels064b);
+            Run("Longitudinales 064c: fichero .CTN de tcpMDT", TestCtnFile064c);
+            Run("Longitudinales 064c: catenaria y apoyos frente a tcpMDT", TestCatenaryCurve064c);
+            Run("Longitudinales 064c: Verificar catenaria frente a tcpMDT", TestCatenaryVerify064c);
+            Run("Longitudinales 064c: Listar catenaria frente a tcpMDT", TestCatenaryListing064c);
+            Run("Longitudinales 064c: casos límite de la catenaria", TestCatenaryEdge064c);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a tcpMDT", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

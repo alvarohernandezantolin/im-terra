@@ -100,6 +100,7 @@ namespace IMTerra.UI
                 || t == typeof(LonPkTraOptions) || t == typeof(LonRegressionCadOptions) || t == typeof(LonFromDrawingOptions)) return Wrap((g, r, o) => LonToolsPreview(g, r, o));
             if (t == typeof(LonIncorporaOptions) || t == typeof(LonProjectPointsOptions) || t == typeof(LonProjectPolylineOptions) || t == typeof(LonPlanPointsOptions)
                 || t == typeof(LonToPlanOptions) || t == typeof(LonLabelOptions) || t == typeof(LonBlockOptions) || t == typeof(LonTextOptions)) return Wrap((g, r, o) => LonDrawnPreview(g, r, o));
+            if (t == typeof(LonCatenaryOptions)) return Wrap((g, r, o) => CatenaryPreview(g, r, o));
             if (t == typeof(GradeAnalyzeOptions) || t == typeof(GradeCompareCadOptions) || t == typeof(GradeToLonOptions) || t == typeof(GradeAdaptOptions) || t == typeof(GradeAutoOptions)) return Wrap((g, r, o) => GradeToolsPreview(g, r, o));
             if (t == typeof(PeralGenOptions) || t == typeof(SobGenOptions) || t == typeof(PeralEditOptions) || t == typeof(PeralInvertOptions) || t == typeof(SobEditOptions)) return Wrap((g, r, o) => SuperPreview(g, r, o));
             if (t == typeof(SegmentDefineOptions) || t == typeof(SegmentReportCadOptions) || t == typeof(SegmentVerifyCadOptions) || t == typeof(SegmentExtractCadOptions) || t == typeof(SegmentToPolylineOptions) || t == typeof(SegmentFromPolylineOptions) || t == typeof(SegmentFromPointsOptions) || t == typeof(SegmentProfilesOptions) || t == typeof(SegmentReviewOptions)) return Wrap((g, r, o) => SegmentPreview(g, r, o));

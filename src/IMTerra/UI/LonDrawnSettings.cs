@@ -204,4 +204,38 @@ namespace IMTerra.UI
         [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual, como tcpMDT.")]
         public string Layer { get; set; } = "";
     }
+    /// <summary>Líneas Eléctricas ▸ Definir Catenaria (ITPERCATENARIA, spec 064c): valores de un .CTN nuevo, capas y paso. Los del cuadro «Definición de
+    /// Líneas Eléctricas» van en el propio .CTN.</summary>
+    public class LonCatenaryOptions
+    {
+        [Category("1. Fichero nuevo"), DisplayName("Parámetro (K)"), Description("Parámetro de la catenaria z = K·cosh((PK − m)/K) + c (tcpMDT: 2000).")]
+        [Limits(0.001, 1e9)]
+        public double K { get; set; } = 2000;
+
+        [Category("1. Fichero nuevo"), DisplayName("Distancia mínima al terreno"), Description("Gálibo que comprueba Verificar (tcpMDT: 5).")]
+        [Limits(0, 1000)]
+        public double MinClearance { get; set; } = 5;
+
+        [Category("1. Fichero nuevo"), DisplayName("Longitud cadena aisladores"), Description("Solo se guarda y se lista, como en tcpMDT (0,5).")]
+        [Limits(0, 100)]
+        public double Insulator { get; set; } = 0.5;
+
+        [Category("1. Fichero nuevo"), DisplayName("Altura libre de un apoyo nuevo"), Description("Altura de la cabeza del apoyo sobre el terreno (tcpMDT: 20).")]
+        [Limits(0, 1000)]
+        public double Height { get; set; } = 20;
+
+        [Category("2. Dibujo"), DisplayName("Capa de la catenaria"), Description("tcpMDT: CATENARIA.")]
+        public string Layer { get; set; } = "CATENARIA";
+
+        [Category("2. Dibujo"), DisplayName("Capa de los apoyos"), Description("tcpMDT: CATENARIA_APOYO.")]
+        public string SupportLayer { get; set; } = "CATENARIA_APOYO";
+
+        [Category("2. Dibujo"), DisplayName("Color de los apoyos"), Description("Índice de color (tcpMDT: 2, amarillo; 0 = por capa).")]
+        [Limits(0, 255)]
+        public int SupportColor { get; set; } = 2;
+
+        [Category("2. Dibujo"), DisplayName("Paso (m de PK)"), Description("Separación de los vértices de la catenaria y de los puntos que comprueba Verificar (tcpMDT: 0,5).")]
+        [Limits(0.01, 100)]
+        public double Step { get; set; } = 0.5;
+    }
 }

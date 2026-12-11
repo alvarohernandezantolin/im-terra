@@ -221,5 +221,7 @@ namespace IMTerra.UI
         public LonLabelOptions Label { get; set; } = new LonLabelOptions();
         public LonBlockOptions Block { get; set; } = new LonBlockOptions();
         public LonTextOptions Text { get; set; } = new LonTextOptions();
+        // Líneas Eléctricas (spec 064c)
+        public LonCatenaryOptions Catenary { get; set; } = new LonCatenaryOptions();
     }
 }
