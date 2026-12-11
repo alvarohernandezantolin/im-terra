@@ -238,4 +238,75 @@ namespace IMTerra.UI
         [Limits(0.01, 100)]
         public double Step { get; set; } = 0.5;
     }
+
+    /// <summary>Dibujo ▸ Dibujar Hojas de Cartografía (ITPERHOJAS, spec 064d): cuadro «Hojas de Cartografía» de tcpMDT (§87).</summary>
+    public class LonSheetsOptions
+    {
+        [Category("1. Formato"), DisplayName("Dimensiones del papel"), Description("Nombre del formato de HOJAS.DAT de tcpMDT: DIN-A0, DIN-A1, DIN-A2, DIN-A3 o USER (si no está tcpMDT, los mismos valores).")]
+        public string Paper { get; set; } = "DIN-A0";
+
+        [Category("1. Formato"), DisplayName("Escala horizontal (1:n)"), Description("tcpMDT: 1000.")]
+        [Limits(1, 1000000)]
+        public double HorizontalScale { get; set; } = 1000;
+
+        [Category("1. Formato"), DisplayName("Escala vertical (1:n)"), Description("tcpMDT: 100. Se guarda con cada hoja.")]
+        [Limits(1, 1000000)]
+        public double VerticalScale { get; set; } = 100;
+
+        [Category("1. Formato"), DisplayName("Longitud de perfil por hoja (m)"), Description("0 = la de tcpMDT: (ancho del papel − márgenes − 100 mm de títulos de la guitarra) × escala; DIN-A3 a 1:500 da 110 m.")]
+        [Limits(0, 1000000)]
+        public double LengthPerSheet { get; set; } = 0;
+
+        [Category("2. Solape"), DisplayName("Hoja anterior (m)"), Description("Lo que cada hoja empieza antes de su tramo (tcpMDT: 5).")]
+        [Limits(0, 10000)]
+        public double Before { get; set; } = 5;
+
+        [Category("2. Solape"), DisplayName("Hoja posterior (m)"), Description("Lo que cada hoja acaba después de su tramo (tcpMDT: 5).")]
+        [Limits(0, 10000)]
+        public double After { get; set; } = 5;
+
+        [Category("3. Altura"), DisplayName("Ocupación (mm)"), Description("Altura de la planta en la hoja; 0 = la mitad de la altura del papel, como tcpMDT. No puede pasar de la altura de la hoja.")]
+        [Limits(0, 10000)]
+        public double Occupation { get; set; } = 0;
+
+        [Category("4. Representación"), DisplayName("Capa"), Description("Capa de los marcos (tcpMDT muestra HOJAS pero dibuja en la actual; aquí se usa esta, D-27). Vacía = la actual.")]
+        public string Layer { get; set; } = "HOJAS";
+
+        [Category("4. Representación"), DisplayName("Limpiar capa"), Description("Borra antes los marcos de hojas de cartografía que haya en esa capa.")]
+        public bool CleanLayer { get; set; } = false;
+
+        [Category("4. Representación"), DisplayName("Altura del número (mm)"), Description("Altura en el papel del número de hoja que se escribe en el centro del marco; 0 = sin número.")]
+        [Limits(0, 1000)]
+        public double NumberHeight { get; set; } = 5;
+    }
+
+    /// <summary>Dibujo ▸ Dibujar Sección en Perfil (ITPERSECCION, spec 064d): cuadro «Dibujar Sección en Perfil» de tcpMDT (manual, cap. 9).</summary>
+    public class LonSectionOptions
+    {
+        [Category("1. Dibujar"), DisplayName("Terreno"), Description("Dibuja el terreno de la sección (de las transversales del segmento).")]
+        public bool Terrain { get; set; } = true;
+
+        [Category("1. Dibujar"), DisplayName("Sección"), Description("Dibuja la sección terminada (plataforma, cunetas y taludes).")]
+        public bool Section { get; set; } = true;
+
+        [Category("2. Rotular"), DisplayName("Textos"), Description("«P.K.: … Sd: … St: …»: superficies de desmonte y terraplén, como tcpMDT.")]
+        public bool Texts { get; set; } = true;
+
+        [Category("2. Rotular"), DisplayName("Marco"), Description("Rectángulo alrededor de la sección.")]
+        public bool Frame { get; set; } = true;
+
+        [Category("2. Rotular"), DisplayName("Altura de texto"), Description("En unidades del dibujo.")]
+        [Limits(0.01, 1000)]
+        public double TextHeight { get; set; } = 1.5;
+
+        [Category("3. Dibujo"), DisplayName("Representar como bloque"), Description("Cada sección en un bloque insertado en el punto designado, para poder moverla entera.")]
+        public bool AsBlock { get; set; } = true;
+
+        [Category("3. Dibujo"), DisplayName("Margen del marco (m)"), Description("Separación del marco a la sección y al terreno.")]
+        [Limits(0, 1000)]
+        public double Margin { get; set; } = 2;
+
+        [Category("3. Dibujo"), DisplayName("Capa"), Description("Vacía: la capa actual, como tcpMDT.")]
+        public string Layer { get; set; } = "";
+    }
 }

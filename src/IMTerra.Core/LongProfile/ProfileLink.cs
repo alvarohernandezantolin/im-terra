@@ -25,6 +25,8 @@ namespace IMTerra.Core
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         public string Name = "", LonPath = "", AxisPath = "", SurfacePath = "";
+        /// <summary>Segmento de vial (<c>.ITSEG</c>) del perfil compuesto que dibuja <c>ITSEGPERFILES</c> (spec 064d, D-24); vacío en los demás.</summary>
+        public string SegmentPath = "";
         public ProfileFrame Frame = new ProfileFrame();
         public double Length;
         /// <summary>Opciones de dibujo (<c>LongProfileOptions</c> en XML) para volver a dibujar el perfil en el mismo sitio.</summary>
@@ -52,6 +54,7 @@ namespace IMTerra.Core
             sb.Append("LON=").Append(Enc(LonPath)).Append('\n');
             sb.Append("AXIS=").Append(Enc(AxisPath)).Append('\n');
             sb.Append("SURFACE=").Append(Enc(SurfacePath)).Append('\n');
+            if (!string.IsNullOrEmpty(SegmentPath)) sb.Append("SEGMENT=").Append(Enc(SegmentPath)).Append('\n');
             sb.Append("FRAME=").Append(string.Join(";", new[] { Frame.OriginX, Frame.OriginY, Frame.Datum, Frame.Exaggeration, Frame.Pk0 }.Select(R))).Append('\n');
             sb.Append("LENGTH=").Append(R(Length)).Append('\n');
             sb.Append("OPTIONS=").Append(Enc(OptionsXml)).Append('\n');
@@ -75,6 +78,7 @@ namespace IMTerra.Core
                     case "LON": l.LonPath = Dec(v); break;
                     case "AXIS": l.AxisPath = Dec(v); break;
                     case "SURFACE": l.SurfacePath = Dec(v); break;
+                    case "SEGMENT": l.SegmentPath = Dec(v); break;
                     case "FRAME":
                         var f = v.Split(';');
                         if (f.Length >= 5) l.Frame = new ProfileFrame { OriginX = D(f[0]), OriginY = D(f[1]), Datum = D(f[2]), Exaggeration = D(f[3]), Pk0 = D(f[4]) };

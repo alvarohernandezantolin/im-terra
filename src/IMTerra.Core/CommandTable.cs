@@ -143,7 +143,9 @@ namespace IMTerra.Core
                 B("Textos en perfil", "ITPERTEXTO", 0xEAC1, "Insertar hasta cuatro líneas de texto entre dos puntos"),
                 B("Catenaria", "ITPERCATENARIA", 0xEB20, "Definir, verificar y dibujar la catenaria de una línea eléctrica sobre el perfil (.CTN)"),
                 B("Borrar catenaria", "ITPERCATBORRAR", 0xEAC2, "Borrar los apoyos y la catenaria dibujados sobre el perfil"),
-                B("Listar catenaria", "ITPERCATLISTAR", 0xEA86, "Listar los parámetros y los apoyos de un fichero .CTN")),
+                B("Listar catenaria", "ITPERCATLISTAR", 0xEA86, "Listar los parámetros y los apoyos de un fichero .CTN"),
+                B("Hojas de cartografía", "ITPERHOJAS", 0xEA66, "Dibujar sobre la planta del eje los marcos de las hojas de papel del perfil, con su solape"),
+                B("Sección en perfil", "ITPERSECCION", 0xEB20, "Dibujar sobre el perfil compuesto la sección terminada de un PK, con Sd y St")),
 
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como tcpMDT) o triangulación exacta, con mapa, zonas e informe")),

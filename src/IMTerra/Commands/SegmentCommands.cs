@@ -305,16 +305,28 @@ namespace IMTerra.Commands
                 if (!OptionsForm.Edit("Perfiles del segmento", ref o, "Dibuja la longitudinal del segmento (terreno y rasante) y sus perfiles transversales con el dibujante de los comandos de perfiles. Los datos vienen de los ficheros del segmento; no hace falta superficie.")) return;
                 Cfg.Profiles = o;
                 if (!o.Longitudinal && !o.Sections) { CadUtil.Msg("Marque al menos un perfil."); return; }
+                LoadSegment(o.SegmentFile, out _);
+                if (!Prompts.Point("Punto de inserción (esquina superior izquierda del cuadro de perfiles): ", out var org)) return;
+                CadUtil.Msg(RunProfiles(CadUtil.Doc, o, org));
+                AppSettings.Save();
+            }
+            catch (System.Exception ex) { Fail(ex); }
+        }
+
+        /// <summary>Dibuja la longitudinal (con el vínculo del perfil de la 064b y la ruta del segmento, spec 064d D-24) y los transversales del segmento
+        /// en <paramref name="org"/>. Devuelve el mensaje.</summary>
+        internal static string RunProfiles(Autodesk.AutoCAD.ApplicationServices.Document doc, SegmentProfilesOptions o, Autodesk.AutoCAD.Geometry.Point3d org)
+        {
+            {
                 string folder;
                 var seg = LoadSegment(o.SegmentFile, out folder);
                 var d = SegmentFiles.Load(seg, folder);
                 if (d.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
                 double p0 = Math.Max(o.PkStart, d.Axis.StartPk), p1 = o.PkEnd > 0 ? Math.Min(o.PkEnd, d.Axis.EndPk) : d.Axis.EndPk;
                 if (!(p1 > p0)) throw new ArgumentException("El rango de PK no es válido.");
-                if (!Prompts.Point("Punto de inserción (esquina superior izquierda del cuadro de perfiles): ", out var org)) return;
-                var db = CadUtil.Doc.Database;
+                var db = doc.Database;
                 string msg = "";
-                using (CadUtil.Doc.LockDocument())
+                using (doc.LockDocument())
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
                     if (o.Longitudinal)
@@ -340,7 +352,10 @@ namespace IMTerra.Commands
                         var lay = ProfileDrawer.ComputeLayout(profs, lo);
                         if (lay.Valid)
                         {
-                            ProfileDrawer.DrawLongitudinal(tr, db, seg.Name, al, names, profs, lo, org, lay);
+                            ProfileLink link;
+                            string key = LonDrawnCommands.DrawLinked(tr, db, seg.Name, al, names, profs, lo, org, lay, null, "", "", "", out link);
+                            link.SegmentPath = Path.GetFullPath(o.SegmentFile);
+                            ProfileLinkService.Update(tr, db, key, link);
                             msg += "Longitudinal dibujada (PK " + F(p0) + " a " + F(p1) + "). ";
                         }
                         else msg += "La longitudinal no tiene cotas válidas. ";
@@ -379,10 +394,8 @@ namespace IMTerra.Commands
                     }
                     tr.Commit();
                 }
-                CadUtil.Msg(msg.Trim());
-                AppSettings.Save();
+                return msg.Trim();
             }
-            catch (System.Exception ex) { Fail(ex); }
         }
 
         /// <summary>Resumen de un PK del segmento: eje, rasante, peralte, sobreancho y transversal más próximo.</summary>

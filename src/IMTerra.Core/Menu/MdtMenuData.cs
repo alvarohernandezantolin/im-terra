@@ -395,7 +395,7 @@ Perfil Rápido|~ITCOMPARAR
   >Dibujo
     Definición de Guitarras...|ITGUITARRA
     ~
-    Dibujar Hojas de Cartografía...
+    Dibujar Hojas de Cartografía...|ITPERHOJAS
     ~
     Incorpora Perfil al Dibujo...|ITPERINCORPORA
     Proyectar Polilínea en Perfil...|ITPERPROYPOL
@@ -404,7 +404,7 @@ Perfil Rápido|~ITCOMPARAR
     Proyectar Puntos en Planta|ITPERPLANTAPUN
     Proyectar Longitudinal en Planta...|ITPERAPLANTA
     ~
-    Dibujar Sección en Perfil
+    Dibujar Sección en Perfil|ITPERSECCION
     Rotular P.K. y Cota en Perfil|ITPERROTULAR
     Insertar Bloques...|ITPERBLOQUE
     Insertar Textos...|ITPERTEXTO
