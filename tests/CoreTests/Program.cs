@@ -196,6 +196,11 @@ namespace CoreTests
             Run("Longitudinales 064b: Proyectar Polilínea en Perfil frente a el programa de referencia", TestProjectPolyline064b);
             Run("Longitudinales 064b: Proyectar Puntos y Longitudinal en Planta frente a el programa de referencia", TestPlanPoints064b);
             Run("Longitudinales 064b: Rotular, Insertar Bloques e Insertar Textos frente a el programa de referencia", TestLabels064b);
+            Run("Longitudinales 064c: fichero .CTN de el programa de referencia", TestCtnFile064c);
+            Run("Longitudinales 064c: catenaria y apoyos frente a el programa de referencia", TestCatenaryCurve064c);
+            Run("Longitudinales 064c: Verificar catenaria frente a el programa de referencia", TestCatenaryVerify064c);
+            Run("Longitudinales 064c: Listar catenaria frente a el programa de referencia", TestCatenaryListing064c);
+            Run("Longitudinales 064c: casos límite de la catenaria", TestCatenaryEdge064c);
             Run("Geotecnia 048: prospecciones", TestBoreholes);
             RunRoad("Geotecnia 048: prospecciones frente a el programa de referencia", TestBoreholesOracle, true);
             Run("Geotecnia 048: superficie geotécnica", TestGeotechSurface);

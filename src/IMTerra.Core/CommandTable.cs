@@ -140,7 +140,10 @@ namespace IMTerra.Core
                 B("Perfil a planta", "ITPERAPLANTA", 0xEB20, "Polilínea 3D en planta con los vértices y cotas del perfil"),
                 B("Rotular PK y cota", "ITPERROTULAR", 0xEAC1, "Rotular PK y cota de puntos designados en el perfil"),
                 B("Bloques en perfil", "ITPERBLOQUE", 0xEA5A, "Insertar bloques en un PK del perfil, a una altura sobre el terreno"),
-                B("Textos en perfil", "ITPERTEXTO", 0xEAC1, "Insertar hasta cuatro líneas de texto entre dos puntos")),
+                B("Textos en perfil", "ITPERTEXTO", 0xEAC1, "Insertar hasta cuatro líneas de texto entre dos puntos"),
+                B("Catenaria", "ITPERCATENARIA", 0xEB20, "Definir, verificar y dibujar la catenaria de una línea eléctrica sobre el perfil (.CTN)"),
+                B("Borrar catenaria", "ITPERCATBORRAR", 0xEAC2, "Borrar los apoyos y la catenaria dibujados sobre el perfil"),
+                B("Listar catenaria", "ITPERCATLISTAR", 0xEA86, "Listar los parámetros y los apoyos de un fichero .CTN")),
 
             P("Volúmenes", 1,
                 B("Cubicación", "ITVOLUMEN", 0xEB41, "Desmonte y terraplén entre dos superficies: mallas (como el programa de referencia) o triangulación exacta, con mapa, zonas e informe")),

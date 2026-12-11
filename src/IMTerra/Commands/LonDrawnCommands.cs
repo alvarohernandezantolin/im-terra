@@ -31,7 +31,7 @@ namespace IMTerra.Commands
         static string F(double v) { return v.ToString("0.###", Inv); }
         static LonToolsSettings Cfg { get { return AppSettings.Current.Longitudinales; } }
 
-        static void Fail(System.Exception ex)
+        internal static void Fail(System.Exception ex)
         {
             if (ex is InvalidOperationException || ex is ArgumentException || ex is FormatException || ex is IOException || ex is RoadFormatException) CadUtil.Msg("** " + ex.Message);
             else Prompts.Exception(ex);
@@ -132,7 +132,7 @@ namespace IMTerra.Commands
 
         // ------------------------------------------------------------------ Designar el perfil
 
-        sealed class Picked
+        internal sealed class Picked
         {
             public string Key;
             public ProfileLink Link;
@@ -141,7 +141,7 @@ namespace IMTerra.Commands
             public double PkEnd;
         }
 
-        static ObjectId IdOf(Database db, string h)
+        internal static ObjectId IdOf(Database db, string h)
         {
             long v;
             if (!long.TryParse(h, NumberStyles.HexNumber, Inv, out v)) return ObjectId.Null;
@@ -150,7 +150,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>El perfil de una entidad: su vínculo (si lo tiene) y su marco.</summary>
-        static Picked ProfileOf(Database db, ObjectId id, bool needLink)
+        internal static Picked ProfileOf(Database db, ObjectId id, bool needLink)
         {
             var p = new Picked();
             using (var tr = db.TransactionManager.StartOpenCloseTransaction())
@@ -178,7 +178,7 @@ namespace IMTerra.Commands
             return p;
         }
 
-        static Picked PickProfile(string msg, bool needLink)
+        internal static Picked PickProfile(string msg, bool needLink)
         {
             var r = CadUtil.Ed.GetEntity(new PromptEntityOptions("\n" + msg));
             if (r.Status != PromptStatus.OK) return null;
@@ -186,7 +186,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>Vértices del terreno del perfil: los del <c>.LON</c> vinculado o, si no hay, los de la polilínea dibujada.</summary>
-        static List<LonPoint> TerrainOf(Database db, Picked p)
+        internal static List<LonPoint> TerrainOf(Database db, Picked p)
         {
             if (p.Link != null && !string.IsNullOrWhiteSpace(p.Link.LonPath) && File.Exists(p.Link.LonPath))
             {
@@ -218,7 +218,7 @@ namespace IMTerra.Commands
             return CrossCommands.PickAxis(out ap);
         }
 
-        static string LayerOr(Transaction tr, Database db, string layer, short color = 7)
+        internal static string LayerOr(Transaction tr, Database db, string layer, short color = 7)
         {
             if (string.IsNullOrWhiteSpace(layer)) return ((LayerTableRecord)tr.GetObject(db.Clayer, OpenMode.ForRead)).Name;
             string l = CadUtil.CleanSymbolName(layer.Trim());
@@ -275,7 +275,7 @@ namespace IMTerra.Commands
             return t;
         }
 
-        static void ShowListing(ListingTable t, string title)
+        internal static void ShowListing(ListingTable t, string title)
         {
             var o = AppSettings.Current.Listing;
             ListingTable draw = null;

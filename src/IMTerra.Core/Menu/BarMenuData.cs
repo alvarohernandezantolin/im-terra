@@ -415,10 +415,10 @@ Perfil Rápido|~ITCOMPARAR
     ~
     Comparación de Perfiles...|ITPERCOMPARAR
   >Líneas Eléctricas
-    Definir Catenaria...
-    Borrar Catenaria...
+    Definir Catenaria...|ITPERCATENARIA
+    Borrar Catenaria...|ITPERCATBORRAR
     ~
-    Listar Catenaria...
+    Listar Catenaria...|ITPERCATLISTAR
   ~
   Propiedades...|ITPERPROPIEDADES
 >Rasantes
