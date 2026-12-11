@@ -597,6 +597,10 @@ namespace IMTerra.UI
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor)), EnabledIf(nameof(Source), OrigenTerreno.Curvas)]
         public string ContourLayers { get; set; } = "Cv_1m,Cv_5m";
 
+        [Category("0. Terreno"), DisplayName("Perfil longitudinal (.LON)"), Description("Si se indica, el perfil es el de este fichero, como Dibujar Perfil Simple de tcpMDT (spec 064b): no se usa la superficie ni se designa eje, y el PK inicial es el del primer vértice. Vacío: el terreno elegido arriba.")]
+        [Editor(typeof(LonOpenEditor), typeof(UITypeEditor))]
+        public string LonFile { get; set; } = "";
+
         [Category("1. Muestreo"), DisplayName("Sentido del perfil"), Description("Dónde está el origen (PK 0): en el primer vértice de la polilínea (el sentido en que se dibujó), en el último, en el extremo más cercano al punto donde se pincha la línea al designarla, o el extremo que se pinche después para cada línea.")]
         public SentidoPerfil Direction { get; set; } = SentidoPerfil.Polilinea;
 

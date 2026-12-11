@@ -212,5 +212,14 @@ namespace IMTerra.UI
         public LonPkTraOptions PkTra { get; set; } = new LonPkTraOptions();
         public LonRegressionCadOptions Regression { get; set; } = new LonRegressionCadOptions();
         public LonFromDrawingOptions FromDrawing { get; set; } = new LonFromDrawingOptions();
+        // Perfil dibujado (spec 064b)
+        public LonIncorporaOptions Incorpora { get; set; } = new LonIncorporaOptions();
+        public LonProjectPointsOptions ProjectPoints { get; set; } = new LonProjectPointsOptions();
+        public LonProjectPolylineOptions ProjectPolyline { get; set; } = new LonProjectPolylineOptions();
+        public LonPlanPointsOptions PlanPoints { get; set; } = new LonPlanPointsOptions();
+        public LonToPlanOptions ToPlan { get; set; } = new LonToPlanOptions();
+        public LonLabelOptions Label { get; set; } = new LonLabelOptions();
+        public LonBlockOptions Block { get; set; } = new LonBlockOptions();
+        public LonTextOptions Text { get; set; } = new LonTextOptions();
     }
 }

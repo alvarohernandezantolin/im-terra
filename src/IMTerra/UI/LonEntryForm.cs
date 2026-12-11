@@ -24,7 +24,10 @@ namespace IMTerra.UI
         /// <summary>Los vértices tal como quedan al aceptar.</summary>
         public List<LonPoint> Result { get { return _pts; } }
 
-        public LonEntryForm(IEnumerable<LonPoint> start, string title)
+        public LonEntryForm(IEnumerable<LonPoint> start, string title) : this(start, title, false) { }
+
+        /// <param name="tools">Con <i>Desplazar P.K.</i>, <i>Desplazar Cotas</i> e <i>Invertir</i> (Revisar Perfil, spec 064b, RF-9).</param>
+        public LonEntryForm(IEnumerable<LonPoint> start, string title, bool tools)
         {
             _pts = new List<LonPoint>();
             if (start != null) foreach (var p in start) _pts.Add(new LonPoint { Pk = p.Pk, Elevation = p.Elevation, Comment = p.Comment });
@@ -60,11 +63,41 @@ namespace IMTerra.UI
             CancelButton = cancel;
 
             Controls.Add(_list);
+            if (tools)
+            {
+                var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 36, Padding = new Padding(6, 4, 6, 0) };
+                bar.Controls.Add(new Label { Text = "Valor", AutoSize = true, Margin = new Padding(0, 7, 4, 0) });
+                bar.Controls.Add(_value);
+                var bPk = new Button { Text = "Desplazar P.K.", AutoSize = true };
+                var bZ = new Button { Text = "Desplazar Cotas", AutoSize = true };
+                var bInv = new Button { Text = "Invertir", AutoSize = true };
+                bPk.Click += (s, e) => Apply(0); bZ.Click += (s, e) => Apply(1); bInv.Click += (s, e) => Apply(2);
+                bar.Controls.Add(bPk); bar.Controls.Add(bZ); bar.Controls.Add(bInv);
+                Controls.Add(bar);
+                Height += 36;
+            }
             Controls.Add(fields);
             Controls.Add(_msg);
             Controls.Add(buttons);
             Fill(-1);
             Shown += (s, e) => { _pk.Focus(); };
+        }
+
+        readonly TextBox _value = new TextBox { Width = 80 };
+
+        /// <summary>0: el primer PK pasa a ser «Valor»; 1: suma «Valor» a las cotas; 2: invierte el perfil (con <see cref="LonEdit"/>).</summary>
+        void Apply(int op)
+        {
+            _msg.Text = "";
+            if (_pts.Count == 0) { _msg.Text = "El perfil no tiene vértices."; return; }
+            double v = 0;
+            if (op != 2 && !Parse(_value.Text, out v)) { _msg.Text = "Escriba un número en «Valor»."; return; }
+            var doc = new LonDocument();
+            doc.Points.AddRange(_pts);
+            var res = op == 0 ? LonEdit.ShiftPk(doc, v) : op == 1 ? LonEdit.ShiftElevation(doc, v) : LonEdit.Invert(doc);
+            _pts.Clear();
+            _pts.AddRange(res.Points);
+            Fill(-1);
         }
 
         static bool Parse(string s, out double v)
