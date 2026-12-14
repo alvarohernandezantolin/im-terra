@@ -54,6 +54,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA061", Line, _src, "t09b_adaptar_recta.EJE")) return;
             Section("Acotar Eje con los valores de el programa de referencia", Dimension);
             Section("Reacotar sustituye y Borrar acotación", ClearAndRedo);
             Section("Varios ejes: borrar uno no toca los otros", SeveralAxes);

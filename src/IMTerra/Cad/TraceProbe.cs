@@ -336,7 +336,7 @@ namespace IMTerra.Cad
         void el programa de referencia()
         {
             string src = Path.Combine(_src, "paso0_056.dwg");
-            if (!File.Exists(src)) { Check("Existe " + src + " (variable ITCP_PRUEBAS25)", false); return; }
+            if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de el programa de referencia)."); return; }
             string copy = Path.Combine(_out, "pr056_paso0_copia.dwg");
             File.Copy(src, copy, true);
             using (var side = new Database(false, true))

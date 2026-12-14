@@ -55,6 +55,8 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA062B", Line, _src, "Eje1.EJE")
+                || ProbeData.Omit("ITPRUEBA062B", Line, _src2, "N1_coord.EJE", "N3_clotmax.EJE", "N6_rmin.EJE", "N9_rectalarga.EJE")) return;
             Section("Eje1.EJE frente a el programa de referencia", FileAxis);
             Section("Eje del dibujo", DrawingAxis);
             Section("Ejes de prueba N1…N9", TestAxes);

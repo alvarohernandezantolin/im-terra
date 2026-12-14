@@ -47,6 +47,20 @@ namespace IMTerra.Cad
             return best;
         }
 
+        /// <summary>Altura (en horizontal, mm) del papel más alto que el CAD ofrece para la presentación; 0 si no ofrece papeles en milímetros.</summary>
+        internal static double TallestPaper(Layout lay)
+        {
+            var psv = PlotSettingsValidator.Current;
+            psv.RefreshLists(lay);
+            double tallest = 0;
+            foreach (var name in psv.GetCanonicalMediaNameList(lay).Cast<string>())
+            {
+                var m = MediaRx.Match(name ?? "");
+                if (m.Success) tallest = Math.Max(tallest, Math.Min(double.Parse(m.Groups["a"].Value, CultureInfo.InvariantCulture), double.Parse(m.Groups["b"].Value, CultureInfo.InvariantCulture)));
+            }
+            return tallest;
+        }
+
         static void SetPaper(Layout lay, double needW, double needH, out double paperW, out double paperH, List<string> warnings)
         {
             paperW = needW; paperH = needH;

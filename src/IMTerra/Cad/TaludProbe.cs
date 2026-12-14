@@ -62,6 +62,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA052", Line, _src, "Terreno.SUP")) return;
             Section("datos", Setup);
             if (_tin != null)
             {

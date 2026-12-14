@@ -70,6 +70,10 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA050", Line, _src, "base050.SUP", "puntos050.txt", "v12_paralela_repetir.txt", "v13_paralela_desplazar.txt", "v17_antes_cotas.txt",
+                "v18_cotas_superficie.txt", "v19_antes_2d.txt", "v20_despues_2d.txt", "v21_antes_3d.txt", "v22_despues_3d.txt",
+                "v23_antes_3d_interp.txt", "v24_despues_3d_interp.txt", "v26_despues_mod.txt", "v27_despues_borrar.txt", "v29_despues_unir.txt",
+                "v2_numeros.txt", "v3_intervalo.txt", "v8_cercano_recto.txt")) return;
             Section("datos", Setup);
             if (_points != null && _surface != null)
             {

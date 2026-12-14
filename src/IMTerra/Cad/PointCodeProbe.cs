@@ -56,6 +56,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA055", Line, _src, "Demo1.pun", "Demo1_mod.pun", "REF_es_copia.BDC", "r1_clasificar.txt", "PNOA_2014_AND-NE_414-4082_ORT-CLA-COL.laz")) return;
             Section("datos", Setup);
             if (All().Count == 101 && _bdc != null)
             {

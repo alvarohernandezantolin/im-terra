@@ -53,6 +53,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA062", Line, _src, "Eje1.EJE", "Cruce1.EJE", "Cruce2.EJE")) return;
             Section("Convertir Eje a Polilínea", ToPolyline);
             Section("Distancias entre Ejes", Distances);
             Section("Intersecciones entre Ejes", Intersections);

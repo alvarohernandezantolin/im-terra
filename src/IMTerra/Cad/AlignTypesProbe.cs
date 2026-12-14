@@ -59,6 +59,9 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA059", Line, _src, "t11_fija3p.ALN", "t21_movil_especial.EJE", "t31_retrogiratoria.EJE", "t31_retrogiratoria_d5.EJE", "t40_acoplada_p1.EJE",
+                "t40_acoplada_p1_LA100.EJE", "t41_acoplada_p2_L100_LA100b.EJE", "t42_retroacoplada_p1_L100_LA50.EJE",
+                "t43_retroacoplada_p2_L100_LA50.EJE", "t50_enlace_R200_L100.EJE")) return;
             Section("dibujo vacío", EraseAll);
             Section("editor con los oráculos de el programa de referencia (§75)", OraclesInEditor);
             Section("aceptar y guardar un eje con acoplada", AcceptAndSave);

@@ -11,7 +11,7 @@ using Autodesk.AutoCAD.Runtime;
 using IMTerra.Cad;
 using IMTerra.Core;
 using IMTerra.UI;
-using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(IMTerra.Commands.GeotechCommands))]
 

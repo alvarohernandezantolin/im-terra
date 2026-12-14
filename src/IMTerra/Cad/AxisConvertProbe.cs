@@ -55,6 +55,8 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA062C", Line, _src, "Eje1.EJE", "c01_Eje1_landxml.xml", "c02_Eje1_clipplt.asc", "c03_Eje1_inroads.asc",
+                "c04_Eje1_topograph.TGH", "c05_Eje1_triton.CL", "c06_Eje1_ferrovial.ODB", "e02_editor_landxml.xml")) return;
             Section("Desde REF: Eje1.EJE en los seis formatos", FromFile);
             Section("Desde REF: eje del dibujo", FromDrawing);
             Section("A REF: los ficheros de el programa de referencia, .EJE y dibujo", ToMdt);

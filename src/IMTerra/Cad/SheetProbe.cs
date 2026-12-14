@@ -241,7 +241,17 @@ namespace IMTerra.Cad
                 string mk = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Todas, Update = false, Margin = 0, TitleBlock = "" });
                 Check(sb, ref bad, "Presentaciones: sin «actualizar», las existentes no se tocan", mk.Contains("ya existían"), mk.Split('\n')[0]);
                 Trace(sb, "antes de RunLayouts (mm)");
-                string mm = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Intervalo, First = 1, Last = 1, Update = true, Margin = 300, TitleBlock = "" });
+                // El margen se calcula con el papel más alto que ofrece este CAD (AutoCAD los tiene mayores que BricsCAD), para que no quepa en ninguno
+                double big = 300;
+                using (var tr = db.TransactionManager.StartTransaction())
+                {
+                    var sheet1 = SheetService.Read(tr, db).First(r => SheetLayouts.NumberOf(r.Label) == 1);
+                    double needH = (sheet1.Sheet.Y1 - sheet1.Sheet.Y0) * 1000.0 / (sheet1.Scale > 0 ? sheet1.Scale : 1000);
+                    double tallest = SheetLayouts.TallestPaper((Layout)tr.GetObject(lm.GetLayoutId("m01"), OpenMode.ForRead));
+                    if (tallest > 0) big = Math.Max(big, (tallest - needH) / 2 + 20);
+                    tr.Commit();
+                }
+                string mm = SheetCommands.RunLayouts(db, new SheetLayoutOptions { Range = RangoHojas.Intervalo, First = 1, Last = 1, Update = true, Margin = big, TitleBlock = "" });
                 Check(sb, ref bad, "Presentaciones: con un margen grande el marco no cabe: la escala se reduce y se avisa", mm.Contains("no cabe"), mm.Replace("\n", " | "));
 
                 // ---- partir y guardar (T5)

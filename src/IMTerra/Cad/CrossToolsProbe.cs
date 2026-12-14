@@ -51,6 +51,7 @@ namespace IMTerra.Cad
             Directory.CreateDirectory(_out);
             _report = Path.Combine(_out, "pr063b_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
+            if (ProbeData.Omit("ITPRUEBA063B", Line, _src, "Solera.EJE", "Solera8.TRA", "Solera8b.TRA", "puntos_cortes.txt", "t03_convertir_cortes.TRA")) return;
             Section("Matriz de Solera8.TRA", Build);
             Section("Añadir Perfiles al Dibujo (t01)", Add);
             Section("Propiedades", Properties);

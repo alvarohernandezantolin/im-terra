@@ -53,6 +53,7 @@ namespace IMTerra.Cad
             Directory.CreateDirectory(_out);
             _report = Path.Combine(_out, "pr064b_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
+            if (ProbeData.Omit("ITPRUEBA064B", Line, _src, "Solera.EJE", "Solera.LON", "SoleraB.LON", "polilinea3d.txt", "puntos_regresion2.txt")) return;
             Section("ITPERLON con Solera.LON y vínculo", Draw);
             Section("Propiedades", Props);
             Section("Incorpora Perfil (SoleraB.LON)", Incorpora);
