@@ -39,7 +39,20 @@ namespace IMTerra.UI
             _last = t;
             try { Ensure(); }
             catch (Exception ex) { Warn(ex.InnerException?.Message ?? ex.Message); }
+            if (!_barChecked)
+            {
+                // RF-5 (T4.3): una sola vez por sesión, si se eligió el menú y la barra de menús está oculta; no se cambia MENUBAR
+                _barChecked = true;
+                try
+                {
+                    string w = MenuLayout.MenuBarWarning(AppSettings.Current.Menu, Convert.ToInt32(AcApp.GetSystemVariable("MENUBAR")));
+                    if (w != null) CadUtil.Msg(w);
+                }
+                catch { }
+            }
         }
+
+        static bool _barChecked;
 
         /// <summary>
         /// Deja el menú en la barra si la configuración lo pide, o lo quita si no (idempotente). Lo llaman la inactividad y

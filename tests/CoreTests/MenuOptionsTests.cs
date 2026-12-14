@@ -96,6 +96,25 @@ namespace CoreTests
             Check(MenuLayout.CanAccept(noTabs, tabs), "cinta sin pestañas pero con barra: se puede aceptar");
         }
 
+        /// <summary>
+        /// Spec 065, RF-5 (T4.3): si se ha elegido el menú de la barra y el CAD tiene la barra de menús oculta (<c>MENUBAR</c> = 0),
+        /// se avisa una vez explicando cómo mostrarla; en cualquier otro caso, nada. El aviso no cambia <c>MENUBAR</c>.
+        /// </summary>
+        static void TestMenuBarWarning()
+        {
+            string w = MenuLayout.MenuBarWarning(new MenuOptions(), 0);
+            Check(!string.IsNullOrEmpty(w), "barra elegida y MENUBAR = 0: debe avisar");
+            if (!string.IsNullOrEmpty(w))
+            {
+                Check(w.Contains("MENUBAR"), "el aviso debe nombrar MENUBAR: " + w);
+                Check(w.Contains("1"), "el aviso debe decir cómo mostrarla (MENUBAR = 1): " + w);
+                Check(w.StartsWith("IM-Terra:", StringComparison.Ordinal), "el aviso empieza por «IM-Terra:» como los demás: " + w);
+            }
+            Check(MenuLayout.MenuBarWarning(new MenuOptions(), 1) == null, "con la barra visible no hay aviso");
+            Check(MenuLayout.MenuBarWarning(new MenuOptions { ShowMenuBar = false }, 0) == null, "sin el menú de la barra elegido no hay aviso");
+            Check(MenuLayout.MenuBarWarning(null, 0) != null, "sin configuración (por defecto, barra elegida) y MENUBAR = 0: debe avisar");
+        }
+
         static MenuConfigProbe RoundTrip(MenuConfigProbe c)
         {
             var ser = new XmlSerializer(typeof(MenuConfigProbe));

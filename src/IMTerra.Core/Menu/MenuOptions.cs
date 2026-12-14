@@ -44,6 +44,18 @@ namespace IMTerra.Core
             return res;
         }
 
+        /// <summary>
+        /// RF-5: aviso si se ha elegido el menú de la barra (o no hay configuración: por defecto se elige, D-2) y el CAD la tiene
+        /// oculta (<c>MENUBAR</c> = 0); null si no hay nada que avisar. Solo explica cómo mostrarla: nunca cambia <c>MENUBAR</c>.
+        /// </summary>
+        public static string MenuBarWarning(MenuOptions options, int menubar)
+        {
+            if (options == null) options = new MenuOptions();
+            if (!options.ShowMenuBar || menubar != 0) return null;
+            return "IM-Terra: el menú «IM-Terra» está en la barra de menús, pero la barra está oculta (MENUBAR = 0). "
+                 + "Para verla, escriba MENUBAR y responda 1.";
+        }
+
         /// <summary>RF-8: falso si con estas opciones IM-Terra no se vería ni en la cinta ni en la barra de menús.</summary>
         public static bool CanAccept(MenuOptions options, IReadOnlyList<CommandTab> tabs)
         {
