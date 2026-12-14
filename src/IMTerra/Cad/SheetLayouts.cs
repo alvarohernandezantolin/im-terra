@@ -47,7 +47,8 @@ namespace IMTerra.Cad
             return best;
         }
 
-        /// <summary>Altura (en horizontal, mm) del papel más alto que el CAD ofrece para la presentación; 0 si no ofrece papeles en milímetros.</summary>
+        /// <summary>Altura (en horizontal, mm) del papel más alto que el CAD ofrece para la presentación; 0 si no ofrece papeles en milímetros.
+        /// La presentación tiene que estar abierta para escritura: RefreshLists la modifica y, si está solo para lectura, AutoCAD se cierra con eNotOpenForWrite (BricsCAD lo deja pasar).</summary>
         internal static double TallestPaper(Layout lay)
         {
             var psv = PlotSettingsValidator.Current;
