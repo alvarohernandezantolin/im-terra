@@ -30,6 +30,31 @@ namespace IMTerra.Core
             return res;
         }
 
+
+        /// <summary>
+        /// Puntos de la plataforma de un lado, de dentro hacia fuera, sin terreno ni taludes (spec 032b1, RF-4): desplazamiento al eje (con signo: negativo a la izquierda),
+        /// cota y código de cada fin de vector, con la misma regla que <see cref="Solve"/> (el sobreancho se suma al último carril; los vectores peraltables toman el
+        /// peralte y el resto su pendiente).
+        /// </summary>
+        /// <param name="side">−1 izquierda, +1 derecha.</param>
+        public static List<SectionPoint> Platform(TypicalSection sec, int side, double z0, double percent, double widening)
+        {
+            if (sec == null) throw new ArgumentException("falta la sección tipo");
+            var pts = new List<SectionPoint>();
+            var vectors = side < 0 ? sec.Left : sec.Right;
+            int lastLane = -1;
+            for (int i = 0; i < vectors.Count; i++) if (vectors[i].Kind == PlatformKind.Lane) lastLane = i;
+            double u0 = 0, z = z0;
+            for (int i = 0; i < vectors.Count; i++)
+            {
+                var v = vectors[i];
+                double dx = v.Dx + (i == lastLane ? widening : 0);
+                double slope = (v.Superelevated ? percent : v.SlopePercent) / 100.0;
+                u0 += dx; z += slope * dx;
+                pts.Add(new SectionPoint { Offset = side * u0, Elevation = z, Code = v.Code });
+            }
+            return pts;
+        }
         static string F(double v) { return v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture); }
 
         /// <summary>Puntos de un lado del eje, de dentro hacia fuera (s = −1 izquierda, +1 derecha).</summary>
@@ -59,8 +84,9 @@ namespace IMTerra.Core
 
             // pie de firme: el talud de firme desde el borde corta la subrasante
             double den = 1 + qs * f;
-            double t = den > 1e-9 ? (zb - zs(ub)) / den : -1;
-            if (t <= 1e-9)
+            double t = e <= 0 ? 0 : (den > 1e-9 ? (zb - zs(ub)) / den : -1); // sin firme (espesor 0): el pie es el borde de la plataforma (spec 032d)
+            if (e > 0 && t <= 1e-9)
+
             {
                 res.Warnings.Add("PK " + F(pk) + ", " + lado + ": la plataforma queda por debajo de la subrasante; no hay pie de firme");
                 return pts;
@@ -94,23 +120,32 @@ namespace IMTerra.Core
                 return pts;
             }
             pts.Add(new SectionPoint { Offset = s * up, Elevation = zp, Code = "80" });
+            if (sec.SlopeSides != SlopeSide.Both && (sec.SlopeSides == SlopeSide.Left) != (s < 0)) return pts; // sin talud en este lado (bocina: solo en el exterior)
             bool cut = diff > 0;
             var table = cut ? sec.Cut : sec.Fill;
             double ratio = Ratio(table, 0);
+            // cuneta (spec 038, RF-2): solo en desmonte; el talud arranca del borde exterior de la cuneta
+            double su = up, sz = zp;
+            var ditch = s < 0 ? sec.DitchLeft : sec.DitchRight;
+            if (cut && ditch.Count > 0)
+            {
+                foreach (var dp in ditch) pts.Add(new SectionPoint { Offset = s * (up + dp.Dx), Elevation = zp + dp.Dz, Code = "150" });
+                su = up + ditch[ditch.Count - 1].Dx; sz = zp + ditch[ditch.Count - 1].Dz;
+            }
             double uc = double.NaN, zc = double.NaN;
             for (int iter = 0; iter < 4; iter++)
             {
-                if (!Intersect(ter, up, zp, cut, ratio, sec.MaxDistance, out uc, out zc)) { uc = double.NaN; break; }
+                if (!Intersect(ter, su, sz, cut, ratio, sec.MaxDistance, out uc, out zc)) { uc = double.NaN; break; }
                 double nr = Ratio(table, Math.Abs(zc - zp));
                 if (Math.Abs(nr - ratio) < 1e-12) break;
                 ratio = nr;
             }
             if (double.IsNaN(uc))
             {
-                res.Warnings.Add("PK " + F(pk) + ", " + lado + ": el talud de " + (cut ? "desmonte" : "terraplén") + " no corta el terreno" + (uEnd > up + sec.MaxDistance ? " dentro de " + F(sec.MaxDistance) + " m" : ""));
+                res.Warnings.Add("PK " + F(pk) + ", " + lado + ": el talud de " + (cut ? "desmonte" : "terraplén") + " no corta el terreno" + (uEnd > su + sec.MaxDistance ? " dentro de " + F(sec.MaxDistance) + " m" : ""));
                 // cierra en el último punto del terreno sobre la línea del talud
-                double ue = Math.Min(uEnd, up + sec.MaxDistance);
-                pts.Add(new SectionPoint { Offset = s * ue, Elevation = zp + (cut ? 1 : -1) * (ue - up) / ratio, Code = "100" });
+                double ue = Math.Min(uEnd, su + sec.MaxDistance);
+                pts.Add(new SectionPoint { Offset = s * ue, Elevation = sz + (cut ? 1 : -1) * (ue - su) / ratio, Code = "100" });
                 return pts;
             }
             pts.Add(new SectionPoint { Offset = s * uc, Elevation = zc, Code = cut ? "139" : "119" });

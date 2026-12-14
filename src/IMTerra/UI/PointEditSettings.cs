@@ -355,5 +355,21 @@ namespace IMTerra.UI
         public InterpolateEditOptions Interpolate { get; set; } = new InterpolateEditOptions();
         public GridEditOptions Grid { get; set; } = new GridEditOptions();
         public SlopeEditOptions Slope { get; set; } = new SlopeEditOptions();
+        /// <summary>Crear Puntos (spec 053).</summary>
+        public CrossPointsSettings CrossPoints { get; set; } = new CrossPointsSettings();
+        public ProfilePointsSettings ProfilePoints { get; set; } = new ProfilePointsSettings();
+        public AttrTextSettings AttrText { get; set; } = new AttrTextSettings();
+        /// <summary>Modificar y localizar (spec 054).</summary>
+        public LocateOptions Locate { get; set; } = new LocateOptions();
+        public ScaleEditOptions Scale { get; set; } = new ScaleEditOptions();
+        public UncertaintyOptions Uncertainty { get; set; } = new UncertaintyOptions();
+        public PointStyleSettings Format { get; set; } = new PointStyleSettings();
+        public Rotate3DOptions Rotate3D { get; set; } = new Rotate3DOptions();
+        public AxisSwapFileOptions AxisSwap { get; set; } = new AxisSwapFileOptions();
+        /// <summary>Códigos y resto (spec 055).</summary>
+        public ClassifyOptions Classify { get; set; } = new ClassifyOptions();
+        public CodePolyOptions CodePoly { get; set; } = new CodePolyOptions();
+        public RotulateOptions Rotulate { get; set; } = new RotulateOptions();
+        public CompareFilesOptions CompareFiles { get; set; } = new CompareFilesOptions();
     }
 }

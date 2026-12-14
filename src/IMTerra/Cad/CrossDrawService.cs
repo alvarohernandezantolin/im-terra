@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -63,6 +63,8 @@ namespace IMTerra.Cad
                         e = br;
                         break;
                     }
+                case DrawKind.Hatch:
+                    return p.Points.Count < 3 ? null : AddHatch(tr, owner, p.Layer, p.Color, p.Points);
                 case DrawKind.Text:
                     {
                         if (string.IsNullOrEmpty(p.Text)) return null;
@@ -89,6 +91,24 @@ namespace IMTerra.Cad
             owner.AppendEntity(e);
             tr.AddNewlyCreatedDBObject(e, true);
             return e;
+        }
+
+        /// <summary>Relleno sólido con transparencia de un contorno cerrado (spec 042): entre dos perfiles, el desmonte y el terraplén.</summary>
+        public static Hatch AddHatch(Transaction tr, BlockTableRecord owner, string layer, int color, IList<XYZ> pts)
+        {
+            var h = new Hatch();
+            h.Layer = layer;
+            if (color != 256) h.ColorIndex = (short)color;
+            owner.AppendEntity(h);
+            tr.AddNewlyCreatedDBObject(h, true);
+            h.SetHatchPattern(HatchPatternType.PreDefined, "SOLID");
+            var pc = new Point2dCollection(); var bul = new DoubleCollection();
+            foreach (var q in pts) { pc.Add(new Point2d(q.X, q.Y)); bul.Add(0); }
+            pc.Add(new Point2d(pts[0].X, pts[0].Y)); bul.Add(0);
+            h.AppendLoop(HatchLoopTypes.Default, pc, bul);
+            h.EvaluateHatch(true);
+            try { h.Transparency = new Autodesk.AutoCAD.Colors.Transparency(110); } catch { }
+            return h;
         }
 
         /// <summary>Define en el dibujo los bloques del plan que aún no existen (rejilla, regla).</summary>

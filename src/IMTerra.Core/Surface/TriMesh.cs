@@ -46,8 +46,9 @@ namespace IMTerra.Core
         public int TriangleCount;
 
         int[] _vt; // un triángulo incidente en cada vértice (−1 si no tiene)
-        Dictionary<long, int> _flags = new Dictionary<long, int>();
-        Dictionary<long, int> _layerOf = new Dictionary<long, int>();
+        HashSet<int> _pinch = new HashSet<int>(); // vértices que unen dos zonas por un solo punto (varios abanicos); los calcula Link
+        Dictionary<long, int> _flags = new Dictionary<long, int>(LongKeyComparer.Instance);
+        Dictionary<long, int> _layerOf = new Dictionary<long, int>(LongKeyComparer.Instance);
 
         /// <summary>Vértices con la cota bloqueada: «cambiar cotas» no los modifica.</summary>
         public HashSet<int> LockedZ = new HashSet<int>();
@@ -105,9 +106,10 @@ namespace IMTerra.Core
             m.VertexCount = VertexCount; m.TriangleCount = TriangleCount;
             m.X = (double[])X.Clone(); m.Y = (double[])Y.Clone(); m.Z = (double[])Z.Clone();
             m.V = (int[])V.Clone(); m.N = (int[])N.Clone(); m._vt = (int[])_vt.Clone();
-            m._flags = new Dictionary<long, int>(_flags);
-            m._layerOf = new Dictionary<long, int>(_layerOf);
+            m._flags = new Dictionary<long, int>(_flags, LongKeyComparer.Instance);
+            m._layerOf = new Dictionary<long, int>(_layerOf, LongKeyComparer.Instance);
             m.LockedZ = new HashSet<int>(LockedZ);
+            m._pinch = new HashSet<int>(_pinch);
             foreach (var l in Layers) m.Layers.Add(new BreakLayer { Name = l.Name, Color = l.Color });
             return m;
         }
@@ -118,7 +120,7 @@ namespace IMTerra.Core
             N = new int[3 * TriangleCount];
             _vt = new int[VertexCount];
             for (int i = 0; i < _vt.Length; i++) _vt[i] = -1;
-            var dir = new Dictionary<long, int>(3 * TriangleCount);
+            var dir = new Dictionary<long, int>(3 * TriangleCount, LongKeyComparer.Instance);
             for (int t = 0; t < TriangleCount; t++)
                 for (int i = 0; i < 3; i++)
                 {
@@ -136,10 +138,24 @@ namespace IMTerra.Core
                 int other;
                 N[h] = dir.TryGetValue(DirKey(b, a), out other) ? other / 3 : -1;
             }
+            // Un vértice del borde con un solo abanico tiene una única arista de borde que sale de él
+            _pinch = new HashSet<int>();
+            var outgoing = new HashSet<int>();
+            for (int h = 0; h < 3 * TriangleCount; h++)
+                if (N[h] < 0 && !outgoing.Add(V[h])) _pinch.Add(V[h]);
         }
 
         static long DirKey(int a, int b) { return ((long)a << 32) | (uint)b; }
         static long EdgeKey(int a, int b) { return a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a; }
+
+        /// <summary>Añade triángulos antihorarios entre vértices que ya existen y recalcula los vecinos.</summary>
+        public void AddTriangles(IList<int[]> tris)
+        {
+            if (tris == null || tris.Count == 0) return;
+            EnsureTriangleCapacity(TriangleCount + tris.Count);
+            foreach (var t in tris) NewTriangle(t[0], t[1], t[2]);
+            Link();
+        }
 
         // ---------- eliminación ----------
 
@@ -287,6 +303,15 @@ namespace IMTerra.Core
         /// <summary>Un triángulo que contiene el vértice v, o −1.</summary>
         public int TriangleOfVertex(int v) { return _vt[v]; }
 
+        /// <summary>
+        /// El vértice une dos zonas de la malla por un solo punto (tiene varios abanicos de triángulos): dos huecos, o un hueco y el borde,
+        /// que se tocan. el programa de referencia genera superficies así al triangular mallas con zonas sin dato (spec 046, RF-7).
+        /// </summary>
+        public bool IsPinch(int v) { return _pinch.Contains(v); }
+
+        /// <summary>Número de vértices que unen dos zonas por un solo punto.</summary>
+        public int PinchCount { get { return _pinch.Count; } }
+
         /// <summary>Posición (0-2) del vértice v en el triángulo t, o −1.</summary>
         public int IndexOf(int t, int v)
         {
@@ -296,6 +321,19 @@ namespace IMTerra.Core
 
         /// <summary>Busca la arista a–b: triángulo y posición donde se recorre a → b. Falso si no es arista de la malla.</summary>
         public bool FindEdge(int a, int b, out int tri, out int index)
+        {
+            if (FindEdgeInFan(a, b, out tri, out index)) return true;
+            if (!_pinch.Contains(a)) return false;
+            // La pinza tiene otros abanicos a los que no se llega girando: se miran todos los triángulos
+            for (int t = 0; t < TriangleCount; t++)
+            {
+                int i = IndexOf(t, a);
+                if (i >= 0 && V[3 * t + (i + 1) % 3] == b) { tri = t; index = i; return true; }
+            }
+            return false;
+        }
+
+        bool FindEdgeInFan(int a, int b, out int tri, out int index)
         {
             tri = -1; index = -1;
             int t0 = _vt[a];
@@ -343,6 +381,11 @@ namespace IMTerra.Core
         public List<int> TrianglesAround(int v)
         {
             var res = new List<int>();
+            if (_pinch.Contains(v))
+            {
+                for (int k = 0; k < TriangleCount; k++) if (IndexOf(k, v) >= 0) res.Add(k);
+                return res;
+            }
             int t0 = _vt[v];
             if (t0 < 0) return res;
             res.Add(t0);
@@ -435,12 +478,12 @@ namespace IMTerra.Core
         /// recíprocos, vértices sin usar, vértices compartidos por dos zonas y relación de Euler
         /// (vértices − aristas + triángulos = 2·componentes − contornos; con un único contorno, aristas = vértices + triángulos − 1).
         /// </summary>
-        public List<string> Validate(bool allowUnusedVertices = false)
+        public List<string> Validate(bool allowUnusedVertices = false, bool allowPinches = false)
         {
             var err = new List<string>();
             if (VertexCount < 0 || X == null || X.Length < VertexCount || Y.Length < VertexCount || Z.Length < VertexCount) { err.Add("Vectores de vértices incoherentes."); return err; }
             if (V == null || N == null || V.Length < 3 * TriangleCount || N.Length < 3 * TriangleCount) { err.Add("Vectores de triángulos incoherentes."); return err; }
-            var dir = new Dictionary<long, int>(3 * TriangleCount);
+            var dir = new Dictionary<long, int>(3 * TriangleCount, LongKeyComparer.Instance);
             var used = new bool[VertexCount];
             for (int t = 0; t < TriangleCount; t++)
             {
@@ -488,13 +531,20 @@ namespace IMTerra.Core
             for (int t = 0; t < TriangleCount; t++)
                 for (int i = 0; i < 3; i++)
                     if (N[3 * t + i] < 0) { border++; outgoing[V[3 * t + i]]++; }
-            bool pinch = false;
-            for (int v = 0; v < VertexCount; v++) if (outgoing[v] > 1) { pinch = true; err.Add("El vértice " + v + " une dos zonas de la malla por un solo punto."); break; }
-            if (pinch) return err;
+            // Cada abanico de un vértice del borde tiene una sola arista de borde que sale de él: la relación de Euler se
+            // comprueba contando una vez por abanico los vértices que unen varios
+            int extraFans = 0;
+            for (int v = 0; v < VertexCount; v++)
+            {
+                if (outgoing[v] <= 1) continue;
+                if (!allowPinches) { err.Add("El vértice " + v + " une dos zonas de la malla por un solo punto."); return err; }
+                extraFans += outgoing[v] - 1;
+            }
             int loops = CountBoundaryLoops();
             int comps = CountComponents();
             int vused = 0;
             for (int v = 0; v < VertexCount; v++) if (used[v]) vused++;
+            vused += extraFans;
             int edges = (3 * TriangleCount + border) / 2;
             if (vused - edges + TriangleCount != 2 * comps - loops)
                 err.Add("No se cumple la relación de Euler: vértices " + vused + ", aristas " + edges + ", triángulos " + TriangleCount + ", zonas " + comps + ", contornos " + loops + ".");
@@ -550,6 +600,43 @@ namespace IMTerra.Core
                 res.Add(arr);
             }
             return res;
+        }
+
+        /// <summary>
+        /// Como <see cref="BoundaryLoops"/>, pero partiendo en los vértices que unen dos zonas los contornos que pasan dos veces por ellos:
+        /// cada contorno devuelto no repite vértice. Así un hueco que toca el borde u otro hueco en un punto sale por separado (horario).
+        /// </summary>
+        public List<int[]> SimpleBoundaryLoops()
+        {
+            var res = new List<int[]>();
+            foreach (int[] loop in BoundaryLoops())
+            {
+                var path = new List<int>();
+                var at = new Dictionary<int, int>();
+                foreach (int v in loop)
+                {
+                    int p;
+                    if (at.TryGetValue(v, out p))
+                    {
+                        // el tramo desde la visita anterior es un contorno cerrado
+                        res.Add(FromLowest(path.GetRange(p, path.Count - p)));
+                        for (int k = p + 1; k < path.Count; k++) at.Remove(path[k]);
+                        path.RemoveRange(p + 1, path.Count - p - 1);
+                    }
+                    else { at[v] = path.Count; path.Add(v); }
+                }
+                if (path.Count > 0) res.Add(FromLowest(path));
+            }
+            return res;
+        }
+
+        static int[] FromLowest(List<int> vs)
+        {
+            int best = 0;
+            for (int i = 1; i < vs.Count; i++) if (vs[i] < vs[best]) best = i;
+            var arr = new int[vs.Count];
+            for (int i = 0; i < vs.Count; i++) arr[i] = vs[(best + i) % vs.Count];
+            return arr;
         }
 
         /// <summary>Siguiente semiarista de borde tras la dada (la que sale de su vértice final, girando por el abanico).</summary>

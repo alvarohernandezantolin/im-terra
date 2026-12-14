@@ -6,6 +6,9 @@ namespace IMTerra.UI
     /// </summary>
     internal static class MenuHost
     {
+        /// <summary>En AutoCAD no se escribe ningún <c>.cui</c> del menú.</summary>
+        public static string CuiPath { get { return null; } }
+
         public static void Init() { }
     }
 }

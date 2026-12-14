@@ -244,11 +244,14 @@ namespace IMTerra.Commands
         // ------------------------------------------------------------------ Adaptar a clotoide y a recta (006b)
 
         /// <summary>Sustituye el eje por uno nuevo (misma capa, cota, nombre y ruta del .EJE) y, si se pide, reescribe el .EJE asociado. Devuelve el identificador del eje nuevo.</summary>
-        static ObjectId Redraw(Transaction tr, Database db, ObjectId oldId, PlanAxis axis, double interval, bool updateFile, StringBuilder sb)
+        internal static ObjectId Redraw(Transaction tr, Database db, ObjectId oldId, PlanAxis axis, double interval, bool updateFile, StringBuilder sb)
         {
             var old = (Polyline)tr.GetObject(oldId, OpenMode.ForWrite);
             string layer = old.Layer; double elevation = old.Elevation;
             string path = AxisService.EjePath(tr, oldId);
+            // la acotación (spec 061) apunta al manejador del eje: al sustituirlo deja de valer y se borra
+            int dimmed = AxisDimensionService.Clear(tr, db, oldId);
+            if (dimmed > 0 && sb != null) sb.Append(" Se ha borrado la acotación del eje (").Append(dimmed).Append(" entidades): vuelva a acotarlo.");
             old.Erase();
             var id = AxisService.Create(tr, db, axis, layer, elevation, path, interval);
             if (updateFile && !string.IsNullOrWhiteSpace(path))
@@ -400,8 +403,8 @@ namespace IMTerra.Commands
             return sb.ToString();
         }
 
-        [CommandMethod("ITCP", "ITALINCALCULAR", CommandFlags.Modal | CommandFlags.UsePickSet)]
-        public void AlignCalcCmd()
+        /// <summary>Recálculo con el cuadro de opciones del 006d: ya no es una orden (spec 058: <c>ITALINCALCULAR</c> abre el editor); queda para la sonda.</summary>
+        internal void AlignCalcCmd()
         {
             try
             {

@@ -5,8 +5,8 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Tipo de primitiva del dibujo de transversales (spec 034b).</summary>
-    public enum DrawKind { Line, Polyline, Text, Circle, Insert, Point }
+    /// <summary>Tipo de primitiva del dibujo de transversales (spec 034b); <c>Hatch</c> es un relleno sólido de contorno cerrado (spec 042).</summary>
+    public enum DrawKind { Line, Polyline, Text, Circle, Insert, Point, Hatch }
 
     /// <summary>
     /// Una primitiva del dibujo, independiente del CAD (spec 034b, plan: «primitivas en el núcleo»). Los puntos son:

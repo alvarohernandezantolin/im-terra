@@ -157,12 +157,15 @@ namespace IMTerra.Cad
             return 0.62;
         }
 
-        public static void EnsureRegApp(Transaction tr, Database db)
+        public static void EnsureRegApp(Transaction tr, Database db) { EnsureRegApp(tr, db, App); }
+
+        /// <summary>Registra otra aplicación de datos extendidos (p. ej. <c>ITCP_INC</c>, spec 054) si falta.</summary>
+        public static void EnsureRegApp(Transaction tr, Database db, string name)
         {
             var rat = (RegAppTable)tr.GetObject(db.RegAppTableId, OpenMode.ForRead);
-            if (rat.Has(App)) return;
+            if (rat.Has(name)) return;
             rat.UpgradeOpen();
-            var r = new RegAppTableRecord { Name = App };
+            var r = new RegAppTableRecord { Name = name };
             rat.Add(r);
             tr.AddNewlyCreatedDBObject(r, true);
         }

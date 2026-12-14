@@ -100,5 +100,31 @@ namespace IMTerra.Core
             s.Validate();
             return s;
         }
+
+        /// <summary>Cuneta como texto «dx:dz; dx:dz» (desplazamiento y desnivel respecto al pie de firme, hacia fuera) (spec 038, RF-13); vacío = sin cuneta.</summary>
+        public static List<DitchPoint> ParseDitch(string text)
+        {
+            var res = new List<DitchPoint>();
+            if (string.IsNullOrWhiteSpace(text)) return res;
+            foreach (string item in text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] f = item.Split(':');
+                if (f.Length != 2) throw new FormatException("Vértice de cuneta no válido: «" + item.Trim() + "». Use «dx:dz», por ejemplo «0.8:-0.5; 1.8:0.1».");
+                res.Add(new DitchPoint(Num(f[0], "la cuneta"), Num(f[1], "la cuneta")));
+            }
+            return res;
+        }
+
+        public static string FormatDitch(IList<DitchPoint> ditch) { return string.Join("; ", System.Linq.Enumerable.Select(ditch, p => F(p.Dx) + ":" + F(p.Dz))); }
+
+        /// <summary>Añade a la sección la cuneta de cada lado, la geología, la tierra vegetal y los muros (spec 038, RF-13) y la valida.</summary>
+        public static TypicalSection ApplyExtras(TypicalSection s, string ditchLeft, string ditchRight, double earth, double transit, double topsoil, double wallLeft, double wallRight)
+        {
+            s.DitchLeft.Clear(); s.DitchLeft.AddRange(ParseDitch(ditchLeft));
+            s.DitchRight.Clear(); s.DitchRight.AddRange(ParseDitch(ditchRight));
+            s.EarthThickness = earth; s.TransitThickness = transit; s.TopsoilThickness = topsoil; s.WallLeft = wallLeft; s.WallRight = wallRight;
+            s.Validate();
+            return s;
+        }
     }
 }

@@ -41,8 +41,9 @@ namespace IMTerra.Core
             if (line < 0 || line + 1 >= axis.Elements.Count || axis.Elements[line].Kind != AxisKind.Line || axis.Elements[line + 1].Kind != AxisKind.Line)
                 throw new ArgumentException("No puede adaptarse a clotoide: el vértice no une dos rectas");
             radius = Math.Abs(radius);
-            if (!(radius > 0) || !(a1 > 0) || !(a2 > 0) || double.IsInfinity(radius + a1 + a2))
-                throw new ArgumentException("No puede adaptarse a clotoide: el radio y los parámetros A deben ser positivos");
+            // a1 = a2 = 0: curva circular sin clotoides (Adaptar a Curva, spec 060)
+            if (!(radius > 0) || a1 < 0 || a2 < 0 || double.IsInfinity(radius + a1 + a2))
+                throw new ArgumentException("No puede adaptarse a clotoide: el radio debe ser positivo y los parámetros A, positivos o cero");
 
             var l1 = axis.Elements[line]; var l2 = axis.Elements[line + 1];
             double vx, vy; l1.EndPoint(out vx, out vy);
@@ -61,9 +62,11 @@ namespace IMTerra.Core
                     + F(AxisMath.RadToGon(dAbs)) + " gon) es menor que las dos clotoides (" + F(AxisMath.RadToGon(tau1 + tau2)) + " gon)");
 
             double x1, y1, x2, y2;
-            ClothoidMath.Local(a1, L1, out x1, out y1); ClothoidMath.Local(a2, L2, out x2, out y2);
-            double m1 = x1 - radius * Math.Sin(tau1), p1 = y1 - radius * (1 - Math.Cos(tau1));
-            double m2 = x2 - radius * Math.Sin(tau2), p2 = y2 - radius * (1 - Math.Cos(tau2));
+            x1 = y1 = x2 = y2 = 0;
+            if (a1 > 0) ClothoidMath.Local(a1, L1, out x1, out y1);
+            if (a2 > 0) ClothoidMath.Local(a2, L2, out x2, out y2);
+            double m1 = a1 > 0 ? x1 - radius * Math.Sin(tau1) : 0, p1 = a1 > 0 ? y1 - radius * (1 - Math.Cos(tau1)) : 0;
+            double m2 = a2 > 0 ? x2 - radius * Math.Sin(tau2) : 0, p2 = a2 > 0 ? y2 - radius * (1 - Math.Cos(tau2)) : 0;
 
             // centro del arco: a R+p1 de la recta de entrada y a R+p2 de la de salida, por el lado interior
             double n1x = side * Math.Cos(az1), n1y = -side * Math.Sin(az1), n2x = side * Math.Cos(az2), n2y = -side * Math.Sin(az2);
@@ -83,17 +86,24 @@ namespace IMTerra.Core
             double newLen1 = l1.Length - T1;
             if (newLen1 > 1e-6) res.Elements.Add(AxisElement.NewLine(l1.Pk, l1.X, l1.Y, l1.Azimuth, newLen1));
             double tsx = vx - T1 * u1x, tsy = vy - T1 * u1y;
-            var c1 = AxisElement.NewClothoid(0, tsx, tsy, l1.Azimuth, L1, a1, sr, true); res.Elements.Add(c1);
-            double px, py; c1.EndPoint(out px, out py);
-            double paz = c1.EndAzimuth;
+            double px = tsx, py = tsy, paz = l1.Azimuth;
+            if (a1 > 0)
+            {
+                var c1 = AxisElement.NewClothoid(0, tsx, tsy, l1.Azimuth, L1, a1, sr, true); res.Elements.Add(c1);
+                c1.EndPoint(out px, out py); paz = c1.EndAzimuth;
+            }
             double arcLen = arcAngle * radius;
             if (arcLen > 1e-9)
             {
                 var arc = AxisElement.NewArc(0, px, py, paz, arcLen, sr); res.Elements.Add(arc);
                 arc.EndPoint(out px, out py); paz = arc.EndAzimuth;
             }
-            var c2 = AxisElement.NewClothoid(0, px, py, paz, L2, a2, sr, false); res.Elements.Add(c2);
-            double sx, sy; c2.EndPoint(out sx, out sy);
+            double sx = px, sy = py;
+            if (a2 > 0)
+            {
+                var c2 = AxisElement.NewClothoid(0, px, py, paz, L2, a2, sr, false); res.Elements.Add(c2);
+                c2.EndPoint(out sx, out sy);
+            }
             double newLen2 = l2.Length - T2;
             if (newLen2 > 1e-6) res.Elements.Add(AxisElement.NewLine(0, sx, sy, l2.Azimuth, newLen2));
             for (int i = line + 2; i < axis.Elements.Count; i++) res.Elements.Add(Copy(axis.Elements[i]));
@@ -143,7 +153,7 @@ namespace IMTerra.Core
 
         static AxisElement Copy(AxisElement e)
         {
-            return new AxisElement { Kind = e.Kind, Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth, Length = e.Length, Radius = e.Radius, ClothoidA = e.ClothoidA, Entering = e.Entering };
+            return e.Clone();
         }
 
         static void Renumber(PlanAxis axis, double pk0)

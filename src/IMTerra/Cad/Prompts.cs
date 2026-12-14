@@ -138,6 +138,32 @@ namespace IMTerra.Cad
             catch { ZoomWindow(a, b, margin); }
         }
 
+        /// <summary>
+        /// Lleva la vista a un punto (en universales) con esa altura, conservando la relación de aspecto de la vista actual y sin pasar por el comando ZOOM
+        /// (spec 051, «Siguiente error»). Devuelve falso si el CAD no deja cambiar la vista.
+        /// </summary>
+        public static bool ZoomCenter(double x, double y, double height, double z = 0)
+        {
+            try
+            {
+                using (var view = Ed.GetCurrentView())
+                {
+                    // el punto pasa a ser el destino de la vista y su centro, el origen de pantalla: vale con cualquier dirección de vista
+                    double aspect = view.Height > 1e-12 ? view.Width / view.Height : 1;
+                    view.Target = new Point3d(x, y, z);
+                    view.CenterPoint = new Point2d(0, 0);
+                    view.Height = height;
+                    view.Width = height * aspect;
+                    Ed.SetCurrentView(view);
+                }
+                return true;
+            }
+            catch (System.Exception ex) { ZoomError = ex.GetType().Name + ": " + ex.Message; return false; }
+        }
+
+        /// <summary>Último error de <see cref="ZoomCenter"/> (para las sondas).</summary>
+        public static string ZoomError;
+
         public static string String(string msg, string def)
         {
             var o = new PromptStringOptions("\n" + msg + (string.IsNullOrEmpty(def) ? "" : " <" + def + ">") + ": ") { AllowSpaces = true };

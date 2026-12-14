@@ -36,7 +36,11 @@ namespace CoreTests
             }
             Check(GetI(d, o) == 1, "constante 1 antes de las aristas");
             int ne = GetI(d, o + 4); o += 8;
-            Check(ne == nv + nt - 1 + (m.CountBoundaryLoops() - 1), "aristas = vértices + triángulos - 1 (+ huecos): " + ne);
+            // cada vértice que une dos zonas cuenta una vez por abanico (spec 046)
+            var starts = new Dictionary<int, int>();
+            for (int h = 0; h < 3 * nt; h++) if (m.N[h] < 0) { int c; starts.TryGetValue(m.V[h], out c); starts[m.V[h]] = c + 1; }
+            int extraFans = starts.Values.Sum(c => c - 1);
+            Check(ne == nv + extraFans + nt - 1 + (m.CountBoundaryLoops() - 1), "aristas = vértices + triángulos - 1 (+ huecos): " + ne);
             Check(d.Length == o + 46 * ne + 8 + 12 * nv, "tamaño del fichero: " + d.Length + " (esperado " + (o + 46 * ne + 8 + 12 * nv) + ")");
 
             var ev = new int[ne][];
@@ -176,9 +180,10 @@ namespace CoreTests
                     if (sameCoords) for (int i = 0; i < a.Mesh.VertexCount; i++) if (a.Mesh.X[i] != b.Mesh.X[i] || a.Mesh.Y[i] != b.Mesh.Y[i] || a.Mesh.Z[i] != b.Mesh.Z[i]) { sameCoords = false; break; }
                     if (!sameCoords) problems.Add(label + ": vértices distintos");
                     else if (!SurfSameTriangles(a.Mesh.ToTin(), b.Mesh.ToTin())) problems.Add(label + ": triángulos distintos");
-                    else if (b.Mesh.Validate().Count > 0) problems.Add(label + ": malla leída no válida");
+                    else if (b.Mesh.Validate(false, true).Count > 0 || b.Mesh.PinchCount != a.Mesh.PinchCount) problems.Add(label + ": malla leída no válida");
                     else if (a.Is25Variant && b.Is25Variant && a.Mesh.FlaggedEdgeCount != b.Mesh.FlaggedEdgeCount) problems.Add(label + ": aristas de rotura " + a.Mesh.FlaggedEdgeCount + " frente a " + b.Mesh.FlaggedEdgeCount);
                     else if (a.Mesh.Layers.Count != b.Mesh.Layers.Count) problems.Add(label + ": capas distintas");
+                    if (a.Mesh.PinchCount > 0) Console.WriteLine("       " + label + ": " + a.Mesh.PinchCount + " vértice(s) que unen dos zonas; " + a.Mesh.VertexCount + " vértices y " + a.Mesh.TriangleCount + " triángulos");
                     if (a.Mesh.VertexCount <= 1500) { CheckSupBytes(bytes, a.Mesh, nm.StartsWith("SUP-", StringComparison.OrdinalIgnoreCase) ? nm : "SUP-" + nm); detailed++; }
                     done++;
                 }

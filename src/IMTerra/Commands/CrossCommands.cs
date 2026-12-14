@@ -19,19 +19,19 @@ namespace IMTerra.Commands
     /// El cálculo está en <c>IMTerra.Core</c> (carpeta <c>Cross</c>); aquí se piden los datos y se escriben los ficheros.
     /// Los comandos no modifican el dibujo.
     /// </summary>
-    public class CrossCommands
+    public partial class CrossCommands
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static string F(double v, int d = 3) { return v.ToString("0." + new string('#', d), Inv); }
 
-        static void Fail(System.Exception ex)
+        internal static void Fail(System.Exception ex)
         {
             if (ex is InvalidOperationException || ex is ArgumentException || ex is NotSupportedException || ex is FormatException || ex is IOException || ex is RoadFormatException)
                 CadUtil.Msg("** " + ex.Message);
             else Prompts.Exception(ex);
         }
 
-        static CrossSettings Cfg { get { return AppSettings.Current.Transversales; } }
+        internal static CrossSettings Cfg { get { return AppSettings.Current.Transversales; } }
 
         static string RequireFile(string path, string what)
         {
@@ -233,8 +233,9 @@ namespace IMTerra.Commands
 
         internal static string RunList(CrossListOptions o, out ListingTable table)
         {
-            var doc = TraFile.Read(Path.GetFullPath(RequireFile(o.TraFile, "fichero .TRA")));
-            table = o.Pk >= 0 ? CrossListing.Vertices(doc, o.Pk) : CrossListing.ByPk(doc);
+            string listed = Path.GetFullPath(RequireFile(o.TraFile, "fichero .TRA o .TRE"));
+            var doc = CrossFiles.Read(listed);
+            table = o.Pk >= 0 ? CrossListing.Vertices(doc, o.Pk) : CrossFiles.IsSkewFile(listed) ? CrossListing.Skews(doc) : CrossListing.ByPk(doc);
             string saved = "";
             if (!string.IsNullOrWhiteSpace(o.OutputFile))
             {
@@ -259,6 +260,7 @@ namespace IMTerra.Commands
                 var lines = ListingText.Render(t, false).Replace("\r\n", "\n").Split('\n');
                 CadUtil.Msg(msg + "\n" + string.Join("\n", lines.Take(16)) + (lines.Length > 16 ? "\n… (use un fichero de salida para ver todo el listado)" : ""));
                 AppSettings.Save();
+                if (o.OpenInEditor && !CrossFiles.IsSkewFile(o.TraFile)) ProfileEditorForm.Run(Path.GetFullPath(o.TraFile.Trim()));
             }
             catch (System.Exception ex) { Fail(ex); }
         }

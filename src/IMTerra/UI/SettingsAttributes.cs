@@ -19,6 +19,20 @@ namespace IMTerra.UI
         }
     }
 
+    /// <summary>Decimales de un número en los diálogos y salto de sus flechas, cuando el valor por defecto no los dice (p. ej. una cota).</summary>
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class DecimalPlacesAttribute : Attribute
+    {
+        public int Places { get; }
+        public double Increment { get; }
+
+        public DecimalPlacesAttribute(int places, double increment)
+        {
+            Places = places;
+            Increment = increment;
+        }
+    }
+
     /// <summary>Límites del valor numérico en los diálogos (por defecto de 0 a 10.000.000).</summary>
     [AttributeUsage(AttributeTargets.Property)]
     public sealed class LimitsAttribute : Attribute

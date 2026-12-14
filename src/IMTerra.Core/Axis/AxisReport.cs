@@ -28,7 +28,7 @@ namespace IMTerra.Core
                   .Append(Pad(F(e.Pk, 3), 11)).Append(Pad(F(e.EndPk, 3), 13)).Append(Pad(F(e.Length, 3), 11))
                   .Append(Pad(F(e.Azimuth, 4), 12)).Append(Pad(F(e.EndAzimuth, 4), 12))
                   .Append(Pad(e.Kind == AxisKind.Line ? "-" : F(e.Radius, 3), 13)).Append(Pad(F(e.X, 3), 16)).Append(Pad(F(e.Y, 3), 16))
-                  .Append(Pad(e.Kind == AxisKind.Clothoid ? F(e.ClothoidA, 3) + (e.Entering ? " (entrada)" : " (salida)") : "-", 22)).Append("\r\n");
+                  .Append(Pad(e.Kind == AxisKind.Clothoid ? F(e.ClothoidA, 3) + (e.IsBetweenRadii ? " (entre radios " + F(e.Entering ? e.Radius2 : e.Radius, 3) + " y " + F(e.Entering ? e.Radius : e.Radius2, 3) + ")" : e.Entering ? " (entrada)" : " (salida)") : "-", 22)).Append("\r\n");
             }
             return sb.ToString();
         }

@@ -116,8 +116,8 @@ namespace IMTerra.UI
     /// <summary>Listar un .TRA (ITTRALISTAR).</summary>
     public class CrossListOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .TRA"), Description("Transversales que se listan.")]
-        [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
+        [Category("1. Fichero"), DisplayName("Fichero .TRA o .TRE"), Description("Transversales que se listan; con un .TRE (esviados) se listan el P.K. y el esviaje de cada corte.")]
+        [Editor(typeof(TraTreOpenEditor), typeof(UITypeEditor))]
         public string TraFile { get; set; } = "";
 
         [Category("2. Qué listar"), DisplayName("PK (negativo = todos los perfiles)"), Description("Con un PK se listan los vértices de ese corte; con un valor negativo, un perfil por fila (P.K., cota de eje, vértices).")]
@@ -126,6 +126,9 @@ namespace IMTerra.UI
         [Category("3. Resultado"), DisplayName("Fichero de salida"), Description("Si se indica, escribe el listado: CSV (separado por «;») si termina en .csv, texto si no.")]
         [Editor(typeof(TextSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
+
+        [Category("3. Resultado"), DisplayName("Abrir en el editor"), Description("Al terminar el listado de un .TRA, abre el fichero en el editor de transversales (ITTRAREVISAR). No hace nada con un .TRE.")]
+        public bool OpenInEditor { get; set; } = false;
     }
 
     /// <summary>Editar un .TRA (ITTRAEDITAR).</summary>
@@ -275,6 +278,8 @@ namespace IMTerra.UI
     public class CrossSettings
     {
         public CrossObtainOptions Obtain { get; set; } = new CrossObtainOptions();
+        public CrossSkewOptions Skew { get; set; } = new CrossSkewOptions();
+        public CrossReviewOptions Review { get; set; } = new CrossReviewOptions();
         public CrossMultiSurfaceOptions MultiSurface { get; set; } = new CrossMultiSurfaceOptions();
         public CrossMultiAxesOptions MultiAxes { get; set; } = new CrossMultiAxesOptions();
         public CrossListOptions List { get; set; } = new CrossListOptions();
@@ -303,5 +308,8 @@ namespace IMTerra.UI
         public CrossManualOptions Manual { get; set; } = new CrossManualOptions();
 
         public CrossVolumeCadOptions Volume { get; set; } = new CrossVolumeCadOptions();
+        public CrossAddOptions Add { get; set; } = new CrossAddOptions();
+        public CrossPlanPointsOptions PlanPoints { get; set; } = new CrossPlanPointsOptions();
+        public CrossCutsOptions Cuts { get; set; } = new CrossCutsOptions();
     }
 }

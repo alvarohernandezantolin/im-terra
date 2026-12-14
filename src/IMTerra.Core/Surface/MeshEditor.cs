@@ -53,10 +53,13 @@ namespace IMTerra.Core
             _undo.RemoveAt(_undo.Count - 1);
         }
 
-        /// <summary>Comprueba la malla tras la edición; si no es válida deshace y lanza la excepción.</summary>
-        void Check(string what)
+        /// <summary>
+        /// Comprueba la malla tras la edición; si no es válida deshace y lanza la excepción. Las uniones por un solo vértice que ya había se
+        /// admiten (spec 046, RF-7), pero una edición no puede crear otra.
+        /// </summary>
+        void Check(string what, int pinchesBefore)
         {
-            var errs = Mesh.Validate(false);
+            var errs = Mesh.Validate(false, Mesh.PinchCount <= pinchesBefore);
             if (errs.Count > 0)
             {
                 Rollback();
@@ -67,10 +70,11 @@ namespace IMTerra.Core
         /// <summary>Ejecuta una edición con instantánea previa, deshaciéndola si falla.</summary>
         void Run(string what, Action body)
         {
+            int pinches = Mesh.PinchCount;
             Begin();
             try { body(); }
             catch (SurfaceException) { Rollback(); throw; }
-            Check(what);
+            Check(what, pinches);
         }
 
         // ---------- RF-16 ----------

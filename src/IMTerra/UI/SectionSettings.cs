@@ -84,6 +84,32 @@ namespace IMTerra.UI
         [Limits(1, 10000)]
         public double MaxDistance { get; set; } = 60;
 
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Cuneta izquierda"), Description("Solo en desmonte, desde el pie de firme hacia fuera: vértices «dx:dz» separados por «;» (dx hacia fuera y creciente, dz el desnivel con el pie). Ejemplo: «0.8:-0.5; 1.8:0.1». Vacío: sin cuneta. El talud arranca de su borde exterior.")]
+        public string DitchLeft { get; set; } = "";
+
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Cuneta derecha"), Description("Igual que la izquierda, para el lado derecho.")]
+        public string DitchRight { get; set; } = "";
+
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Espesor de tierra (m)"), Description("Geología: espesor de tierra desde el terreno hacia abajo en el desmonte. Con tierra y tránsito a 0 todo el desmonte es roca.")]
+        [Limits(0, 1000)]
+        public double EarthThickness { get; set; } = 0;
+
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Espesor de tránsito (m)"), Description("Geología: espesor de tránsito bajo la tierra; el resto del desmonte es roca.")]
+        [Limits(0, 1000)]
+        public double TransitThickness { get; set; } = 0;
+
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Espesor de tierra vegetal (m)"), Description("Espesor de tierra vegetal del desbroce; el listado de áreas da espesor × anchura de la huella de la sección.")]
+        [Limits(0, 1000)]
+        public double TopsoilThickness { get; set; } = 0;
+
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Altura de muro izquierdo (m)"), Description("Solo dato para las mediciones (longitud del muro); 0: sin muro.")]
+        [Limits(0, 1000)]
+        public double WallLeft { get; set; } = 0;
+
+        [Category("1b. Cuneta, geología y muro"), DisplayName("Altura de muro derecho (m)"), Description("Igual que el izquierdo, para el lado derecho.")]
+        [Limits(0, 1000)]
+        public double WallRight { get; set; } = 0;
+
         [Category("2. Peralte y sobreancho"), DisplayName("Fichero de peralte (.PER)"), Description("Peralte por PK y lado, interpolado linealmente. Vacío: bombeo fijo. Pasado el último PK del fichero la plataforma queda plana (como en el programa de referencia).")]
         [Editor(typeof(PerOpenEditor), typeof(UITypeEditor))]
         public string PerFile { get; set; } = "";
@@ -106,7 +132,7 @@ namespace IMTerra.UI
         /// <summary>Sección tipo de los textos; <see cref="ArgumentException"/> o <see cref="FormatException"/> si no son válidos.</summary>
         public TypicalSection BuildSection()
         {
-            return SectionText.Build(LeftVectors, RightVectors, FirmThickness, SubgradePercent, FirmRatio, CutSlopes, FillSlopes, MaxDistance);
+            return SectionText.ApplyExtras(SectionText.Build(LeftVectors, RightVectors, FirmThickness, SubgradePercent, FirmRatio, CutSlopes, FillSlopes, MaxDistance), DitchLeft, DitchRight, EarthThickness, TransitThickness, TopsoilThickness, WallLeft, WallRight);
         }
     }
 

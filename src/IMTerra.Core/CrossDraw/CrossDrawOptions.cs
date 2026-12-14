@@ -42,6 +42,13 @@ namespace IMTerra.Core
         public bool ShowProfileNumber = true, ShowPk = true, ShowTerrainElevation = true, ShowPartialDistance = false;
         public string ProfileNumberPrefix = "Perfil nº ", PkPrefix = "P.K.=", TerrainPrefix = "Zt=", PartialPrefix = "DP=";
         public int TextDecimals = 3;
+        /// <summary>Decimales de «Zt=» y de «Esv=»; negativo = los de <see cref="TextDecimals"/> (en el segundo dibujo de §48.2 el programa de referencia escribió «Zt=1233.8» con el PK a tres decimales).</summary>
+        public int TerrainDecimals = -1;
+        /// <summary>Rotular el esviaje de cada corte («Esv=20.0»; casilla «Esviaje» de Elementos para los .TRE; spec 037a, RF-7).</summary>
+        public bool ShowSkew;
+        /// <summary>Disposición del dibujo de un .TRE (cuadro «Dibujo de Perfiles Transversales Esviados»): guitarra y «Zt=» en las posiciones de el programa de referencia para esviados (§48.2).</summary>
+        public bool SkewLayout;
+        public string SkewPrefix = "Esv=";
 
         // Elementos sobre el perfil (RF-4)
         public bool ElevationsOnProfile, DistancesOnProfile, SlopesOnProfile;
@@ -67,6 +74,11 @@ namespace IMTerra.Core
         public int GridDivisionsH = 5, GridDivisionsV = 5;
         public TextMode TextPlacement = TextMode.Individual;
         public string TextStyle = "STANDARD";
+
+        // Capas de firme (spec 032b2, RF-6): función opcional PK → líneas de separación de capas (desplazamiento al eje y cota); null = no se dibujan. No se guarda en config.xml.
+        public Func<double, List<LayerSegment>> LayerLines;
+        /// <summary>Capa de las líneas de capa (fija en el programa de referencia: no lleva el prefijo de las demás) [APP §49.2].</summary>
+        public const string LayerLinesLayerName = "CAPASFIRME";
 
         public CrossDrawOptions Clone() { return (CrossDrawOptions)MemberwiseClone(); }
     }

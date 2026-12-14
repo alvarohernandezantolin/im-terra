@@ -78,26 +78,10 @@ namespace IMTerra.Cad
         /// <summary>Vértices (con bulge) del eje: un vértice por elemento y el final del último.</summary>
         public static AxisVertices VerticesOf(PlanAxis axis, double elevation, double clothoidInterval = 1.0)
         {
+            // los mismos vértices que la paralela (spec 060): un vértice cada intervalo exacto en las clotoides, como el programa de referencia (§76.5)
+            var p = AxisPolyline.Of(axis, clothoidInterval);
             var v = new AxisVertices { Elevation = elevation };
-            if (!(clothoidInterval > 0)) clothoidInterval = 1.0;
-            foreach (var e in axis.Elements)
-            {
-                if (e.Kind == AxisKind.Clothoid)
-                {
-                    // clotoide discretizada: un vértice cada intervalo (al menos 2 tramos) y el siguiente elemento cierra el último
-                    int n = (int)Math.Max(2, Math.Ceiling(e.Length / clothoidInterval));
-                    for (int k = 0; k < n; k++)
-                    {
-                        double px, py, pa; e.PointAt(e.Length * k / n, out px, out py, out pa);
-                        v.X.Add(px); v.Y.Add(py); v.Bulge.Add(0);
-                    }
-                    continue;
-                }
-                v.X.Add(e.X); v.Y.Add(e.Y);
-                v.Bulge.Add(e.Kind == AxisKind.Line ? 0 : (e.Radius < 0 ? 1 : -1) * Math.Tan(e.Length / Math.Abs(e.Radius) / 4));
-            }
-            double x, y; axis.EndPoint(out x, out y);
-            v.X.Add(x); v.Y.Add(y); v.Bulge.Add(0);
+            v.X.AddRange(p.X); v.Y.AddRange(p.Y); v.Bulge.AddRange(p.Bulge);
             return v;
         }
 
@@ -133,7 +117,8 @@ namespace IMTerra.Cad
                 xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, first.X)); xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, first.Y));
                 foreach (var e in axis.Elements)
                 {
-                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(e.Kind == AxisKind.Line ? 0 : e.Kind == AxisKind.Arc ? 1 : e.Entering ? 2 : 3)));
+                    // tipos 4 y 5: clotoide entre dos radios de entrada y de salida (spec 057, P-1); su R2 se deduce de L, A y R
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(e.Kind == AxisKind.Line ? 0 : e.Kind == AxisKind.Arc ? 1 : (e.Entering ? 2 : 3) + (e.IsBetweenRadii ? 2 : 0))));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Length));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.Radius));
                     xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, e.ClothoidA));
@@ -144,8 +129,10 @@ namespace IMTerra.Cad
                 xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)axis.Alignments.Count));
                 foreach (var a in axis.Alignments)
                 {
-                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(int)a.Kind));
-                    if (a.Kind == AlignmentKind.Unknown) { xd.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, a.RawLine ?? "")); continue; }
+                    // los tipos de la spec 058 (11, 21, 31, 40-43, 50) van como el texto de su línea, igual que una desconocida
+                    bool asText = a.Kind != AlignmentKind.Fixed && a.Kind != AlignmentKind.Rotating && a.Kind != AlignmentKind.Mobile;
+                    xd.Add(new TypedValue((int)DxfCode.ExtendedDataInteger16, (short)(int)(asText ? AlignmentKind.Unknown : a.Kind)));
+                    if (asText) { xd.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, a.Kind == AlignmentKind.Unknown ? a.RawLine ?? "" : AlignmentCodes.FormatLine(a))); continue; }
                     foreach (double d in new[] { a.X1, a.Y1, a.X2, a.Y2, a.Radius, a.A1, a.A2, a.Offset }) xd.Add(new TypedValue((int)DxfCode.ExtendedDataReal, d));
                 }
             }
@@ -203,7 +190,7 @@ namespace IMTerra.Cad
                 double len = ToDouble(xd[p + 1].Value, 0), radius = ToDouble(xd[p + 2].Value, 0), a = ToDouble(xd[p + 3].Value, 0);
                 AxisElement e = kind == 0 ? AxisElement.NewLine(pk, x, y, az, len)
                     : kind == 1 ? AxisElement.NewArc(pk, x, y, az, len, radius)
-                    : AxisElement.NewClothoid(pk, x, y, az, len, a, radius, kind == 2);
+                    : AxisElement.NewClothoid(pk, x, y, az, len, a, radius, kind == 2 || kind == 4, kind >= 4 ? AxisElement.Radius2From(radius, len, a) : 0);
                 axis.Elements.Add(e);
                 e.EndPoint(out x, out y); az = e.EndAzimuth; pk = e.EndPk;
             }
@@ -222,7 +209,7 @@ namespace IMTerra.Cad
                 if (p >= xd.Length) throw new InvalidOperationException("Los datos de las alineaciones están incompletos.");
                 var kind = (AlignmentKind)Convert.ToInt32(xd[p++].Value, CultureInfo.InvariantCulture);
                 var a = new AxisAlignment { Kind = kind };
-                if (kind == AlignmentKind.Unknown) { a.RawLine = xd[p++].Value as string ?? ""; axis.Alignments.Add(a); continue; }
+                if (kind == AlignmentKind.Unknown) { axis.Alignments.Add(AlignmentCodes.ParseLine(xd[p++].Value as string ?? "")); continue; }
                 if (p + 7 >= xd.Length) throw new InvalidOperationException("Los datos de las alineaciones están incompletos.");
                 a.X1 = ToDouble(xd[p].Value, 0); a.Y1 = ToDouble(xd[p + 1].Value, 0); a.X2 = ToDouble(xd[p + 2].Value, 0); a.Y2 = ToDouble(xd[p + 3].Value, 0);
                 a.Radius = ToDouble(xd[p + 4].Value, 0); a.A1 = ToDouble(xd[p + 5].Value, 0); a.A2 = ToDouble(xd[p + 6].Value, 0); a.Offset = ToDouble(xd[p + 7].Value, 0);

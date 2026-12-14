@@ -597,6 +597,10 @@ namespace IMTerra.UI
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor)), EnabledIf(nameof(Source), OrigenTerreno.Curvas)]
         public string ContourLayers { get; set; } = "Cv_1m,Cv_5m";
 
+        [Category("0. Terreno"), DisplayName("Perfil longitudinal (.LON)"), Description("Si se indica, el perfil es el de este fichero, como Dibujar Perfil Simple de el programa de referencia (spec 064b): no se usa la superficie ni se designa eje, y el PK inicial es el del primer vértice. Vacío: el terreno elegido arriba.")]
+        [Editor(typeof(LonOpenEditor), typeof(UITypeEditor))]
+        public string LonFile { get; set; } = "";
+
         [Category("1. Muestreo"), DisplayName("Sentido del perfil"), Description("Dónde está el origen (PK 0): en el primer vértice de la polilínea (el sentido en que se dibujó), en el último, en el extremo más cercano al punto donde se pincha la línea al designarla, o el extremo que se pinche después para cada línea.")]
         public SentidoPerfil Direction { get; set; } = SentidoPerfil.Polilinea;
 
@@ -1303,7 +1307,40 @@ namespace IMTerra.UI
         public RoadSectionSettings Sections { get; set; } = new RoadSectionSettings();
         public SuperSettings Peraltes { get; set; } = new SuperSettings();
         public SegmentSettings Segmentos { get; set; } = new SegmentSettings();
+        /// <summary>Capas de firme (spec 032b1); sección opcional de config.xml.</summary>
+        public PavementSettings Firmes { get; set; } = new PavementSettings();
+        /// <summary>Unidades de obra (spec 032c); sección opcional de config.xml.</summary>
+        public WorkUnitSettings UnidadesObra { get; set; } = new WorkUnitSettings();
+        /// <summary>Intersecciones de viales en bocina (spec 032d); sección opcional de config.xml.</summary>
+        public JunctionSettings Enlaces { get; set; } = new JunctionSettings();
+        /// <summary>Mediciones de áreas (spec 038); sección opcional de config.xml.</summary>
+        public AreasSettings Areas { get; set; } = new AreasSettings();
+        /// <summary>Cubicación por segmento (spec 039); sección opcional de config.xml.</summary>
+        public CubicationSettings Cubicacion { get; set; } = new CubicationSettings();
+        /// <summary>Obra ejecutada (spec 040); sección opcional de config.xml.</summary>
+        public ExecutedSettings ObraEjecutada { get; set; } = new ExecutedSettings();
+        /// <summary>Certificación rápida (spec 041); sección opcional de config.xml.</summary>
+        public CertificationSettings CertRapida { get; set; } = new CertificationSettings();
+        /// <summary>Bases de replanteo y replanteo por eje, por PK y por puntos (spec 027a); sección opcional de config.xml.</summary>
+        public StakeSettings Replanteo { get; set; } = new StakeSettings();
+        /// <summary>Comparar superficies en perfiles (spec 042); sección opcional de config.xml.</summary>
+        public CompareSettings Comparar { get; set; } = new CompareSettings();
+        /// <summary>Movimientos de tierras, vaciado y fusión de superficies (spec 043); sección opcional de config.xml.</summary>
+        public TierrasSettings Tierras { get; set; } = new TierrasSettings();
+        /// <summary>Diagrama de masas (spec 044); sección opcional de config.xml.</summary>
+        public MassSettings Masas { get; set; } = new MassSettings();
+        /// <summary>A partir de malla, representar como y caída de gota (spec 046); sección opcional de config.xml.</summary>
+        public SurfaceToolsSettings Superficies { get; set; } = new SurfaceToolsSettings();
+        /// <summary>Prospecciones y superficie geotécnica (spec 048); sección opcional de config.xml.</summary>
+        public GeotechSettings Geotecnia { get; set; } = new GeotechSettings();
+        /// <summary>Cotas especiales, detectar errores, modificar y borrar curvado (spec 049); sección opcional de config.xml.</summary>
+        public ContourEditSettings EdicionCurvado { get; set; } = new ContourEditSettings();
+        public BreaklineSettings LineasRotura { get; set; } = new BreaklineSettings();
         public CrossSettings Transversales { get; set; } = new CrossSettings();
+        /// <summary>Longitudinales ▸ ficheros .LON (spec 064a); sección opcional de config.xml.</summary>
+        public LonToolsSettings Longitudinales { get; set; } = new LonToolsSettings();
+        /// <summary>Ajustes del «Editor de transversales» (spec 037b); sección opcional de config.xml.</summary>
+        public ProfileEditorSettings RevisorPerfiles { get; set; } = new ProfileEditorSettings();
         public SheetSettings Sheets { get; set; } = new SheetSettings();
         public UtilSettings Utils { get; set; } = new UtilSettings();
 

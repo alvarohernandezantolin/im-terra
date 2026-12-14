@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace IMTerra.Core
+{
+    /// <summary>
+    /// El árbol del menú «IM-Terra» de la barra (spec 045): el de REF25 con la orden de cada entrada y, al final, «Propios de IM-Terra» con las órdenes de la
+    /// tabla que no corresponden a ninguna entrada de REF (así ninguna desaparece del menú).
+    /// </summary>
+    public static class BarMenu
+    {
+        public const string RootTitle = "IM-Terra";
+        public const string OwnTitle = "Propios de IM-Terra";
+        /// <summary>Orden que explica una entrada pendiente o que no aplica.</summary>
+        public const string UnavailableCommand = "ITNODISPONIBLE";
+        /// <summary>Orden del resumen de lo que falta; está en «Propios de IM-Terra» pero no en la cinta.</summary>
+        public const string PendingCommand = "ITMENUPENDIENTE";
+        const string AboutMdt = "Acerca de el programa de referencia...", AboutOwn = "Acerca de IM-Terra...";
+
+        /// <summary>Interpreta el texto sangrado de <see cref="BarMenuData"/>.</summary>
+        public static MenuNode Parse(string text)
+        {
+            if (text == null) throw new ArgumentNullException("text");
+            var root = new MenuNode { Kind = MenuKind.Submenu, Text = RootTitle };
+            var stack = new List<MenuNode> { root };
+            int lineNo = 0, next = 0;
+            foreach (string raw in text.Split('\n'))
+            {
+                lineNo++;
+                string line = raw.TrimEnd('\r', ' ');
+                if (line.Length == 0) continue;
+                int spaces = line.Length - line.TrimStart(' ').Length;
+                int level = spaces / 2;
+                if (spaces % 2 != 0 || level > stack.Count - 1) throw new FormatException("Menú, línea " + lineNo + ": sangrado incorrecto.");
+                stack.RemoveRange(level + 1, stack.Count - level - 1);
+                var parent = stack[level];
+                string s = line.Substring(spaces);
+                var node = new MenuNode { Path = string.Join(" > ", stack.Skip(1).Select(n => n.Text)) };
+                if (s == "~") node.Kind = MenuKind.Separator;
+                else if (s[0] == '>') { node.Kind = MenuKind.Submenu; node.Text = s.Substring(1); }
+                else
+                {
+                    int bar = s.IndexOf('|');
+                    node.Text = bar < 0 ? s : s.Substring(0, bar);
+                    string a = bar < 0 ? "" : s.Substring(bar + 1);
+                    if (a.Length == 0) node.Kind = MenuKind.Pending;
+                    else if (a[0] == '!') { node.Kind = MenuKind.NotApplicable; node.Reason = a.Substring(1); }
+                    else if (a[0] == '_') { node.Kind = MenuKind.Native; node.Cmd = a.Substring(1); }
+                    else if (a[0] == '~') { node.Kind = MenuKind.Partial; node.Cmd = a.Substring(1); }
+                    else { node.Kind = MenuKind.Command; node.Cmd = a; }
+                    if (node.Kind == MenuKind.Pending || node.Kind == MenuKind.NotApplicable) node.Id = "P" + (++next).ToString("000");
+                }
+                parent.Children.Add(node);
+                if (node.Kind == MenuKind.Submenu) stack.Add(node);
+            }
+            return root;
+        }
+
+        /// <summary>El árbol de REF25 tal cual (con el texto de «Acerca de» de el programa de referencia), para compararlo con su <c>.cui</c>.</summary>
+        public static MenuNode REF() { return Parse(BarMenuData.Text); }
+
+        /// <summary>El menú que se carga: el de REF25 con «Acerca de IM-Terra» y el submenú de órdenes propias.</summary>
+        public static MenuNode Tree(IReadOnlyList<CommandPanel> panels)
+        {
+            if (panels == null) throw new ArgumentNullException("panels");
+            var root = REF();
+            foreach (var n in root.All()) if (n.Text == AboutMdt) n.Text = AboutOwn;
+            var used = new HashSet<string>(root.All().Where(n => n.Kind == MenuKind.Command || n.Kind == MenuKind.Partial).Select(n => n.Cmd), StringComparer.OrdinalIgnoreCase);
+            var own = new MenuNode { Kind = MenuKind.Submenu, Text = OwnTitle };
+            foreach (var panel in panels)
+            {
+                var rest = panel.Buttons.Where(b => !used.Contains(b.Cmd)).ToList();
+                if (rest.Count == 0) continue;
+                var sub = new MenuNode { Kind = MenuKind.Submenu, Text = panel.Title, Path = OwnTitle };
+                foreach (var b in rest)
+                {
+                    sub.Children.Add(new MenuNode { Kind = MenuKind.Command, Text = b.Text, Cmd = b.Cmd, Path = OwnTitle + " > " + panel.Title });
+                    used.Add(b.Cmd);
+                }
+                own.Children.Add(sub);
+            }
+            own.Children.Add(new MenuNode { Kind = MenuKind.Separator, Path = OwnTitle });
+            own.Children.Add(new MenuNode { Kind = MenuKind.Command, Text = "Funciones pendientes del menú", Cmd = PendingCommand, Path = OwnTitle });
+            if (own.Children.Count > 0)
+            {
+                root.Children.Add(new MenuNode { Kind = MenuKind.Separator });
+                root.Children.Add(own);
+            }
+            return root;
+        }
+
+        /// <summary>La entrada pendiente o que no aplica con ese identificador, o null.</summary>
+        public static MenuNode Find(MenuNode root, string id)
+        {
+            return root.All().FirstOrDefault(n => n.Id.Length > 0 && string.Equals(n.Id, (id ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Texto que explica una entrada pendiente o que no aplica.</summary>
+        public static string Explain(MenuNode n)
+        {
+            if (n == null) return "Esa entrada no está en el menú de esta versión de IM-Terra.";
+            string where = n.Path.Length > 0 ? " (en el programa de referencia: REF25 > " + n.Path + ")" : " (en el programa de referencia: REF25)";
+            return n.Kind == MenuKind.NotApplicable
+                ? "«" + n.Text + "»" + where + " no aplica a IM-Terra. " + n.Reason
+                : "«" + n.Text + "»" + where + " todavía no está en IM-Terra.";
+        }
+
+        /// <summary>Recuento de un submenú de primer nivel.</summary>
+        public sealed class Coverage
+        {
+            public string Menu = "";
+            public int Done, Partial, Native, NotApplicable, Pending;
+            public int Total { get { return Done + Partial + Native + NotApplicable + Pending; } }
+        }
+
+        /// <summary>Mapa de cobertura por submenú de primer nivel de REF25 (las entradas sueltas van en «(menú principal)»).</summary>
+        public static List<Coverage> Map(MenuNode REF)
+        {
+            var res = new List<Coverage>();
+            var loose = new Coverage { Menu = "(menú principal)" };
+            foreach (var top in REF.Children)
+            {
+                if (top.Kind == MenuKind.Separator || top.Text == OwnTitle) continue;
+                var c = top.Kind == MenuKind.Submenu ? new Coverage { Menu = top.Text } : loose;
+                foreach (var n in top.Kind == MenuKind.Submenu ? top.All() : new[] { top })
+                {
+                    switch (n.Kind)
+                    {
+                        case MenuKind.Command: c.Done++; break;
+                        case MenuKind.Partial: c.Partial++; break;
+                        case MenuKind.Native: c.Native++; break;
+                        case MenuKind.NotApplicable: c.NotApplicable++; break;
+                        case MenuKind.Pending: c.Pending++; break;
+                    }
+                }
+                if (c != loose) res.Add(c);
+            }
+            if (loose.Total > 0) res.Add(loose);
+            return res;
+        }
+
+        /// <summary>El mapa como texto, con las entradas pendientes de cada submenú.</summary>
+        public static string Report(MenuNode REF, bool listPending)
+        {
+            var map = Map(REF);
+            var sb = new StringBuilder();
+            sb.Append("Menú de REF25 en IM-Terra: submenú — hechas / en parte / del CAD / no aplican / pendientes (total)\n");
+            foreach (var c in map)
+                sb.Append("  ").Append(c.Menu).Append(": ").Append(c.Done).Append(" / ").Append(c.Partial).Append(" / ").Append(c.Native).Append(" / ").Append(c.NotApplicable).Append(" / ").Append(c.Pending)
+                  .Append(" (").Append(c.Total).Append(")\n");
+            sb.Append("  TOTAL: ").Append(map.Sum(c => c.Done)).Append(" / ").Append(map.Sum(c => c.Partial)).Append(" / ").Append(map.Sum(c => c.Native)).Append(" / ").Append(map.Sum(c => c.NotApplicable))
+              .Append(" / ").Append(map.Sum(c => c.Pending)).Append(" (").Append(map.Sum(c => c.Total)).Append(")\n");
+            if (listPending)
+                foreach (var g in REF.All().Where(n => n.Kind == MenuKind.Pending).GroupBy(n => n.Path))
+                    sb.Append("\n").Append(g.Key.Length == 0 ? "(menú principal)" : g.Key).Append(": ").Append(string.Join("; ", g.Select(n => n.Text.TrimEnd('.', ' ')))).Append(".\n");
+            return sb.ToString();
+        }
+    }
+}

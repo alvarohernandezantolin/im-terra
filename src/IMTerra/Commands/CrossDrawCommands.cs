@@ -58,11 +58,25 @@ namespace IMTerra.Commands
         /// <summary>Dibuja la matriz de perfiles de un .TRA (spec 034b, RF-1 a RF-6, RF-11, RF-12).</summary>
         internal static string RunDraw(CrossDrawCadOptions o, XYZ origin)
         {
-            string tra = Path.GetFullPath(Require(o.TraFile, "fichero .TRA"));
-            var doc = TraFile.Read(tra);
+            string tra = Path.GetFullPath(Require(o.TraFile, "fichero .TRA o .TRE"));
+            var doc = CrossFiles.Read(tra);
             if (doc.Profiles.Count == 0) throw new InvalidOperationException("El fichero no tiene perfiles.");
             var core = string.IsNullOrWhiteSpace(o.LoadStyle) ? o.ToCore() : CrossStyleFile.Read(Path.GetFullPath(o.LoadStyle.Trim()));
-            if (!string.IsNullOrWhiteSpace(o.LoadStyle)) { core.PkStart = o.PkStart; core.PkEnd = o.PkEnd; core.Title = o.Title; }
+            if (!string.IsNullOrWhiteSpace(o.LoadStyle)) { core.PkStart = o.PkStart; core.PkEnd = o.PkEnd; core.Title = o.Title; core.ShowSkew = o.ShowSkew; }
+            // Un .TRE se dibuja con la disposición de esviados de el programa de referencia (spec 037a, RF-7; §48.2)
+            core.SkewLayout = CrossFiles.IsSkewFile(tra);
+            if (!core.SkewLayout) core.ShowSkew = false;
+            // Capas de firme del segmento (spec 032b2, RF-6): las líneas se calculan con la sección y la rasante del segmento
+            if (o.DrawLayers)
+            {
+                string folder;
+                var seg = SegmentCommands.LoadSegment(Require(o.SegmentFile, "segmento (.ITSEG) con las capas de firme"), out folder);
+                var data = SegmentFiles.Load(seg, folder);
+                if (data.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
+                if (data.Grade == null) throw new InvalidOperationException("El segmento no tiene rasante.");
+                if (data.Section == null || !data.Section.Left.Concat(data.Section.Right).Any(v => v.Layers.Count > 0)) throw new InvalidOperationException(PavementSegment.NoLayers);
+                core.LayerLines = pk => PavementSegment.LayerLinesAt(data, pk);
+            }
             if (!string.IsNullOrWhiteSpace(o.SaveStyle)) CrossStyleFile.Write(Path.GetFullPath(o.SaveStyle.Trim()), core);
             string title = !string.IsNullOrWhiteSpace(core.Title) ? core.Title.Trim() : Path.GetFileNameWithoutExtension(tra);
             string axisPath = !string.IsNullOrWhiteSpace(o.AxisFile) ? Path.GetFullPath(o.AxisFile.Trim()) : (doc.EjePath ?? "");
@@ -142,7 +156,7 @@ namespace IMTerra.Commands
         // ------------------------------------------------------------------ Elegir una matriz y su eje
 
         /// <summary>Designa la línea de eje de un perfil dibujado y devuelve su matriz.</summary>
-        static CrossLink PickProfileLink(out string key, out int number)
+        internal static CrossLink PickProfileLink(out string key, out int number)
         {
             key = null; number = 0;
             var ids = Prompts.Select("Designe el eje de un perfil dibujado: ", "LINE");
@@ -157,7 +171,7 @@ namespace IMTerra.Commands
             }
         }
 
-        static PlanAxis AxisOf(CrossLink link)
+        internal static PlanAxis AxisOf(CrossLink link)
         {
             if (!string.IsNullOrWhiteSpace(link.AxisPath) && File.Exists(link.AxisPath)) return CrossCommands.LoadAxisFile(link.AxisPath);
             string p; var axis = CrossCommands.PickAxis(out p);

@@ -39,13 +39,15 @@ namespace IMTerra.Cad
         /// Añade una polilínea (cerrada o no) con el color ACI dado. Si los puntos no forman una línea, no se ve
         /// hasta que se actualice, pero se guarda igualmente (para que RemoveLast siga emparejado).
         /// </summary>
-        public Polyline AddPolyline(IList<XYZ> pts, short color, bool closed = false)
+        public Polyline AddPolyline(IList<XYZ> pts, short color, bool closed = false, double elevation = 0, double width = 0)
         {
             var v = Clean(pts, closed);
             var pl = new Polyline();
             for (int i = 0; i < v.Count; i++) pl.AddVertexAt(i, v[i], 0, 0, 0);
             pl.Closed = closed && v.Count >= 3;
+            if (width > 0 && v.Count >= 2) pl.ConstantWidth = width;
             pl.ColorIndex = color;
+            pl.Elevation = elevation;
             _items.Add(pl);
             if (v.Count >= 2)
                 try { Tm.AddTransient(pl, TransientDrawingMode.DirectTopmost, 128, _vports); _shown.Add(pl); }

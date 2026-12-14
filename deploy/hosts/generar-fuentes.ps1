@@ -31,7 +31,7 @@ if ($Mapa -ne 'identidad') {
 }
 
 # Ficheros compartidos de cada etapa. Los que dependen de la API de la plataforma y se sustituyen aparte se excluyen.
-$excluir = @('UI\RibbonHost.cs', 'UI\MenuHost.cs', 'Cad\ImageHost.cs', 'Cad\TestCommands.cs', 'Cad\TestLayoutCommands.cs')
+$excluir = @('UI\RibbonHost.cs', 'UI\MenuHost.cs', 'Cad\ImageHost.cs', 'Cad\PointCloudHost.cs', 'Cad\TestCommands.cs', 'Cad\TestLayoutCommands.cs')
 if ($Etapa -eq 'Minima') {
     $compartidos = @('Cad\Diagnostics.cs')
 } else {

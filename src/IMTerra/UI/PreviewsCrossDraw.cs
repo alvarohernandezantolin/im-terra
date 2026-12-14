@@ -47,6 +47,7 @@ namespace IMTerra.UI
             const int n = 7;
             var core = od.ToCore();
             var doc = CrossDrawSampleDoc(n);
+            if (od.ShowSkew) { core.SkewLayout = true; for (int i = 0; i < doc.Profiles.Count; i++) doc.Profiles[i].Skew = (i % 2 == 0 ? 20 : -30); } // muestra con esviajes para ver el rótulo «Esv=»
             var L = CrossLayout.Build(doc, core, new XYZ(0, 0, 0));
             float margin = 16, top = 56, w = r.Width - 2 * margin, h = r.Height - top - 44;
             double totalW = L.Columns * L.PitchX - CrossLayout.GapX, totalH = L.Rows * L.PitchY - CrossLayout.GapY;
@@ -66,7 +67,7 @@ namespace IMTerra.UI
                 }
             }
             string order = od.Order == OrdenDibujoTra.Invertido ? "el perfil 1 abajo de su columna" : "el perfil 1 arriba a la izquierda";
-            Info(g, r, true, n + " perfiles de muestra en " + L.Rows + " × " + L.Columns, "celda " + L.CellLength.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.CellHeight.ToString("0.##", CultureInfo.InvariantCulture) + ", paso " + L.PitchX.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.PitchY.ToString("0.##", CultureInfo.InvariantCulture));
+            Info(g, r, true, n + " perfiles de muestra en " + L.Rows + " × " + L.Columns, od.DrawLayers ? "con las capas de firme del segmento (capa CAPASFIRME)" : "sin capas de firme", "celda " + L.CellLength.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.CellHeight.ToString("0.##", CultureInfo.InvariantCulture) + ", paso " + L.PitchX.ToString("0.##", CultureInfo.InvariantCulture) + " × " + L.PitchY.ToString("0.##", CultureInfo.InvariantCulture));
             Note(g, r, "Disposición por columnas, de arriba abajo; " + order + ".");
         }
 

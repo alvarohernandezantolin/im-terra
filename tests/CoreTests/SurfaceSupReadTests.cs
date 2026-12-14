@@ -55,10 +55,10 @@ namespace CoreTests
                 }
                 var sm = SupFile.ReadMesh(f);
                 bool same = SurfSameTriangles(sm.Mesh.ToTin(), tin);
-                if (same && sm.Mesh.Validate(true).Count == 0) ok++; else problems.Add(Path.GetFileName(f) + ": triángulos distintos o malla no válida");
+                if (same && sm.Mesh.Validate(true, true).Count == 0) ok++; else problems.Add(Path.GetFileName(f) + ": triángulos distintos o malla no válida");
             }
             Check(problems.Count == 0, "ficheros con problemas: " + string.Join(" | ", problems));
-            Check(ok >= 14 && overlapped == 6, "mallas válidas " + ok + " y con triángulos solapados " + overlapped + " (se esperaban >= 14 y 6)");
+            Check(ok >= 15 && overlapped == 5, "mallas válidas " + ok + " y con triángulos solapados " + overlapped + " (se esperaban >= 15 y 5: topograficoFinal.SUP se carga desde la 046, tiene zonas unidas por un vértice)");
 
             // MollinaEje2.SUP (V-01): la tabla de capas lleva dos grupos, uno en 0xAC (roturas, aquí 0) y otro en 0xB0 (curvas de nivel CV-M y CV-N)
             string mol = Ex25(Path.Combine("Ejemplo14", "MollinaEje2.SUP"));

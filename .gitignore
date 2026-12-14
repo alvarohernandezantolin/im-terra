@@ -20,6 +20,10 @@ pruebas_ref.dwg
 *.pdf
 !RETICULA/Manual_RETICULA.pdf
 
+# Salidas de las sondas ITPRUEBA… (llevan rutas del equipo)
+*_probe*.txt
+crash_report.txt
+
 # Secretos
 *.pfx
 *.snk

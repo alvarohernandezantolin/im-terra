@@ -35,7 +35,7 @@ namespace IMTerra.Commands
 
         static GradeCurve CurveOf(GradeCurveKind k) { return k == GradeCurveKind.Circular ? GradeCurve.Circular : GradeCurve.Parabolic; }
 
-        static string CheckText(GradeLine g, double maxSlope, StringBuilder sb)
+        internal static string CheckText(GradeLine g, double maxSlope, StringBuilder sb)
         {
             var issues = GradeCheck.Check(g, maxSlope);
             foreach (var i in issues.Take(8)) sb.Append("\n  · ").Append(i.Message);
@@ -44,7 +44,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>Datos del perfil de un terreno designado; error si no es el terreno de un perfil dibujado con esta versión.</summary>
-        static ProfileDrawer.ProfileData ProfileAt(Transaction tr, ObjectId id)
+        internal static ProfileDrawer.ProfileData ProfileAt(Transaction tr, ObjectId id)
         {
             var p = ProfileDrawer.ReadProfile(tr, id);
             if (p == null) throw new InvalidOperationException("La entidad no es el terreno de un perfil longitudinal de IM-Terra con datos de rasante. Dibuje el perfil de nuevo con ITPERLON (los perfiles dibujados antes de esta versión no llevan esos datos).");
@@ -53,7 +53,7 @@ namespace IMTerra.Commands
 
 
         /// <summary>Dibuja la rasante (sustituyendo la que hubiera sobre el mismo perfil), con las filas de guitarra si se piden. Devuelve el identificador.</summary>
-        static ObjectId Place(Transaction tr, Database db, GradeLine g, ProfileDrawer.ProfileData prof, string layer, bool labels, bool guitar, string guitarSpec = "")
+        internal static ObjectId Place(Transaction tr, Database db, GradeLine g, ProfileDrawer.ProfileData prof, string layer, bool labels, bool guitar, string guitarSpec = "")
         {
             foreach (var old in GradeService.FindFor(tr, db, prof.TerrainId)) GradeService.Erase(tr, db, old);
             var id = GradeService.Draw(tr, db, g, prof, layer, labels);
@@ -153,7 +153,7 @@ namespace IMTerra.Commands
             return sb.ToString();
         }
 
-        static bool HasLabels(Transaction tr, Database db, ObjectId gradeId)
+        internal static bool HasLabels(Transaction tr, Database db, ObjectId gradeId)
         {
             string h = gradeId.Handle.ToString();
             foreach (ObjectId e in CadUtil.ModelSpace(tr, db, OpenMode.ForRead))
@@ -212,7 +212,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.List;
-                if (!OptionsForm.Edit("Listar rasante", ref o, "Lista la rasante: vértices, puntos de tangencia y un PK cada intervalo, con cota, pendiente y, con el terreno del perfil, cota roja (rasante − terreno; terraplén +, desmonte −).")) return;
+                if (!OptionsForm.Edit("Listar rasante", ref o, "Lista la rasante: vértices, puntos de tangencia y un PK cada intervalo, con cota, pendiente y, con el terreno del perfil, cota roja (terreno − rasante, como el programa de referencia: desmonte +, terraplén −).")) return;
                 Cfg.List = o;
                 var ids = Prompts.Select("Designe la rasante: ", "LWPOLYLINE");
                 if (ids == null || ids.Length == 0) return;

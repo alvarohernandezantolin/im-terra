@@ -166,6 +166,8 @@ namespace IMTerra.UI
                 else if (editor.Contains(nameof(LayerListEditor))) { ed = LayerListBox(f); span = true; lbl.Anchor = AnchorStyles.Left | AnchorStyles.Top; }
                 else if (editor.Contains(nameof(LayerNameEditor))) { ed = LayerCombo(f); span = true; }
                 else if (editor.Contains(nameof(SurfaceFileEditor))) { ed = FileBox(f); span = true; }
+                else if (editor.Contains(nameof(BoreholeLayerEditor))) ed = BoreholeLayerCombo(f);
+                else if (editor.Contains(nameof(PointCodeEditor))) { ed = PointCodeCombo(f); span = true; }
                 else if (p.Name == "TextStyle") ed = StyleCombo(f);
                 else
                 {
@@ -217,6 +219,13 @@ namespace IMTerra.UI
         {
             if (_loading) return;
             p.SetValue(_obj, v);
+            // Una opción que cambia otras (p. ej. la escala recalcula la altura, spec 054) pide que se vuelvan a leer
+            if (p.GetCustomAttribute<RefreshPropertiesAttribute>() != null)
+            {
+                _loading = true;
+                try { foreach (var o in _fields) if (o.Prop != p) o.Load?.Invoke(); }
+                finally { _loading = false; }
+            }
             UpdateEnabled();
             ValueChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -253,6 +262,9 @@ namespace IMTerra.UI
             }
             double mag = Math.Max(Math.Abs(def), 1e-9);
             double inc = t != typeof(double) ? 1 : mag >= 20 ? 1 : mag >= 2 ? 0.5 : mag >= 0.5 ? 0.1 : Math.Pow(10, -dec);
+            // decimales y salto pedidos por la propia opción (p. ej. una cota, cuyo valor por defecto no dice nada)
+            var places = p.GetCustomAttribute<DecimalPlacesAttribute>();
+            if (places != null) { dec = places.Places; inc = places.Increment; }
             var nud = new NumericUpDown
             {
                 DecimalPlaces = dec,
@@ -412,6 +424,17 @@ namespace IMTerra.UI
             return row;
         }
 
+        /// <summary>Código de punto: se escribe o se elige entre los que hay en el dibujo.</summary>
+        Control PointCodeCombo(Field f)
+        {
+            var p = f.Prop;
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill, Margin = new Padding(3) };
+            foreach (var code in CodeBreakOptions.DrawingCodes) cb.Items.Add(code);
+            f.Load = () => cb.Text = p.GetValue(_obj) as string ?? "";
+            cb.TextChanged += (s, e) => Set(p, cb.Text);
+            return cb;
+        }
+
         Control LayerListBox(Field f)
         {
             var p = f.Prop;
@@ -459,6 +482,17 @@ namespace IMTerra.UI
             var p = f.Prop;
             var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill };
             foreach (var n in CadUtil.TextStyleNames()) cb.Items.Add(n);
+            f.Load = () => cb.Text = p.GetValue(_obj) as string ?? "";
+            cb.TextChanged += (s, e) => Set(p, cb.Text);
+            return cb;
+        }
+
+        /// <summary>Las capas de geotecnia que hay en el dibujo (spec 048).</summary>
+        Control BoreholeLayerCombo(Field f)
+        {
+            var p = f.Prop;
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill };
+            foreach (var n in Cad.GeotechService.Layers(Cad.CadUtil.Doc.Database)) cb.Items.Add(n);
             f.Load = () => cb.Text = p.GetValue(_obj) as string ?? "";
             cb.TextChanged += (s, e) => Set(p, cb.Text);
             return cb;

@@ -217,10 +217,10 @@ namespace CoreTests
             NodeNear(n2[1], doc.Elements[10], "giratoria 8, inicio del arco (nodo 11)");
             NodeNear(n2[2], doc.Elements[11], "giratoria 8, inicio de la clotoide (nodo 12)");
             Check(Near(r2.Alignments[1].A2, 42.574073, 0.01), "giratoria 8: A2 calculado " + r2.Alignments[1].A2 + " (42,5741)");
-            // casos: sin solución, radio 0, distancia al punto de paso, tras una móvil
+            // casos: sin solución y radio 0 (la distancia al punto de paso se admite desde la spec 059 y la prueba el oráculo t31_d5)
             var line = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 0, Y1 = 0, X2 = 100, Y2 = 0 };
             var end = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = 300, Y1 = 100, X2 = 400, Y2 = 100 };
-            foreach (var t in new[] { new { q = new[] { 150.0, 500.0 }, r = 45.0, d = 0.0, m = "sin solución" }, new { q = new[] { 150.0, 20.0 }, r = 0.0, d = 0.0, m = "radio de la giratoria" }, new { q = new[] { 150.0, 20.0 }, r = 45.0, d = 5.0, m = "distancia al punto de paso" } })
+            foreach (var t in new[] { new { q = new[] { 150.0, 500.0 }, r = 45.0, d = 0.0, m = "sin solución" }, new { q = new[] { 150.0, 20.0 }, r = 0.0, d = 0.0, m = "radio de la giratoria" } })
             {
                 bool bad = false; string msg = "";
                 try { AlignmentSolver.Solve(new[] { line, new AxisAlignment { Kind = AlignmentKind.Rotating, X1 = t.q[0], Y1 = t.q[1], Radius = t.r, Offset = t.d }, end }, 0); } catch (ArgumentException e) { bad = true; msg = e.Message; }
@@ -318,7 +318,7 @@ namespace CoreTests
             Check(ax.Alignments.Count == 2 && ax.Elements.Count == 2, "dos rectas fijas: 2 alineaciones y 2 elementos");
             var cl = AxisClothoid.Insert(ax, 0, 150, 60, 50);
             Check(cl.Alignments.Count == 0 && cl.Issues.Any(i => i.Message.Contains("alineaciones fijas, móviles") && i.Message.Contains("eliminado")), "adaptar a clotoide elimina las alineaciones y avisa");
-            Check(AxisClothoid.ToLine(cl, 2).Alignments.Count == 0 && AxisEdit.Reverse(ax).Alignments.Count == 0 && AxisEdit.Reverse(ax).Issues.Any(i => i.Message.Contains("invertirlo")) && AxisEdit.Trim(ax, 10, 100).Issues.Any(i => i.Message.Contains("recortarlo")), "adaptar a recta, invertir y recortar también");
+            Check(AxisClothoid.ToLine(cl, 2).Alignments.Count == 0 && AxisEdit.Reverse(ax).Alignments.Count == 2 && AxisEdit.Trim(ax, 10, 100).Issues.Any(i => i.Message.Contains("recortarlo")), "adaptar a recta y recortar también; invertir las invierte con el eje (spec 060, D-4)");
             Check(AxisEdit.ShiftPk(ax, 5).Alignments.Count == 2, "desplazar el PK conserva las alineaciones");
 
             // rendimiento: 200 alineaciones (rectas fijas en zigzag: cada par de puntos es una recta y las consecutivas se cortan en el punto común)

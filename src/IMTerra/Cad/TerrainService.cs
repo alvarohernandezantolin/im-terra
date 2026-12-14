@@ -139,6 +139,9 @@ namespace IMTerra.Cad
             var ms = CadUtil.ModelSpace(tr, db);
             int n = 0;
             if (o.Mode == DibujoSuperficie.Nada) return 0;
+            // lo dibujado de una superficie queda marcado: es lo que quita «Borrar superficie» (spec 046, RF-22)
+            CadUtil.EnsureRegApp(tr, db);
+            var mark = SurfaceMarks.Of(s);
 
             if (s is Tin tin)
             {
@@ -148,7 +151,7 @@ namespace IMTerra.Cad
                         for (int t = 0; t < tin.T.Length; t += 3)
                         {
                             var a = V(tin, tin.T[t]); var b = V(tin, tin.T[t + 1]); var c = V(tin, tin.T[t + 2]);
-                            CadUtil.Add(tr, ms, new Face(a, b, c, c, true, true, true, true) { Layer = layer });
+                            SurfaceMarks.Add(tr, ms, new Face(a, b, c, c, true, true, true, true) { Layer = layer }, mark);
                             n++;
                         }
                         break;
@@ -160,14 +163,14 @@ namespace IMTerra.Cad
                             {
                                 int i = tin.T[t + e], j = tin.T[t + (e + 1) % 3];
                                 if (!done.Add(Math.Min(i, j) * nv + Math.Max(i, j))) continue;
-                                CadUtil.AddLine(tr, ms, layer, V(tin, i), V(tin, j));
+                                SurfaceMarks.Tag(CadUtil.AddLine(tr, ms, layer, V(tin, i), V(tin, j)), mark);
                                 n++;
                             }
                         break;
                     case DibujoSuperficie.Contorno:
                         foreach (var e in tin.BoundaryEdges())
                         {
-                            CadUtil.AddLine(tr, ms, layer, V(tin, e[0]), V(tin, e[1]));
+                            SurfaceMarks.Tag(CadUtil.AddLine(tr, ms, layer, V(tin, e[0]), V(tin, e[1])), mark);
                             n++;
                         }
                         break;
@@ -185,6 +188,7 @@ namespace IMTerra.Cad
                     {
                         new Point2d(b.MinX, b.MinY), new Point2d(b.MaxX, b.MinY), new Point2d(b.MaxX, b.MaxY), new Point2d(b.MinX, b.MaxY)
                     }, true);
+                    SurfaceMarks.Tag(pl, mark);
                     return 1;
                 }
                 bool anyNaN = g.Data.Any(float.IsNaN);
@@ -196,7 +200,7 @@ namespace IMTerra.Cad
                         for (int c = 0; c < g.Cols; c++)
                             pts.Add(new Point3d(g.CellX(c), g.CellY(r), g.Get(c, r)));
                     var mesh = new PolygonMesh(PolyMeshType.SimpleMesh, g.Rows, g.Cols, pts, false, false) { Layer = layer };
-                    CadUtil.Add(tr, ms, mesh);
+                    SurfaceMarks.Add(tr, ms, mesh, mark);
                     return 1;
                 }
                 for (int r = 0; r < g.Rows - 1; r++)
@@ -204,10 +208,10 @@ namespace IMTerra.Cad
                     {
                         float z1 = g.Get(c, r), z2 = g.Get(c + 1, r), z3 = g.Get(c + 1, r + 1), z4 = g.Get(c, r + 1);
                         if (float.IsNaN(z1) || float.IsNaN(z2) || float.IsNaN(z3) || float.IsNaN(z4)) continue;
-                        CadUtil.Add(tr, ms, new Face(
+                        SurfaceMarks.Add(tr, ms, new Face(
                             new Point3d(g.CellX(c), g.CellY(r), z1), new Point3d(g.CellX(c + 1), g.CellY(r), z2),
                             new Point3d(g.CellX(c + 1), g.CellY(r + 1), z3), new Point3d(g.CellX(c), g.CellY(r + 1), z4),
-                            true, true, true, true) { Layer = layer });
+                            true, true, true, true) { Layer = layer }, mark);
                         n++;
                     }
             }
@@ -255,7 +259,7 @@ namespace IMTerra.Cad
                 catch (SurfaceException) { }
             }
             m = TriMesh.FromTin(tin);
-            var errs = m.Validate(true);
+            var errs = m.Validate(true, true);
             if (errs.Count > 0) throw new SurfaceException("La superficie no es una malla plana válida: " + errs[0]);
             return m;
         }
@@ -282,25 +286,10 @@ namespace IMTerra.Cad
             {
                 double level = Math.Round(z, 6);
                 bool master = o.MasterInterval > 0 && Math.Abs(level / o.MasterInterval - Math.Round(level / o.MasterInterval)) < 1e-6;
-                foreach (var line in s.Contour(level))
+                foreach (var line in SpecialContour.Lines(s, level))
                 {
-                    bool closed = line.Count > 3 && Math.Abs(line[0].X - line[line.Count - 1].X) < 1e-9 && Math.Abs(line[0].Y - line[line.Count - 1].Y) < 1e-9;
-                    if (closed) line.RemoveAt(line.Count - 1);
-                    if (o.MinLength > 0 && Length(line, closed) < o.MinLength) continue;
-                    Entity ent;
-                    if (o.Entity == EntidadCurva.Polilinea3D)
-                    {
-                        var p3 = new Polyline3d(Poly3dType.SimplePoly, new Point3dCollection(line.Select(CadUtil.P).ToArray()), closed);
-                        ent = p3;
-                    }
-                    else
-                    {
-                        var pl = new Polyline(line.Count);
-                        for (int i = 0; i < line.Count; i++) pl.AddVertexAt(i, new Point2d(line[i].X, line[i].Y), 0, 0, 0);
-                        pl.Closed = closed;
-                        pl.Elevation = level;
-                        ent = pl;
-                    }
+                    if (o.MinLength > 0 && Length(line.Pts, line.Closed) < o.MinLength) continue;
+                    var ent = CreateCurve(line, level, o.Entity);
                     ent.Layer = master ? lm : ln;
                     CadUtil.Add(tr, ms, ent);
                     n++;
@@ -308,6 +297,18 @@ namespace IMTerra.Cad
                 }
             }
             return n;
+        }
+
+        /// <summary>La entidad de una curva de nivel, sin añadirla al dibujo: polilínea con elevación o polilínea 3D.</summary>
+        public static Entity CreateCurve(CurveLine line, double level, EntidadCurva kind)
+        {
+            if (kind == EntidadCurva.Polilinea3D)
+                return new Polyline3d(Poly3dType.SimplePoly, new Point3dCollection(line.Pts.Select(CadUtil.P).ToArray()), line.Closed);
+            var pl = new Polyline(line.Count);
+            for (int i = 0; i < line.Count; i++) pl.AddVertexAt(i, new Point2d(line.Pts[i].X, line.Pts[i].Y), 0, 0, 0);
+            pl.Closed = line.Closed;
+            pl.Elevation = level;
+            return pl;
         }
 
         static double Length(List<XYZ> l, bool closed)
@@ -776,9 +777,32 @@ namespace IMTerra.Cad
         public static int DeleteLabels(Transaction tr, Database db, string layer, ICollection<ObjectId> only, bool labels, bool spots, bool foreign,
             out int spotCount, out int foreignCount)
         {
-            int n = 0;
-            spotCount = foreignCount = 0;
-            var spotPoints = new List<SpotService.SpotRef>();
+            var found = FindTexts(tr, db, layer, only, labels, spots, foreign);
+            foreach (var e in found.Entities)
+            {
+                e.UpgradeOpen();
+                e.Erase();
+            }
+            SpotService.DeleteMarkers(tr, db, found.Spots);
+            spotCount = found.Spots.Count;
+            foreignCount = found.Foreign.Count;
+            return found.Entities.Count;
+        }
+
+        /// <summary>Lo que borraría «DeleteLabels»: las etiquetas y cotas encontradas.</summary>
+        public sealed class FoundTexts
+        {
+            public List<Entity> Entities = new List<Entity>();
+            /// <summary>Puntos de las cotas encontradas, para borrar sus marcadores.</summary>
+            public List<SpotService.SpotRef> Spots = new List<SpotService.SpotRef>();
+            /// <summary>Cuáles de los textos son de otros programas.</summary>
+            public HashSet<ObjectId> Foreign = new HashSet<ObjectId>();
+        }
+
+        /// <summary>Busca las etiquetas y cotas sin borrar nada (para contarlas antes de preguntar).</summary>
+        public static FoundTexts FindTexts(Transaction tr, Database db, string layer, ICollection<ObjectId> only, bool labels, bool spots, bool foreign)
+        {
+            var res = new FoundTexts();
             CurveIndex curves = null;
             foreach (var t in Texts(tr, db, only))
             {
@@ -791,20 +815,14 @@ namespace IMTerra.Cad
                     if (curves == null) curves = new CurveIndex(tr, db);
                     isLabel = curves.IsOnContour(t.X, t.Y, t.Value, t.Height);
                     isSpot = !isLabel;
-                    if (isLabel ? labels : spots) foreignCount++;
+                    if (isLabel ? labels : spots) res.Foreign.Add(t.Ent.ObjectId);
                 }
                 if (!(isLabel ? labels : spots)) continue;
                 if (isSpot)
-                {
-                    spotPoints.Add(t.Ent is MText m ? SpotService.RefOf(m) : new SpotService.SpotRef { At = new Point3d(t.X, t.Y, 0), Tolerance = t.Height, Layer = t.Ent.Layer });
-                    spotCount++;
-                }
-                t.Ent.UpgradeOpen();
-                t.Ent.Erase();
-                n++;
+                    res.Spots.Add(t.Ent is MText m ? SpotService.RefOf(m) : new SpotService.SpotRef { At = new Point3d(t.X, t.Y, 0), Tolerance = t.Height, Layer = t.Ent.Layer });
+                res.Entities.Add(t.Ent);
             }
-            SpotService.DeleteMarkers(tr, db, spotPoints);
-            return n;
+            return res;
         }
 
         /// <summary>Textos numéricos no creados con ITCP entre los designados (para preguntar si se incluyen).</summary>

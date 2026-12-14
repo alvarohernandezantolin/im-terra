@@ -16,6 +16,8 @@ namespace IMTerra.Core
         public int Side;
         /// <summary>Radio con signo (circunferencias).</summary>
         public double SignedRadius { get { return Side * R; } }
+        /// <summary>Admite un arco de casi una vuelta (móvil especial, acopladas; spec 059, P-3): no se toma como solape.</summary>
+        public bool Long;
     }
 
     /// <summary>Lugares geométricos y tangencias de las alineaciones (spec 006d, RF-2 a RF-4). Ángulos en radianes salvo que se diga otra cosa.</summary>

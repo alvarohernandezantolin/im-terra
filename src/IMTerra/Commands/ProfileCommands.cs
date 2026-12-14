@@ -224,6 +224,7 @@ namespace IMTerra.Commands
                     "Se puede seleccionar un eje o varias líneas: se dibuja un perfil por cada una, apilados.")) return;
                 AppSettings.Current.LongProfile = o;
                 AppSettings.Save();
+                if (!string.IsNullOrWhiteSpace(o.LonFile)) { LonDrawnCommands.DrawLonFile(db, o); return; } // spec 064b, D-12
                 if (o.Source == OrigenTerreno.Superficie && Prompts.CurrentSurface(db) == null) return;
                 var ids = Prompts.Select(o.Direction == SentidoPerfil.Designado
                     ? "Seleccione el eje o las líneas de perfil (pinche cada una cerca de su origen): "
@@ -234,6 +235,7 @@ namespace IMTerra.Commands
 
                 var als = new List<Alignment>();
                 var axisLines = new List<MarkLine>();
+                var axisPaths = new List<string>();
                 List<MarkLine> markLines;
                 using (var tr = db.TransactionManager.StartOpenCloseTransaction())
                 {
@@ -241,6 +243,9 @@ namespace IMTerra.Commands
                     {
                         als.Add(AlignmentFrom(tr, id, Math.Min(1.0, o.SampleInterval > 0 ? o.SampleInterval : 1.0)));
                         axisLines.Add(MarkLineOf(tr, id));
+                        string ap = null;
+                        try { ap = AxisService.EjePath(tr, id); } catch { }
+                        axisPaths.Add(ap ?? "");
                     }
                     markLines = MarkLines(tr, db, o.MarkLayers, AxesExtent(tr, ids, 1));
                     tr.Commit();
@@ -251,6 +256,8 @@ namespace IMTerra.Commands
 
                 var items = new List<Tuple<string, Alignment, List<List<ProfilePoint>>, ProfileDrawer.LongLayout>>();
                 var marksOf = new Dictionary<Alignment, List<ProfileMark>>();
+                var pathOf = new Dictionary<Alignment, string>();
+                for (int i = 0; i < als.Count; i++) pathOf[als[i]] = axisPaths[i];
                 for (int i = 0; i < als.Count; i++)
                 {
                     var al = als[i];
@@ -280,7 +287,9 @@ namespace IMTerra.Commands
                     {
                         var it = items[i];
                         if (i > 0) y -= it.Item4.Above;
-                        ProfileDrawer.DrawLongitudinal(tr, db, it.Item1, it.Item2, names, it.Item3, o, new Point3d(org.X, y, 0), it.Item4, marksOf[it.Item2]);
+                        ProfileLink link;
+                        LonDrawnCommands.DrawLinked(tr, db, it.Item1, it.Item2, names, it.Item3, o, new Point3d(org.X, y, 0), it.Item4, marksOf[it.Item2],
+                            "", pathOf.TryGetValue(it.Item2, out var axp) ? axp : "", o.Source == OrigenTerreno.Superficie ? (names.Count > 0 ? names[0] : "") : "", out link);
                         y -= it.Item4.Below + o.Separation;
                         CadUtil.Msg(string.Format("Perfil {0}: {1:F2} m, {2} puntos, PC={3:F2}.", it.Item1, it.Item2.Length, it.Item3[0].Count, it.Item4.Datum));
                     }

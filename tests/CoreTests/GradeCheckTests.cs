@@ -57,11 +57,11 @@ namespace CoreTests
             var iv = GradeReport.Rows(g, false, false, 20, null);
             Check(iv.Count == 16 && Near(iv[1].Pk, 20, 1e-9), "intervalo de 20: 16 filas (" + iv.Count + ")");
 
-            // cota roja: terreno plano a 100 → rasante − terreno
+            // cota roja: terreno plano a 100 → terreno − rasante (spec 063, D-5)
             var rr = GradeReport.Rows(g, false, false, 50, pk => 100.0);
             double mf, mc, pf, pc;
             GradeReport.RedExtremes(rr, out mf, out mc, out pf, out pc);
-            Check(Near(rr.First(r => Near(r.Pk, 50, 1e-9)).Red, 101 - 100, 1e-9) && mf > 1.5 && mc < 0 && Near(mc, 99.46875 - 100, 1e-9) && Near(pc, 200, 1e-9),
+            Check(Near(rr.First(r => Near(r.Pk, 50, 1e-9)).Red, 100 - 101, 1e-9) && mf < -1.5 && mc > 0 && Near(mc, 100 - 99.46875, 1e-9) && Near(pc, 200, 1e-9),
                 "cota roja: terraplén " + mf + " en " + pf + ", desmonte " + mc + " en " + pc);
             var nan = GradeReport.Rows(g, false, false, 100, pk => pk < 150 ? double.NaN : 100.0);
             Check(double.IsNaN(nan[0].Red) && !double.IsNaN(nan[nan.Count - 1].Red), "terreno NaN se salta");

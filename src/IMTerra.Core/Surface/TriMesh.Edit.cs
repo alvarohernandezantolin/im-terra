@@ -31,7 +31,7 @@ namespace IMTerra.Core
 
         void EnsureTriangleCapacity(int n)
         {
-            if (V.Length >= 3 * n) return;
+            if (V.Length >= 3 * n && N.Length >= 3 * n) return;   // Link deja N justo aunque V tenga holgura
             int cap = Math.Max(3 * n, V.Length + V.Length / 2 + 12);
             Array.Resize(ref V, cap);
             Array.Resize(ref N, cap);
@@ -136,10 +136,10 @@ namespace IMTerra.Core
         /// <summary>
         /// Inserta el punto (x, y, z) sin reconstruir la malla: lo localiza, divide el triángulo o la arista en que cae (las aristas con
         /// indicadores se dividen conservándolos) o, si está fuera, une el punto al borde visible, y restablece el criterio de Delaunay.
-        /// Si ya hay un vértice a menos de <paramref name="tolerance"/> devuelve ese vértice y <paramref name="existing"/> es verdadero.
+        /// Si ya hay un vértice a menos de <paramref name="tolerance"/> devuelve ese vértice y <paramref name="existing"/> es verdadero. Con <paramref name="legalize"/> falso no se intercambia ninguna diagonal (los triángulos nuevos son partes de los antiguos, sin cambiar la superficie).
         /// Lanza <see cref="SurfaceException"/> si el punto no se puede incorporar (por ejemplo, cae dentro de un hueco).
         /// </summary>
-        public int InsertPoint(double x, double y, double z, double tolerance, out bool existing)
+        public int InsertPoint(double x, double y, double z, double tolerance, out bool existing, bool legalize = true)
         {
             existing = false;
             var loc = Locate(x, y, TriangleCount > 0 ? TriangleCount - 1 : 0);
@@ -171,7 +171,7 @@ namespace IMTerra.Core
                     p = InsertOutside(x, y, z);
                     break;
             }
-            LegalizeAround(p);
+            if (legalize) LegalizeAround(p);
             return p;
         }
 
@@ -346,6 +346,7 @@ namespace IMTerra.Core
         public bool DeleteVertex(int v, out string reason)
         {
             reason = null;
+            if (IsPinch(v)) { reason = "El vértice une dos zonas de la superficie por un solo punto: no se puede borrar."; return false; }
             var fan = TrianglesAround(v);
             if (fan.Count == 0) { reason = "El vértice no pertenece a ningún triángulo."; return false; }
             var next = new Dictionary<int, int>();       // a → b: arista opuesta a v en el triángulo (v, a, b)
