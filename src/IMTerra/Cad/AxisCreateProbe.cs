@@ -44,7 +44,7 @@ namespace IMTerra.Cad
 
         static string Mm(double v) { return (v * 1000).ToString("0.0", Inv) + " mm"; }
 
-        [CommandMethod("ITCP", "ITPRUEBA060", CommandFlags.Modal)]
+        [CommandMethod("ITCP", "ITPRUEBA060", CommandFlags.Modal | CommandFlags.UsePickSet | CommandFlags.Redraw)]
         public void Run()
         {
             _src = Path.Combine(Environment.GetEnvironmentVariable("ITCP_PRUEBAS25") ?? "", "ejes_060");
@@ -220,9 +220,10 @@ namespace IMTerra.Cad
             var ax = AxisCreateCommands.LoadAxis(_db, id, null);
             double pk = ax.StartPk + ax.Length / 2;
             var p = AxisCreateCommands.ZoomToPk(_db, id, pk, 25);
-            var cv = Autodesk.AutoCAD.ApplicationServices.Application.GetSystemVariable("VIEWCTR");
+            // la de Core vale también en accoreconsole, que no carga la interfaz de AutoCAD
+            var cv = Autodesk.AutoCAD.ApplicationServices.Core.Application.GetSystemVariable("VIEWCTR");
             var ctr = cv is Point2d ? (Point2d)cv : cv is Point3d ? new Point2d(((Point3d)cv).X, ((Point3d)cv).Y) : new Point2d(((double[])cv)[0], ((double[])cv)[1]);
-            double vs = Convert.ToDouble(Autodesk.AutoCAD.ApplicationServices.Application.GetSystemVariable("VIEWSIZE"), Inv);
+            double vs = Convert.ToDouble(Autodesk.AutoCAD.ApplicationServices.Core.Application.GetSystemVariable("VIEWSIZE"), Inv);
             Check("Zoom al P.K.: vista centrada en el punto (el VIEWSIZE = radio se comprueba en la pantalla: con la ventana minimizada el CAD lo ajusta)", Math.Abs(ctr.X - p.X) < 0.01 && Math.Abs(ctr.Y - p.Y) < 0.01, "centro " + ctr.X.ToString("0.###", Inv) + "," + ctr.Y.ToString("0.###", Inv) + " VIEWSIZE " + vs.ToString("0.###", Inv));
         }
 
