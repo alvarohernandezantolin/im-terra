@@ -23,7 +23,7 @@
 
 ## CAD (`src/IMTerra`)
 - **`Cad/AxisDimensionService.cs` (nuevo):**
-  - `Dimension(tr, db, id, options)` dibuja el `DimResult` (LINE y DBText con alineación de dos puntos), en capas con color, con datos extendidos `INGEMISUR_TCP` («ACOTACION» + manejador del eje); **borra antes** la acotación anterior de ese eje (por datos extendidos). Carga el tipo de línea `ISO03W100` (`acadiso.lin`; si falta, `DASHDOT`, y si no, continuo).
+  - `Dimension(tr, db, id, options)` dibuja el `DimResult` (LINE y DBText con alineación de dos puntos), en capas con color, con datos extendidos `INGEMISUR_TCP` («ACOTACION» + manejador del eje); **borra antes** la acotación anterior de ese eje (por datos extendidos). Carga el tipo de línea `ISO03W100` (`acadiso.lin`; si falta, `ACAD_ISO03W100`, que es como se llama en el `acad.lin` de AutoCAD; después `DASHDOT` o `TRAZO_Y_PUNTO`, su nombre en AutoCAD en castellano; y si no, continuo).
   - `Clear(tr, db, id)` borra las entidades con el manejador de ese eje y devuelve cuántas; el nombre del eje va a `EJE_PK`.
   - `RotateTables(...)` crea las definiciones `ITCP_VERTICE3`/`ITCP_VERTICE6` (rectángulo, definiciones de atributos `T`, `C1..Cn`, `V1..Vn` y texto de altura 1) si no existen e inserta un bloque por unidad con sus atributos, en la capa actual, con la escala elegida.
   - `Curvature(...)` dibuja la línea y la polilínea en `PERLONG-CURVATURA` (color 42) y los textos en `PERLONG-CURVATURA_TEXTOS` (color 42; los textos en color 7) y el nombre del eje en la capa actual.

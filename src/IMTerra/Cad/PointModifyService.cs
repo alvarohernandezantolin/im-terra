@@ -73,7 +73,7 @@ namespace IMTerra.Cad
         public static int RemoveLinks(Entity e)
         {
             int n = e.Hyperlinks.Count;
-            if (n > 0) e.Hyperlinks.Clear();
+            for (int i = n - 1; i >= 0; i--) e.Hyperlinks.RemoveAt(i);
             return n;
         }
 

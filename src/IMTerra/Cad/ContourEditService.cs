@@ -164,7 +164,10 @@ namespace IMTerra.Cad
         {
             var res = new List<ObjectId>();
             foreach (object v in polyline)
-                res.Add(v is ObjectId id ? id : ((DBObject)v).ObjectId);
+            {
+                var id = v is ObjectId o ? o : ((DBObject)v).ObjectId;
+                if (!id.IsErased) res.Add(id); // AutoCAD también devuelve los vértices ya borrados en esta transacción
+            }
             return res;
         }
 
