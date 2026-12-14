@@ -45,6 +45,7 @@ namespace CoreTests
             Check(two.Vertices.Count == 2 && two.Vertices.All(v => v.Curve == GradeCurve.None) && Near(two.Vertices[1].Elevation, 69.206, 0), "dos columnas: sin acuerdos");
 
             if (Pruebas25Dir == null) { Console.WriteLine("       (Eje1.RAS omitida: falta ITCP_PRUEBAS25)"); return; }
+            if (!File.Exists(Pruebas25("Eje1.LON")) || !File.Exists(Pruebas25("Eje1.RAS"))) { Console.WriteLine("       (Eje1.RAS omitida: faltan Eje1.LON o Eje1.RAS en ITCP_PRUEBAS25)"); return; }
             var lon = LonFile.Read(Pruebas25("Eje1.LON"));
             var t = GradeBuild.FromTerrain(lon.Points.Select(p => new ProfilePoint { Dist = p.Pk, Z = p.Elevation }).ToList(), 0, 0);
             string got = RasFile.ToText(GradeRas.ToDocument(t));
