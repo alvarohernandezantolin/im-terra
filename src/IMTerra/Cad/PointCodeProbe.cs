@@ -306,8 +306,13 @@ namespace IMTerra.Cad
         void Cloud()
         {
             string laz = Path.Combine(_src, "PNOA_2014_AND-NE_414-4082_ORT-CLA-COL.laz");
-            Check("El .laz de Ejemplo07 vale en " + PointCloudHost.CadName, PointCodeCommands.CheckCloud(laz) == null, PointCodeCommands.CheckCloud(laz) ?? "sí");
-            Check("Filtro del selector con *.laz y *.e57", PointCodeCommands.CloudFilter().Contains("*.laz") && PointCodeCommands.CloudFilter().Contains("*.e57"), PointCodeCommands.CloudFilter());
+            // Los formatos dependen del CAD (PointCloudHost): BricsCAD admite LAZ y E57; AutoCAD, solo las nubes de ReCap
+            string err = PointCodeCommands.CheckCloud(laz), filter = PointCodeCommands.CloudFilter();
+            if (PointCloudHost.Extensions.Contains("laz"))
+                Check("El .laz de Ejemplo07 vale en " + PointCloudHost.CadName, err == null, err ?? "sí");
+            else
+                Check("El .laz de Ejemplo07 no vale en " + PointCloudHost.CadName + " y se avisa", err == PointCloudHost.Unsupported, err ?? "sin aviso");
+            Check("Filtro del selector con los formatos de " + PointCloudHost.CadName, PointCloudHost.Extensions.Length > 0 && PointCloudHost.Extensions.All(e => filter.Contains("*." + e)), filter);
             Check("Un fichero que no existe da aviso", PointCodeCommands.CheckCloud(Path.Combine(_src, "no_existe.laz")) != null);
             Check("Orden del CAD", PointCloudHost.Command(laz).StartsWith("_.-POINTCLOUDATTACH \"", StringComparison.Ordinal), PointCloudHost.Command(laz).Trim());
         }

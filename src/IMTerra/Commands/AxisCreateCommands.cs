@@ -520,7 +520,8 @@ namespace IMTerra.Commands
             return p;
         }
 
-        [CommandMethod("ITCP", "ITEJEBUSCAR", CommandFlags.Modal)]
+        // Redraw: sin él, AutoCAD quita al terminar la orden la selección que deja «Zoom al Eje»
+        [CommandMethod("ITCP", "ITEJEBUSCAR", CommandFlags.Modal | CommandFlags.Redraw)]
         public void FindCmd()
         {
             try

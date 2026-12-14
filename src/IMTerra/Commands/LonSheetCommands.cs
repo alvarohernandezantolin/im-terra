@@ -47,6 +47,7 @@ namespace IMTerra.Commands
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 string layer = LonDrawnCommands.LayerOr(tr, db, o.Layer);
+                CadUtil.EnsureRegApp(tr, db); // con el eje de un fichero el dibujo puede no tenerla, y AutoCAD no admite datos extendidos sin registrar
                 var ms = CadUtil.ModelSpace(tr, db);
                 if (o.CleanLayer)
                     foreach (ObjectId id in ms)
