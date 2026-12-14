@@ -247,7 +247,7 @@ namespace IMTerra.Cad
                 {
                     var sheet1 = SheetService.Read(tr, db).First(r => SheetLayouts.NumberOf(r.Label) == 1);
                     double needH = (sheet1.Sheet.Y1 - sheet1.Sheet.Y0) * 1000.0 / (sheet1.Scale > 0 ? sheet1.Scale : 1000);
-                    double tallest = SheetLayouts.TallestPaper((Layout)tr.GetObject(lm.GetLayoutId("m01"), OpenMode.ForRead));
+                    double tallest = SheetLayouts.TallestPaper((Layout)tr.GetObject(lm.GetLayoutId("m01"), OpenMode.ForWrite));
                     if (tallest > 0) big = Math.Max(big, (tallest - needH) / 2 + 20);
                     tr.Commit();
                 }
