@@ -14,7 +14,7 @@
   - Cinco pruebas son de la 064d (`Longitudinales064dTests.cs`).
   - La de los marcos falló al principio en la 4.ª hoja (23 m) por prolongar la tangente más allá del eje; corregido como se dice arriba.
 - **Compilación:** BricsCAD V25 Completa y Mínima, 0 errores. AutoCAD no se compila en este equipo.
-- **Sonda `ITPRUEBA064D`** (BricsCAD V25 minimizado, `config.xml` sin cambios): **TODO CORRECTO**, con 23 comprobaciones. Informe y vistas previas en `_pruebas\longitudinales_064d\sonda\`.
+- **Sonda `ITPRUEBA064D`** (BricsCAD V25 minimizado, `config.xml` sin cambios): **TODO CORRECTO**, con 18 comprobaciones. Informe y vistas previas en `_pruebas\longitudinales_064d\sonda\`.
   - `ITPERHOJAS` con `Solera.EJE`, DIN-A3 y 1:500:
     - los 4 marcos de tcpMDT, con una peor diferencia de 0,5 mm;
     - número de hoja en cada marco y datos extendidos (500, 100, 5, 5, papel 3 y número);
