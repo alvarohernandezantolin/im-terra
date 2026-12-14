@@ -38,4 +38,4 @@
 - [x] **T8.1** `Cad/AxisDimensionProbe.cs` (`ITPRUEBA061`) con generación de fuentes y comprobación de compilación Completa/Mínima.
 
 ## T9 — Comprobación y cierre
-- [x] **T9.1** CoreTests, compilación, sonda, pasada en pantalla, `VALIDACION_061.md`, cierre y commit local.
+- [x] **T9.1** CoreTests, compilación, sonda, pasada en pantalla, `validacion.md`, cierre y commit local.

@@ -1,6 +1,6 @@
 # Spec interna 055 — Puntos ▸ Códigos y resto
 
-**Estado:** Aprobada (04/12/2026, «Sí, apruebo»: D-1 a D-7 como se proponían; D-4 cambiado con el plan, P-2) · **Fase:** E2 · **Depende de:** 001 (puntos `ITCP_PUNTO`), 009 (`ITPUNLIST`, `ListingService`), 010 (BDC: `BdcFile`, `BdcLocator`, `CodeMatcher`), 021 (`ChoosePoints`, niveles), 053, 054, 045 (menú) · **Estimación:** M (3 días)
+**Estado:** Hecha con reservas (04/12/2026; ver `validacion.md`) · aprobada (04/12/2026, «Sí, apruebo»: D-1 a D-7 como se proponían; D-4 cambiado con el plan, P-2) · **Fase:** E2 · **Depende de:** 001 (puntos `ITCP_PUNTO`), 009 (`ITPUNLIST`, `ListingService`), 010 (BDC: `BdcFile`, `BdcLocator`, `CodeMatcher`), 021 (`ChoosePoints`, niveles), 053, 054, 045 (menú) · **Estimación:** M (3 días)
 
 ## Contexto y objetivo
 Última de las tres specs que completan el menú *Puntos* de MDT25 (053 Crear Puntos, 054 Modificar y localizar, **055 Códigos y resto**). Cubre las seis entradas que quedan: **Clasificar Puntos por Niveles** (hoy «en parte» con `ITPUNNIVEL`, que cambia el nivel a mano), **Asignar Códigos a partir de Polilíneas**, **Listado de Códigos Diferentes…**, **Rotular Puntos…** (hoy «en parte» con `ITPUNLIST`), **Comparación de puntos…** (hoy apunta a `ITPUNCOMP`, que hace otra cosa) e **Insertar Nube de Puntos…**. Con ellas el submenú *Puntos* queda sin pendientes.

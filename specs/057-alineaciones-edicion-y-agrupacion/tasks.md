@@ -69,4 +69,4 @@ Datos de entrada de `_pruebas\alineaciones_057\volcado.txt` (§73), escritos en 
 - [x] `CoreTests` (587 bien; solo los 5 fallos conocidos de `Ejemplo04\topografico.SUP`) y compilación para BricsCAD, etapas Completa y Mínima.
 - [x] Sonda `ITPRUEBA057` (con permiso, «Ya puedes»): todo correcto, 59 comprobaciones.
 - [x] Pasada en pantalla de las 13 órdenes y oráculo del `.EJE` de tcpMDT con una clotoide entre curvas (§73.3); el `.EJE` ya se escribe y se lee.
-- [x] Validación (`VALIDACION_057.md`), documentación y commit local.
+- [x] Validación (`validacion.md`), documentación y commit local.

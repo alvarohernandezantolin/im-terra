@@ -18,4 +18,4 @@
   - [x] T5.1 Sonda `ITPRUEBA062B` y su informe.
   - [x] T5.2 Pasada en pantalla de `ITEJENORMATIVA`.
 - [x] **T6 — Validación y cierre**
-  - [x] T6.1 `CoreTests` completo, `VALIDACION_062b.md`, ORDEN, FICHA, REGISTRO, `specs\README.md` y copia en `im-terra\specs\`; memoria; reinstalar; commit local.
+  - [x] T6.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, `specs\README.md` y copia en `im-terra\specs\`; memoria; reinstalar; commit local.

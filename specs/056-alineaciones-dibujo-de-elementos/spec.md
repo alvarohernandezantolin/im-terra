@@ -1,6 +1,6 @@
 # Spec interna 056 — Alineaciones ▸ Dibujo de elementos (rectas, curvas y clotoides)
 
-**Estado:** Hecha con reservas (05/12/2026; ver `VALIDACION_056.md`) · aprobada el 05/12/2026 («Sí, apruebo»: D-1 a D-7 como se proponían) · **Fase:** E2 · **Depende de:** 006a-006d (`IMTerra.Core/Axis`: `AxisElement`, `ClothoidMath`, `AxisClothoid`, alineaciones), 020 (`.EJE`), 045 (menú) · **Estimación:** L (4-5 días)
+**Estado:** Hecha con reservas (05/12/2026; ver `validacion.md`) · aprobada el 05/12/2026 («Sí, apruebo»: D-1 a D-7 como se proponían) · **Fase:** E2 · **Depende de:** 006a-006d (`IMTerra.Core/Axis`: `AxisElement`, `ClothoidMath`, `AxisClothoid`, alineaciones), 020 (`.EJE`), 045 (menú) · **Estimación:** L (4-5 días)
 
 ## Contexto y objetivo
 Primera de las tres specs que completan el menú *Alineaciones* de MDT25:

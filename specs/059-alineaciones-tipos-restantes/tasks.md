@@ -19,4 +19,4 @@
 ## T8 — Comprobación y cierre — hecha
 - [x] `CoreTests` (598 bien; solo los 5 fallos conocidos de `Ejemplo04	opografico.SUP`) y compilación para BricsCAD, Completa y Mínima.
 - [x] Sonda `ITPRUEBA059` («Ya puedes»): todo correcto (18). Pasada en pantalla: Móvil Especial, Fija 3P con sus tres puntos y *Aceptar*; arreglados la Fija 3P que volvía como 2P1R y la precisión de su radio.
-- [x] Validación (`VALIDACION_059.md`), documentación y commit local.
+- [x] Validación (`validacion.md`), documentación y commit local.

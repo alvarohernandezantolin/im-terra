@@ -1,6 +1,6 @@
 # Spec 060 — Ejes ▸ Crear y editar
 
-**Estado:** aprobada (07/12/2026, «Sí, apruebo»; D-1 a D-9 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:** 006a/006c, 020, 056-059
+**Estado:** Hecha con reservas (07/12/2026; ver `validacion.md`) · aprobada (07/12/2026, «Sí, apruebo»; D-1 a D-9 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:** 006a/006c, 020, 056-059
 
 ## Contexto y objetivo
 Del menú *Ejes* de tcpMDT quedan por hacer las entradas que **dibujan o cambian la geometría o el PK** de un eje. Esta spec las cubre con lo observado en el Paso 0 (`Funciones_probadas.md` §76; oráculos en `_pruebas\ejes_060\`): *Dibujar Eje*, *Entrada de Eje…*, *Eje Circular*, *Paralela a Eje*, *Buscar Eje…*, *Desplazar PK*, *Invertir Eje*, *Recortar Eje…* y *Dibujar como Eje Civil* (solo BricsCAD), y completa *Adaptar a Curva* y *Editar Vértice…*, que hoy están «en parte».

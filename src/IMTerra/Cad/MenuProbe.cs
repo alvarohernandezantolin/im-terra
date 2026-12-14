@@ -49,11 +49,16 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Toda orden de la cinta existe en esta DLL", ribbon.Count == 0, string.Join(", ", ribbon));
                 Check(sb, ref bad, "La orden de aviso existe", registered.Contains(MdtMenu.UnavailableCommand), "");
 
-                string cui = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IMTerra", "menu", "imterra.cui");
-                string expected = MenuCui.Build(CommandTable.Panels);
-                bool same = File.Exists(cui) && File.ReadAllText(cui, Encoding.UTF8) == expected;
-                Check(sb, ref bad, "El .cui que carga BricsCAD es el de esta versión", same, cui);
-                if (File.Exists(cui))
+                // El .cui solo lo escribe y lo carga la versión de BricsCAD (Platform\Completa\MenuHost.cs); en AutoCAD CuiPath es null
+                string cui = UI.MenuHost.CuiPath;
+                if (cui == null) sb.AppendLine("OMITIDO El .cui del menú solo existe en BricsCAD.");
+                else
+                {
+                    string expected = MenuCui.Build(CommandTable.Panels);
+                    bool same = File.Exists(cui) && File.ReadAllText(cui, Encoding.UTF8) == expected;
+                    Check(sb, ref bad, "El .cui que carga BricsCAD es el de esta versión", same, cui);
+                }
+                if (cui != null && File.Exists(cui))
                 {
                     var macros = XDocument.Load(cui).Descendants("MenuMacro").Select(x => (string)x.Element("Macro").Element("Command")).ToList();
                     var names = macros.Where(c => !c.StartsWith("^C^C_.", StringComparison.Ordinal)).Select(c => c.Substring(5).Split(' ')[0]).Where(c => !registered.Contains(c)).Distinct().ToList();
@@ -62,7 +67,8 @@ namespace IMTerra.Cad
 
                 var pending = tree.All().Where(n => n.Kind == MenuKind.Pending || n.Kind == MenuKind.NotApplicable).ToList();
                 Check(sb, ref bad, "Cada entrada sin función tiene su aviso", pending.All(n => MenuCommands.Explain(n.Id).Contains("«" + n.Text + "»")), pending.Count + " avisos");
-                sb.AppendLine("Ejemplo: " + MenuCommands.Explain(pending.First(n => n.Text == "Crear Prospecciones...").Id));
+                var sample = pending.FirstOrDefault(n => n.Kind == MenuKind.Pending);
+                if (sample != null) sb.AppendLine("Ejemplo: " + MenuCommands.Explain(sample.Id));
                 string report = MenuCommands.Pending(outDir);
                 Check(sb, ref bad, "Resumen y lista de pendientes", report.Contains("TOTAL:") && File.Exists(Path.Combine(outDir, "IMTerra_menu_pendiente.txt")), "");
                 sb.AppendLine(report);

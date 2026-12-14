@@ -1,6 +1,6 @@
 # Spec 064c — Longitudinales ▸ Líneas Eléctricas (catenaria)
 
-**Estado:** Aprobada (11/12/2026, «Sí, apruebo»; D-17 a D-21 como se proponen); hecha con reservas (11/12/2026, `VALIDACION_064c.md`) · **Rama:** `desarrollo_samuel` · **Depende de:**
+**Estado:** Hecha con reservas (11/12/2026; ver `validacion.md`) · aprobada (11/12/2026, «Sí, apruebo»; D-17 a D-21 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:**
 - 064b (vínculo del perfil `ProfileLink`, `ITPERLON` con `.LON`, `ProfileTools`);
 - 016 y 006c (`ITPERLON`, `ProfileDrawer`, datos `PERFIL`);
 - 009 (listados);

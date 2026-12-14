@@ -1,6 +1,6 @@
 # Spec 064d — Longitudinales ▸ Hojas de Cartografía y Sección en Perfil
 
-**Estado:** Aprobada (11/12/2026, «Sí, apruebo»; D-24 y D-26 a D-28 como se proponen); hecha con reservas (11/12/2026, `VALIDACION_064d.md`) · **Rama:** `desarrollo_samuel` · **Depende de:**
+**Estado:** Hecha con reservas (11/12/2026; ver `validacion.md`) · aprobada (11/12/2026, «Sí, apruebo»; D-24 y D-26 a D-28 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:**
 - 064b (vínculo del perfil `ProfileLink`, `ProfileTools`);
 - 032 (segmento `.ITSEG`, `ITSEGPERFILES`);
 - 007 (sección tipo, `SectionProject`, `SectionSolver`);

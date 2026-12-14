@@ -53,6 +53,8 @@ namespace IMTerra.Cad
             _report = Path.Combine(_out, "pr062d_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
 
+            if (ProbeData.Omit("ITPRUEBA062D", Line, _src, "V1.EJE", "V1.LON", "V1.TRA", "V1.RAS", "V2.EJE", "V2.LON", "V2.TRA", "V2.RAS", "w01_v1_visib.txt", "w02_v2_visib.txt",
+                "w04_v2_desp0_visib.txt")) return;
             Section("Segmentos .ITSEG de los viales de prueba", Build);
             Section("V1 frente a tcpMDT (w01)", V1);
             Section("V2 frente a tcpMDT (w02, w04)", V2);

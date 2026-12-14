@@ -1,6 +1,6 @@
 # Spec 064a — Longitudinales ▸ ficheros `.LON` (Crear, Editar, Utilidades y Regresión)
 
-**Estado:** Aprobada (11/12/2026, «Sí, apruebo»; D-4 a D-7 como se proponen); hecha con reservas (11/12/2026, `VALIDACION_064a.md`) · **Rama:** `desarrollo_samuel` · **Depende de:**
+**Estado:** Hecha con reservas (11/12/2026; ver `validacion.md`) · aprobada (11/12/2026, «Sí, apruebo»; D-4 a D-7 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:**
 - 020 (`LonFile`, `TraFile`);
 - 016 y 006c (`ITPERLON`, `ProfileDrawer` y los datos `PERFIL` del terreno dibujado);
 - 060 (`PlanAxis`, `AxisQuery.Project`);

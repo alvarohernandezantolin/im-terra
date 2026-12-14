@@ -1,6 +1,6 @@
 # Plan 064c — Longitudinales ▸ Líneas Eléctricas (catenaria)
 
-**Spec:** `spec_064c.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-17 a D-21) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (11/12/2026, `VALIDACION_064c.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_064c.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-17 a D-21) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (11/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **064b:**

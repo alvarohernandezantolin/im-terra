@@ -54,6 +54,8 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA060", Line, _src, "Eje1.EJE", "t13_desplazar_pk_1000.EJE", "t14_recortar_1030_1700.EJE", "t14b_recortar_1100_1300.EJE", "t15_invertir.EJE",
+                "paralela_mas20_vertices.txt")) return;
             Section("Desplazar PK frente a tcpMDT", ShiftPk);
             Section("Invertir frente a tcpMDT", Reverse);
             Section("Recortar frente a tcpMDT", Trim);

@@ -1,6 +1,6 @@
 # Spec interna 057 — Alineaciones ▸ Edición y agrupación de elementos
 
-**Estado:** escrita y clarificada (05/12/2026), **aprobada** (05/12/2026, Samuel: «Sí, apruebo») · **Fase:** E2 · **Depende de:** 056 (`IMTerra.Core/Alignments`, datos `INGEMISUR_TCP`/`ALIN`, `TraceService`, cuadros de los aislados), 006a-006d (`PlanAxis`, `AxisElement`, `AxisService`), 020 (`.EJE`), 045 (menú) · **Estimación:** L (5 días)
+**Estado:** Hecha con reservas (05/12/2026; ver `validacion.md`) · aprobada (05/12/2026, Samuel: «Sí, apruebo») · **Fase:** E2 · **Depende de:** 056 (`IMTerra.Core/Alignments`, datos `INGEMISUR_TCP`/`ALIN`, `TraceService`, cuadros de los aislados), 006a-006d (`PlanAxis`, `AxisElement`, `AxisService`), 020 (`.EJE`), 045 (menú) · **Estimación:** L (5 días)
 
 ## Contexto y objetivo
 Segunda de las tres specs que completan el menú *Alineaciones* de MDT25:

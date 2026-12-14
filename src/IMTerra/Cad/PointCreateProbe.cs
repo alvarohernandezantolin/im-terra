@@ -56,6 +56,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA053", Line, _src, "Solera.SUP", "Solera.EJE", "Solera.TRA", "Solera.LON")) return;
             Section("datos", Setup);
             if (_tin != null && _axis != null)
             {

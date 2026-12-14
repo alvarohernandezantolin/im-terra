@@ -13,4 +13,4 @@ Plan aprobado el 11/12/2026 («Sí, apruebo»; P-1 a P-4). Primero las pruebas; 
   - [x] T3.1 Sonda `ITPRUEBA063B` en verde. *(21 comprobaciones, TODO CORRECTO.)*
   - [x] T3.2 Pasada en pantalla.
 - [x] **T4 — Validación y cierre**
-  - [x] T4.1 `CoreTests` completo, `VALIDACION_063b.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.
+  - [x] T4.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.

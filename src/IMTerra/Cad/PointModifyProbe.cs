@@ -57,6 +57,7 @@ namespace IMTerra.Cad
             _db = CadUtil.Doc.Database;
             _link = Path.Combine(_src, "hipervinculo_prueba.txt");
 
+            if (ProbeData.Omit("ITPRUEBA054", Line, _src, "Demo1.pun", "hipervinculo_prueba.txt")) return;
             Section("datos", Setup);
             if (PointIds().Count == 101)
             {

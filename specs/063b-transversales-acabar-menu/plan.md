@@ -1,6 +1,6 @@
 # Plan 063b — Transversales ▸ lo que falta del menú
 
-**Spec:** `spec_063b.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-9 a D-14) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-4 como se proponen); hecho (11/12/2026, `VALIDACION_063b.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_063b.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-9 a D-14) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-4 como se proponen); hecho (11/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **`CrossLink` (034b):** el vínculo de cada matriz dibujada, guardado en un `Xrecord`.

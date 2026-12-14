@@ -58,6 +58,7 @@ namespace IMTerra.Cad
             Directory.CreateDirectory(_out);
             _report = Path.Combine(_out, "pr064c_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
+            if (ProbeData.Omit("ITPRUEBA064C", Line, _src, "Solera.LON", "Solera.CTN")) return;
             Section("ITPERLON con Solera.LON y Solera.CTN", Draw);
             Section("Dibujar catenaria frente a tcpMDT", Catenary1);
             Section("Volver a dibujar (sustituye) y verificar con K 50", Redraw);

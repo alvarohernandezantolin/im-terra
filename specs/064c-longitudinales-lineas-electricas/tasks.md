@@ -11,6 +11,6 @@ Plan aprobado el 11/12/2026 («Sí, apruebo»; P-1 a P-5). Primero las pruebas; 
   - [x] T2.3 Menú, cinta, `ITAYUDA`, README y `MenuTests`; sonda `ITPRUEBA064C`; compilar BricsCAD Completa y Mínima.
 - [x] **T3 — Comprobación en el CAD** (con permiso de Samuel)
   - [x] T3.1 Sonda `ITPRUEBA064C` en verde. *(17 comprobaciones, TODO CORRECTO.)*
-  - [x] T3.2 Pasada en pantalla. *(Las 3 órdenes desde el menú; ver `VALIDACION_064c.md`.)*
+  - [x] T3.2 Pasada en pantalla. *(Las 3 órdenes desde el menú; ver `validacion.md`.)*
 - [x] **T4 — Validación y cierre**
-  - [x] T4.1 `CoreTests` completo, `VALIDACION_064c.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.
+  - [x] T4.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.

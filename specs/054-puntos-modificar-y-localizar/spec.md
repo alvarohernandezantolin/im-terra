@@ -1,6 +1,6 @@
 # Spec interna 054 — Puntos ▸ Modificar y localizar
 
-**Estado:** Aprobada (03/12/2026, «Sí, apruebo»: D-1 a D-7 como se proponían) · **Fase:** E2 · **Depende de:** 001 (puntos `ITCP_PUNTO`, `PointService`), 021 (`PointEdit`: `EditPoint`, `Transform`, `ChoosePoints`, niveles y grupos `ITCP_GRUPOS`), 053 (crear puntos), 027a (bases `BASE`), 040/ITPUNCOD (bloques por códigos), 045 (menú) · **Estimación:** L (4 días)
+**Estado:** Hecha con reservas (04/12/2026; ver `validacion.md`) · aprobada (03/12/2026, «Sí, apruebo»: D-1 a D-7 como se proponían) · **Fase:** E2 · **Depende de:** 001 (puntos `ITCP_PUNTO`, `PointService`), 021 (`PointEdit`: `EditPoint`, `Transform`, `ChoosePoints`, niveles y grupos `ITCP_GRUPOS`), 053 (crear puntos), 027a (bases `BASE`), 040/ITPUNCOD (bloques por códigos), 045 (menú) · **Estimación:** L (4 días)
 
 ## Contexto y objetivo
 Segunda de las tres specs que completan el menú *Puntos* de MDT25 (053 Crear Puntos; **054 Modificar y localizar**; 055 Códigos y resto). Cubre las siete entradas que siguen sin orden en el menú: **Buscar Punto**, **Abrir Hipervínculo**, **Cambiar Escala…** (hoy «en parte» con `ITPUNVIS`), **Cambiar Formato…**, **Cambiar Incertidumbres…**, **Girar Puntos (3D)…** e **Intercambio de Ejes**. Las dos últimas mueven coordenadas; las demás buscan un punto o cambian datos y aspecto que hoy los puntos de IM-Terra no guardan (hipervínculo, incertidumbres, formato propio).

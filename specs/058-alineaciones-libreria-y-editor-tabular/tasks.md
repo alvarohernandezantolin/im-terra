@@ -48,4 +48,4 @@ Datos de §74 (`_pruebas\alineaciones_058\`), copiados en la prueba como texto; 
 ## T8 — Comprobación y cierre — hecha
 - [x] `CoreTests` (593 bien; solo los 5 fallos conocidos de `Ejemplo04\topografico.SUP`) y compilación para BricsCAD, Completa y Mínima.
 - [x] Sonda `ITPRUEBA058` (con permiso, «Ya puedes»): todo correcto a la primera, 24 comprobaciones. Pasada en pantalla de `ITALINCALCULAR` e `ITALINLIBRERIA`.
-- [x] Validación (`VALIDACION_058.md`), documentación y commit local.
+- [x] Validación (`validacion.md`), documentación y commit local.

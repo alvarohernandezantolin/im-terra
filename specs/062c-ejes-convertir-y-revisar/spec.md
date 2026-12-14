@@ -1,6 +1,6 @@
 # Spec 062c — Ejes ▸ Convertir Ejes y Revisar Eje
 
-**Estado:** Aprobada (10/12/2026, «Sí, apruebo»; D-5 a D-7 como se proponen); hecha con reservas (10/12/2026, `VALIDACION_062c.md`) · **Rama:** `desarrollo_samuel` · **Depende de:** 060 (`PlanAxis`, `AxisService`, `AxisEntryTable`, `AxisEntryForm`, `ITEJEENTRADA`, `ITEJEIMPORTAR`), 020 (`EjeFile`), 045 (menú) · **Estimación:** 3-4 días
+**Estado:** Hecha con reservas (10/12/2026; ver `validacion.md`) · aprobada (10/12/2026, «Sí, apruebo»; D-5 a D-7 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:** 060 (`PlanAxis`, `AxisService`, `AxisEntryTable`, `AxisEntryForm`, `ITEJEENTRADA`, `ITEJEIMPORTAR`), 020 (`EjeFile`), 045 (menú) · **Estimación:** 3-4 días
 
 ## Contexto y objetivo
 Quedan tres entradas del submenú *Ejes*. Samuel decidió el 10/12/2026 repartirlas así (D-1):

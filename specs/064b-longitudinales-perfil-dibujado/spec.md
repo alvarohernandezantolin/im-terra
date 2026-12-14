@@ -1,6 +1,6 @@
 # Spec 064b — Longitudinales ▸ perfil dibujado
 
-**Estado:** Aprobada (11/12/2026, «Sí, apruebo»; D-11 a D-16 como se proponen); hecha con reservas (11/12/2026, `VALIDACION_064b.md`) · **Rama:** `desarrollo_samuel` · **Depende de:**
+**Estado:** Hecha con reservas (11/12/2026; ver `validacion.md`) · aprobada (11/12/2026, «Sí, apruebo»; D-11 a D-16 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:**
 - 016, 006c y 035 (`ITPERLON`, `ProfileDrawer`, datos `PERFIL`, guitarras);
 - 064a (`LonFile`, `LonEntryForm`, `LonEdit`);
 - 034b (vínculo de las matrices de transversales, modelo del vínculo del perfil);

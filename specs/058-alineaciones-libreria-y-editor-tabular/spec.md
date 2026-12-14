@@ -1,6 +1,6 @@
 # Spec interna 058 — Alineaciones ▸ Librería y editor tabular
 
-**Estado:** escrita y clarificada (05/12/2026), **aprobada** (05/12/2026, Samuel: «Sí, apruebo») · **Fase:** E2 · **Depende de:** 006d (`AxisAlignment`, `AlignmentSolver`, `AlignmentLines`, datos del eje versión 3), 020 (`.EJE`), 056-057 (`TraceElement`, `TraceGroup`, `TraceGroupService`, `TraceJointsForm`), 045 (menú) · **Estimación:** M-L (4 días)
+**Estado:** Hecha con reservas (05/12/2026; ver `validacion.md`) · aprobada (05/12/2026, Samuel: «Sí, apruebo») · **Fase:** E2 · **Depende de:** 006d (`AxisAlignment`, `AlignmentSolver`, `AlignmentLines`, datos del eje versión 3), 020 (`.EJE`), 056-057 (`TraceElement`, `TraceGroup`, `TraceGroupService`, `TraceJointsForm`), 045 (menú) · **Estimación:** M-L (4 días)
 
 ## Contexto y objetivo
 Última de las tres specs que completan el menú *Alineaciones* de MDT25:

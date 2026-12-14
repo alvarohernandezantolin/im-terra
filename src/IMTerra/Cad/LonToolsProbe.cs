@@ -52,6 +52,8 @@ namespace IMTerra.Cad
             Directory.CreateDirectory(_out);
             _report = Path.Combine(_out, "pr064a_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
+            if (ProbeData.Omit("ITPRUEBA064A", Line, _src, "Solera.EJE", "Solera.LON", "SoleraB.LON", "Solera8.TRA", "puntos_regresion2.txt", "r03_regresion.LON", "r04_regresion.LON",
+                "n01_entrada.LON", "d02_polilinea.LON", "e01_despk.LON", "m01_mezclar.LON", "x01_mezclatra.LON", "t02_tra_d2_5.LON", "p01_pk5.LON")) return;
             Section("Obtener Perfil por Regresión con puntos del dibujo (r03, r04)", Regression);
             Section("Convertir Perfil de Dibujo: perfil de IM-Terra (d01)", FromProfile);
             Section("Convertir Perfil de Dibujo: polilínea suelta (d02)", FromPolyline);

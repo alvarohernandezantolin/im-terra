@@ -62,6 +62,7 @@ namespace IMTerra.Cad
             Directory.CreateDirectory(_out);
             _report = Path.Combine(_out, "pr064d_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
+            if (ProbeData.Omit("ITPRUEBA064D", Line, _src, "Solera.EJE", "Solera.RAS", "Solera.TRA", "Solera.LON", "solera.PER", "Solera.SOB")) return;
             Section("Dibujar Hojas de Cartografía frente a tcpMDT", Sheets);
             Section("ITSEGPERFILES con vínculo y segmento", SegmentProfile);
             Section("Dibujar Sección en Perfil", Sections);

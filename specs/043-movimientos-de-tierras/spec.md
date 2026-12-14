@@ -1,6 +1,6 @@
 # Spec interna 043 — Movimientos de tierras (`ITMOVTIERRAS`), vaciado y fusión de superficies
 
-**Estado:** Aprobada (28/11/2026; D-1 a D-4 confirmadas por Samuel) · **Fase:** E2 · **Depende de:** 005 (TIN restringido, roturas, `.SUP`), 008 (cubicación por mallas y TIN exacto), 042 (conjunto de superficies del trabajo), `SurfaceManager` (superficie actual) · **Estimación:** L (12-15 días)
+**Estado:** Hecha con reservas (28/11/2026; ver `validacion.md`) · aprobada (28/11/2026; D-1 a D-4 confirmadas por Samuel) · **Fase:** E2 · **Depende de:** 005 (TIN restringido, roturas, `.SUP`), 008 (cubicación por mallas y TIN exacto), 042 (conjunto de superficies del trabajo), `SurfaceManager` (superficie actual) · **Estimación:** L (12-15 días)
 
 ## Contexto y objetivo
 Calcular una **explanada, una plataforma, una balsa o un relleno sin eje ni segmento** exige cerrar la obra contra el terreno con taludes y ver cuánto se excava y cuánto se rellena. En tcpMDT son **ocho comandos casi iguales** (*Movimientos de Tierras ▸ por Cota de Terreno, por Cota de Explanada, por Pie de Terraplén, por Cabeza de Desmonte, por Cabeza de Terraplén, por Pie de Desmonte, por Talud entre Superficies, por Relleno a Cota*), cada uno con su cuadro de unos 25 campos, más *Vaciado por Áreas*, *Fusión de Superficies* y *Deshacer Operación*; el volumen se busca iterando a mano o con el «Volumen Objetivo», y la superficie resultante pasa a ser la actual (el terreno de partida se pierde de vista). Sin esta pieza IM-Terra solo cubica explanaciones que ya tienen eje y segmento.

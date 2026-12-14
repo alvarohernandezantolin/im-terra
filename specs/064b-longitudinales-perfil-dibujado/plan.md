@@ -1,6 +1,6 @@
 # Plan 064b — Longitudinales ▸ perfil dibujado
 
-**Spec:** `spec_064b.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-8 a D-16) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (11/12/2026, `VALIDACION_064b.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_064b.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-8 a D-16) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (11/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **`ProfileDrawer.DrawLongitudinal` y `ComputeLayout`:** dibujan el perfil con su guitarra. El terreno lleva los datos `PERFIL` (marco: origen, plano de comparación, exageración, PK inicial, filas de guitarra).

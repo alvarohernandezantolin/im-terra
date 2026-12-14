@@ -1,6 +1,6 @@
 # Spec 063b — Transversales ▸ lo que falta del menú
 
-**Estado:** Aprobada (11/12/2026, «Sí, apruebo»; D-12 a D-14 como se proponen); hecha con reservas (11/12/2026, `VALIDACION_063b.md`) · **Rama:** `desarrollo_samuel` · **Depende de:**
+**Estado:** Hecha con reservas (11/12/2026; ver `validacion.md`) · aprobada (11/12/2026, «Sí, apruebo»; D-12 a D-14 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:**
 - 034a-c (`.TRA`, `ITTRADIBUJAR`, `CrossDrawService` y su vínculo de matriz, `ITTRAPROYPUN`);
 - 037 (`.TRE` dibujado con `ITTRADIBUJAR`);
 - 060 (`PlanAxis`, `AxisQuery`);

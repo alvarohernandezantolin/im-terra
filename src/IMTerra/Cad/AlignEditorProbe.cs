@@ -56,6 +56,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA058", Line, _src, "Eje1.EJE")) return;
             Section("dibujo vacío", EraseAll);
             Section("editor con Eje1.EJE: abrir, dibujar, aceptar, fijar y sustituir", Editor);
             Section("editor: guardar .EJE y .ALN", Files);

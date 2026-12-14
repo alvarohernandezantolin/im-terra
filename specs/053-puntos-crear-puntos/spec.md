@@ -1,6 +1,6 @@
 # Spec interna 053 — Puntos ▸ Crear Puntos: convertir y entrada de puntos
 
-**Estado:** Aprobada (02/12/2026, «Sí, apruebo»: D-1 a D-6 como se proponían) · **Fase:** E2 · **Depende de:** 001 (puntos `ITCP_PUNTO`, `PointService`), 021 (`PointEdit`: `EditPoint`, `EditResult`, `NameAllocator`, niveles), 016/020/034a (`.EJE`, `.LON`, `.TRA`: `AxisEje`, `LonFile`, `CrossFiles`; `AxisQuery.PointAt`), 005 (`SupFile`, superficie actual), 045 (menú) · **Estimación:** M (3 días)
+**Estado:** Hecha con reservas (02/12/2026; ver `validacion.md`) · aprobada (02/12/2026, «Sí, apruebo»: D-1 a D-6 como se proponían) · **Fase:** E2 · **Depende de:** 001 (puntos `ITCP_PUNTO`, `PointService`), 021 (`PointEdit`: `EditPoint`, `EditResult`, `NameAllocator`, niveles), 016/020/034a (`.EJE`, `.LON`, `.TRA`: `AxisEje`, `LonFile`, `CrossFiles`; `AxisQuery.PointAt`), 005 (`SupFile`, superficie actual), 045 (menú) · **Estimación:** M (3 días)
 
 ## Contexto y objetivo
 Primera de las tres specs que completan el menú *Puntos* de MDT25 (053 Crear Puntos; 054 Modificar y localizar; 055 Códigos y resto). Cubre las cinco entradas pendientes de **Puntos ▸ Crear Puntos**: **Convertir Atributos a Texto**, **Convertir Vértices de Superficie**, **Convertir Eje y Perfiles Transversales**, **Convertir Eje y Perfil Longitudinal** y **Entrada de Puntos**. Las cuatro primeras crean puntos (o textos) a partir de datos que ya existen; la quinta es una entrada en tabla de puntos tecleados.

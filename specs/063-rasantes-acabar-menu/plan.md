@@ -1,6 +1,6 @@
 # Plan 063 — Rasantes ▸ lo que falta del menú
 
-**Spec:** `spec_063.md` (aprobada el 10/12/2026, «Sí, apruebo»; D-5 a D-8 como se proponen) · **Estado:** aprobado (10/12/2026, «Sí, apruebo»; P-1 a P-6 como se proponen); hecho (10/12/2026, `VALIDACION_063.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_063.md` (aprobada el 10/12/2026, «Sí, apruebo»; D-5 a D-8 como se proponen) · **Estado:** aprobado (10/12/2026, «Sí, apruebo»; P-1 a P-6 como se proponen); hecho (10/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **Rasante:**

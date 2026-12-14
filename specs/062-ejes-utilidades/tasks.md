@@ -22,4 +22,4 @@
   - [x] T7.1 Sonda `ITPRUEBA062` y su informe (con permiso de Samuel para abrir BricsCAD).
   - [x] T7.2 Pasada en pantalla de las tres órdenes y los cuadros (con permiso).
 - [x] **T8 — Validación y cierre**
-  - [x] T8.1 `CoreTests` completo y `VALIDACION_062.md` (RF por RF); ORDEN, FICHA, REGISTRO, `specs\README.md` del repo y copia de la spec; memoria; reinstalar la versión de desarrollo; commit local.
+  - [x] T8.1 `CoreTests` completo y `validacion.md` (RF por RF); ORDEN, FICHA, REGISTRO, `specs\README.md` del repo y copia de la spec; memoria; reinstalar la versión de desarrollo; commit local.

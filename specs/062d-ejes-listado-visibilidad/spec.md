@@ -1,6 +1,6 @@
 # Spec 062d — Ejes ▸ Utilidades ▸ Listado de Visibilidad
 
-**Estado:** Aprobada (10/12/2026, «Sí, apruebo»; D-4 a D-9 como se proponen); hecha con reservas (10/12/2026, `VALIDACION_062d.md`) · **Rama:** `desarrollo_samuel` · **Depende de:** 032a (segmento `.ITSEG`), 020 (`.EJE`, `.RAS`, `.TRA`, `.PER`, `.SOB`), 007 (sección tipo y `SectionSolver.Platform`), 009 (ventana de listados), 062c (reparto D-1), 045 (menú) · **Estimación:** 3-4 días
+**Estado:** Hecha con reservas (10/12/2026; ver `validacion.md`) · aprobada (10/12/2026, «Sí, apruebo»; D-4 a D-9 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:** 032a (segmento `.ITSEG`), 020 (`.EJE`, `.RAS`, `.TRA`, `.PER`, `.SOB`), 007 (sección tipo y `SectionSolver.Platform`), 009 (ventana de listados), 062c (reparto D-1), 045 (menú) · **Estimación:** 3-4 días
 
 ## Contexto y objetivo
 Es la última entrada pendiente del submenú *Ejes* (`MdtMenuData`: «Listado de Visibilidad... (pendiente)», macro `ejes_lisvis`). La 062c la separó (D-1) para deducir antes la distancia disponible de tcpMDT, y ya está deducida (`Funciones_probadas.md` §80.1 y §81).

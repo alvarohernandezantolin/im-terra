@@ -31,4 +31,4 @@
 
 ## T7 — Validación
 - [x] **T7.1** Sonda `ITPRUEBATIERRAS` en BricsCAD V25 (Completa). **RF-9 a RF-11.** Hecho cuando: todas las comprobaciones salen correctas; Mínima solo compila.
-- [x] **T7.2** `VALIDACION_043.md`, `specs/043-movimientos-de-tierras/` en el repo, filas en `ORDEN.md` y `specs/README.md`, `REGISTRO.md`. **Todos.** Hecho cuando: `CoreTests` solo con los 5 fallos conocidos, sonda correcta y veredicto escrito.
+- [x] **T7.2** `validacion.md`, `specs/043-movimientos-de-tierras/` en el repo, filas en `ORDEN.md` y `specs/README.md`, `REGISTRO.md`. **Todos.** Hecho cuando: `CoreTests` solo con los 5 fallos conocidos, sonda correcta y veredicto escrito.

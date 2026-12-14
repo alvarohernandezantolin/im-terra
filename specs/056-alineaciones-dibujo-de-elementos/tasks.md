@@ -74,4 +74,4 @@ Datos de entrada sacados de `_pruebas\alineaciones_056\volcado.txt` (§72), sin 
 ## T8 — Sonda en BricsCAD V25, pasada en pantalla (con aviso), validación y cierre — hecha
 - [x] Sonda `ITPRUEBA056`: todo correcto en la segunda pasada (la primera encontró que las referencias no cambiaban de capa: corregido).
 - [x] Pasada en pantalla: curva tangente (flecha, un solo `U`), cuadro de 4 soluciones, paleta y configuración, clotoide aislada (recálculo, *Invertir*, *Detalles*, *Aplicar*, «<»), C-C-C y tangente a recta y punto con una designación no válida.
-- [x] `VALIDACION_056.md`: cumplida con reservas.
+- [x] `validacion.md`: cumplida con reservas.

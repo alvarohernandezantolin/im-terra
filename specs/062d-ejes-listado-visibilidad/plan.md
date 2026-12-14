@@ -1,6 +1,6 @@
 # Plan 062d — Ejes ▸ Utilidades ▸ Listado de Visibilidad
 
-**Spec:** `spec_062d.md` (aprobada el 10/12/2026, «Sí, apruebo»; D-4 a D-9 como se proponen) · **Estado:** aprobado (10/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (10/12/2026, `VALIDACION_062d.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_062d.md` (aprobada el 10/12/2026, «Sí, apruebo»; D-4 a D-9 como se proponen) · **Estado:** aprobado (10/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (10/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **Segmento (032a):** `SegmentFiles.Load` → `SegmentData`, con `Axis` (`PlanAxis`), `Grade` (`GradeLine`), `Tra` (`TraDocument`), `Per`, `Sob` y `Section` (`TypicalSection`).

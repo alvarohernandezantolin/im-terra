@@ -20,4 +20,4 @@ Plan aprobado el 10/12/2026 («Sí, apruebo»; P-1 a P-6). Primero las pruebas; 
   - [x] T5.1 Sonda `ITPRUEBA063` en verde en BricsCAD V25. *(25 comprobaciones, TODO CORRECTO.)*
   - [x] T5.2 Pasada en pantalla.
 - [x] **T6 — Validación y cierre**
-  - [x] T6.1 `CoreTests` completo, `VALIDACION_063.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.
+  - [x] T6.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.

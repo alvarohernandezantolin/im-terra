@@ -1,6 +1,6 @@
 # Tareas 062c — Ejes ▸ Convertir Ejes y Revisar Eje
 
-**Spec:** `spec_062c.md` · **Plan:** `plan_062c.md` (aprobados el 10/12/2026) · Tests primero; una subtarea cada vez. · **Hecha con reservas** (10/12/2026, `VALIDACION_062c.md`)
+**Spec:** `spec_062c.md` · **Plan:** `plan_062c.md` (aprobados el 10/12/2026) · Tests primero; una subtarea cada vez. · **Hecha con reservas** (10/12/2026, `validacion.md`)
 
 - [x] **T0 — Paso 0 bis en tcpMDT (P-1 del plan; con el «Ya puedes» de Samuel, todo por pantalla)**
   - [x] T0.1 `Solera.EJE` y `N4_clotmin.EJE` (copias en `_pruebas\ejes_062c\`) a los 6 formatos (`c11`…`c16`, `c21`…`c26`) y vuelta a `.EJE` desde Topograph y Tritón (`r14`, `r15`, `r24`, `r25`); notas en `Funciones_probadas.md` §80.5. *Hecho cuando:* los ficheros están y §80.5 dice el código 2 de Topograph, la primera fila de Tritón e Inroads con el eje empezando en recta y cómo salen dos curvas contiguas.
@@ -28,4 +28,4 @@
   - [x] T9.1 Sonda `ITPRUEBA062C` (`Cad/AxisConvertProbe.cs`) y su informe en verde en BricsCAD V25.
   - [x] T9.2 Pasada en pantalla de `ITEJECONVERTIR` y `ITEJEREVISAR`.
 - [x] **T10 — Validación y cierre**
-  - [x] T10.1 `CoreTests` completo, `VALIDACION_062c.md`, ORDEN, FICHA, REGISTRO, memoria; reinstalar; restaurar `config.xml` y OSMODE; commit local en `desarrollo_samuel`.
+  - [x] T10.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, memoria; reinstalar; restaurar `config.xml` y OSMODE; commit local en `desarrollo_samuel`.

@@ -18,4 +18,4 @@
   - [x] T5.1 Sonda `ITPRUEBA062D` en verde en BricsCAD V25. *(18 comprobaciones, TODO CORRECTO.)*
   - [x] T5.2 Pasada en pantalla de `ITEJEVISIBILIDAD`.
 - [x] **T6 — Validación y cierre**
-  - [x] T6.1 `CoreTests` completo, `VALIDACION_062d.md`, ORDEN, FICHA, REGISTRO, memoria, copia en `im-terra\specs\`; reinstalar; commit local.
+  - [x] T6.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, memoria, copia en `im-terra\specs\`; reinstalar; commit local.

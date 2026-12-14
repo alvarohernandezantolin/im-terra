@@ -1,6 +1,6 @@
 # Spec 063 — Rasantes ▸ lo que falta del menú
 
-**Estado:** Aprobada (10/12/2026, «Sí, apruebo»; D-5 a D-8 como se proponen); hecha con reservas (10/12/2026, `VALIDACION_063.md`) · **Rama:** `desarrollo_samuel` · **Depende de:**
+**Estado:** Hecha con reservas (10/12/2026; ver `validacion.md`) · aprobada (10/12/2026, «Sí, apruebo»; D-5 a D-8 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:**
 - 006c/006d (`GradeLine`, `GradeQuery`, `GradeReport`, `GradeEdit`, `GradeService`, rasante dibujada sobre el perfil);
 - 016 (perfil longitudinal `ITPERLON`);
 - 020 (`LonFile`, `RasFile`);

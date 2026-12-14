@@ -1,6 +1,6 @@
 # Plan 064d — Longitudinales ▸ Hojas de Cartografía y Sección en Perfil
 
-**Spec:** `spec_064d.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-22 a D-28) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (11/12/2026, `VALIDACION_064d.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_064d.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-22 a D-28) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-5 como se proponen); hecho (11/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **064b:**

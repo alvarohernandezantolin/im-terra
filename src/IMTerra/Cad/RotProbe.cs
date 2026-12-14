@@ -62,6 +62,8 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
+            if (ProbeData.Omit("ITPRUEBA051", Line, _src, "base050.SUP", "puntos050.txt", "exp_tcp.ROT", "exp_ascii.txt", "imp3.ROT", "w10_imp3.txt", "w11_tras_import_ascii.txt",
+                "w1_todo.txt", "w7_superficie.txt", "w8_antes_exportar.txt")) return;
             Section("datos", Setup);
             if (_surface != null)
             {

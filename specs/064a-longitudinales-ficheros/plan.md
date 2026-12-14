@@ -1,6 +1,6 @@
 # Plan 064a — Longitudinales ▸ ficheros `.LON`
 
-**Spec:** `spec_064a.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-4 a D-7) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-6 como se proponen); hecho (11/12/2026, `VALIDACION_064a.md`) · **Rama:** `desarrollo_samuel`
+**Spec:** `spec_064a.md` (aprobada el 11/12/2026, «Sí, apruebo»; D-4 a D-7) · **Estado:** aprobado (11/12/2026, «Sí, apruebo»; P-1 a P-6 como se proponen); hecho (11/12/2026, `validacion.md`) · **Rama:** `desarrollo_samuel`
 
 ## Lo que ya existe y se reutiliza
 - **`LonFile`/`LonDocument` (020):** lectura y escritura del `.LON` (`%8.3f%9.3f` y código, cabecera `*` tal cual). Admite PK repetidos y rechaza los que decrecen.

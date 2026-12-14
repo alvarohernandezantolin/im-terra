@@ -1,6 +1,6 @@
 # Spec 059 — Alineaciones ▸ Cálculo de los tipos restantes
 
-**Estado:** aprobada (05/12/2026, «Sí, apruebo»; D-1 a D-5 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:** 058, 006d, 020
+**Estado:** Hecha con reservas (05/12/2026; ver `validacion.md`) · aprobada (05/12/2026, «Sí, apruebo»; D-1 a D-5 como se proponen) · **Rama:** `desarrollo_samuel` · **Depende de:** 058, 006d, 020
 
 ## Contexto y objetivo
 La 058 dejó el editor «Cálculo de Alineaciones» (`ITALINCALCULAR`) con los 11 tipos de tcpMDT, pero solo calcula Fija 2P1R, Fija 3P, Móvil y Giratoria. Los demás se guardan y se leen, pero dan «Alineación no soportada». Esta spec hace que **se calculen** Móvil Especial, Retrogiratoria, las cuatro acopladas y el Enlace, con el comportamiento observado en tcpMDT (Paso 0, `Funciones_probadas.md` §75).

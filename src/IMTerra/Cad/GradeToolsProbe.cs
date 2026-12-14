@@ -54,6 +54,8 @@ namespace IMTerra.Cad
             Directory.CreateDirectory(_out);
             _report = Path.Combine(_out, "pr063_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
+            if (ProbeData.Omit("ITPRUEBA063", Line, _src, "A1.LON", "Solera.LON", "Solera.RAS", "Solera2.RAS", "a01_A1_def.RAS", "o01_analizar_solera.txt", "o02_comparar_solera.txt",
+                "o05_rasterr_fich_i10.LON", "o06_adaptar_Solera.RAS")) return;
             Section("Perfiles de Solera y A1 y rasante importada", Build);
             Section("Analizar Puntos en Perfil (o01)", Analyze);
             Section("Comparar Rasantes (o02)", Compare);

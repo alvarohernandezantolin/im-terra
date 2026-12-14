@@ -11,6 +11,6 @@ Plan aprobado el 11/12/2026 («Sí, apruebo»; P-1 a P-6). Primero las pruebas; 
   - [x] T2.3 Menú, cinta, `ITAYUDA`, README y `MenuTests`; compilar AutoCAD y BricsCAD Completa y Mínima. *(BricsCAD Completa y Mínima correctas; AutoCAD no se puede compilar en este equipo: faltan sus DLL, como en las specs anteriores.)*
 - [x] **T3 — Comprobación en el CAD** (con permiso de Samuel)
   - [x] T3.1 Sonda `ITPRUEBA064A` en verde. *(27 comprobaciones, TODO CORRECTO.)*
-  - [x] T3.2 Pasada en pantalla. *(Siete órdenes; ver `VALIDACION_064a.md`.)*
+  - [x] T3.2 Pasada en pantalla. *(Siete órdenes; ver `validacion.md`.)*
 - [x] **T4 — Validación y cierre**
-  - [x] T4.1 `CoreTests` completo, `VALIDACION_064a.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.
+  - [x] T4.1 `CoreTests` completo, `validacion.md`, ORDEN, FICHA, REGISTRO, memoria y copia en `im-terra\specs\`; reinstalar; commit local.
