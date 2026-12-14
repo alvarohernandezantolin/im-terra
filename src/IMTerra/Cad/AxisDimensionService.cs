@@ -81,17 +81,22 @@ namespace IMTerra.Cad
             return dt;
         }
 
-        /// <summary>Carga el tipo de línea de las tangentes de los PI antes de abrir la transacción (D-4): si no existe usa el que haya o continuo.</summary>
+        /// <summary>
+        /// Carga el tipo de línea de las tangentes de los PI antes de abrir la transacción (D-4). Prueba el pedido, el mismo con el prefijo
+        /// <c>ACAD_</c> (así se llaman los ISO en el <c>acad.lin</c> de AutoCAD) y un trazo y punto de reserva con su nombre en inglés y en
+        /// castellano (<c>DASHDOT</c>, <c>TRAZO_Y_PUNTO</c>); si no hay ninguno, continuo con aviso.
+        /// </summary>
         public static void PrepareLinetype(Database db, AxisDimOptions o, List<string> warnings)
         {
             if (!o.Intersections || string.IsNullOrEmpty(o.IntersectionLineType)) return;
-            var map = CodeDrawService.ResolveLinetypes(db, new[] { o.IntersectionLineType }, warnings);
-            string got = map[o.IntersectionLineType];
-            if (got != o.IntersectionLineType)
-            {
-                var again = CodeDrawService.ResolveLinetypes(db, new[] { "DASHDOT" }, new List<string>());
-                o.IntersectionLineType = again["DASHDOT"] == "DASHDOT" ? "DASHDOT" : got;
-            }
+            string wanted = o.IntersectionLineType;
+            var candidates = new List<string> { wanted };
+            if (!wanted.StartsWith("ACAD_", StringComparison.OrdinalIgnoreCase)) candidates.Add("ACAD_" + wanted);
+            candidates.Add("DASHDOT");
+            candidates.Add("TRAZO_Y_PUNTO");
+            foreach (string name in candidates)
+                if (CodeDrawService.ResolveLinetypes(db, new[] { name }, new List<string>())[name] == name) { o.IntersectionLineType = name; return; }
+            o.IntersectionLineType = CodeDrawService.ResolveLinetypes(db, new[] { wanted }, warnings)[wanted];
         }
 
         /// <summary>Rutina del comando y de la sonda: acota un eje del dibujo. Devuelve el mensaje.</summary>
