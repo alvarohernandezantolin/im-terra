@@ -34,7 +34,7 @@ namespace IMTerra
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void InitRibbon() => UI.RibbonBuilder.Init();
 
-        /// <summary>Menú de la barra (spec 033): solo BricsCAD lo crea; en AutoCAD no hace nada.</summary>
+        /// <summary>Menú «IM-Terra» de la barra: BricsCAD con un .cui parcial (spec 033), AutoCAD en memoria por COM (spec 065).</summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void InitMenu() => UI.MenuHost.Init();
 

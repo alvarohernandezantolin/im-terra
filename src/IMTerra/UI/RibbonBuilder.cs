@@ -12,13 +12,16 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Pestaña "IM-Terra" en la cinta de opciones de AutoCAD.
+    /// Pestañas de IM-Terra en la cinta de opciones (spec 065): una por cada pestaña de <see cref="CommandTable.Tabs"/> que
+    /// <c>ITMENU</c> deje a la vista, con sus paneles visibles (<see cref="MenuLayout.VisibleTabs"/>). El mismo código sirve a
+    /// AutoCAD y a BricsCAD.
     /// Iconos: fuente Font-GIS de Jean-Marc Viglino (https://github.com/Viglino/font-gis),
     /// iconos CC BY 4.0 y fuente SIL OFL 1.1 (ver Resources\font-gis-LICENSE*.md).
     /// </summary>
     public static class RibbonBuilder
     {
-        const string TabId = "ITCP_TAB";
+        /// <summary>Prefijo de los <c>Id</c> de las pestañas de IM-Terra (<c>ITCP_TAB</c>, <c>ITCP_TAB_SUP</c>…).</summary>
+        const string TabPrefix = "ITCP_TAB";
 
         // Colores por panel: tema oscuro / tema claro
         static readonly Color[] Points = { C(0x81, 0xC7, 0x84), C(0x2E, 0x7D, 0x32) };
@@ -34,6 +37,8 @@ namespace IMTerra.UI
         static Color C(byte r, byte g, byte b) => Color.FromRgb(r, g, b);
 
         static GlyphTypeface _font;
+        /// <summary>Pestañas y paneles de la última construcción; si no cambian, <see cref="Build"/> no rehace nada.</summary>
+        static string _built;
         static readonly List<Tuple<RibbonButton, Btn, Color[]>> _buttons = new List<Tuple<RibbonButton, Btn, Color[]>>();
 
         public static void Init()
@@ -98,19 +103,41 @@ namespace IMTerra.UI
             catch (Exception ex) { tried.Add(path + ": " + ex.Message); return false; }
         }
 
-        static void Build()
+        /// <summary>Pestañas y paneles que deben verse en la cinta según la configuración (spec 065; también para las sondas).</summary>
+        internal static IReadOnlyList<CommandTab> Planned()
+            => MenuLayout.VisibleTabs(AppSettings.Current.Menu, CommandTable.Tabs);
+
+        /// <summary>Huella de una lista de pestañas: sus Id y los títulos de sus paneles, en orden.</summary>
+        static string Signature(IEnumerable<CommandTab> tabs)
+            => string.Join("|", tabs.Select(t => t.Id + ":" + string.Join(",", t.Panels.Select(p => p.Title))));
+
+        /// <summary>
+        /// Pone en la cinta las pestañas de <see cref="Planned"/> (RF-1, RF-6, RF-9). Idempotente: si ya están las mismas
+        /// pestañas con los mismos paneles no hace nada (BricsCAD lo llama en cada inactividad); si faltan, porque el CAD
+        /// reconstruyó la cinta, o cambió la configuración (<c>ITMENU</c>), quita las de IM-Terra y las vuelve a crear.
+        /// </summary>
+        internal static void Build()
         {
             var rc = ComponentManager.Ribbon;
-            if (rc == null || rc.Tabs.Any(t => t.Id == TabId)) return;
-            _buttons.Clear();
-            var tab = new RibbonTab { Title = "IM-Terra", Id = TabId };
-            rc.Tabs.Add(tab);
+            if (rc == null) return;
+            var plan = Planned();
+            string want = Signature(plan);
+            var mine = rc.Tabs.Where(t => t.Id != null && t.Id.StartsWith(TabPrefix, StringComparison.Ordinal)).ToList();
+            if (_built == want && mine.Select(t => t.Id).SequenceEqual(plan.Select(t => t.Id))) return;
 
-            // La tabla de botones es única (IMTerra.Core.CommandTable) y la comparte el menú de la barra de BricsCAD.
+            foreach (var t in mine) rc.Tabs.Remove(t);
+            _buttons.Clear();
+            // La tabla de botones es única (IMTerra.Core.CommandTable) y la comparte el menú de la barra.
             // Primero los botones grandes (principales); el resto, pequeños apilados en columnas de 3 con el texto a la derecha
-            foreach (var p in CommandTable.Panels)
-                Panel(tab, p.Title, PanelColors(p.Title), p.Large,
-                    p.Buttons.Select(b => B(b.Text, b.Cmd, b.Glyph, b.Tip)).ToArray());
+            foreach (var ct in plan)
+            {
+                var tab = new RibbonTab { Title = ct.Title, Id = ct.Id };
+                rc.Tabs.Add(tab);
+                foreach (var p in ct.Panels)
+                    Panel(tab, p.Title, PanelColors(p.Title), p.Large,
+                        p.Buttons.Select(b => B(b.Text, b.Cmd, b.Glyph, b.Tip)).ToArray());
+            }
+            _built = want;
         }
 
         static Color[] PanelColors(string title)

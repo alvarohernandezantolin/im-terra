@@ -1278,6 +1278,8 @@ namespace IMTerra.UI
     public class AppSettings
     {
         public UpdateOptions Update { get; set; } = new UpdateOptions();
+        /// <summary>Qué muestra IM-Terra: cinta, barra de menús, pestañas y paneles (spec 065, <c>ITMENU</c>); sección opcional de config.xml.</summary>
+        public MenuOptions Menu { get; set; } = new MenuOptions();
         public GridOptions Grid { get; set; } = new GridOptions();
         public ScaleBarOptions ScaleBar { get; set; } = new ScaleBarOptions();
         public VegetationOptions Vegetation { get; set; } = new VegetationOptions();

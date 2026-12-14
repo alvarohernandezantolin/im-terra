@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace IMTerra.Core
 {
@@ -15,6 +17,15 @@ namespace IMTerra.Core
         public string Title;
         public int Large;
         public IReadOnlyList<CommandButton> Buttons;
+    }
+
+    /// <summary>Pestaña de la cinta (spec 065, RF-1): agrupa paneles de <see cref="CommandTable.Panels"/> sin cambiar su orden.</summary>
+    public sealed class CommandTab
+    {
+        /// <summary>Identificador de la pestaña en la cinta (prefijo heredado <c>ITCP_TAB</c>).</summary>
+        public string Id;
+        public string Title;
+        public IReadOnlyList<CommandPanel> Panels;
     }
 
     /// <summary>
@@ -442,6 +453,32 @@ namespace IMTerra.Core
                 B("Comandos", "ITAYUDA", 0xEAB5, "Lista de comandos"),
                 B("Actualizar", "ITACTUALIZAR", 0xEA97, "Buscar e instalar una nueva versión de IM-Terra")),
         };
+
+        /// <summary>
+        /// Pestañas de la cinta (spec 065, RF-1, D-1 corregido por D-5: siete), en el orden del menú de REF25. Cada panel de <see cref="Panels"/> está en una
+        /// sola pestaña y, dentro de ella, en el orden de la tabla (son los mismos objetos: la tabla no cambia). Va después de
+        /// <see cref="Panels"/> porque se construye con ellos.
+        /// </summary>
+        public static readonly IReadOnlyList<CommandTab> Tabs = new List<CommandTab>
+        {
+            T("ITCP_TAB", "IM-Terra", "Puntos", "Edición de puntos", "Transformaciones", "Bases", "Replanteo", "Imágenes", "Ayuda"),
+            T("ITCP_TAB_SUP", "IM-Terra Superficies", "Superficies", "Líneas de rotura", "Curvado", "Superficies del trabajo", "Mapas", "Mallas", "Curvas"),
+            T("ITCP_TAB_ALIN", "IM-Terra Alineaciones y rasantes", "Alineaciones", "Dibujar alineaciones", "Editar alineaciones", "Rasantes", "Peraltes"),
+            T("ITCP_TAB_EJES", "IM-Terra Ejes", "Ejes", "Crear y editar ejes", "Acotar y rotular ejes", "Utilidades de ejes"),
+            T("ITCP_TAB_SEC", "IM-Terra Secciones", "Secciones", "Segmentos", "Transversales", "Viales", "Infraestructuras"),
+            T("ITCP_TAB_VOL", "IM-Terra Perfiles y volúmenes", "Perfiles", "Volúmenes", "Diagrama de masas", "Movimientos de tierras"),
+            T("ITCP_TAB_HOJAS", "IM-Terra Hojas", "Hojas", "Utilidades", "Presentación"),
+        };
+
+        /// <summary>Pestaña con los paneles de la tabla de esos títulos; un título que no exista es un error de programación.</summary>
+        static CommandTab T(string id, string title, params string[] panelTitles)
+            => new CommandTab
+            {
+                Id = id,
+                Title = title,
+                Panels = panelTitles.Select(t => Panels.FirstOrDefault(p => p.Title == t)
+                                                 ?? throw new InvalidOperationException("La pestaña «" + title + "» cita un panel que no existe: " + t)).ToList()
+            };
 
         static CommandPanel P(string title, int large, params CommandButton[] buttons)
             => new CommandPanel { Title = title, Large = large, Buttons = buttons };
