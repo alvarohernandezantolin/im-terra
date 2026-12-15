@@ -29,7 +29,7 @@ namespace IMTerra.Commands
         static string F(double v) { return v.ToString("0.###", Inv); }
 
         /// <summary>Formatos de papel: los de <c>HOJAS.DAT</c> de el programa de referencia si está instalado; si no, los mismos valores.</summary>
-        internal static List<PaperFormat> Formats() { return PaperFormats.Load(BdcLocator.Defaultel programa de referenciaRoots(), BdcLocator.DefaultLanguages()); }
+        internal static List<PaperFormat> Formats() { return PaperFormats.Load(BdcLocator.DefaultRefRoots(), BdcLocator.DefaultLanguages()); }
 
         // ------------------------------------------------------------------ Dibujar Hojas de Cartografía
 

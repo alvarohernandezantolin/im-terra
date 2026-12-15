@@ -32,7 +32,7 @@ namespace IMTerra.UI
 
         public GuitarEditorForm(GuitarDefinition start)
         {
-            _g = (start ?? GuitarDefinition.Template("REF")).Clone();
+            _g = (start ?? GuitarDefinition.Template(RefProgram.CodeLower)).Clone();
             Text = "Definición de Guitarras";
             Width = 780; Height = 560;
             StartPosition = FormStartPosition.CenterParent;

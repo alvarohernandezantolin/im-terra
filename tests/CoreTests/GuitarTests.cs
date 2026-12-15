@@ -12,8 +12,8 @@ namespace CoreTests
         static void TestGuitarModel()
         {
             Check(GuitarDefinition.Catalog.Select(c => c.Type).Distinct().Count() == GuitarDefinition.Catalog.Count, "catálogo sin tipos repetidos");
-            var REF = GuitarDefinition.Template("REF");
-            Check(REF != null && REF.Elements.Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Slopes, GuitarElementType.CutRed, GuitarElementType.FillRed, GuitarElementType.Grade,
+            var refData = GuitarDefinition.Template("REF");
+            Check(refData != null && refData.Elements.Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Slopes, GuitarElementType.CutRed, GuitarElementType.FillRed, GuitarElementType.Grade,
                 GuitarElementType.Terrain, GuitarElementType.OriginDistance, GuitarElementType.PartialDistance }), "plantilla REF: orden de el programa de referencia");
             var dt = GuitarDefinition.Template("Doster");
             Check(dt.Elements.Count == 3 && dt.Elements[1].Type == GuitarElementType.Terrain && dt.Elements[1].Second && !dt.Elements[0].Second, "Doster: segundo terreno");
@@ -25,9 +25,9 @@ namespace CoreTests
             Check(GuitarDefinition.Entry(GuitarElementType.Curvature).NeedsAxis, "la curvatura necesita eje");
             Check(GuitarDefinition.Entry(GuitarElementType.Codes).Cross && !GuitarDefinition.Entry(GuitarElementType.Codes).Longitudinal, "códigos solo en transversales");
             Check(GuitarDefinition.NewElement(GuitarElementType.FillRed).Title == "Cotas Rojas Terraplen", "título sin tilde como el programa de referencia");
-            Check(REF.Active.Count() == 7, "elementos activos");
-            var c = REF.Clone(); c.Elements[0].Title = "X";
-            Check(REF.Elements[0].Title == "Pendientes", "Clone no comparte elementos");
+            Check(refData.Active.Count() == 7, "elementos activos");
+            var c = refData.Clone(); c.Elements[0].Title = "X";
+            Check(refData.Elements[0].Title == "Pendientes", "Clone no comparte elementos");
         }
 
         /// <summary>T1.2 (RF-2): ida y vuelta del .ITGTR y errores.</summary>
@@ -80,9 +80,9 @@ namespace CoreTests
             Check(el.Guitar.Elements.Count == 5 && el.Guitar.Elements.Count(e => e.Type == GuitarElementType.Unsupported) == 2 && el.Warnings.Count >= 2, "electrica.GTR: apoyos y altura libre no soportados");
             var tu = GuitarFile.ImportGtr(Path.Combine(dir, "tuberia.GTR"));
             Check(tu.Guitar.Elements.Count == 5 && tu.Guitar.Elements[0].Type == GuitarElementType.Unsupported && tu.Guitar.Elements[0].SourceName.Contains("Tramos"), "tuberia.GTR: tramos no soportado");
-            var REF = imp("REF.GTR"); Check(REF.HScale == 1000 && REF.VScale == 500 && REF.CurvatureScale == 100, "escalas de REF.GTR");
+            var refData = imp("REF.GTR"); Check(refData.HScale == 1000 && refData.VScale == 500 && refData.CurvatureScale == 100, "escalas de REF.GTR");
             Check(imp("Doster.gtr").VScale == 100, "escala vertical de Doster");
-            Check(REF.Elements[0].RowHeight == 6 && REF.Elements.Skip(1).All(e => e.RowHeight == 16), "alto de fila: 6 en pendientes y 16 en las demás (el doble del valor del fichero)");
+            Check(refData.Elements[0].RowHeight == 6 && refData.Elements.Skip(1).All(e => e.RowHeight == 16), "alto de fila: 6 en pendientes y 16 en las demás (el doble del valor del fichero)");
         }
     }
 }

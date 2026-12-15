@@ -229,11 +229,11 @@ namespace CoreTests
         }
 
         /// <summary>Mismos vértices que la polilínea de el programa de referencia (≤ 1 mm), admitiendo el orden inverso.</summary>
-        static bool SameAsref049(VertexEdit mine, CurveLine ref)
+        static bool SameAsRef049(VertexEdit mine, CurveLine refData)
         {
-            if (mine.Items.Count != ref.Count) return false;
+            if (mine.Items.Count != refData.Count) return false;
             Func<IList<XYZ>, bool> same = other => !mine.Items.Where((it, i) => CurveGeom.Dist(it.Point, other[i]) > 0.001 || Math.Abs(it.Point.Z - other[i].Z) > 0.001).Any();
-            return same(ref.Pts) || same(ref.Pts.AsEnumerable().Reverse().ToList());
+            return same(refData.Pts) || same(refData.Pts.AsEnumerable().Reverse().ToList());
         }
 
         static CurveLine At049(string file, string handle) { return ReadDump049(file).First(d => d.Handle == handle).Line; }
@@ -248,22 +248,22 @@ namespace CoreTests
         {
             // con referencia, los dos ensayos
             var e = CurveVertexEdit.ReplaceByReference(At049("v2_errores.txt", "19A"), At049("v2_errores.txt", "19B").Pts);
-            Check(SameAsref049(e, At049("v5_modif_ref.txt", "1AE")), "referencia 1: " + Xy049(e));
+            Check(SameAsRef049(e, At049("v5_modif_ref.txt", "1AE")), "referencia 1: " + Xy049(e));
             e = CurveVertexEdit.ReplaceByReference(Zig049(1100, 65), new[] { new XYZ(1105.5, 2033, 0), new XYZ(1110, 2038, 0), new XYZ(1118.5, 2033, 0) });
-            Check(SameAsref049(e, At049("v6_modif_ref2.txt", "1B1")), "referencia 2: " + Xy049(e));
+            Check(SameAsRef049(e, At049("v6_modif_ref2.txt", "1B1")), "referencia 2: " + Xy049(e));
             // por dos puntos: 3 y 5 igual que el programa de referencia; 2 y 5, D-1
             e = CurveVertexEdit.RemoveBetween(Zig049(1130, 66), 2, 4);
-            Check(SameAsref049(e, At049("v8_modif_puntos2.txt", "1B4")), "vértices 3 y 5: " + Xy049(e));
+            Check(SameAsRef049(e, At049("v8_modif_puntos2.txt", "1B4")), "vértices 3 y 5: " + Xy049(e));
             e = CurveVertexEdit.RemoveBetween(Zig049(1160, 67), 1, 4);
             Check(Src049(e) == "0 1~ 4 5 6", "vértices 2 y 5 (D-1): " + Src049(e));
-            var ref = At049("v9_modif_puntos3.txt", "1B6");
-            Check(!SameAsref049(e, ref) && ref.Count == 5, "el programa de referencia se come los extremos: " + Xy049(ref.Pts));
+            var refData = At049("v9_modif_puntos3.txt", "1B6");
+            Check(!SameAsRef049(e, refData) && refData.Count == 5, "el programa de referencia se come los extremos: " + Xy049(refData.Pts));
             // añadir
             var straight = At049("v2_errores.txt", "19D");
             var at = new XYZ(1085, 2060, 0);
             int segment = CurveVertexEdit.NearestSegment(straight, new XYZ(1085, 2056, 0));
             e = CurveVertexEdit.Insert(straight, segment, at);
-            Check(segment == 1 && SameAsref049(e, At049("v10_anadir.txt", "1C3")), "añadir vértice: " + Xy049(e));
+            Check(segment == 1 && SameAsRef049(e, At049("v10_anadir.txt", "1C3")), "añadir vértice: " + Xy049(e));
         }
 
         // ------------------------------------------------------------------ T3: cotas especiales
@@ -298,11 +298,11 @@ namespace CoreTests
         static void TestSpecialContourOracle()
         {
             var surface = SupFile.Read(K049("hoyo.SUP"));
-            var ref = ReadDump049("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").ToList();
+            var refData = ReadDump049("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").ToList();
             foreach (var k in new[] { Tuple.Create(102.5, 1), Tuple.Create(106.25, 4) })
             {
                 var mine = SpecialContour.Lines(surface, k.Item1);
-                var theirs = ref.Where(d => Math.Abs(d.Z - k.Item1) < 1e-6).Select(d => d.Line).ToList();
+                var theirs = refData.Where(d => Math.Abs(d.Z - k.Item1) < 1e-6).Select(d => d.Line).ToList();
                 Check(mine.Count == k.Item2 && theirs.Count == k.Item2, "curvas a " + k.Item1 + ": " + mine.Count + " y el programa de referencia " + theirs.Count);
                 foreach (var c in mine)
                 {
@@ -329,10 +329,10 @@ namespace CoreTests
                 XYZ a = new XYZ(1068, k.Item2, 0), b = new XYZ(1088, k.Item2, 0);
                 var res = ContourCheck.Run(k.Item3 ? b : a, k.Item3 ? a : b, all.Select(d => d.Line).ToList(), 1);
                 string mine = string.Join(" ", res.Marked.Select(i => all[i].Line.Pts[0].X + "=" + all[i].Z.ToString(CultureInfo.InvariantCulture)).OrderBy(s => s));
-                string ref = string.Join(" ", all.Where(d => d.Color == "1" && Math.Abs(d.Line.Pts[0].Y - (k.Item2 < 2040 ? 2000 : 2064)) < 1).Select(d => d.Line.Pts[0].X + "=" + d.Z.ToString(CultureInfo.InvariantCulture)).OrderBy(s => s));
-                Console.WriteLine("       {0}: cortadas {1}; IM-Terra [{2}]; el programa de referencia [{3}]", k.Item1, res.CurvesCut, mine, ref);
-                if (k.Item4 == "ref") Check(mine == ref && res.CurvesCut == 9, k.Item1 + ": las mismas que el programa de referencia");
-                else Check(res.CurvesCut == 5 && mine == "1072=100" && ref.Split(' ').Length == 3, k.Item1 + ": solo la de 100 (D-2); el programa de referencia marca tres");
+                string refData = string.Join(" ", all.Where(d => d.Color == "1" && Math.Abs(d.Line.Pts[0].Y - (k.Item2 < 2040 ? 2000 : 2064)) < 1).Select(d => d.Line.Pts[0].X + "=" + d.Z.ToString(CultureInfo.InvariantCulture)).OrderBy(s => s));
+                Console.WriteLine("       {0}: cortadas {1}; IM-Terra [{2}]; el programa de referencia [{3}]", k.Item1, res.CurvesCut, mine, refData);
+                if (k.Item4 == "ref") Check(mine == refData && res.CurvesCut == 9, k.Item1 + ": las mismas que el programa de referencia");
+                else Check(res.CurvesCut == 5 && mine == "1072=100" && refData.Split(' ').Length == 3, k.Item1 + ": solo la de 100 (D-2); el programa de referencia marca tres");
             }
         }
     }

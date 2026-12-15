@@ -72,7 +72,7 @@ namespace IMTerra.Cad
             Section("Agrupar y Desagrupar", GroupUngroup);
             Section("Sustituir", Substitute);
             Section("Convertir a Eje y Desagrupar un eje", Axis);
-            Section("grupos de el programa de referencia (copia de paso0_056.dwg)", el programa de referencia);
+            Section("grupos de el programa de referencia (copia de paso0_056.dwg)", RefInstall);
             Section("cuadros, menú, cinta y ayuda", Interface);
             Line(_bad == 0 ? "TODO CORRECTO" : "FALLOS: " + _bad);
             CadUtil.Msg("ITPRUEBA057: " + (_bad == 0 ? "todo correcto" : _bad + " fallos") + " (" + _report + ")");
@@ -363,7 +363,7 @@ namespace IMTerra.Cad
             return true;
         }
 
-        void el programa de referencia()
+        void RefInstall()
         {
             string src = Path.Combine(_src, "alineaciones_056", "paso0_056.dwg");
             if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de el programa de referencia)."); return; }
@@ -376,18 +376,18 @@ namespace IMTerra.Cad
                 Func<string, ObjectId> id = h => { ObjectId o; TraceService.TryId(side, h, out o); return o; };
                 // §73 A: el grupo 1715-1717 de el programa de referencia
                 var g = Group(id("1716"), side);
-                Check("Grupo de el programa de referencia-1717 leído por sus enlaces (XDATA REF)", g != null && g.Ids.Count == 3 && g.Anyref && Near(g.Group.Elements[1].Pk, 78.3521559991641, 1e-6), g == null ? "" : Hs(g.Ids));
+                Check("Grupo de el programa de referencia-1717 leído por sus enlaces (XDATA REF)", g != null && g.Ids.Count == 3 && g.AnyRef && Near(g.Group.Elements[1].Pk, 78.3521559991641, 1e-6), g == null ? "" : Hs(g.Ids));
                 List<ObjectId> res;
                 string msg = TraceEditCommands.RunSplit(side, id("1716"), 98.876 - 78.3521559991641, false, out res);
                 var gs = Group(res[0], side);
-                bool noMdt;
+                bool noRef;
                 using (var tr = side.TransactionManager.StartOpenCloseTransaction())
                 {
-                    noMdt = gs.Ids.All(i => tr.GetObject(i, OpenMode.ForRead).GetXDataForApplication(TraceService.refApp) == null);
+                    noRef = gs.Ids.All(i => tr.GetObject(i, OpenMode.ForRead).GetXDataForApplication(TraceService.RefApp) == null);
                     tr.Commit();
                 }
                 Check("Partir un grupo de el programa de referencia: 4 elementos, mismos manejadores 1715/1716/1717, sin XDATA REF y con aviso", gs.Ids.Count == 4 && H(res[0]) == "1715" && H(res[1]) == "1716" && H(res[3]) == "1717"
-                    && noMdt && msg.Contains("el programa de referencia") && Near(gs.Group.Elements[2].Pk, 98.876, 1e-6), Hs(gs.Ids));
+                    && noRef && msg.Contains("el programa de referencia") && Near(gs.Group.Elements[2].Pk, 98.876, 1e-6), Hs(gs.Ids));
                 // C-C-C de el programa de referencia (clotoides POLYLINE): editar el vértice; las POLYLINE se sustituyen y los enlaces se rehacen
                 var gc = Group(id("172A"), side);
                 int arcIdx = gc == null ? -1 : gc.Group.Elements.FindIndex(e => e.Kind == TraceKind.Arc);

@@ -67,7 +67,7 @@ namespace IMTerra.Cad
         }
 
         /// <summary>La sección de los viales de prueba de el programa de referencia: calzada de 3,5 m y arcén de 2,5 m por lado, bombeo −2 %.</summary>
-        static TypicalSection refSection()
+        static TypicalSection RefSection()
         {
             var s = new TypicalSection();
             foreach (var side in new[] { s.Left, s.Right })
@@ -88,7 +88,7 @@ namespace IMTerra.Cad
             seg.Components.Add(new SegmentComponent { Kind = SegmentComponentKind.Rasante, RelativePath = name + ".RAS" });
             if (withSection)
             {
-                SectionFile.Write(Path.Combine(_files, name + ".ITSEC"), refSection());
+                SectionFile.Write(Path.Combine(_files, name + ".ITSEC"), RefSection());
                 seg.Components.Add(new SegmentComponent { Kind = SegmentComponentKind.Seccion, RelativePath = name + ".ITSEC" });
             }
             string path = Path.Combine(_files, name + (withSection ? "" : "_sinseccion") + ".ITSEG");

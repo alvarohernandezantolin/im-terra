@@ -51,7 +51,7 @@ namespace IMTerra.Commands
         {
             var result = new CodeDrawResult();
             string dataDir = Path.GetDirectoryName(AppSettings.FilePath);
-            var roots = BdcLocator.Defaultel programa de referenciaRoots();
+            var roots = BdcLocator.DefaultRefRoots();
             var langs = BdcLocator.DefaultLanguages();
 
             var loc = BdcLocator.Resolve(o.BdcPath, roots, langs, dataDir);

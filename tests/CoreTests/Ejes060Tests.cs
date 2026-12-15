@@ -19,16 +19,16 @@ namespace CoreTests
         /// <summary>El eje invertido de el programa de referencia del §76.7: Eje1 con el PK inicial en 1000 e invertido.</summary>
         static PlanAxis Inverted060() { return AxisEdit.Reverse(AxisEdit.ShiftPk(Eje1_060(), 1000)); }
 
-        static void NodesNear(List<EjeElement> mine, List<EjeElement> ref, string what, bool lastRadius = true, double tol = 0.001, double azTol = 2e-3)
+        static void NodesNear(List<EjeElement> mine, List<EjeElement> refData, string what, bool lastRadius = true, double tol = 0.001, double azTol = 2e-3)
         {
-            if (mine.Count != ref.Count) throw new Exception("Comprobación fallida: " + what + ": " + mine.Count + " nodos frente a " + ref.Count + " de el programa de referencia");
-            for (int i = 0; i < ref.Count; i++)
+            if (mine.Count != refData.Count) throw new Exception("Comprobación fallida: " + what + ": " + mine.Count + " nodos frente a " + refData.Count + " de el programa de referencia");
+            for (int i = 0; i < refData.Count; i++)
             {
-                var a = mine[i]; var b = ref[i];
+                var a = mine[i]; var b = refData[i];
                 double d = Math.Max(Math.Abs(a.Pk - b.Pk), Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y)));
                 Check(d <= tol, what + ": nodo " + (i + 1) + " a " + (d * 1000).ToString("0.00", CultureInfo.InvariantCulture) + " mm");
                 Check(Math.Abs(AxisMath.DiffGon(a.Azimuth, b.Azimuth)) <= azTol, what + ": azimut del nodo " + (i + 1) + " " + a.Azimuth + " frente a " + b.Azimuth);
-                bool last = i == ref.Count - 1;
+                bool last = i == refData.Count - 1;
                 if (last && !lastRadius) continue;
                 Check(Math.Abs(a.Radius - b.Radius) <= 1e-4 && Math.Abs(a.ClothoidParameter - b.ClothoidParameter) <= 0.01,
                     what + ": R/A del nodo " + (i + 1) + " " + a.Radius + "/" + a.ClothoidParameter + " frente a " + b.Radius + "/" + b.ClothoidParameter);
@@ -45,16 +45,16 @@ namespace CoreTests
             var inv = Inverted060();
             var tInv = EjeFile.Read(Pr060("t15_invertir.EJE"));
             NodesNear(AxisEje.ToDocument(inv).Elements, tInv.Elements, "Invertir");
-            var mine = inv.Alignments; var ref = AlignmentLines.Parse(tInv.Alignments);
-            Check(mine.Count == 9 && ref.Count == 9, "Invertir: 9 alineaciones (" + mine.Count + ")");
+            var mine = inv.Alignments; var refData = AlignmentLines.Parse(tInv.Alignments);
+            Check(mine.Count == 9 && refData.Count == 9, "Invertir: 9 alineaciones (" + mine.Count + ")");
             for (int i = 0; i < 9; i++)
             {
-                Check(mine[i].Kind == ref[i].Kind, "Invertir: tipo de la alineación " + (i + 1) + " " + mine[i].Kind + " frente a " + ref[i].Kind);
-                Check(Near(mine[i].Radius, ref[i].Radius, 1e-5) || (double.IsNaN(mine[i].Radius) && double.IsNaN(ref[i].Radius)), "Invertir: radio de la alineación " + (i + 1));
-                if (!double.IsNaN(ref[i].X1)) Check(Near(mine[i].X1, ref[i].X1, 1e-5) && Near(mine[i].Y1, ref[i].Y1, 1e-5), "Invertir: P1 de la alineación " + (i + 1));
-                if (!double.IsNaN(ref[i].X2) && ref[i].Kind == AlignmentKind.Fixed) Check(Near(mine[i].X2, ref[i].X2, 1e-5) && Near(mine[i].Y2, ref[i].Y2, 1e-5), "Invertir: P2 de la alineación " + (i + 1));
+                Check(mine[i].Kind == refData[i].Kind, "Invertir: tipo de la alineación " + (i + 1) + " " + mine[i].Kind + " frente a " + refData[i].Kind);
+                Check(Near(mine[i].Radius, refData[i].Radius, 1e-5) || (double.IsNaN(mine[i].Radius) && double.IsNaN(refData[i].Radius)), "Invertir: radio de la alineación " + (i + 1));
+                if (!double.IsNaN(refData[i].X1)) Check(Near(mine[i].X1, refData[i].X1, 1e-5) && Near(mine[i].Y1, refData[i].Y1, 1e-5), "Invertir: P1 de la alineación " + (i + 1));
+                if (!double.IsNaN(refData[i].X2) && refData[i].Kind == AlignmentKind.Fixed) Check(Near(mine[i].X2, refData[i].X2, 1e-5) && Near(mine[i].Y2, refData[i].Y2, 1e-5), "Invertir: P2 de la alineación " + (i + 1));
                 // D-4: IM-Terra intercambia A1 y A2; el programa de referencia no
-                Check(Near(mine[i].A1, ref[i].A2, 1e-5) && Near(mine[i].A2, ref[i].A1, 1e-5), "Invertir: A1 y A2 intercambiados en la alineación " + (i + 1) + " (D-4)");
+                Check(Near(mine[i].A1, refData[i].A2, 1e-5) && Near(mine[i].A2, refData[i].A1, 1e-5), "Invertir: A1 y A2 intercambiados en la alineación " + (i + 1) + " (D-4)");
             }
             Check(AxisEdit.Reverse(inv).Alignments.Select(a => a.Kind).SequenceEqual(eje.Alignments.Select(a => a.Kind)), "invertir dos veces devuelve los tipos");
             // Recortar dentro de una clotoide (PK 1030 a 1700): arco de 1 m al inicio y nodo final con la A y el radio del original

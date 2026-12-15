@@ -56,17 +56,17 @@ namespace CoreTests
                 var mine = Roughness.Compute(g4);
                 Check(mine.Length == rg.Data.Length && g4.Cols == 758 && g4.Rows == 480, "misma rejilla de 758 × 480");
                 // El .MDE de el programa de referencia guarda 0 (no «sin dato») en 550 nodos del borde y de la columna añadida; el resto coincide.
-                double maxDiff = 0; int nanDiff = 0, valid = 0, zeroInref = 0;
+                double maxDiff = 0; int nanDiff = 0, valid = 0, zeroInRef = 0;
                 for (int i = 0; i < mine.Length; i++)
                 {
                     bool a = float.IsNaN(mine[i]), b = float.IsNaN(rg.Data[i]);
-                    if (a && !b && rg.Data[i] == 0) { zeroInref++; continue; }
+                    if (a && !b && rg.Data[i] == 0) { zeroInRef++; continue; }
                     if (a != b) { nanDiff++; continue; }
                     if (!a) { valid++; maxDiff = Math.Max(maxDiff, Math.Abs(mine[i] - rg.Data[i])); }
                 }
-                Console.WriteLine("       rugosidad de Ejemplo04: {0} celdas, dif. máx {1:E2}, {2} nodos con 0 en el .MDE de el programa de referencia", valid, maxDiff, zeroInref);
+                Console.WriteLine("       rugosidad de Ejemplo04: {0} celdas, dif. máx {1:E2}, {2} nodos con 0 en el .MDE de el programa de referencia", valid, maxDiff, zeroInRef);
                 // 71 nodos de rugosidad alta (108-164) salen sin dato en el .MDE de el programa de referencia aunque su .tif sí los trae: el .tif es la referencia
-                Check(nanDiff <= 100 && zeroInref <= 600, "mismo patrón de sin dato que el .MDE de el programa de referencia salvo los nodos a 0 (" + nanDiff + " distintos, " + zeroInref + " a 0)");
+                Check(nanDiff <= 100 && zeroInRef <= 600, "mismo patrón de sin dato que el .MDE de el programa de referencia salvo los nodos a 0 (" + nanDiff + " distintos, " + zeroInRef + " a 0)");
                 Check(maxDiff <= 1e-5, "rugosidad igual a la de el programa de referencia (dif. máx " + maxDiff + ")");
                 // y frente al .tif de float32 (una fila menos: el .tif empieza en la segunda fila de nodos)
                 var tif = GeoTiff.ReadDem(Path.Combine(e4, "Resultados", "1066_LID_X8_roughness.tif"));
@@ -217,18 +217,18 @@ namespace CoreTests
                     Check(zero == 0 && diff == 0 && n > 350000, "frente a gdaldem: sin dato distinto " + zero + ", diferencias de más de 1 nivel " + diff + " de " + n);
                 }
                 // frente al mapa de sombras de el programa de referencia: mismo patrón de sin dato y correlación ≥ 0,999
-                var ref = new System.Drawing.Bitmap(Path.Combine(e4, "Resultados", "1066_LID_X8_2024_12_2-9_45.tif"));
+                var refData = new System.Drawing.Bitmap(Path.Combine(e4, "Resultados", "1066_LID_X8_2024_12_2-9_45.tif"));
                 var m2 = Hillshade.Compute(dem, 2.2, 43.3);
                 double sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; int cnt = 0, zdiff = 0;
                 for (int r = 0; r < dem.Rows; r++)
                     for (int c = 0; c < dem.Cols; c++)
                     {
-                        int tv = ref.GetPixel(c, r).R, mv = m2[r * dem.Cols + c];
+                        int tv = refData.GetPixel(c, r).R, mv = m2[r * dem.Cols + c];
                         if ((tv == 0) != (mv == 0)) zdiff++;
                         if (tv == 0 || mv == 0) continue;
                         cnt++; sx += tv; sy += mv; sxx += (double)tv * tv; syy += (double)mv * mv; sxy += (double)tv * mv;
                     }
-                ref.Dispose();
+                refData.Dispose();
                 double cor = (cnt * sxy - sx * sy) / Math.Sqrt((cnt * sxx - sx * sx) * (cnt * syy - sy * sy));
                 Console.WriteLine("       sombras de Ejemplo04: {0} píxeles, correlación {1:F5} con el programa de referencia, sin dato distinto en {2}", cnt, cor, zdiff);
                 Check(zdiff == 0 && cor >= 0.999, "sombras: correlación " + cor.ToString("F5") + " (mínimo 0,999), sin dato distinto " + zdiff);

@@ -166,8 +166,8 @@ namespace CoreTests
             Check(GuitarRows.Compute(el(GuitarElementType.TurnAngles), ax, null).Count == 1, "ángulo de giro solo donde cambia el acimut (vértice en 50)");
             var w = new List<string>();
             Check(GuitarRows.Compute(el(GuitarElementType.Curvature), new GuitarData { Marks = { 0 } }, w).Count == 0 && w.Count == 1 && w[0].Contains("eje"), "sin eje: aviso");
-            var REF = GuitarDefinition.Template("REF");
-            Check(GuitarRows.Missing(REF, new GuitarData { Marks = { 0 }, Terrain = new GuitarLine().Add(0, 1) }).Count >= 3, "elementos de rasante sin rasante: avisos");
+            var refData = GuitarDefinition.Template("REF");
+            Check(GuitarRows.Missing(refData, new GuitarData { Marks = { 0 }, Terrain = new GuitarLine().Add(0, 1) }).Count >= 3, "elementos de rasante sin rasante: avisos");
             Check(GuitarRows.Compute(new GuitarElement { Type = GuitarElementType.Unsupported }, d, null).Count == 0, "no soportado: sin celdas");
         }
     }

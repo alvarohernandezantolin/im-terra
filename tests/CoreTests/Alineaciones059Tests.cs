@@ -41,14 +41,14 @@ namespace CoreTests
         /// <summary>Diferencias máximas entre los nodos calculados y los del oráculo; null si no tienen el mismo número.</summary>
         static int WorstNode, WorstXyNode, WorstAzNode; static double WorstXy, WorstAz;
 
-        static string CompareNodes(List<EjeElement> mine, List<EjeElement> ref, out double dxy, out double daz)
+        static string CompareNodes(List<EjeElement> mine, List<EjeElement> refData, out double dxy, out double daz)
         {
             dxy = 0; daz = 0; WorstNode = 0; WorstXy = 0; WorstAz = 0; WorstXyNode = 0; WorstAzNode = 0;
-            if (mine.Count != ref.Count) return "nodos: " + mine.Count + " frente a " + ref.Count + " de el programa de referencia";
+            if (mine.Count != refData.Count) return "nodos: " + mine.Count + " frente a " + refData.Count + " de el programa de referencia";
             string bad = null;
-            for (int i = 0; i < ref.Count; i++)
+            for (int i = 0; i < refData.Count; i++)
             {
-                var a = mine[i]; var b = ref[i];
+                var a = mine[i]; var b = refData[i];
                 double z = Math.Abs(AxisMath.DiffGon(a.Azimuth, b.Azimuth));
                 double d = Math.Max(Math.Max(Math.Abs(a.Pk - b.Pk), Math.Abs(a.X - b.X)), Math.Abs(a.Y - b.Y));
                 double dp = Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));

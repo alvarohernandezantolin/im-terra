@@ -13,7 +13,7 @@ namespace CoreTests
         static string F032(string file) { return Pruebas25(Path.Combine("firmes_032b", file)); }
 
         /// <summary>Carpeta Config\es\Secciones de REF (variable Iel programa de referencia_SECCIONES o la instalación por defecto); null si no existe.</summary>
-        static string REFSecciones()
+        static string RefSecciones()
         {
             string d = Environment.GetEnvironmentVariable("Iel programa de referencia_SECCIONES");
             if (string.IsNullOrWhiteSpace(d)) d = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\Secciones";
@@ -284,7 +284,7 @@ namespace CoreTests
             Check(ThrowsArg(() => CatFile.Apply(cat, "NO", lib, v, 1)) && ThrowsArg(() => CatFile.Apply(cat, "T-1", lib, null, 1)), "sección inexistente y vector nulo");
             RunRoadData(() =>
             {
-                string dir = REFSecciones();
+                string dir = RefSecciones();
                 if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat")) || !File.Exists(Path.Combine(dir, "REF.mtr"))) return;
                 var vv = new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 };
                 var ww = CatFile.Apply(CatFile.Read(Path.Combine(dir, "firmes.cat")), "T00-E3-0033", MtrFile.Read(Path.Combine(dir, "REF.mtr")), vv, 0.67);
@@ -738,7 +738,7 @@ namespace CoreTests
 
             RunRoadData(() =>
             {
-                string dir = REFSecciones();
+                string dir = RefSecciones();
                 if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat"))) return;
                 var real = CatFile.Read(Path.Combine(dir, "firmes.cat"));
                 Check(real.Normative.StartsWith("Norma 6.1 IC") && real.Sections.Count == 61, "firmes.cat de REF: 61 secciones: " + real.Sections.Count);

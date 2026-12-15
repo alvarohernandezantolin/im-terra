@@ -245,14 +245,14 @@ namespace IMTerra.Cad
             Check("Ordenado alfabéticamente", list.Select(d => d.Code).SequenceEqual(list.Select(d => d.Code).OrderBy(c => c, StringComparer.Ordinal)));
 
             // P-2: la BDC en uso es la de el programa de referencia → copia propia + nuevos (en la carpeta de salida; sin tocar la configuración)
-            string ref = Path.Combine(_src, "REF_es_copia.BDC"), own = Path.Combine(_out, "pr055_bdc_propia.BDC");
-            byte[] refBefore = File.ReadAllBytes(ref);
+            string refData = Path.Combine(_src, "REF_es_copia.BDC"), own = Path.Combine(_out, "pr055_bdc_propia.BDC");
+            byte[] refBefore = File.ReadAllBytes(refData);
             if (File.Exists(own)) File.Delete(own);
-            string path = ref, configured = null;
+            string path = refData, configured = null;
             var missing = list.Where(d => !d.InBdc).ToList();
-            var table = PointCodeCommands.AddCodes(ref path, BdcSource.el programa de referencia, missing, p => own, dest => configured = dest);
+            var table = PointCodeCommands.AddCodes(ref path, BdcSource.RefInstall, missing, p => own, dest => configured = dest);
             Check("BDC propia creada con los 19 de el programa de referencia y los que faltaban", table != null && File.Exists(own) && table.Count == 19 + missing.Count, (table == null ? "nada" : table.Count.ToString(Inv)) + " filas; " + missing.Count + " nuevos");
-            Check("La de el programa de referencia no se toca", File.ReadAllBytes(ref).SequenceEqual(refBefore));
+            Check("La de el programa de referencia no se toca", File.ReadAllBytes(refData).SequenceEqual(refBefore));
             Check("Se dejaría configurada la propia", configured == own && path == own);
             DistinctCodes.Refresh(list, table);
             Check("Tras añadir, todos están en la BDC", list.All(d => d.InBdc));

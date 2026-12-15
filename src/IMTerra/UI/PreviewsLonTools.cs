@@ -14,7 +14,7 @@ namespace IMTerra.UI
         static LonDocument LtSample(double dz = 0, int step = 1)
         {
             var d = new LonDocument();
-            for (int i = 0; i < GrTerrainPk.Length; i += step) d.Points.Add(new LonPoint { Pk = GrTerrainPk[i], Elevation = GrTerrainZ[i] + dz, Comment = "REF" });
+            for (int i = 0; i < GrTerrainPk.Length; i += step) d.Points.Add(new LonPoint { Pk = GrTerrainPk[i], Elevation = GrTerrainZ[i] + dz, Comment = RefProgram.Code });
             return d;
         }
 

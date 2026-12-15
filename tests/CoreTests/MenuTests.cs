@@ -128,10 +128,10 @@ namespace CoreTests
         static void TestBarMenu()
         {
             var panels = CommandTable.Panels;
-            var REF = BarMenu.REF();
-            var leaves = REF.All().Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).ToList();
+            var refData = BarMenu.RefTree();
+            var leaves = refData.All().Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).ToList();
             Check(leaves.Count == 639, "639 entradas como REF25 (" + leaves.Count + ")");
-            Check(REF.Children.Count(n => n.Kind == MenuKind.Submenu) == 25 && REF.Children.Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).Select(n => n.Text).SequenceEqual(new[] { "Perfil Rápido", "Visión...", "Acerca de el programa de referencia..." }),
+            Check(refData.Children.Count(n => n.Kind == MenuKind.Submenu) == 25 && refData.Children.Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).Select(n => n.Text).SequenceEqual(new[] { "Perfil Rápido", "Visión...", "Acerca de el programa de referencia..." }),
                 "25 submenús y las tres entradas sueltas");
             // toda orden asignada existe en la tabla
             var table = new HashSet<string>(panels.SelectMany(p => p.Buttons).Select(b => b.Cmd), StringComparer.OrdinalIgnoreCase);
@@ -146,7 +146,7 @@ namespace CoreTests
             var own = tree.Children.Last();
             Check(own.Text == BarMenu.OwnTitle && own.Children.Count > 0 && own.All().All(n => n.Kind != MenuKind.Pending), "al final, «Propios de IM-Terra»");
             Check(own.Children.Last().Cmd == BarMenu.PendingCommand, "con el resumen de lo que falta al final");
-            Check(own.All().Where(n => n.Kind == MenuKind.Command).All(n => REF.All().All(m => !string.Equals(m.Cmd, n.Cmd, StringComparison.OrdinalIgnoreCase))), "en «Propios» solo las que REF no tiene asignadas");
+            Check(own.All().Where(n => n.Kind == MenuKind.Command).All(n => refData.All().All(m => !string.Equals(m.Cmd, n.Cmd, StringComparison.OrdinalIgnoreCase))), "en «Propios» solo las que REF no tiene asignadas");
             Check(tree.All().Any(n => n.Text == "Acerca de IM-Terra...") && tree.All().All(n => n.Text != "Acerca de el programa de referencia..."), "«Acerca de» de IM-Terra");
             // identificadores de las pendientes y su explicación
             var ids = tree.All().Where(n => n.Id.Length > 0).Select(n => n.Id).ToList();
@@ -218,7 +218,7 @@ namespace CoreTests
             Check(BarMenu.Explain(BarMenu.Find(tree, "P999999")).Contains("no está en el menú"), "identificador inexistente");
             Check(tree.All().First(n => n.Text == "Transferir Licencia...").Label.EndsWith("(no aplica)"), "las que no aplican");
             // mapa
-            var map = BarMenu.Map(REF);
+            var map = BarMenu.Map(refData);
             Check(map.Count == 26 && map.Sum(c => c.Total) == 639, "mapa: 25 submenús y las sueltas suman 639 (" + map.Count + ", " + map.Sum(c => c.Total) + ")");
             var sup = map.First(c => c.Menu == "Superficies");
             Check(sup.Total == 40 && sup.Done + sup.Partial + sup.Native >= 30, "Superficies: " + sup.Done + "/" + sup.Partial + "/" + sup.Native + "/" + sup.Pending);
@@ -230,7 +230,7 @@ namespace CoreTests
             Check(pun.Pending == 0 && pun.Partial == 0, "Puntos sin pendientes ni «en parte» (spec 055): " + pun.Done + "/" + pun.Partial + "/" + pun.Pending);
             Check(map.Sum(c => c.Done) == 376 && map.Sum(c => c.Partial) == 26 && map.Sum(c => c.Pending) == 192,
                 "menú: " + map.Sum(c => c.Done) + " hechas, " + map.Sum(c => c.Partial) + " en parte, " + map.Sum(c => c.Pending) + " pendientes");
-            Console.WriteLine("       " + BarMenu.Report(REF, false).Replace("\n", "\n       "));
+            Console.WriteLine("       " + BarMenu.Report(refData, false).Replace("\n", "\n       "));
             Check(ThrowsFormat(() => BarMenu.Parse(">A\n    B")), "sangrado incorrecto");
 
             // oráculo: el .cui de el programa de referencia, si está instalado
@@ -262,7 +262,7 @@ namespace CoreTests
                     else mine.Add(level + "-" + n.Text.Trim());
                 }
             };
-            list(REF, 0);
+            list(refData, 0);
             int diff = 0;
             while (diff < Math.Min(mine.Count, theirs.Count) && mine[diff] == theirs[diff]) diff++;
             Console.WriteLine("       comparado con el .cui de el programa de referencia: {0} líneas suyas y {1} nuestras", theirs.Count, mine.Count);

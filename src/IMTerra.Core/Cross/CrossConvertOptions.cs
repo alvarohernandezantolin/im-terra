@@ -72,7 +72,7 @@ namespace IMTerra.Core
         /// <summary>Marca con el código <see cref="SkewCode"/> los cortes cuyo ángulo con la normal supera <see cref="SkewTolerance"/>.</summary>
         public bool Skewed;
         public double SkewTolerance = 1.0;
-        public string Code = "REF";
+        public string Code = RefProgram.Code;
         /// <summary>Código de los vértices de un corte esviado; vacío = no se marca (el programa de referencia no lo escribió en planta_a, aunque «Considerar esviados» estaba marcado).</summary>
         public string SkewCode = "";
     }

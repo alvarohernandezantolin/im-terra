@@ -15,21 +15,21 @@ namespace CoreTests
         static PlanAxis Axis027b() { return AxisEje.Read(K027b("firme.EJE")); }
 
         /// <summary>Fila de un listado exportado por el programa de referencia: PK, desplazamiento, X, Y, Z, dos columnas más y el código (puede llevar espacios).</summary>
-        sealed class refRow
+        sealed class RefRow
         {
             public double Pk, Off, X, Y, Z, C6, C7;
             public string Code = "", Line = "";
         }
 
-        static List<refRow> refRows(string file)
+        static List<RefRow> RefRows(string file)
         {
-            var res = new List<refRow>();
+            var res = new List<RefRow>();
             var inv = CultureInfo.InvariantCulture;
             foreach (string l in File.ReadAllLines(file))
             {
                 var f = l.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
                 if (f.Length < 8) continue;
-                res.Add(new refRow
+                res.Add(new RefRow
                 {
                     Pk = double.Parse(f[0], inv), Off = double.Parse(f[1], inv), X = double.Parse(f[2], inv), Y = double.Parse(f[3], inv), Z = double.Parse(f[4], inv),
                     C6 = double.Parse(f[5], inv), C7 = double.Parse(f[6], inv), Code = string.Join(" ", f.Skip(7)), Line = l
@@ -44,13 +44,13 @@ namespace CoreTests
         static void TestSegmentStations()
         {
             var axis = Axis027b();
-            var oracle = refRows(K027b("lineas_todo.txt")).Select(r => r.Pk).Distinct().ToList();
+            var oracle = RefRows(K027b("lineas_todo.txt")).Select(r => r.Pk).Distinct().ToList();
             var pks = SegmentStations.Build(axis, new SegmentStationOptions { Interval = 10, Singular = true });
             Check(oracle.Count == 65 && pks.Count == 65, "65 P.K. (" + pks.Count + ")");
             double worst = 0;
             for (int i = 0; i < Math.Min(pks.Count, oracle.Count); i++) worst = Math.Max(worst, Math.Abs(pks[i].Pk - oracle[i]));
             Check(worst <= 0.0005, "los P.K. de el programa de referencia a ≤ 0,0005 (" + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
-            var psing = refRows(K027b("capas_mezcla.txt")).Count(r => r.Code == "PSing");
+            var psing = RefRows(K027b("capas_mezcla.txt")).Count(r => r.Code == "PSing");
             // capas: tres distancias por P.K. singular (el final va dos veces, pero solo una marcada)
             Check(psing == 3 * pks.Count(p => p.Singular), "los singulares son los de «PSing» de Capas: " + pks.Count(p => p.Singular));
             var noSing = SegmentStations.Build(axis, new SegmentStationOptions { Interval = 100, Singular = false });
@@ -73,12 +73,12 @@ namespace CoreTests
         /// <summary>T1.2 (RF-9, RF-10): formatos de texto, tabla, CSV y .PUN de los tipos nuevos.</summary>
         static void TestSegmentStakeFormats()
         {
-            var lines = refRows(K027b("lineas_todo.txt"));
+            var lines = RefRows(K027b("lineas_todo.txt"));
             var t = new StakeTable { Kind = StakeTableKind.SegmentLines };
             foreach (var r in lines.Take(8)) t.Rows.Add(new StakeRow { Pk = r.Pk, Offset = r.Off, X = r.X, Y = r.Y, Z = r.Z, Code = r.Code });
             var text = StakeListing.Text(t).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
             for (int i = 0; i < 8; i++) Check(text[i] == lines[i].Line.TrimEnd(), "línea " + (i + 1) + " igual a la de el programa de referencia: «" + text[i] + "» / «" + lines[i].Line + "»");
-            var d = refRows(K027b("cunetas_ambos.txt"));
+            var d = RefRows(K027b("cunetas_ambos.txt"));
             var p = new StakeTable { Kind = StakeTableKind.SegmentPlatform };
             p.Rows.Add(new StakeRow { Pk = d[0].Pk, Offset = d[0].Off, X = d[0].X, Y = d[0].Y, Z = d[0].Z, Slope = 0, GroundZ = d[0].C7, Code = d[0].Code });
             Check(StakeListing.Text(p).TrimEnd() == d[0].Line.TrimEnd(), "plataforma: «" + StakeListing.Text(p).TrimEnd() + "» / «" + d[0].Line + "»");
@@ -97,7 +97,7 @@ namespace CoreTests
         static void TestTraStakeout()
         {
             var axis = Axis027b(); var tra = TraFile.Read(K027b("firme.TRA"));
-            var all = refRows(K027b("transversales_REF.txt"));
+            var all = RefRows(K027b("transversales_REF.txt"));
             // el programa de referencia repite los perfiles de los P.K. singulares que no caen en la rejilla del .TRA (D-4): se compara con las filas distintas, en orden
             var oracle = all.GroupBy(r => r.Line).Select(g => g.First()).ToList();
             var t = TraStakeout.Build(axis, tra, new TraStakeoutOptions { Codes = new List<string> { "REF" } });
@@ -137,11 +137,11 @@ namespace CoreTests
         }
 
         /// <summary>Compara un listado propio con uno de el programa de referencia en los P.K. que están en los dos: mismas filas, en orden, con desplazamiento, X, Y y Z a ≤ 0,003.</summary>
-        static void CompareListing(StakeTable mine, string file, int expected, Func<StakeRow, refRow, bool> sameLine, string what, bool ground)
+        static void CompareListing(StakeTable mine, string file, int expected, Func<StakeRow, RefRow, bool> sameLine, string what, bool ground)
         {
             var pks = new HashSet<double>(mine.Rows.Select(r => Math.Round(r.Pk, 3)));
-            var oracle = refRows(K027b(file)).GroupBy(r => r.Line).Select(g => g.First()).Where(r => pks.Contains(Math.Round(r.Pk, 3))).ToList();
-            var all = new HashSet<double>(refRows(K027b(file)).Select(r => Math.Round(r.Pk, 3)));
+            var oracle = RefRows(K027b(file)).GroupBy(r => r.Line).Select(g => g.First()).Where(r => pks.Contains(Math.Round(r.Pk, 3))).ToList();
+            var all = new HashSet<double>(RefRows(K027b(file)).Select(r => Math.Round(r.Pk, 3)));
             var rows = mine.Rows.Where(r => all.Contains(Math.Round(r.Pk, 3))).ToList();
             double wOff = 0, wXy = 0, wZ = 0, wG = 0; int bad = 0; string first = "";
             var used = new bool[rows.Count];
@@ -214,7 +214,7 @@ namespace CoreTests
             var axis = Axis027b(); var prof = Profiles027b();
             var at = prof.Where(p => new[] { 100.0, 110, 120 }.Any(k => Math.Abs(p.Pk - k) < 1e-6)).ToList();
             var t = SegmentListing.Platform(axis, at, StakeSide.Both);
-            var oracle = refRows(Pruebas25(Path.Combine("replanteo_027", "platafor_list.txt")));
+            var oracle = RefRows(Pruebas25(Path.Combine("replanteo_027", "platafor_list.txt")));
             Check(oracle.Count == 15 && t.Rows.Count == 15, "15 filas de plataforma (" + t.Rows.Count + ")");
             double wXy = 0, wZ = 0, wG = 0, wS = 0;
             for (int i = 0; i < 15 && i < t.Rows.Count; i++)
@@ -243,7 +243,7 @@ namespace CoreTests
             var stations = SegmentStations.Build(axis, new SegmentStationOptions { Interval = 10, Singular = true });
             var at = stations.Select(s => prof.FirstOrDefault(p => Math.Abs(p.Pk - s.Pk) <= 0.0006)).Where(p => p != null).ToList();
             var t = LayerListing.Build(axis, null, at, stations, new List<double> { 5, -5, 0 });
-            var all = refRows3(K027b("capas_mezcla.txt"));
+            var all = RefRows3(K027b("capas_mezcla.txt"));
             var common = new HashSet<double>(at.Select(p => Math.Round(p.Pk, 3)));
             var oracle = all.GroupBy(r => r.Pk.ToString("0.000", CultureInfo.InvariantCulture) + " " + r.Off).Select(g => g.First()).Where(r => common.Contains(Math.Round(r.Pk, 3))).ToList();
             Check(at.Count == 64 && oracle.Count == 192 && t.Rows.Count == 192, "64 P.K. y 192 filas (" + at.Count + ", " + oracle.Count + ", " + t.Rows.Count + ")");
@@ -286,15 +286,15 @@ namespace CoreTests
         }
 
         /// <summary>Filas de un texto de Capas de el programa de referencia: sin código en los P.K. que no son singulares (las columnas 6 y 7 son el defecto del azimut al origen).</summary>
-        static List<refRow> refRows3(string file)
+        static List<RefRow> RefRows3(string file)
         {
-            var res = new List<refRow>();
+            var res = new List<RefRow>();
             var inv = CultureInfo.InvariantCulture;
             foreach (string l in File.ReadAllLines(file))
             {
                 var f = l.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
                 if (f.Length < 7) continue;
-                res.Add(new refRow { Pk = double.Parse(f[0], inv), Off = double.Parse(f[1], inv), X = double.Parse(f[2], inv), Y = double.Parse(f[3], inv), Z = double.Parse(f[4], inv), Code = string.Join(" ", f.Skip(7)), Line = l });
+                res.Add(new RefRow { Pk = double.Parse(f[0], inv), Off = double.Parse(f[1], inv), X = double.Parse(f[2], inv), Y = double.Parse(f[3], inv), Z = double.Parse(f[4], inv), Code = string.Join(" ", f.Skip(7)), Line = l });
             }
             return res;
         }

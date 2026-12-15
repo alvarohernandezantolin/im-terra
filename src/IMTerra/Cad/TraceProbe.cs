@@ -72,7 +72,7 @@ namespace IMTerra.Cad
             Section("clotoides tangentes", ClothoidsTangent);
             Section("Modificar elementos apagado (D-5)", NoModify);
             Section("extremo ya unido (D-3)", Busy);
-            Section("elementos de el programa de referencia (copia de paso0_056.dwg)", el programa de referencia);
+            Section("elementos de el programa de referencia (copia de paso0_056.dwg)", RefInstall);
             Section("cuadros, vistas previas y menú", Interface);
             Line(_bad == 0 ? "TODO CORRECTO" : "FALLOS: " + _bad);
             CadUtil.Msg("ITPRUEBA056: " + (_bad == 0 ? "todo correcto" : _bad + " fallos") + " (" + _report + ")");
@@ -333,7 +333,7 @@ namespace IMTerra.Cad
             Check("Extremo ya unido: se avisa y no se tocan las referencias", msg.Contains("ya está unida") && With(l1, e => ((Line)e).EndPoint) == before && Data(l3) == null, msg);
         }
 
-        void el programa de referencia()
+        void RefInstall()
         {
             string src = Path.Combine(_src, "paso0_056.dwg");
             if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de el programa de referencia)."); return; }
@@ -388,7 +388,7 @@ namespace IMTerra.Cad
                     string msg = TraceService.Apply(tr, side, sol, isoLine, isoArc, _cfg, out created);
                     var a = tr.GetObject(isoLine, OpenMode.ForRead);
                     Check("Al recortarlas pierden el XDATA REF y llevan los datos propios (P-5)",
-                        a.GetXDataForApplication(TraceService.refApp) == null && CadUtil.XKind(a) == TraceService.Kind && msg.Contains("el programa de referencia"), msg);
+                        a.GetXDataForApplication(TraceService.RefApp) == null && CadUtil.XKind(a) == TraceService.Kind && msg.Contains("el programa de referencia"), msg);
                     tr.Commit();
                 }
             }

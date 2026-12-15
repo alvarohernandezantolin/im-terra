@@ -42,7 +42,7 @@ namespace IMTerra.UI
             bool tierra = o.Level == NivelSeccion.Tierra;
             var terrain = new List<TraPoint>();
             for (double x = -15; x <= 15.01; x += 0.5)
-                terrain.Add(new TraPoint { Offset = x, Elevation = 99.2 + 0.09 * x + 0.5 * Math.Sin(x / 5.0), Layer = "REF" });
+                terrain.Add(new TraPoint { Offset = x, Elevation = 99.2 + 0.09 * x + 0.5 * Math.Sin(x / 5.0), Layer = RefProgram.Code });
             var s = SectionSolver.Solve(sec, 0, 100, o.Bombeo, o.Bombeo, 0, 0, terrain, tierra);
             float w = r.Width - 30, h = r.Height - 140;
             double kx = w / 30.0, ky = Math.Min(kx, h / 6.0);

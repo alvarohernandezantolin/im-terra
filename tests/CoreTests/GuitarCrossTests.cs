@@ -87,11 +87,11 @@ namespace CoreTests
             var fill = GuitarRows.Compute(GuitarDefinition.NewElement(GuitarElementType.FillRed), d, null);
             Check(cut.Count + fill.Count == d.Marks.Count && cut[0].Text == "1.000" && cut[0].D == 0, "rojas: en el PK 0 la rasante (100) queda por debajo del terreno (101): desmonte de 1");
             Check(GuitarGrade.FromGrade(g, null, 0).Terrain == null, "sin terreno no hay fila de rojas");
-            var REF = GuitarDefinition.Template("REF");
-            var prof = GuitarGrade.ForProfile(REF);
+            var refData = GuitarDefinition.Template("REF");
+            var prof = GuitarGrade.ForProfile(refData);
             Check(prof.Active.Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Terrain, GuitarElementType.OriginDistance, GuitarElementType.PartialDistance }), "el perfil dibuja los elementos de terreno");
-            Check(GuitarGrade.GradeElements(REF).Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Slopes, GuitarElementType.CutRed, GuitarElementType.FillRed, GuitarElementType.Grade }), "la rasante añade pendientes, rojas y rasante, en el orden de la guitarra");
-            Check(REF.Active.Count() == 7, "la guitarra original no se modifica");
+            Check(GuitarGrade.GradeElements(refData).Select(e => e.Type).SequenceEqual(new[] { GuitarElementType.Slopes, GuitarElementType.CutRed, GuitarElementType.FillRed, GuitarElementType.Grade }), "la rasante añade pendientes, rojas y rasante, en el orden de la guitarra");
+            Check(refData.Active.Count() == 7, "la guitarra original no se modifica");
         }
     }
 }

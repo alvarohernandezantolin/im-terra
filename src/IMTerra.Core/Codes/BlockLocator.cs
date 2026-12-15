@@ -15,7 +15,7 @@ namespace IMTerra.Core
         /// Carpetas donde buscar, por orden de preferencia y solo las que existen: la del usuario; después, por cada carpeta <c>Config</c> de
         /// el programa de referencia, <c>Bloques\&lt;idioma&gt;\Planta</c> (o <c>Bloques\&lt;idioma&gt;</c> si no tiene <c>Planta</c>) de cada idioma y, al final, <c>Bloques</c>.
         /// </summary>
-        public static List<string> Folders(string userFolder, IEnumerable<string> el programa de referenciaConfigRoots, IEnumerable<string> languages)
+        public static List<string> Folders(string userFolder, IEnumerable<string> refConfigRoots, IEnumerable<string> languages)
         {
             var res = new List<string>();
             Action<string> add = p =>
@@ -25,7 +25,7 @@ namespace IMTerra.Core
             };
             add(userFolder);
             var langs = (languages ?? new string[0]).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
-            foreach (string cfg in el programa de referenciaConfigRoots ?? new string[0])
+            foreach (string cfg in refConfigRoots ?? new string[0])
             {
                 if (string.IsNullOrWhiteSpace(cfg)) continue;
                 string parent;

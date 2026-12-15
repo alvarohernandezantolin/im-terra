@@ -105,7 +105,7 @@ namespace IMTerra.Core
                 throw new RoadFormatException(fileName, e.LineNumber, msg);
             }
             XElement root = x.Root;
-            if (root == null || root.Name.LocalName != "ProyectoREF5") throw new RoadFormatException(fileName, 0, NotProject + " (el elemento raíz no es ProyectoREF5)");
+            if (root == null || root.Name.LocalName != RefProgram.ProjectRoot) throw new RoadFormatException(fileName, 0, NotProject + " (el elemento raíz no es " + RefProgram.ProjectRoot + ")");
             var doc = new PrjDocument { FileName = fileName };
             foreach (XElement e in root.Elements())
             {

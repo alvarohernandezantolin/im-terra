@@ -84,11 +84,11 @@ namespace CoreTests
             for (int i = 0; i < 18; i++)
                 Check(p.Shore.Any(q => Math.Abs(q.X - shore[2 * i]) <= 0.001 && Math.Abs(q.Y - shore[2 * i + 1]) <= 0.001), "orilla de el programa de referencia: (" + shore[2 * i] + ", " + shore[2 * i + 1] + ")");
             Check(Math.Abs(p.Area - 10400.0 / 9) <= 1e-6 && Math.Abs(p.Volume - 1051.852) <= 0.01, "área " + N3(p.Area) + " y volumen " + N3(p.Volume));
-            var ref = SupFile.Read(K047("hoyo2.SUP"));
+            var refData = SupFile.Read(K047("hoyo2.SUP"));
             int missing;
-            double dz = MaxDz(ref, p.Mesh.ToTin(), ref.Bounds, 10000, out missing);
+            double dz = MaxDz(refData, p.Mesh.ToTin(), refData.Bounds, 10000, out missing);
             Check(missing == 0 && dz <= 0.001, "cotas como hoyo2.SUP: " + dz + " m, sin cota " + missing);
-            Check(p.Mesh.TriangleCount == ref.TriangleCount && p.Mesh.VertexCount == ref.VertexCount, "triángulos y vértices: " + p.Mesh.TriangleCount + " / " + p.Mesh.VertexCount + " (el programa de referencia " + ref.TriangleCount + " / " + ref.VertexCount + ")");
+            Check(p.Mesh.TriangleCount == refData.TriangleCount && p.Mesh.VertexCount == refData.VertexCount, "triángulos y vértices: " + p.Mesh.TriangleCount + " / " + p.Mesh.VertexCount + " (el programa de referencia " + refData.TriangleCount + " / " + refData.VertexCount + ")");
             // por mallas de 1 m como el programa de referencia: solo las celdas enteras dentro de la orilla
             var grid = VolumeEngine.Compute(terrain.ToTin(), p.Mesh.ToTin(), new VolumeOptions { CellSize = 1, Contour = new List<List<XYZ>> { p.Shore } });
             Check(Math.Abs(grid.Fill - 1047) / 1047 <= 0.005 && grid.Cut == 0, "mallas de 1 m: " + N3(grid.Fill) + " m3 (el programa de referencia)");
@@ -308,9 +308,9 @@ namespace CoreTests
             {
                 var limit = SupFile.ReadMesh(K047(k.Item2 + ".SUP")).Mesh;
                 var r = SlopeToSurface.Build(terrain, limit, square, new SlopeToSurfaceOptions { Outward = k.Item3 });
-                var mine = r.Mesh.ToTin(); var ref = SupFile.Read(K047(k.Item1 + ".SUP"));
+                var mine = r.Mesh.ToTin(); var refData = SupFile.Read(K047(k.Item1 + ".SUP"));
                 int missing;
-                double dz = MaxDz(mine, ref, mine.Bounds, 10000, out missing);
+                double dz = MaxDz(mine, refData, mine.Bounds, 10000, out missing);
                 Check(missing == 0 && dz <= 0.05, k.Item1 + ": diferencia " + dz + " m (sin cota en el programa de referencia " + missing + ")");
                 var b = terrain.ToTin().Bounds;
                 Check(mine.Bounds.MinX >= b.MinX - 1e-6 && mine.Bounds.MaxX <= b.MaxX + 1e-6 && mine.Bounds.MinY >= b.MinY - 1e-6 && mine.Bounds.MaxY <= b.MaxY + 1e-6, k.Item1 + ": no se sale del terreno");
@@ -327,7 +327,7 @@ namespace CoreTests
                     var inner = MaxDz(terrain.ToTin(), mine, new Bounds2 { MinX = 1030.01, MaxX = 1069.99, MinY = 2030.01, MaxY = 2069.99 }, 2000, out missing);
                     Check(inner < 1e-6, "dentro del contorno no cambia: " + inner);
                 }
-                Console.WriteLine("       " + k.Item1 + ": diferencia máxima " + dz.ToString("0.0000", CultureInfo.InvariantCulture) + " m; desmonte " + N3(grid.Cut) + " y terraplén " + N3(grid.Fill) + " por mallas; exacto " + N3(exact.Cut) + " / " + N3(exact.Fill) + extra + "; " + r.Mesh.TriangleCount + " triángulos (el programa de referencia " + ref.TriangleCount + ")");
+                Console.WriteLine("       " + k.Item1 + ": diferencia máxima " + dz.ToString("0.0000", CultureInfo.InvariantCulture) + " m; desmonte " + N3(grid.Cut) + " y terraplén " + N3(grid.Fill) + " por mallas; exacto " + N3(exact.Cut) + " / " + N3(exact.Fill) + extra + "; " + r.Mesh.TriangleCount + " triángulos (el programa de referencia " + refData.TriangleCount + ")");
             }
         }
     }

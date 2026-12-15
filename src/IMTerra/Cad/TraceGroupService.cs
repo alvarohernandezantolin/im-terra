@@ -17,7 +17,7 @@ namespace IMTerra.Cad
         /// <summary>Índice del elemento designado.</summary>
         public int Picked;
         /// <summary>Si algún elemento lleva datos de el programa de referencia (XDATA <c>REF</c>).</summary>
-        public bool Anyref;
+        public bool AnyRef;
         public bool Grouped { get { return Ids.Count > 1; } }
     }
 
@@ -90,7 +90,7 @@ namespace IMTerra.Cad
             {
                 res.Ids.Add(c.Item1);
                 res.Group.Elements.Add(c.Item2.Element);
-                res.Anyref |= !c.Item2.Own;
+                res.AnyRef |= !c.Item2.Own;
             }
             return res;
         }
@@ -176,8 +176,8 @@ namespace IMTerra.Cad
         {
             var ed = new TraceEdit();
             foreach (var e in elements) ed.Add(e, -1);
-            bool ref;
-            return Apply(tr, db, new ObjectId[0], ed, c, out ref);
+            bool refData;
+            return Apply(tr, db, new ObjectId[0], ed, c, out refData);
         }
 
         /// <summary>Suelta los elementos (enlaces vacíos y PK 0, como el programa de referencia; conservan su manejador). Con <paramref name="release"/> solo esos, y el resto queda en grupos consecutivos.</summary>

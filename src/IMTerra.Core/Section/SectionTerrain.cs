@@ -20,7 +20,7 @@ namespace IMTerra.Core
             foreach (var p in prof)
             {
                 if (double.IsNaN(p.Z)) continue;
-                res.Add(new TraPoint { Offset = p.Dist - half, Elevation = p.Z, Layer = "REF" });
+                res.Add(new TraPoint { Offset = p.Dist - half, Elevation = p.Z, Layer = RefProgram.Code });
             }
             return res;
         }

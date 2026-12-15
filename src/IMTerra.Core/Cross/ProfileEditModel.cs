@@ -27,7 +27,7 @@ namespace IMTerra.Core
         /// <summary>Distancia mínima entre dos vértices de un corte (m): no se admiten dos cotas a la misma distancia (§3.33; el programa de referencia funde a menos de 1 mm).</summary>
         public const double MinGap = 0.001;
         const double PkTol = 5e-4;
-        const string DefaultCode = "REF";
+        const string DefaultCode = RefProgram.Code;
 
         sealed class Entry
         {

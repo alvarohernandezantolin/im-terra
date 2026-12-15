@@ -69,7 +69,7 @@ namespace IMTerra.UI
                 }
                 // Rótulos en dos alturas alternas: en un panel estrecho no se tocan.
                 int k = Array.IndexOf(pks, pk);
-                Label(g, P(pk, 10), inR ? (o.AssignCodes ? "REF" : PointConvert.PkCode(pk)) : "fuera", inR ? PcIn : PcOut, -18, k % 2 == 0 ? -14 : -26);
+                Label(g, P(pk, 10), inR ? (o.AssignCodes ? RefProgram.Code : PointConvert.PkCode(pk)) : "fuera", inR ? PcIn : PcOut, -18, k % 2 == 0 ? -14 : -26);
             }
             if (o.DrawContour && plans.Count >= 2)
             {

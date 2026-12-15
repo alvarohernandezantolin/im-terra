@@ -243,8 +243,8 @@ namespace CoreTests
             var r04 = Nodes062c("r04_desde_topograph.EJE");
             Check(r04.Count == 13, "r04: el programa de referencia pierde un nodo");
             CompareNodes062c("vuelta de Topograph frente a r04 (sin los dos primeros tramos)", Skip(top.Elements, 2), Skip(r04, 1), 5e-4, 1.5e-4, 1e-3, 1e-3);
-            var topref = AxisConverter.Read(Pr062c("c04_Eje1_topograph.TGH"), AxisFormat.Topograph, 0);
-            CompareNodes062c("c04 de el programa de referencia leído frente a r04", Skip(topref.Elements, 1), Skip(r04, 1), 5e-4, 1.5e-4, 1e-3, 1e-3);
+            var topRef = AxisConverter.Read(Pr062c("c04_Eje1_topograph.TGH"), AxisFormat.Topograph, 0);
+            CompareNodes062c("c04 de el programa de referencia leído frente a r04", Skip(topRef.Elements, 1), Skip(r04, 1), 5e-4, 1.5e-4, 1e-3, 1e-3);
             // Tritón: c05 y r05
             var tri = AxisConverter.Read(Pr062c("c05_Eje1_triton.CL"), AxisFormat.Triton, 0);
             CompareNodes062c("c05 leído", tri.Elements, eje, 5e-5, 5e-5, 2e-4, 2e-5);
@@ -396,7 +396,7 @@ namespace CoreTests
         // ------------------------------------------------------------------ Paso 0 bis (T0): Solera y N4 en los seis formatos de el programa de referencia
 
         /// <summary>Compara nuestra salida de un .EJE con la de el programa de referencia (<c>cNM_*</c>) en un formato.</summary>
-        static void ComparerefOutput062c(string eje, string prefix, AxisFormat f)
+        static void CompareRefOutput062c(string eje, string prefix, AxisFormat f)
         {
             int n = Array.IndexOf(AxisFormats.All, f) + 1;
             var found = Directory.GetFiles(Path.Combine(Pruebas25Dir, "ejes_062c"), prefix + n + "_*");
@@ -421,14 +421,14 @@ namespace CoreTests
             else CompareText062c(what, got, File.ReadAllText(found[0]));
         }
 
-        static void TestrefMore062c()
+        static void TestRefMore062c()
         {
             if (!Have062c("Solera.EJE", "N4.EJE")) { Console.WriteLine("       (omitida: faltan Solera.EJE y N4.EJE del Paso 0 bis en ITCP_PRUEBAS25\\ejes_062c)"); return; }
             var errors = new List<string>();
             foreach (var axis in new[] { Tuple.Create("Solera.EJE", "c1"), Tuple.Create("N4.EJE", "c2") })
                 foreach (var f in AxisFormats.All)
                 {
-                    try { ComparerefOutput062c(axis.Item1, axis.Item2, f); }
+                    try { CompareRefOutput062c(axis.Item1, axis.Item2, f); }
                     catch (Exception e) { errors.Add(e.Message); }
                 }
             Check(errors.Count == 0, errors.Count + " diferencias:\n" + string.Join("\n", errors));

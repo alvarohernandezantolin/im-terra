@@ -108,9 +108,9 @@ namespace IMTerra.Cad
         {
             string path = Path.Combine(_src, oracle);
             if (!File.Exists(path)) { Check("Existe " + path + " (variable ITCP_PRUEBAS25)", false); return; }
-            var mine = NodesOf(id); var ref = EjeFile.Read(path).Elements;
-            double d = MaxDiff(mine, ref);
-            Check(what + ": nodos de el programa de referencia a ≤ 3 cm", !double.IsNaN(d) && d <= 0.03, double.IsNaN(d) ? mine.Count + " nodos frente a " + ref.Count : Mm(d));
+            var mine = NodesOf(id); var refData = EjeFile.Read(path).Elements;
+            double d = MaxDiff(mine, refData);
+            Check(what + ": nodos de el programa de referencia a ≤ 3 cm", !double.IsNaN(d) && d <= 0.03, double.IsNaN(d) ? mine.Count + " nodos frente a " + refData.Count : Mm(d));
         }
 
         void ShiftPk()
@@ -128,8 +128,8 @@ namespace IMTerra.Cad
             string m = AxisCreateCommands.RunReverse(_db, c0, out c);
             CompareNodes("Eje invertido", c, "t15_invertir.EJE");
             var ax = AxisCreateCommands.LoadAxis(_db, c, null);
-            var ref = EjeFile.Read(Path.Combine(_src, "t15_invertir.EJE"));
-            Check("Invertir conserva las alineaciones (mismo número que el programa de referencia)", ax.Alignments.Count == ref.Alignments.Count, ax.Alignments.Count + " frente a " + ref.Alignments.Count);
+            var refData = EjeFile.Read(Path.Combine(_src, "t15_invertir.EJE"));
+            Check("Invertir conserva las alineaciones (mismo número que el programa de referencia)", ax.Alignments.Count == refData.Alignments.Count, ax.Alignments.Count + " frente a " + refData.Alignments.Count);
             Line(m);
         }
 
@@ -155,18 +155,18 @@ namespace IMTerra.Cad
             var id = Fresh();
             string path = Path.Combine(_src, "paralela_mas20_vertices.txt");
             if (!File.Exists(path)) { Check("Existe " + path, false); return; }
-            var ref = File.ReadAllLines(path).Where(l => l.Trim().Length > 0).Select(l => l.Split('\t').Select(v => double.Parse(v, Inv)).ToArray()).ToList();
+            var refData = File.ReadAllLines(path).Where(l => l.Trim().Length > 0).Select(l => l.Split('\t').Select(v => double.Parse(v, Inv)).ToArray()).ToList();
             var pid = AxisCreateCommands.RunParallel(_db, id, 20);
             using (var tr = _db.TransactionManager.StartOpenCloseTransaction())
             {
                 var pl = (Polyline)tr.GetObject(pid, OpenMode.ForRead);
-                Check("Paralela: " + ref.Count + " vértices como el programa de referencia", pl.NumberOfVertices == ref.Count, pl.NumberOfVertices + " vértices");
+                Check("Paralela: " + refData.Count + " vértices como el programa de referencia", pl.NumberOfVertices == refData.Count, pl.NumberOfVertices + " vértices");
                 double md = 0, mb = 0;
-                for (int i = 0; i < Math.Min(pl.NumberOfVertices, ref.Count); i++)
+                for (int i = 0; i < Math.Min(pl.NumberOfVertices, refData.Count); i++)
                 {
                     var p = pl.GetPoint2dAt(i);
-                    md = Math.Max(md, Math.Max(Math.Abs(p.X - ref[i][0]), Math.Abs(p.Y - ref[i][1])));
-                    mb = Math.Max(mb, Math.Abs(pl.GetBulgeAt(i) - ref[i][2]));
+                    md = Math.Max(md, Math.Max(Math.Abs(p.X - refData[i][0]), Math.Abs(p.Y - refData[i][1])));
+                    mb = Math.Max(mb, Math.Abs(pl.GetBulgeAt(i) - refData[i][2]));
                 }
                 Check("Paralela: vértices a ≤ 3 cm y bulges a ≤ 1e-4", md <= 0.03 && mb <= 1e-4, Mm(md) + ", bulge " + mb.ToString("0.#####", Inv));
                 Check("Paralela no es un eje", !AxisService.IsAxis(tr, pid));
@@ -187,9 +187,9 @@ namespace IMTerra.Cad
             string path = Path.Combine(_src, "Circ1.EJE");
             if (File.Exists(path))
             {
-                var ref = EjeFile.Read(path).Elements;
-                var mine = AxisEje.ToDocument(AxisCreate.Circular(ref[0].X + 30 * Math.Cos(AxisMath.GonToRad(ref[0].Azimuth)), ref[0].Y - 30 * Math.Sin(AxisMath.GonToRad(ref[0].Azimuth)), 30, ref[0].X, ref[0].Y, ref[0].Pk, true)).Elements;
-                Check("Circular: mismo número de nodos que Circ1.EJE de el programa de referencia", mine.Count == ref.Count, mine.Count + " frente a " + ref.Count);
+                var refData = EjeFile.Read(path).Elements;
+                var mine = AxisEje.ToDocument(AxisCreate.Circular(refData[0].X + 30 * Math.Cos(AxisMath.GonToRad(refData[0].Azimuth)), refData[0].Y - 30 * Math.Sin(AxisMath.GonToRad(refData[0].Azimuth)), 30, refData[0].X, refData[0].Y, refData[0].Pk, true)).Elements;
+                Check("Circular: mismo número de nodos que Circ1.EJE de el programa de referencia", mine.Count == refData.Count, mine.Count + " frente a " + refData.Count);
             }
         }
 

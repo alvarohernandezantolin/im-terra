@@ -60,6 +60,7 @@ namespace CoreTests
             Run("Tabla única de comandos de la cinta y el menú (spec 033)", TestCommandTable);
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
             Run("Menú: el de la barra como el de REF25 (spec 045)", TestBarMenu);
+            Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);
             Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
             Run("Superficies 046: triangulación de una malla", TestGridTriangulation);
             RunRoad("Superficies 046: mallas frente a el programa de referencia", TestGridTriangulationOracle, true);
@@ -162,7 +163,7 @@ namespace CoreTests
             Run("Ejes 062c: Clip PLT y Ferrovial frente a el programa de referencia (c02, c06, r02)", TestClipFerrovial062c);
             Run("Ejes 062c: Inroads, Topograph y Tritón frente a el programa de referencia (c03-c05, D-4)", TestInroadsTopographTriton062c);
             Run("Ejes 062c: lecturas y vueltas frente a el programa de referencia (r01, r03-r05)", TestReadBack062c);
-            Run("Ejes 062c: Solera y N4 en los seis formatos frente a el programa de referencia (Paso 0 bis)", TestrefMore062c);
+            Run("Ejes 062c: Solera y N4 en los seis formatos frente a el programa de referencia (Paso 0 bis)", TestRefMore062c);
             Run("Ejes 062c: ida y vuelta en los seis formatos (RF-4)", TestRoundTrip062c);
             Run("Ejes 062c: conversión, casos límite", TestConvertEdge062c);
             Run("Ejes 062c: tabla de nodos, Insertar, Desplazar P.K. e Invertir (RF-6)", TestEntryTable062c);

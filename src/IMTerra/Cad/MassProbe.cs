@@ -158,13 +158,13 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Tras «Borrar todo» y «Aplicar» vuelven los tres bloques", BlockNames().Count == 3, "");
 
                 // 6. Un .DMS de el programa de referencia se lee y no se sobrescribe
-                string ref = Path.Combine(tmp, "Ejemplo03.DMS");
-                long before = new FileInfo(ref).Length;
-                var o2 = new MassCadOptions { OpenExisting = true, DmsFile = ref, CutFactor = 1.1, FillFactor = 0.9 };
+                string refData = Path.Combine(tmp, "Ejemplo03.DMS");
+                long before = new FileInfo(refData).Length;
+                var o2 = new MassCadOptions { OpenExisting = true, DmsFile = refData, CutFactor = 1.1, FillFactor = 0.9 };
                 var pt = MassService.Compute(o2, out title);
                 string saved = MassService.Save(pt, o2);
-                Check(sb, ref bad, "Del .DMS de el programa de referencia se leen los bloques y los vertederos V1 y V2", pt.Fromref && pt.Model.Blocks.Count == 3 && pt.Model.Dumps.Count == 2, pt.Model.Blocks.Count + " bloques, " + pt.Model.Dumps.Count + " vertederos");
-                Check(sb, ref bad, "Se escribe al lado con «_IMTerra» y el de el programa de referencia queda intacto", saved != null && saved.EndsWith("Ejemplo03_IMTerra.DMS") && File.Exists(saved) && new FileInfo(ref).Length == before, saved ?? "");
+                Check(sb, ref bad, "Del .DMS de el programa de referencia se leen los bloques y los vertederos V1 y V2", pt.FromRefFile && pt.Model.Blocks.Count == 3 && pt.Model.Dumps.Count == 2, pt.Model.Blocks.Count + " bloques, " + pt.Model.Dumps.Count + " vertederos");
+                Check(sb, ref bad, "Se escribe al lado con «_IMTerra» y el de el programa de referencia queda intacto", saved != null && saved.EndsWith("Ejemplo03_IMTerra.DMS") && File.Exists(saved) && new FileInfo(refData).Length == before, saved ?? "");
                 var mt = pt.Apply("vertedero", "D1", "V1");
                 Check(sb, ref bad, "Con lo leído de el programa de referencia, D1 → V1 da 182,5 m y 154,35 €", Math.Abs(mt.Distance - 182.5) < 1e-9 && Math.Abs(mt.Cost - 154.35) < 0.01, "");
 

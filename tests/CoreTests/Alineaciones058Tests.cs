@@ -42,7 +42,7 @@ namespace CoreTests
             "50\t200.000000\t55.000000\t66.000000\t77.000000" }) + "\r\n";
 
         // libAlin.ini de el programa de referencia tras crear «Vertice» y «Ovoide» en la categoría «Prueba» (§74.2)
-        const string LibAlinref = "[Prueba]\r\n* Ovoide\r\n\t1, -100.000000, 132.583351\r\n\t2, 100.000000, 50.000000, 70.137479\r\n\t1, -50.000000, 53.893534\r\n"
+        const string LibAlinRef = "[Prueba]\r\n* Ovoide\r\n\t1, -100.000000, 132.583351\r\n\t2, 100.000000, 50.000000, 70.137479\r\n\t1, -50.000000, 53.893534\r\n"
             + "* Vertice\r\n\t0, 62.328728\r\n\t2, 0.000000, -60.000000, 40.000000\r\n\t1, 60.000000, 175.162226\r\n\r\n";
 
         static PlanAxis Eje1Oracle() { return AxisEje.Read(Ex25(@"Ejemplo13\resultados\Eje1.EJE")); }
@@ -195,13 +195,13 @@ namespace CoreTests
             lib.AddCategory("Prueba");
             lib.AddItem("Prueba", "Vertice", vert);
             lib.AddItem("Prueba", "Ovoide", ov);
-            Check(lib.ToText() == LibAlinref, "el mismo libAlin.ini que el programa de referencia:\n" + lib.ToText());
+            Check(lib.ToText() == LibAlinRef, "el mismo libAlin.ini que el programa de referencia:\n" + lib.ToText());
             var one = new TraceLibrary(); one.AddCategory("Prueba");
             Check(one.ToText() == "[Prueba]\r\n\r\n", "categoría vacía: 12 bytes como el programa de referencia");
             // leerlo y dibujar «Vertice» en 420000 / 4168500, Az 100, PK 50 (§74.2)
-            var read = TraceLibrary.Parse(LibAlinref);
+            var read = TraceLibrary.Parse(LibAlinRef);
             Check(read.Categories.Count == 1 && read.Categories[0].Items.Count == 2 && read.Categories[0].Items[1].Name == "Vertice", "leído");
-            Check(read.ToText() == LibAlinref, "ida y vuelta de libAlin.ini");
+            Check(read.ToText() == LibAlinRef, "ida y vuelta de libAlin.ini");
             var it = read.Categories[0].Items[1];
             Check(it.Pieces[2].Kind == TraceKind.Arc && Math.Abs(it.Pieces[2].Radius + 60) < 1e-9 && Math.Abs(read.Categories[0].Items[0].Pieces[0].Radius - 100) < 1e-9, "signos: curva + a izquierdas en el fichero");
             var g = TraceLibrary.Draw(it.Pieces, 420000, 4168500, 100, 50);

@@ -219,14 +219,14 @@ namespace CoreTests
             {
                 var grid = GridDem.ReadMde(K046(k.Item2 + ".MDE"));
                 var mine = GridTriangulation.Create(grid, k.Item3).ToTin();
-                var ref = SupFile.Read(K046(k.Item1 + ".SUP"));
+                var refData = SupFile.Read(K046(k.Item1 + ".SUP"));
                 // el programa de referencia deja algún nodo suelto (en p5_contorno, uno dentro del contorno sin celda completa); IM-Terra no lo guarda
-                int used = ref.T.Distinct().Count();
-                Check(mine.TriangleCount == ref.TriangleCount && mine.VertexCount == used && ref.VertexCount - used <= 1,
-                    k.Item1 + ": " + mine.TriangleCount + " triángulos y " + mine.VertexCount + " vértices (el programa de referencia " + ref.TriangleCount + " y " + used + " usados de " + ref.VertexCount + ")");
-                int missing = UnmatchedTriangles(mine, ref);
+                int used = refData.T.Distinct().Count();
+                Check(mine.TriangleCount == refData.TriangleCount && mine.VertexCount == used && refData.VertexCount - used <= 1,
+                    k.Item1 + ": " + mine.TriangleCount + " triángulos y " + mine.VertexCount + " vértices (el programa de referencia " + refData.TriangleCount + " y " + used + " usados de " + refData.VertexCount + ")");
+                int missing = UnmatchedTriangles(mine, refData);
                 Check(missing == 0, k.Item1 + ": " + missing + " triángulos distintos de los de el programa de referencia");
-                Check(GridTriangulation.Count(grid, k.Item3).Triangles == ref.TriangleCount, k.Item1 + ": el recuento previo es el de lo creado");
+                Check(GridTriangulation.Count(grid, k.Item3).Triangles == refData.TriangleCount, k.Item1 + ": el recuento previo es el de lo creado");
                 Console.WriteLine("       " + k.Item1 + ": " + mine.TriangleCount + " triángulos iguales a los de el programa de referencia");
             }
         }
@@ -385,13 +385,13 @@ namespace CoreTests
             var before = SupFile.ReadMesh(K046("huecos.SUP")).Mesh;
             var mine = before.Clone();
             var res = HoleFiller.Fill(mine, HoleFiller.Find(mine));
-            var ref = SupFile.ReadMesh(K046("huecos_relleno.SUP")).Mesh;
-            Check(res.Filled == 2 && mine.TriangleCount == 68 && ref.TriangleCount == 68 && mine.VertexCount == ref.VertexCount,
-                "68 triángulos y " + ref.VertexCount + " vértices: " + mine.TriangleCount + " / " + mine.VertexCount);
-            Check(Enumerable.Range(0, mine.VertexCount).All(v => Enumerable.Range(0, ref.VertexCount).Any(w => Math.Abs(mine.X[v] - ref.X[w]) < 0.001 && Math.Abs(mine.Y[v] - ref.Y[w]) < 0.001 && Math.Abs(mine.Z[v] - ref.Z[w]) < 0.001)), "mismos vértices");
-            Check(Math.Abs(PlanArea(mine) - PlanArea(ref)) < 1e-6 && mine.BoundaryLoops().Count == 1 && ref.BoundaryLoops().Count == 1, "misma área en planta, un solo contorno (la muesca sigue)");
+            var refData = SupFile.ReadMesh(K046("huecos_relleno.SUP")).Mesh;
+            Check(res.Filled == 2 && mine.TriangleCount == 68 && refData.TriangleCount == 68 && mine.VertexCount == refData.VertexCount,
+                "68 triángulos y " + refData.VertexCount + " vértices: " + mine.TriangleCount + " / " + mine.VertexCount);
+            Check(Enumerable.Range(0, mine.VertexCount).All(v => Enumerable.Range(0, refData.VertexCount).Any(w => Math.Abs(mine.X[v] - refData.X[w]) < 0.001 && Math.Abs(mine.Y[v] - refData.Y[w]) < 0.001 && Math.Abs(mine.Z[v] - refData.Z[w]) < 0.001)), "mismos vértices");
+            Check(Math.Abs(PlanArea(mine) - PlanArea(refData)) < 1e-6 && mine.BoundaryLoops().Count == 1 && refData.BoundaryLoops().Count == 1, "misma área en planta, un solo contorno (la muesca sigue)");
             Check(KeepsTriangles(before, mine), "los 61 triángulos originales no cambian");
-            int different = UnmatchedTriangles(mine.ToTin(), ref.ToTin());
+            int different = UnmatchedTriangles(mine.ToTin(), refData.ToTin());
             Console.WriteLine("       huecos.SUP: 61 -> 68 triángulos como el programa de referencia (" + different + " con otra diagonal)");
         }
 

@@ -217,17 +217,17 @@ namespace CoreTests
             var tin = SupFile.Read(Path.Combine(Pruebas25Dir, "prueba_puntos.SUP"));
             var t = TerrainTriangles.From(tin);
             var arrows = ArrowMap.Compute(t, 0.8);
-            var ref = new List<Tuple<string, double>>();
+            var refData = new List<Tuple<string, double>>();
             foreach (string line in File.ReadAllLines(M023("flechas.txt")))
             {
                 string[] p = line.Split('|');
-                if (p[0] == "TEXT") { ref.Add(Tuple.Create(p[2], double.NaN)); }
-                else if (p[0] == "INSERT" && ref.Count > 0) ref[ref.Count - 1] = Tuple.Create(ref[ref.Count - 1].Item1, double.Parse(p[4].Substring(4), CultureInfo.InvariantCulture));
+                if (p[0] == "TEXT") { refData.Add(Tuple.Create(p[2], double.NaN)); }
+                else if (p[0] == "INSERT" && refData.Count > 0) refData[refData.Count - 1] = Tuple.Create(refData[refData.Count - 1].Item1, double.Parse(p[4].Substring(4), CultureInfo.InvariantCulture));
             }
-            Check(ref.Count == 177 && arrows.Count == 177, "177 flechas (el programa de referencia " + ref.Count + ", mías " + arrows.Count + ")");
+            Check(refData.Count == 177 && arrows.Count == 177, "177 flechas (el programa de referencia " + refData.Count + ", mías " + arrows.Count + ")");
             int matched = 0, badRot = 0;
             var byText = arrows.GroupBy(x => x.Text).ToDictionary(g => g.Key, g => g.ToList());
-            foreach (var e in ref)
+            foreach (var e in refData)
             {
                 if (!byText.TryGetValue(e.Item1, out var l)) continue;
                 matched++;

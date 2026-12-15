@@ -53,7 +53,7 @@ namespace IMTerra.Core
             RasFile.Write(GradeRas.ToDocument(grade), Path.Combine(folder, name + ".RAS"), true);
             var lon = new LonDocument { FileName = name + ".LON" };
             lon.SetEjePath(name + ".EJE");
-            foreach (var v in grade.Vertices) lon.Points.Add(new LonPoint { Pk = v.Pk, Elevation = v.Elevation, Comment = "REF" });
+            foreach (var v in grade.Vertices) lon.Points.Add(new LonPoint { Pk = v.Pk, Elevation = v.Elevation, Comment = RefProgram.Code });
             LonFile.Write(lon, Path.Combine(folder, name + ".LON"), true);
             return SegmentAuto.Build(folder, name);
         }

@@ -50,7 +50,7 @@ namespace IMTerra.Core
             var doc = new LonDocument();
             doc.HeaderLines.Add("*" + axisName.Trim());
             foreach (var p in prof)
-                if (!double.IsNaN(p.Z)) doc.Points.Add(new LonPoint { Pk = startPk + p.Dist, Elevation = p.Z, Comment = "REF" });
+                if (!double.IsNaN(p.Z)) doc.Points.Add(new LonPoint { Pk = startPk + p.Dist, Elevation = p.Z, Comment = RefProgram.Code });
             return doc;
         }
 

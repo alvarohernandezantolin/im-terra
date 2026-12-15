@@ -109,13 +109,13 @@ namespace CoreTests
             o.Observers.Add(new ViewshedObserver(297.162, 295.292, 2));
             o.Observers.Add(new ViewshedObserver(287.889, 323.33, 2));
             var v = Viewshed.Compute(dem, o);
-            var ref = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), dem.Cols, dem.Rows);
+            var refData = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), dem.Cols, dem.Rows);
             int valid = 0, bad = 0;
-            for (int i = 0; i < ref.Length; i++)
+            for (int i = 0; i < refData.Length; i++)
             {
-                if (float.IsNaN(dem.Data[i])) { Check(!ref[i] && !v.Visible[i], "el sin dato es oculto"); continue; }
+                if (float.IsNaN(dem.Data[i])) { Check(!refData[i] && !v.Visible[i], "el sin dato es oculto"); continue; }
                 valid++;
-                if (ref[i] != v.Visible[i]) bad++;
+                if (refData[i] != v.Visible[i]) bad++;
             }
             Console.WriteLine("       visibilidad de prueba_puntos: {0} píxeles válidos, {1} distintos, visible {2:F2} %", valid, bad, v.VisiblePercent);
             Check(valid == 5650 && bad == 0, "visibilidad de prueba_puntos: " + bad + " de " + valid + " píxeles distintos de el programa de referencia");
@@ -182,9 +182,9 @@ namespace CoreTests
             var o = new ViewshedOptions { MaxDistance = 500 };
             o.Observers.Add(new ViewshedObserver(297.162, 295.292, 2)); o.Observers.Add(new ViewshedObserver(287.889, 323.33, 2));
             var v = Viewshed.Compute(tin, o, 1, out _);
-            var ref = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), g.Cols, g.Rows);
+            var refData = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), g.Cols, g.Rows);
             int bad = 0;
-            for (int i = 0; i < ref.Length; i++) if (!float.IsNaN(g.Data[i]) && ref[i] != v.Visible[i]) bad++;
+            for (int i = 0; i < refData.Length; i++) if (!float.IsNaN(g.Data[i]) && refData[i] != v.Visible[i]) bad++;
             Check(bad == 0, "visibilidad desde el TIN: " + bad + " píxeles distintos de el programa de referencia");
         }
 

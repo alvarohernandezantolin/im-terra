@@ -20,7 +20,7 @@ namespace CoreTests
         }
 
         /// <summary>Registros de 40 B (PK, volumen neto con signo, 3 columnas) de un .DMS de el programa de referencia: se localizan por la secuencia de PK 5, 10 y 15 a 40 B.</summary>
-        static List<double[]> refDmsRows(string path)
+        static List<double[]> RefDmsRows(string path)
         {
             var d = File.ReadAllBytes(path);
             Func<int, double> D = o => BitConverter.ToDouble(d, o);
@@ -53,19 +53,19 @@ namespace CoreTests
             Check(plain.Count == 97 && plain[0].PkStart == 0 && Math.Abs(plain.Last().Pk - 421.096) < 1e-9, "97 tramos de PK 0 a 421,096 (" + plain.Count + ")");
             Check(Math.Abs(plain.Sum(s => s.Cut) - cross.TotalCut) < 1e-6 && Math.Abs(plain.Sum(s => s.Fill) - cross.TotalFill) < 1e-6, "la suma de los tramos es el total de ITTRAVOLUMEN (" + cross.TotalCut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + cross.TotalFill.ToString("0.0", CultureInfo.InvariantCulture) + ")");
             // 1,1/0,9: los de el programa de referencia, comparados con los registros del .DMS que generó (≤ 0,01 m³)
-            var ref = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
-            var rows = refDmsRows(K044("A0.DMS"));
+            var refData = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
+            var rows = RefDmsRows(K044("A0.DMS"));
             Check(rows.Count == 98 && Math.Abs(rows[rows.Count - 1][0] - 421.096) < 1e-9, "el .DMS de el programa de referencia tiene 98 registros de perfil (" + rows.Count + ")");
             double worst = 0;
-            for (int k = 0; k < ref.Count; k++)
+            for (int k = 0; k < refData.Count; k++)
             {
-                Check(Math.Abs(rows[k + 1][0] - ref[k].Pk) < 1e-3, "el PK del tramo " + k + " coincide con el del .DMS");
-                worst = Math.Max(worst, Math.Abs(rows[k + 1][1] - ref[k].Net));
+                Check(Math.Abs(rows[k + 1][0] - refData[k].Pk) < 1e-3, "el PK del tramo " + k + " coincide con el del .DMS");
+                worst = Math.Max(worst, Math.Abs(rows[k + 1][1] - refData[k].Net));
             }
             Console.WriteLine("       tramos frente al .DMS de el programa de referencia: 97 tramos, diferencia máxima {0:0.000000} m³", worst);
             Check(worst <= 0.01, "los volúmenes de los tramos (× 1,1 y × 0,9) coinciden con los del .DMS de el programa de referencia a ≤ 0,01 m³ (" + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
             // el signo: terraplén negativo y desmonte positivo
-            Check(ref.Where(s => s.Net > 0).All(s => s.Cut > 0) && ref.Any(s => s.Net < 0), "desmonte positivo y terraplén negativo");
+            Check(refData.Where(s => s.Net > 0).All(s => s.Cut > 0) && refData.Any(s => s.Net < 0), "desmonte positivo y terraplén negativo");
         }
 
         /// <summary>T1.2 (RF-2): bloques de desmonte y de terraplén.</summary>

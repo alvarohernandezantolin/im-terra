@@ -190,17 +190,17 @@ namespace CoreTests
             var lines = File.ReadAllLines(T054("Demo1.pun"));
             var res = AxisSwap.SwapRecords(lines, AxisSwap.Format("NXYZ", FieldSeparator.Espacios), op);
             Check(res.Errors.Count == 0 && res.Points.Count == 101, "101 puntos leídos: " + res.Points.Count + " (" + res.Errors.Count + " errores)");
-            var REF = File.ReadAllLines(T054("Demo1_ejes.PUN")).Where(l => l.Trim().Length > 0).ToList();
-            Check(REF.Count == 101, "Demo1_ejes.PUN tiene 101 líneas");
+            var refData = File.ReadAllLines(T054("Demo1_ejes.PUN")).Where(l => l.Trim().Length > 0).ToList();
+            Check(refData.Count == 101, "Demo1_ejes.PUN tiene 101 líneas");
             for (int i = 0; i < 101; i++)
             {
                 // el programa de referencia: X, Y y Z enteras (redondeadas) y el código detrás
-                var tok = REF[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                var tok = refData[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 var f = tok.Take(3).Select(D054).ToArray();
                 string code = string.Join(" ", tok.Skip(3));
                 var p = res.Points[i];
                 Check(Math.Abs(p.X - f[0]) <= 0.5 && Math.Abs(p.Y - f[1]) <= 0.5 && Math.Abs(p.Z - f[2]) <= 0.5,
-                    "línea " + (i + 1) + ": (" + p.X + ", " + p.Y + ", " + p.Z + ") frente a " + REF[i].Trim());
+                    "línea " + (i + 1) + ": (" + p.X + ", " + p.Y + ", " + p.Z + ") frente a " + refData[i].Trim());
                 // el programa de referencia arrastra el código del punto anterior a un punto sin código (el 112 sale con «LBD»): no se copia
                 string prevCode = i > 0 ? (res.Points[i - 1].Code ?? "") : "";
                 bool sinCodigoArrastrado = (p.Code ?? "") == "" && code == prevCode;

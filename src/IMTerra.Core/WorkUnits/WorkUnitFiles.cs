@@ -12,12 +12,12 @@ namespace IMTerra.Core
         /// <summary>Carpetas donde buscar REF por defecto, de la versión más nueva a la más antigua.</summary>
         public static readonly string[] DefaultFolders =
         {
-            @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\BIM",
-            @"C:\Program Files\el editor del programa de referencia\REF25\Config\es\BIM"
+            RefProgram.InstallX86 + @"\Config\es\BIM",
+            RefProgram.Install + @"\Config\es\BIM"
         };
 
         /// <summary>Carpeta de REF con las bases (la primera que existe); null si no hay ninguna.</summary>
-        public static string REFFolder()
+        public static string RefFolder()
         {
             return DefaultFolders.FirstOrDefault(Directory.Exists);
         }
@@ -26,7 +26,7 @@ namespace IMTerra.Core
         public static string ResolvePriceBase(string configured)
         {
             if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured.Trim())) return Path.GetFullPath(configured.Trim());
-            string dir = REFFolder();
+            string dir = RefFolder();
             if (dir == null) return null;
             string def = Path.Combine(dir, DefaultPriceBase);
             if (File.Exists(def)) return def;
@@ -37,7 +37,7 @@ namespace IMTerra.Core
         public static string ResolveAcv(string configured)
         {
             if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured.Trim())) return Path.GetFullPath(configured.Trim());
-            string dir = REFFolder();
+            string dir = RefFolder();
             if (dir == null) return null;
             string f = Path.Combine(dir, AcvName);
             return File.Exists(f) ? f : null;

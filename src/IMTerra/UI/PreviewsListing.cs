@@ -26,8 +26,8 @@ namespace IMTerra.UI
 
             var lon = new LonDocument();
             lon.Points.Add(new LonPoint { Pk = 0, Elevation = 45.432, Comment = "Punto Singular,REF" });
-            lon.Points.Add(new LonPoint { Pk = 2.052, Elevation = 45.487, Comment = "REF" });
-            lon.Points.Add(new LonPoint { Pk = 14.473, Elevation = 45.818, Comment = "REF" });
+            lon.Points.Add(new LonPoint { Pk = 2.052, Elevation = 45.487, Comment = RefProgram.Code });
+            lon.Points.Add(new LonPoint { Pk = 14.473, Elevation = 45.818, Comment = RefProgram.Code });
             var prof = ProfileListing.FromLon(lon, new ProfileListingOptions
             {
                 Distance = o.ProfileDistance, Drop = o.ProfileDrop, SlopePercent = o.SlopePercent, Decimals = Math.Max(0, Math.Min(8, o.DecimalsXY))

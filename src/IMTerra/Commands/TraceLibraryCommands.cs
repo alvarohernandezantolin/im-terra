@@ -34,12 +34,12 @@ namespace IMTerra.Commands
         }
 
         /// <summary>El <c>libAlin.ini</c> de el programa de referencia si existe (carpeta de instalación, <c>Config\es</c>), o null.</summary>
-        internal static string refLibraryPath()
+        internal static string RefLibraryPath()
         {
             foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) })
             {
                 if (string.IsNullOrEmpty(root)) continue;
-                string p = Path.Combine(root, "el editor del programa de referencia", "REF25", "Config", "es", "libAlin.ini");
+                string p = Path.Combine(root, RefProgram.Vendor, RefProgram.Product25, "Config", "es", "libAlin.ini");
                 if (File.Exists(p)) return p;
             }
             return null;
@@ -88,10 +88,10 @@ namespace IMTerra.Commands
                 else
                 {
                     lib = new TraceLibrary();
-                    string ref = refLibraryPath();
-                    if (ref != null && MessageBox.Show("Hay una librería de alineaciones de el programa de referencia:\n" + ref + "\n¿Quiere copiarla como librería de IM-Terra? (la de el programa de referencia no se modifica)",
+                    string refData = RefLibraryPath();
+                    if (refData != null && MessageBox.Show("Hay una librería de alineaciones de el programa de referencia:\n" + refData + "\n¿Quiere copiarla como librería de IM-Terra? (la de el programa de referencia no se modifica)",
                         "Librería de Alineaciones", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                        lib = RunImport(ref, path);
+                        lib = RunImport(refData, path);
                 }
                 System.Action save = () => { Directory.CreateDirectory(Path.GetDirectoryName(path)); lib.Write(path); };
                 string cat = null, item = null;

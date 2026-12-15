@@ -124,12 +124,12 @@ namespace CoreTests
             // listado observado en el programa de referencia (§64)
             var listed = replaced.Select(q => new BoreholePoint { Name = q.Name, X = q.X, Y = q.Y, Z = q.Z, Layers = q.Layers }).ToList();
             var table = BoreholeListing.Build(listed, new[] { "UG1", "UG2", "UG3" }).Format(false);
-            string[] ref =
+            string[] refData =
             {
                 "1|1010.000|2010.000|119.000|2.000|7.000|0.750", "2|1090.000|2015.000|121.500|6.000|9.000|0.750", "3|1085.000|2090.000|125.600|3.000|8.000|0.750",
                 "4|1015.000|2085.000|114.900|8.000|11.000|0.750", "5|1050.000|2050.000|120.000|5.000|10.000|0.750", "6|1030.000|2030.000|122.000|1.000|6.000|0.750", "7|1075.000|2060.000|123.200|4.000|12.000|0.750"
             };
-            Check(table.Select(r => string.Join("|", r)).SequenceEqual(ref), "listado como el de el programa de referencia: " + string.Join(" / ", table.Select(r => string.Join("|", r))));
+            Check(table.Select(r => string.Join("|", r)).SequenceEqual(refData), "listado como el de el programa de referencia: " + string.Join(" / ", table.Select(r => string.Join("|", r))));
             // borrar UG3 deja las demás
             var after = ReadDump048("vol_borrado.txt");
             Check(after.Count == 37 && after.Count(q => q.Layers.Layers.Contains("UG3")) == 0 && after.Count(q => q.Layers.Layers.Contains("UG1")) == 7, "volcado tras borrar UG3 en el programa de referencia");
@@ -226,7 +226,7 @@ namespace CoreTests
             var full = new Dictionary<string, GridDem>();
             foreach (var k in cases)
             {
-                var ref = GridDem.Load(K048(k.Item1 + ".MDE"));
+                var refData = GridDem.Load(K048(k.Item1 + ".MDE"));
                 var samples = Samples048(k.Item2 == "UG9" ? many : seven, k.Item2);
                 var o = new GeotechSurfaceOptions { CellSize = k.Item3, MinDepth = k.Item4, Contour = k.Item5 ? contour : null, Islands = k.Item6 == 0 ? null : k.Item6 == 1 ? isle1 : isle2 };
                 if (k.Item6 != 0)
@@ -236,10 +236,10 @@ namespace CoreTests
                     o.IslandSamples = Enumerable.Range(0, 5).Select(j => new BoreholeSample(a.X + (b.X - a.X) * j / 4, a.Y + (b.Y - a.Y) * j / 4, k.Item4)).ToList();
                 }
                 var mine = GeotechSurface.Build(terrain, samples, o).Grid;
-                Check(mine.Cols == ref.Cols && mine.Rows == ref.Rows && Near(mine.X0, ref.X0, 1e-9) && Near(mine.Y0, ref.Y0, 1e-9) && mine.Dx == ref.Dx && mine.Dy == ref.Dy,
-                    k.Item1 + ": dimensiones " + mine.Cols + "×" + mine.Rows + " en " + mine.X0 + "; " + mine.Y0 + " frente a " + ref.Cols + "×" + ref.Rows + " en " + ref.X0 + "; " + ref.Y0);
+                Check(mine.Cols == refData.Cols && mine.Rows == refData.Rows && Near(mine.X0, refData.X0, 1e-9) && Near(mine.Y0, refData.Y0, 1e-9) && mine.Dx == refData.Dx && mine.Dy == refData.Dy,
+                    k.Item1 + ": dimensiones " + mine.Cols + "×" + mine.Rows + " en " + mine.X0 + "; " + mine.Y0 + " frente a " + refData.Cols + "×" + refData.Rows + " en " + refData.X0 + "; " + refData.Y0);
                 int holes;
-                double d = MaxGridDiff(mine, ref, out holes);
+                double d = MaxGridDiff(mine, refData, out holes);
                 Check(holes == 0 && d <= 0.001, k.Item1 + ": " + holes + " nodos distintos, diferencia " + d);
                 worst = Math.Max(worst, d);
                 // la cabecera y los nodos sin dato del fichero, como los de el programa de referencia
@@ -251,9 +251,9 @@ namespace CoreTests
                 {
                     o.IslandSamples = null;
                     var all = GeotechSurface.Build(terrain, samples, o).Grid;
-                    double inner = MaxGridDiff(all, ref, out holes, (x, y) => x >= 1040 && x <= 1060 && y >= 2040 && y <= 2060);
+                    double inner = MaxGridDiff(all, refData, out holes, (x, y) => x >= 1040 && x <= 1060 && y >= 2040 && y <= 2060);
                     Check(holes == 0 && inner <= 0.001, k.Item1 + " con todo el contorno: dentro de la isla " + inner);
-                    MaxGridDiff(all, ref, out holes);
+                    MaxGridDiff(all, refData, out holes);
                     Check(holes == 0, k.Item1 + " con todo el contorno: mismos nodos con dato");
                     full[k.Item1] = all;
                 }

@@ -1,6 +1,8 @@
 using System;
 using System.ComponentModel;
 using System.Drawing.Design;
+using System.Xml.Serialization;
+using IMTerra.Core;
 
 namespace IMTerra.UI
 {
@@ -10,7 +12,7 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum FormatoRot
     {
-        [Description("ref (.ROT, con números de punto)")] ref,
+        [Description("ref (.ROT, con números de punto)"), XmlEnum(RefProgram.RotFormat)] Numerado,
         [Description("ASCII (con coordenadas)")] Ascii
     }
 
@@ -82,14 +84,14 @@ namespace IMTerra.UI
     public class RotExportSettings
     {
         [Category("1. Fichero"), DisplayName("Formato"), Description("ref: una línea de números de punto por polilínea, como el .ROT de el programa de referencia. ASCII: los vértices con sus coordenadas.")]
-        public FormatoRot Format { get; set; } = FormatoRot.ref;
+        public FormatoRot Format { get; set; } = FormatoRot.Numerado;
 
         [Category("2. Capas"), DisplayName("Capas"), Description("Se escriben todas las líneas y polilíneas de estas capas. Vacío: las de roturas de la configuración que haya en el dibujo.")]
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
         public string Layers { get; set; } = "";
 
         [Category("3. Puntos"), DisplayName("Distancia máxima vértice-punto (m)"), Description("En ref, un vértice toma el punto que coincide con él por X e Y a esta distancia o menos. La cota no cuenta.")]
-        [EnabledIf("Format", FormatoRot.ref)]
+        [EnabledIf("Format", FormatoRot.Numerado)]
         [Limits(0.00001, 100), DecimalPlaces(3, 0.001)]
         public double VertexTolerance { get; set; } = 0.001;
     }
@@ -98,7 +100,7 @@ namespace IMTerra.UI
     public class RotImportSettings
     {
         [Category("1. Fichero"), DisplayName("Formato"), Description("ref: números de punto, que se buscan en los puntos del dibujo. ASCII: coordenadas.")]
-        public FormatoRot Format { get; set; } = FormatoRot.ref;
+        public FormatoRot Format { get; set; } = FormatoRot.Numerado;
 
         [Category("2. Capas"), DisplayName("Borrar capas antes"), Description("Borra las polilíneas y líneas que hubiera en las capas del fichero antes de dibujar, con confirmación. Las capas bloqueadas se saltan.")]
         [TypeConverter(typeof(SiNoConverter))]

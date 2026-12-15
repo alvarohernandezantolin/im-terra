@@ -41,7 +41,7 @@ namespace CoreTests
             // 2. Ruta configurada que no existe: se avisa y se busca la de el programa de referencia
             string noExiste = Path.Combine(root, "no_existe.bdc");
             r = BdcLocator.Resolve(noExiste, new[] { root }, langs, app);
-            Check(r.Source == BdcSource.el programa de referencia && r.Path == Path.Combine(root, "es", "Puntos", "REF.BDC"), "el programa de referencia tras ruta inexistente: " + r.Source + " " + r.Path);
+            Check(r.Source == BdcSource.RefInstall && r.Path == Path.Combine(root, "es", "Puntos", "REF.BDC"), "el programa de referencia tras ruta inexistente: " + r.Source + " " + r.Path);
             Check(r.Warnings.Count == 1 && r.Warnings[0].Contains(noExiste), "aviso de la ruta que no existe: " + string.Join(" | ", r.Warnings));
 
             // 3. Sin ruta configurada (vacía o nula): primera raíz que la tenga, y el idioma por orden
@@ -49,7 +49,7 @@ namespace CoreTests
             LocBdc(raiz2, "en", "REF.BDC", "EN");
             LocBdc(raiz2, "es", "REF.BDC", "ES");
             r = BdcLocator.Resolve("", new[] { raiz1, raiz2 }, langs, app);
-            Check(r.Source == BdcSource.el programa de referencia && r.Path.StartsWith(raiz2) && r.Path.Contains(Path.DirectorySeparatorChar + "es" + Path.DirectorySeparatorChar), "primera raíz con BDC e idioma es: " + r.Path);
+            Check(r.Source == BdcSource.RefInstall && r.Path.StartsWith(raiz2) && r.Path.Contains(Path.DirectorySeparatorChar + "es" + Path.DirectorySeparatorChar), "primera raíz con BDC e idioma es: " + r.Path);
             r = BdcLocator.Resolve(null, new[] { raiz2 }, new[] { "en", "es" }, app);
             Check(r.Path.Contains(Path.DirectorySeparatorChar + "en" + Path.DirectorySeparatorChar), "el orden de idiomas manda: " + r.Path);
             Check(r.Warnings.Count == 0, "sin ruta configurada no hay aviso");
@@ -58,7 +58,7 @@ namespace CoreTests
             string raiz3 = LocTemp("r3");
             string pt = LocBdc(raiz3, "pt", "REF.bdc", "PT");
             r = BdcLocator.Resolve("", new[] { raiz3 }, new[] { "pt" }, app);
-            Check(r.Source == BdcSource.el programa de referencia && string.Equals(r.Path, pt, StringComparison.OrdinalIgnoreCase), "REF.bdc se encuentra como REF.BDC: " + r.Path);
+            Check(r.Source == BdcSource.RefInstall && string.Equals(r.Path, pt, StringComparison.OrdinalIgnoreCase), "REF.bdc se encuentra como REF.BDC: " + r.Path);
 
             // 5. Sin nada: se crea la BDC de ejemplo propia, que se lee sin avisos
             string vacia = LocTemp("vacia"), app2 = Path.Combine(LocTemp("appdata"), "IMTerra");
@@ -98,7 +98,7 @@ namespace CoreTests
             // 9. Ayudantes por defecto
             var idiomas = BdcLocator.DefaultLanguages();
             Check(idiomas.Count >= 4 && idiomas[0] == "es" && idiomas.Contains("en") && idiomas.Contains("pt") && idiomas.Contains("br") && idiomas.Distinct().Count() == idiomas.Count, "idiomas por defecto: " + string.Join(",", idiomas));
-            foreach (string raizDef in BdcLocator.Defaultel programa de referenciaRoots())
+            foreach (string raizDef in BdcLocator.DefaultRefRoots())
                 Check(raizDef.EndsWith("Config", StringComparison.OrdinalIgnoreCase), "raíz por defecto: " + raizDef);
         }
     }

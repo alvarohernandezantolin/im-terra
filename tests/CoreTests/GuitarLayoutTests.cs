@@ -96,8 +96,8 @@ namespace CoreTests
             Check(r.Plan.OfKind(DrawKind.Text).Count(p => p.Text == "Cotas de Terreno") == 1 && r.Plan.OfKind(DrawKind.Text).Count(p => p.Text == "Distancias Parciales") == 1, "títulos de las tres filas");
             g.Elements[1].Enabled = false;
             Check(GuitarLayout.Build(g, d, 100, 50, null).Height == 32, "un elemento desactivado no ocupa fila");
-            var REF = GuitarLayout.Build(GuitarDefinition.Template("REF"), d, 0, 0, null);
-            Check(REF.Warnings.Count >= 3 && REF.Plan.OfKind(DrawKind.Text).Any(p => p.Text == "Cotas de Rasante"), "sin rasante: avisos y filas con su título");
+            var refData = GuitarLayout.Build(GuitarDefinition.Template("REF"), d, 0, 0, null);
+            Check(refData.Warnings.Count >= 3 && refData.Plan.OfKind(DrawKind.Text).Any(p => p.Text == "Cotas de Rasante"), "sin rasante: avisos y filas con su título");
             var o = new GuitarLayoutOptions { OverlapControl = 5 };
             var dd = new GuitarData { Marks = { 0, 1, 2, 10 }, Terrain = new GuitarLine().Add(0, 5).Add(10, 6) };
             var gt = new GuitarDefinition(); gt.Elements.Add(GuitarDefinition.NewElement(GuitarElementType.Terrain));

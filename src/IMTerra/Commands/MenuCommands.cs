@@ -36,10 +36,10 @@ namespace IMTerra.Commands
         /// <summary>Resumen por submenú y, en un fichero, la lista de lo que falta. Devuelve el texto de la línea de comandos.</summary>
         internal static string Pending(string folder)
         {
-            var REF = BarMenu.REF();
+            var refData = BarMenu.RefTree();
             string path = Path.Combine(folder, "IMTerra_menu_pendiente.txt");
-            File.WriteAllText(path, BarMenu.Report(REF, true), new UTF8Encoding(true));
-            return BarMenu.Report(REF, false) + "Lista de lo que falta, submenú a submenú: " + path;
+            File.WriteAllText(path, BarMenu.Report(refData, true), new UTF8Encoding(true));
+            return BarMenu.Report(refData, false) + "Lista de lo que falta, submenú a submenú: " + path;
         }
 
         [CommandMethod("ITCP", "ITMENUPENDIENTE", CommandFlags.Modal)]

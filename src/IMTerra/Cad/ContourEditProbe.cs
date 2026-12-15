@@ -240,11 +240,11 @@ namespace IMTerra.Cad
                 ContourService.Draw(tr, db, Hole, CurveOptions(), out masters);
                 tr.Commit();
             }
-            var ref = Dump("v1_curvado.txt");
+            var refData = Dump("v1_curvado.txt");
             foreach (string layer in new[] { "CV-NORMALES", "CV-MAESTRAS" })
             {
                 var mine = OfLayer<Polyline>(db, layer).Select(i => Read(db, i)).ToList();
-                var theirs = ref.Where(d => d.Layer == layer).Select(d => d.Line).ToList();
+                var theirs = refData.Where(d => d.Layer == layer).Select(d => d.Line).ToList();
                 int matched = 0;
                 foreach (var m in mine) { var t = theirs.FirstOrDefault(x => Same(m, x)); if (t != null) { theirs.Remove(t); matched++; } }
                 Check("Curvar en " + layer + " como el programa de referencia", mine.Count == matched && theirs.Count == 0 && mine.Count == (layer == "CV-NORMALES" ? 16 : 4), mine.Count + " curvas, " + matched + " iguales");
@@ -253,13 +253,13 @@ namespace IMTerra.Cad
 
         void Special(Database db)
         {
-            var ref = Dump("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").Select(d => d.Line).ToList();
+            var refData = Dump("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").Select(d => d.Line).ToList();
             foreach (var k in new[] { Tuple.Create(102.5, 1), Tuple.Create(106.25, 4) })
             {
                 int n;
                 string msg = ContourEditCommands.RunSpecial(db, Hole, new SpecialContourOptions { Level = k.Item1, Layer = "CV-ESPECIAL" }, out n);
                 var mine = OfLayer<Polyline>(db, "CV-ESPECIAL", p => Math.Abs(p.Elevation - k.Item1) < 1e-6).Select(i => Read(db, i)).ToList();
-                var theirs = ref.Where(c => Math.Abs(c.Pts[0].Z - k.Item1) < 1e-6).ToList();
+                var theirs = refData.Where(c => Math.Abs(c.Pts[0].Z - k.Item1) < 1e-6).ToList();
                 Check("Cota " + k.Item1.ToString(Inv) + ": las curvas de el programa de referencia", n == k.Item2 && mine.Count == k.Item2 && mine.All(m => theirs.Any(t => Same(m, t))), msg);
             }
             var color = Open(db, OfLayer<Polyline>(db, "CV-ESPECIAL")[0], (tr, e) => ((LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead)).Color.ColorIndex);
@@ -307,8 +307,8 @@ namespace IMTerra.Cad
                 ByLayer(db, ids.Values);
                 var a = P(1068, 2010); var b = P(1088, 2010);
                 string msg = ContourEditCommands.RunCheck(db, k.Item2 ? b : a, k.Item2 ? a : b, 1, out result, out marked);
-                string ref = string.Join(" ", Dump(k.Item1).Where(d => d.Layer == "CV-TEST" && d.Color == "1" && Math.Abs(d.Line.Pts[0].Y - 2000) < 1).Select(d => string.Format(Inv, "{0:0.###}", d.Line.Pts[0].X)).OrderBy(s => s));
-                Check(k.Item1 + ": las mismas en rojo que el programa de referencia", Reds(db, ids) == ref && marked.Count == 4 && result.CurvesCut == 9, Reds(db, ids) + " | " + msg);
+                string refData = string.Join(" ", Dump(k.Item1).Where(d => d.Layer == "CV-TEST" && d.Color == "1" && Math.Abs(d.Line.Pts[0].Y - 2000) < 1).Select(d => string.Format(Inv, "{0:0.###}", d.Line.Pts[0].X)).OrderBy(s => s));
+                Check(k.Item1 + ": las mismas en rojo que el programa de referencia", Reds(db, ids) == refData && marked.Count == 4 && result.CurvesCut == 9, Reds(db, ids) + " | " + msg);
             }
             var third = Series(db, new double[] { 101, 100, 101, 102, 103 }.Select((z, i) => new CurveLine(new[] { new XYZ(1070 + 2 * i, 2064, z), new XYZ(1070 + 2 * i, 2076, z) })), "CV-TEST");
             ContourEditCommands.RunCheck(db, P(1068, 2070), P(1080, 2070), 1, out result, out marked);

@@ -28,7 +28,7 @@ namespace IMTerra.Core
         public List<MassMoveOp> Ops = new List<MassMoveOp>();
         public readonly List<string> Warnings = new List<string>();
         /// <summary>Se leyó de un <c>.DMS</c> de el programa de referencia (binario): no se debe sobrescribir con el texto de IM-Terra.</summary>
-        public bool Fromref;
+        public bool FromRefFile;
 
         /// <summary>Proyecto nuevo con los bloques calculados de los tramos.</summary>
         public static MassProject Create(IList<MassStretch> stretches, MassOptions o, double pkMin, double pkMax)
@@ -97,7 +97,7 @@ namespace IMTerra.Core
             var bytes = File.ReadAllBytes(path);
             string head = Encoding.ASCII.GetString(bytes, 0, Math.Min(bytes.Length, Signature.Length));
             if (head == Signature) return ReadText(Encoding.UTF8.GetString(bytes));
-            return Readref(bytes);
+            return ReadRefFile(bytes);
         }
 
         static MassProject ReadText(string text)
@@ -142,9 +142,9 @@ namespace IMTerra.Core
         /// Lectura de mejor esfuerzo de un <c>.DMS</c> de el programa de referencia: la tabla de registros de 40 B (PK, volumen neto con signo) y los vertederos del final
         /// (entero con su número y 37 B cada uno: nombre de 5 B, capacidad, disponible, PK y desplazamiento). Los volúmenes ya llevan los factores de el programa de referencia.
         /// </summary>
-        static MassProject Readref(byte[] d)
+        static MassProject ReadRefFile(byte[] d)
         {
-            var p = new MassProject { Fromref = true };
+            var p = new MassProject { FromRefFile = true };
             var rows = new List<double[]>();
             for (int o = 0; o + 120 < d.Length && rows.Count == 0; o++)
             {

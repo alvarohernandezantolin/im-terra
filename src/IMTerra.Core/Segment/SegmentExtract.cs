@@ -139,10 +139,10 @@ namespace IMTerra.Core
             if (pts.Count == 0) return res;
             if (pts[0].Pk > pk0 + Tol) pk0 = pts[0].Pk; // no se extrapola
             if (pts[pts.Count - 1].Pk < pk1 - Tol) pk1 = pts[pts.Count - 1].Pk;
-            if (!(pk1 > pk0)) { res.Add(new LonPoint { Pk = pk0, Elevation = Interp(pts, pk0), Comment = "REF" }); return res; }
-            if (!HasPoint(pts, pk0)) res.Add(new LonPoint { Pk = pk0, Elevation = Interp(pts, pk0), Comment = "REF" });
+            if (!(pk1 > pk0)) { res.Add(new LonPoint { Pk = pk0, Elevation = Interp(pts, pk0), Comment = RefProgram.Code }); return res; }
+            if (!HasPoint(pts, pk0)) res.Add(new LonPoint { Pk = pk0, Elevation = Interp(pts, pk0), Comment = RefProgram.Code });
             foreach (var p in pts) if (p.Pk >= pk0 - Tol && p.Pk <= pk1 + Tol) res.Add(p);
-            if (!HasPoint(pts, pk1)) res.Add(new LonPoint { Pk = pk1, Elevation = Interp(pts, pk1), Comment = "REF" });
+            if (!HasPoint(pts, pk1)) res.Add(new LonPoint { Pk = pk1, Elevation = Interp(pts, pk1), Comment = RefProgram.Code });
             return res;
         }
 

@@ -143,7 +143,7 @@ namespace IMTerra.Core
             return new List<GuitarDefinition>
             {
                 Make("simple", 1000, 500, 100, El(T), El(O), El(P)),
-                Make("REF", 1000, 500, 100, El(S), El(C), El(F), El(G), El(T), El(O), El(P)),
+                Make(RefProgram.CodeLower, 1000, 500, 100, El(S), El(C), El(F), El(G), El(T), El(O), El(P)),
                 Make("Doster", 1000, 100, 100, El(T), El(T, true), El(O)),
                 Make("Dosras", 1000, 100, 100, El(G), El(G, true), El(O)),
                 Make("colombia", 1000, 500, 100, El(C), El(F), El(G), El(T), El(O)),

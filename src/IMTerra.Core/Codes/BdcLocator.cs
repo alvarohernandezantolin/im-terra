@@ -7,7 +7,7 @@ using System.Linq;
 namespace IMTerra.Core
 {
     /// <summary>De dónde sale la BDC que se va a usar.</summary>
-    public enum BdcSource { None, Configured, el programa de referencia, Sample }
+    public enum BdcSource { None, Configured, RefInstall, Sample }
 
     /// <summary>BDC elegida por <see cref="BdcLocator.Resolve"/>.</summary>
     public class BdcLocation
@@ -29,14 +29,14 @@ namespace IMTerra.Core
     public static class BdcLocator
     {
         public const string SampleFileName = "Codigos.BDC";
-        const string RefFileName = "REF.BDC";
+        const string RefFileName = RefProgram.BdcFile;
 
         /// <summary>Elige la BDC. Nunca lanza: si no hay ninguna y no se puede crear el ejemplo, <c>Source = None</c> y <c>Error</c> con el motivo.</summary>
         /// <param name="configuredPath">Ruta configurada (puede ser vacía).</param>
-        /// <param name="el programa de referenciaConfigRoots">Carpetas <c>Config</c> de las instalaciones de el programa de referencia, por orden de preferencia.</param>
+        /// <param name="refConfigRoots">Carpetas <c>Config</c> de las instalaciones de el programa de referencia, por orden de preferencia.</param>
         /// <param name="languages">Subcarpetas de idioma (<c>es</c>, <c>en</c>…), por orden de preferencia.</param>
         /// <param name="dataDir">Carpeta de datos de IM-Terra (<c>%APPDATA%\IMTerra</c>) donde vive la BDC de ejemplo.</param>
-        public static BdcLocation Resolve(string configuredPath, IEnumerable<string> el programa de referenciaConfigRoots, IEnumerable<string> languages, string dataDir)
+        public static BdcLocation Resolve(string configuredPath, IEnumerable<string> refConfigRoots, IEnumerable<string> languages, string dataDir)
         {
             var res = new BdcLocation();
 
@@ -47,13 +47,13 @@ namespace IMTerra.Core
             }
 
             var langs = (languages ?? new string[0]).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
-            foreach (string root in el programa de referenciaConfigRoots ?? new string[0])
+            foreach (string root in refConfigRoots ?? new string[0])
             {
                 if (string.IsNullOrWhiteSpace(root)) continue;
                 foreach (string lang in langs)
                 {
                     string p = Combine(root, lang, "Puntos", RefFileName);
-                    if (p != null && SafeExists(p)) { res.Path = p; res.Source = BdcSource.el programa de referencia; return res; }
+                    if (p != null && SafeExists(p)) { res.Path = p; res.Source = BdcSource.RefInstall; return res; }
                 }
             }
 
@@ -80,7 +80,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Carpetas <c>Config</c> de las instalaciones de el programa de referencia (<c>el editor del programa de referencia\REF*\Config</c> en Archivos de programa), la versión más alta primero.</summary>
-        public static List<string> Defaultel programa de referenciaRoots()
+        public static List<string> DefaultRefRoots()
         {
             var res = new List<string>();
             var bases = new List<string>();
@@ -91,11 +91,11 @@ namespace IMTerra.Core
             }
             foreach (string b in bases)
             {
-                string el editor del programa de referencia = Path.Combine(b, "el editor del programa de referencia");
+                string el editor del programa de referencia = Path.Combine(b, RefProgram.Vendor);
                 try
                 {
                     if (!Directory.Exists(el editor del programa de referencia)) continue;
-                    foreach (string d in Directory.GetDirectories(el editor del programa de referencia, "REF*").OrderByDescending(x => x, StringComparer.OrdinalIgnoreCase))
+                    foreach (string d in Directory.GetDirectories(el editor del programa de referencia, RefProgram.ProductPattern).OrderByDescending(x => x, StringComparer.OrdinalIgnoreCase))
                     {
                         string cfg = Path.Combine(d, "Config");
                         if (Directory.Exists(cfg)) res.Add(cfg);

@@ -231,7 +231,7 @@ namespace IMTerra.Commands
                 infos = RotService.LayerInfos(tr, db, read.Lines.Select(l => l.Layer));
                 // la última creada primero, como las recorre el programa de referencia
                 ordered = Enumerable.Range(0, read.Lines.Count).OrderByDescending(i => read.Ids[i].Handle.Value).Select(i => read.Lines[i]).ToList();
-                if (o.Format == FormatoRot.ref)
+                if (o.Format == FormatoRot.Numerado)
                 {
                     var w = RotNumbered.Write(infos, ordered, BreaklineService.ReadPoints(tr, db, false), o.VertexTolerance);
                     text = w.Text;
@@ -254,7 +254,7 @@ namespace IMTerra.Commands
             else
             {
                 RotFiles.WriteText(path, text);
-                lines.Add(Count(written, "polilínea exportada", "polilíneas exportadas") + " en " + (o.Format == FormatoRot.ref ? "ref" : "ASCII") + ": " + path);
+                lines.Add(Count(written, "polilínea exportada", "polilíneas exportadas") + " en " + (o.Format == FormatoRot.Numerado ? "ref" : "ASCII") + ": " + path);
             }
             if (omitted.Count > 0) lines.Add("** No se han escrito " + Count(omittedCount, "polilínea", "polilíneas")
                                               + " porque algún vértice no coincide con ningún punto (capas: " + string.Join(", ", omitted) + ").");
@@ -274,13 +274,13 @@ namespace IMTerra.Commands
                 if (!OptionsForm.Edit("Exportar líneas de rotura", ref o, "Escribe las líneas de las capas en un fichero ref (.ROT, con números de punto) o ASCII (con coordenadas). No cambia el dibujo.")) return;
                 Cfg.Export = o;
                 AppSettings.Save();
-                bool ref = o.Format == FormatoRot.ref;
+                bool refData = o.Format == FormatoRot.Numerado;
                 string path;
                 using (var dlg = new SaveFileDialog
                 {
                     Title = "Exportar líneas de rotura",
-                    Filter = ref ? "Líneas de rotura de REF (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
-                    FileName = DrawingName(db) + (ref ? ".ROT" : "_roturas.txt"),
+                    Filter = refData ? "Líneas de rotura de REF (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
+                    FileName = DrawingName(db) + (refData ? ".ROT" : "_roturas.txt"),
                     OverwritePrompt = true
                 })
                 {
@@ -376,12 +376,12 @@ namespace IMTerra.Commands
                 if (!OptionsForm.Edit("Importar líneas de rotura", ref o, "Lee un fichero ref (.ROT, con números de punto) o ASCII (con coordenadas) y dibuja las polilíneas en la capa de su cabecera.")) return;
                 Cfg.Import = o;
                 AppSettings.Save();
-                bool ref = o.Format == FormatoRot.ref;
+                bool refData = o.Format == FormatoRot.Numerado;
                 string path;
                 using (var dlg = new OpenFileDialog
                 {
                     Title = "Importar líneas de rotura",
-                    Filter = ref ? "Líneas de rotura de REF (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
+                    Filter = refData ? "Líneas de rotura de REF (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
                     CheckFileExists = true
                 })
                 {

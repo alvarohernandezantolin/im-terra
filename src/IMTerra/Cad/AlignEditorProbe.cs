@@ -142,10 +142,10 @@ namespace IMTerra.Cad
             AlignEditorFiles.Save(aln, s);
             var t = File.ReadAllText(aln);
             Check("Guardar .ALN con el enlace (código 50)", t.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries).Length == 10 && t.Contains("\r\n50\t"));
-            var ref = Path.Combine(_src, "tipos_valores.ALN");
-            if (File.Exists(ref))
+            var refData = Path.Combine(_src, "tipos_valores.ALN");
+            if (File.Exists(refData))
             {
-                var s3 = new AlignEditorState(); s3.Editor = AlignEditorFiles.Open(ref, s3);
+                var s3 = new AlignEditorState(); s3.Editor = AlignEditorFiles.Open(refData, s3);
                 Check("Abrir el .ALN de el programa de referencia con los 11 tipos (tipos_valores.ALN)", s3.Editor.Rows.Count == 11 && s3.Editor.Rows[6].Kind == AlignmentKind.CoupledP1 && s3.Editor.Rows[6].CoupledLength == 44);
             }
         }
@@ -202,15 +202,15 @@ namespace IMTerra.Cad
                 try { TraceLibraryCommands.RunPieces(_db, loose[0], out joints); } catch (TraceException ex) { notGrouped = ex.Message == "El elemento no esta agrupado"; } }
             Check("Un elemento suelto: «El elemento no esta agrupado»", notGrouped);
             // importar la de el programa de referencia (copia en _pruebas)
-            string ref = Path.Combine(_src, "libAlin_ref.ini"), own = Path.Combine(_out, "pr058_importada.ini");
-            if (File.Exists(ref))
+            string refData = Path.Combine(_src, "libAlin_ref.ini"), own = Path.Combine(_out, "pr058_importada.ini");
+            if (File.Exists(refData))
             {
                 if (File.Exists(own)) File.Delete(own);
-                var imp = TraceLibraryCommands.RunImport(ref, own);
+                var imp = TraceLibraryCommands.RunImport(refData, own);
                 Check("Importar la librería de el programa de referencia: «Ovoide» y «Vertice», mismo texto", imp.Categories.Count == 1 && imp.Categories[0].Items.Count == 2
-                    && File.ReadAllText(own) == File.ReadAllText(ref) && File.ReadAllText(ref).Length > 0);
+                    && File.ReadAllText(own) == File.ReadAllText(refData) && File.ReadAllText(refData).Length > 0);
             }
-            else Check("Existe " + ref, false);
+            else Check("Existe " + refData, false);
         }
 
         void Save(Bitmap bmp, string name, int minColors)

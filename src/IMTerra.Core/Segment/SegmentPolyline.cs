@@ -111,7 +111,7 @@ namespace IMTerra.Core
             for (int i = 0; i < x.Count; i++)
             {
                 if (i > 0) pk += Math.Sqrt((x[i] - x[i - 1]) * (x[i] - x[i - 1]) + (y[i] - y[i - 1]) * (y[i] - y[i - 1]));
-                lon.Points.Add(new LonPoint { Pk = pk, Elevation = z[i], Comment = "REF" });
+                lon.Points.Add(new LonPoint { Pk = pk, Elevation = z[i], Comment = RefProgram.Code });
             }
             LonFile.Write(lon, Path.Combine(folder, name + ".LON"), true);
             return SegmentAuto.Build(folder, name);

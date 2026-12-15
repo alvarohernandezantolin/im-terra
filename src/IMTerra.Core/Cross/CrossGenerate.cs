@@ -14,7 +14,7 @@ namespace IMTerra.Core
         public double Left = 30, Right = 30;
         public CrossEnds Ends = CrossEnds.Cut;
         /// <summary>Código de los vértices de la superficie (el programa de referencia escribe «REF»).</summary>
-        public string Code = "REF";
+        public string Code = RefProgram.Code;
         /// <summary>Código de los vértices que añaden Repetir e Interpolar (el programa de referencia escribe «Interpolado», §43).</summary>
         public string ExtendCode = "Interpolado";
         public double? MinElevation, MaxElevation;

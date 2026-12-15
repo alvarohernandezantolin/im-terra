@@ -9,13 +9,13 @@ namespace IMTerra.Core
     /// </summary>
     public static class PavementFiles
     {
-        public const string CatalogName = "firmes.cat", MaterialsName = "REF.mtr";
+        public const string CatalogName = "firmes.cat", MaterialsName = RefProgram.MaterialsFile;
 
         /// <summary>Carpetas donde buscar REF por defecto, de la versión más nueva a la más antigua.</summary>
         public static readonly string[] DefaultFolders =
         {
-            @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\Secciones",
-            @"C:\Program Files\el editor del programa de referencia\REF25\Config\es\Secciones"
+            RefProgram.InstallX86 + @"\Config\es\Secciones",
+            RefProgram.Install + @"\Config\es\Secciones"
         };
 
         /// <summary>

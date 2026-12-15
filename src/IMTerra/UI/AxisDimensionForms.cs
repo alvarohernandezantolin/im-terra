@@ -318,7 +318,7 @@ namespace IMTerra.UI
         {
             TraceUi.Setup(this, "Rotular de Alineaciones", 260, 190);
             var g = new GroupBox { Text = "Estilo", Left = 10, Top = 8, Width = 240, Height = 100 };
-            _list.SetBounds(10, 20, 220, 70); _list.Items.AddRange(new object[] { "REF", "MOP Chile" }); _list.SelectedIndex = 0; g.Controls.Add(_list);
+            _list.SetBounds(10, 20, 220, 70); _list.Items.AddRange(new object[] { RefProgram.Code, "MOP Chile" }); _list.SelectedIndex = 0; g.Controls.Add(_list);
             Controls.Add(g);
             var ok = TraceUi.Btn(this, "Aceptar", 12, 148, 90, () => { DialogResult = DialogResult.OK; Close(); });
             var cancel = TraceUi.Btn(this, "Anular", 108, 148, 90, () => { DialogResult = DialogResult.Cancel; Close(); });

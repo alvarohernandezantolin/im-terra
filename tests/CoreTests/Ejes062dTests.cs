@@ -114,7 +114,7 @@ namespace CoreTests
         // ------------------------------------------------------------------ T2: distancia disponible frente a los viales de prueba (§81)
 
         /// <summary>La sección de los viales de prueba de el programa de referencia («Sec-interseccion»): calzada de 3,5 m y arcén de 2,5 m por lado, bombeo −2 %.</summary>
-        static TypicalSection refSection062d()
+        static TypicalSection RefSection062d()
         {
             var s = new TypicalSection();
             foreach (var side in new[] { s.Left, s.Right })
@@ -132,7 +132,7 @@ namespace CoreTests
                 Axis = AxisEje.Read(Pr062d("visib_062d", name + ".EJE")),
                 Grade = GradeRas.FromDocument(RasFile.Read(Pr062d("visib_062d", name + ".RAS"))),
                 Tra = TraFile.Read(Pr062d("visib_062d", name + ".TRA")),
-                Section = refSection062d()
+                Section = RefSection062d()
             };
             return VisibilityModel.FromSegment(d);
         }
@@ -226,7 +226,7 @@ namespace CoreTests
             Func<SegmentData> seg = () => new SegmentData
             {
                 Axis = AxisEje.Read(Pr062d("visib_062d", "V2.EJE")), Grade = GradeRas.FromDocument(RasFile.Read(Pr062d("visib_062d", "V2.RAS"))),
-                Tra = TraFile.Read(Pr062d("visib_062d", "V2.TRA")), Section = refSection062d()
+                Tra = TraFile.Read(Pr062d("visib_062d", "V2.TRA")), Section = RefSection062d()
             };
             // faltan componentes
             var a = seg(); a.Grade = null; ExpectThrows062c(() => VisibilityModel.FromSegment(a), "rasante", "sin rasante");

@@ -72,7 +72,7 @@ namespace IMTerra.Cad
                 Section("verificar: superficie", VerifySurface);
                 Section("siguiente error, margen y borrar", Next);
                 Section("exportar", Export);
-                Section("importar ref", Importref);
+                Section("importar ref", ImportRef);
                 Section("importar ASCII y borrar capas", ImportAscii);
                 Section("opciones guardadas", Settings);
                 Section("cuadros, vistas previas y menú", Interface);
@@ -458,33 +458,33 @@ namespace IMTerra.Cad
             AddPoints(Rec("113", 300, 235.064, 47.5), Rec("114", 320, 235.064, 47.5), Rec("115", 254, 280, 47), Rec("116", 266, 280, 47), Rec("117", 270, 275, 46.5), Rec("118", 300, 285, 49.4));
             Build("w8_antes_exportar");
             int before = Shapes().Count;
-            string ref = Path.Combine(_out, "pr051_export.ROT"), ascii = Path.Combine(_out, "pr051_export.txt");
+            string refData = Path.Combine(_out, "pr051_export.ROT"), ascii = Path.Combine(_out, "pr051_export.txt");
             string layers = "ROT-LINEAS,ROT-CERRADA,ROT-ARCO,ROT-MIXTA";
-            string msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.ref, Layers = layers }, ref);
+            string msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Numerado, Layers = layers }, refData);
             Check("Exportar ref: el fichero de el programa de referencia (exp_ref.ROT), con las cabeceras de capa y la omitida avisada",
-                File.ReadAllText(ref) == File.ReadAllText(Path.Combine(_src, "exp_ref.ROT")) && msg.Contains("10 polilíneas exportadas") && msg.Contains("ROT-MIXTA (1)"), msg);
+                File.ReadAllText(refData) == File.ReadAllText(Path.Combine(_src, "exp_ref.ROT")) && msg.Contains("10 polilíneas exportadas") && msg.Contains("ROT-MIXTA (1)"), msg);
             msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Ascii, Layers = layers }, ascii);
             string expected = File.ReadAllText(Path.Combine(_src, "exp_ascii.txt")).Replace("254.000000 280.000000 \r\n", "254.000000 280.000000 47.000000 \r\n").Replace("266.000000 280.000000 \r\n", "266.000000 280.000000 47.000000 \r\n");
             Check("Exportar ASCII: el de el programa de referencia (exp_ascii.txt), con Z en la 3D de cota constante", File.ReadAllText(ascii) == expected && msg.Contains("11 polilíneas exportadas"), msg);
             Check("Exportar no cambia el dibujo", Shapes().Count == before);
 
-            msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.ref, Layers = "NO-EXISTE" }, Path.Combine(_out, "pr051_nada.ROT"));
+            msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Numerado, Layers = "NO-EXISTE" }, Path.Combine(_out, "pr051_nada.ROT"));
             Check("Sin nada que escribir no crea el fichero", msg.Contains("No hay nada que escribir") && !File.Exists(Path.Combine(_out, "pr051_nada.ROT")), msg);
             string error = "";
-            try { RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.ref, Layers = layers }, Path.Combine(_out, "no-existe", "x.ROT")); }
+            try { RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Numerado, Layers = layers }, Path.Combine(_out, "no-existe", "x.ROT")); }
             catch (IOException ex) { error = ex.Message; }
             Check("Una carpeta que no existe: error claro y nada escrito", error.Length > 0 && !Directory.Exists(Path.Combine(_out, "no-existe")), error);
-            msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.ref, Layers = "" }, Path.Combine(_out, "pr051_defecto.ROT"));
+            msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Numerado, Layers = "" }, Path.Combine(_out, "pr051_defecto.ROT"));
             Check("Sin capas elegidas usa las de roturas de la configuración que haya (ROT-LINEAS no es una de ellas)", msg.Contains("No hay") || msg.Contains("exportada"), msg);
         }
 
         // ------------------------------------------------------------------ importar
 
-        void Importref()
+        void ImportRef()
         {
             EraseCurves();
             string path = Path.Combine(_src, "imp3.ROT");
-            var file = RotCommands.ReadImport(_db, new RotImportSettings { Format = FormatoRot.ref }, path);
+            var file = RotCommands.ReadImport(_db, new RotImportSettings { Format = FormatoRot.Numerado }, path);
             string msg = RotCommands.RunImport(_db, file, false);
             var shapes = Shapes();
             var want = Dump("w10_imp3");
@@ -510,11 +510,11 @@ namespace IMTerra.Cad
             // un número que no existe: aviso con su línea y la polilínea sigue
             string text = Path.Combine(_out, "pr051_inexistente.ROT");
             File.WriteAllText(text, "PRB-NUM 4 Continuous\r\n2, 99999, 3\r\n", new UTF8Encoding(false));
-            file = RotCommands.ReadImport(_db, new RotImportSettings { Format = FormatoRot.ref }, text);
+            file = RotCommands.ReadImport(_db, new RotImportSettings { Format = FormatoRot.Numerado }, text);
             msg = RotCommands.RunImport(_db, file, false);
             Check("Un punto que no existe: «Punto '99999' inexistente en línea 2» y la polilínea de los otros dos", msg.Contains("Punto '99999' inexistente en línea 2") && Shapes("PRB-NUM").Single().Pts.Count == 2, msg);
             File.WriteAllText(text, "", new UTF8Encoding(false));
-            msg = RotCommands.RunImport(_db, RotCommands.ReadImport(_db, new RotImportSettings { Format = FormatoRot.ref }, text), false);
+            msg = RotCommands.RunImport(_db, RotCommands.ReadImport(_db, new RotImportSettings { Format = FormatoRot.Numerado }, text), false);
             Check("Fichero vacío: lo dice", msg.Contains("no tiene ninguna polilínea"), msg);
         }
 

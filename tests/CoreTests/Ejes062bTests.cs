@@ -31,7 +31,7 @@ namespace CoreTests
         }
 
         /// <summary>Las correcciones D-2 / P-2 aplicadas al texto de una fila de el programa de referencia.</summary>
-        static string Correctref062b(string msg)
+        static string CorrectRef062b(string msg)
         {
             msg = msg.Replace("siguente", "siguiente").Replace("(ooordinacion doble sentido)", "(coordinación doble sentido)")
                      .Replace("(coordinacion doble sentido)", "(coordinación doble sentido)").Replace("(coordinacion sentido unico)", "(coordinación sentido único)")
@@ -122,7 +122,7 @@ namespace CoreTests
             for (int i = 0; i < Math.Min(mine.Count, oracle.Count); i++)
             {
                 var m = mine[i]; var o = oracle[i];
-                string msg = Correctref062b(o[4]);
+                string msg = CorrectRef062b(o[4]);
                 double opk = double.Parse(o[1], Inv062b);
                 int alin = int.Parse(o[0], Inv062b);
                 // D-2: el P.K. de «El radio anterior a la recta … es excesivo» es el de la recta, no su longitud

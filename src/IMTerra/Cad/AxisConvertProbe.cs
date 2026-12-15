@@ -59,7 +59,7 @@ namespace IMTerra.Cad
                 "c04_Eje1_topograph.TGH", "c05_Eje1_triton.CL", "c06_Eje1_ferrovial.ODB", "e02_editor_landxml.xml")) return;
             Section("Desde REF: Eje1.EJE en los seis formatos", FromFile);
             Section("Desde REF: eje del dibujo", FromDrawing);
-            Section("A REF: los ficheros de el programa de referencia, .EJE y dibujo", ToMdt);
+            Section("A REF: los ficheros de el programa de referencia, .EJE y dibujo", ToRefFormat);
             Section("Revisar Eje: tabla, Insertar, Desplazar P.K., Invertir y guardar", Review);
             Section("Ajustes en config.xml", Settings);
             Section("Cuadros", Forms);
@@ -86,7 +86,7 @@ namespace IMTerra.Cad
             {
                 var f = AxisFormats.All[i];
                 string path = Path.Combine(_files, Oracles[i]);
-                string msg = AxisConvertCommands.RunFromMdt(doc, f, path);
+                string msg = AxisConvertCommands.RunFromRefFormat(doc, f, path);
                 var back = AxisConverter.Read(path, f, 0);
                 var oracle = AxisConverter.Read(Path.Combine(_src, Oracles[i]), f, 0);
                 // c03/c04 de el programa de referencia llevan la curva inicial como recta (D-4): se comparan desde el tercer nodo
@@ -105,7 +105,7 @@ namespace IMTerra.Cad
             var id = AxisCreateCommands.RunNewAxis(_db, axis, null);
             var loaded = AxisCreateCommands.LoadAxis(_db, id, null);
             string path = Path.Combine(_files, "dibujo_Eje1.xml");
-            Line(AxisConvertCommands.RunFromMdt(AxisEje.ToDocument(loaded), AxisFormat.LandXml, path));
+            Line(AxisConvertCommands.RunFromRefFormat(AxisEje.ToDocument(loaded), AxisFormat.LandXml, path));
             var back = AxisConverter.Read(path, AxisFormat.LandXml, 0);
             // la conversión, a la precisión del LandXML, con los nodos del eje del dibujo (que no son exactamente los de Eje1.EJE: el eje del dibujo
             // recalcula los nodos con su geometría y Eje1 tiene quiebros de el programa de referencia, 0,0033 gon en el PK 469,788; se informa la diferencia)
@@ -129,7 +129,7 @@ namespace IMTerra.Cad
             return "";
         }
 
-        void ToMdt()
+        void ToRefFormat()
         {
             Clear();
             int drawn = 0;
@@ -138,7 +138,7 @@ namespace IMTerra.Cad
                 var f = AxisFormats.All[i];
                 string eje = Path.Combine(_files, "a_REF_" + i + ".EJE");
                 ObjectId created;
-                string msg = AxisConvertCommands.RunToMdt(_db, Path.Combine(_src, Oracles[i]), f, 0, eje, 100, "Carretera general", i == 2, out created);
+                string msg = AxisConvertCommands.RunToRefFormat(_db, Path.Combine(_src, Oracles[i]), f, 0, eje, 100, "Carretera general", i == 2, out created);
                 var d = EjeFile.Read(eje);
                 Check(AxisFormats.Name(f) + " a .EJE: cabecera «Carretera_general 100» y " + d.Elements.Count + " nodos", d.HasHeader && d.Norm == "Carretera_general" && Math.Abs(d.Speed - 100) < 1e-9
                     && d.Elements.Count == (f == AxisFormat.Topograph ? 13 : 14), msg);

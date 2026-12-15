@@ -129,8 +129,8 @@ namespace IMTerra.Cad
             if (File.Exists(outEje)) File.Delete(outEje);
             string m = AlignEditorFiles.Save(outEje, s);
             var written = EjeFile.Read(outEje);
-            var ref = EjeFile.Read(path);
-            Check("Guardar .EJE: los mismos nodos que el programa de referencia (el arco largo en dos) y la línea 40", written.Elements.Count == ref.Elements.Count
+            var refData = EjeFile.Read(path);
+            Check("Guardar .EJE: los mismos nodos que el programa de referencia (el arco largo en dos) y la línea 40", written.Elements.Count == refData.Elements.Count
                 && written.Alignments.Any(a => a.Code == 40), m + " — " + written.Elements.Count + " nodos");
         }
 

@@ -71,7 +71,7 @@ namespace IMTerra.Cad
         {
             if (string.IsNullOrWhiteSpace(o.DmsFile)) return null;
             string path = Path.GetFullPath(o.DmsFile.Trim());
-            if (p.Fromref) path = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "_IMTerra.DMS");
+            if (p.FromRefFile) path = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "_IMTerra.DMS");
             DmsFile.Write(path, p);
             return path;
         }

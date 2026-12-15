@@ -53,7 +53,7 @@ namespace IMTerra.Commands
         internal static BdcLocation LocateBdc()
         {
             string dataDir = Path.GetDirectoryName(AppSettings.FilePath);
-            return BdcLocator.Resolve(AppSettings.Current.Codes.BdcPath, BdcLocator.Defaultel programa de referenciaRoots(), BdcLocator.DefaultLanguages(), dataDir);
+            return BdcLocator.Resolve(AppSettings.Current.Codes.BdcPath, BdcLocator.DefaultRefRoots(), BdcLocator.DefaultLanguages(), dataDir);
         }
 
         /// <summary>Lee la BDC y avisa de lo que haga falta; <c>null</c> si no hay ninguna.</summary>
@@ -167,7 +167,7 @@ namespace IMTerra.Commands
         internal static IList<CodeEntry> AddCodes(ref string path, BdcSource source, IList<DistinctCode> items, Func<string, string> askOwnPath, Action<string> configure)
         {
             var entries = items.Select(d => BdcWriter.Defaults(d.Code)).ToList();
-            if (source == BdcSource.el programa de referencia || BdcWriter.IsProtected(path))
+            if (source == BdcSource.RefInstall || BdcWriter.IsProtected(path))
             {
                 string dest = askOwnPath?.Invoke(path);
                 if (string.IsNullOrEmpty(dest)) return null;

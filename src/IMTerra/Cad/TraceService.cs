@@ -28,7 +28,7 @@ namespace IMTerra.Cad
     public static class TraceService
     {
         public const string Kind = "ALIN";
-        public const string refApp = "REF";
+        public const string RefApp = RefProgram.Code;
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         static string F(double v) { return v.ToString("0.###", Inv); }
@@ -52,9 +52,9 @@ namespace IMTerra.Cad
             v.Add(new TypedValue(1000, "SIG"));
             if (!string.IsNullOrEmpty(next)) v.Add(new TypedValue(1005, next));
             CadUtil.SetXData(o, Kind, v.ToArray());
-            bool hadref = o.GetXDataForApplication(refApp) != null;
-            if (hadref) o.XData = new ResultBuffer(new TypedValue(1001, refApp));
-            return hadref;
+            bool hadRef = o.GetXDataForApplication(RefApp) != null;
+            if (hadRef) o.XData = new ResultBuffer(new TypedValue(1001, RefApp));
+            return hadRef;
         }
 
         /// <summary>Datos del elemento (propios o de el programa de referencia); null si la entidad no los tiene.</summary>
@@ -83,7 +83,7 @@ namespace IMTerra.Cad
                 }
                 catch { return null; }
             }
-            var rb = o.GetXDataForApplication(refApp);
+            var rb = o.GetXDataForApplication(RefApp);
             if (rb == null) return null;
             var a = rb.AsArray();
             var ints = a.Where(x => x.TypeCode == 1070).Select(x => Convert.ToInt32(x.Value, Inv)).ToList();
