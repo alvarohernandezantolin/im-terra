@@ -28,16 +28,11 @@ namespace IMTerra.Cad
 
         static string ContentsDir => Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
 
-        /// <summary>Carpeta IMTerra.bundle desde la que se ha cargado el complemento, o null si se carga de otro sitio (compilación de desarrollo).</summary>
-        public static string BundleDir()
-        {
-            try
-            {
-                var parent = Directory.GetParent(ContentsDir);
-                return parent != null && parent.Name.EndsWith(".bundle", StringComparison.OrdinalIgnoreCase) ? parent.FullName : null;
-            }
-            catch { return null; }
-        }
+        /// <summary>
+        /// Carpeta IMTerra.bundle desde la que se ha cargado el complemento (con la DLL en Contents o, en AutoCAD 2025-2027,
+        /// en Contents\2025 o Contents\2027), o null si se carga de otro sitio (compilación de desarrollo).
+        /// </summary>
+        public static string BundleDir() => PackagePaths.FindBundle(ContentsDir);
 
         /// <summary>Origen configurado por el usuario o, si no hay, el que lleva el paquete en Contents\actualizacion.json.</summary>
         public static string Source(UpdateOptions o)
@@ -45,8 +40,8 @@ namespace IMTerra.Cad
             if (!string.IsNullOrWhiteSpace(o.Source)) return o.Source.Trim();
             try
             {
-                string f = Path.Combine(ContentsDir, "actualizacion.json");
-                if (File.Exists(f))
+                string f = PackagePaths.FindUp(ContentsDir, "actualizacion.json");
+                if (f != null)
                 {
                     var d = MiniJson.ParseObject(File.ReadAllText(f));
                     if (d != null && d.TryGetValue("source", out var s) && s != null) return Convert.ToString(s).Trim();

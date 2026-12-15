@@ -61,6 +61,7 @@ namespace CoreTests
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
             Run("Menú: el de la barra (spec 045)", TestBarMenu);
             Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);
+            Run("Rutas del paquete con la DLL en Contents o en una subcarpeta (spec 013, RF-4)", TestPackagePaths);
             Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
             Run("Superficies 046: triangulación de una malla", TestGridTriangulation);
             RunRoad("Superficies 046: mallas frente al resultado de referencia", TestGridTriangulationOracle, true);

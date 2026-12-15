@@ -57,7 +57,8 @@ namespace IMTerra.UI
         }
 
         /// <summary>
-        /// Fuente de iconos: junto a la DLL (Location o CodeBase) o, si no está o no se puede abrir, la copia que va
+        /// Fuente de iconos: junto a la DLL (Location o CodeBase; en Contents si la DLL está en Contents\2025 o Contents\2027)
+        /// o, si no está o no se puede abrir, la copia que va
         /// dentro de la propia DLL extraída a %LOCALAPPDATA%\IMTerra. Si nada funciona se avisa del motivo.
         /// </summary>
         static void LoadFont()
@@ -68,7 +69,10 @@ namespace IMTerra.UI
             try { dirs.Add(Path.GetDirectoryName(asm.Location)); } catch { }
             try { dirs.Add(Path.GetDirectoryName(new Uri(asm.CodeBase).LocalPath)); } catch { }
             foreach (var dir in dirs.Where(d => !string.IsNullOrEmpty(d)).Distinct())
-                if (TryFont(Path.Combine(dir, "Resources", "font-gis.ttf"), tried)) return;
+            {
+                string font = PackagePaths.FindUp(dir, Path.Combine("Resources", "font-gis.ttf")) ?? Path.Combine(dir, "Resources", "font-gis.ttf");
+                if (TryFont(font, tried)) return;
+            }
             try
             {
                 string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IMTerra", "font-gis.ttf");
