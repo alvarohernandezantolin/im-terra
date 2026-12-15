@@ -32,7 +32,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Lector de la base de ACV de REF (<c>Config\es\BIM\acv.csv</c>; spec 032c, RF-2): cabecera y una fila por código, <c>código;CO2 kg;combustible l;energía MJ;energía kWh;agua l;residuos t</c>,
+    /// Lector de la base de ACV (<c>acv.csv</c>; spec 032c, RF-2): cabecera y una fila por código, <c>código;CO2 kg;combustible l;energía MJ;energía kWh;agua l;residuos t</c>,
     /// con punto decimal. Las líneas vacías se ignoran.
     /// </summary>
     public static class AcvFile

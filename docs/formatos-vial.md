@@ -1,6 +1,6 @@
-# Ficheros del vial de el programa de referencia que lee y escribe IM-Terra
+# Ficheros del vial que lee y escribe IM-Terra
 
-Descripción de los formatos de texto con los que el programa de referencia guarda la obra lineal y de cómo los tratan las clases de `IMTerra.Core` (`src/IMTerra.Core/Road/`). Todo lo que se dice aquí se dedujo **observando los ficheros de ejemplo de el programa de referencia y los que genera la propia aplicación**; no reproduce documentación de terceros. Lo que no se ha podido confirmar está marcado como *sin confirmar*.
+Descripción de los formatos de texto de la obra lineal y de cómo los tratan las clases de `IMTerra.Core` (`src/IMTerra.Core/Road/`). Todo lo que se dice aquí se dedujo **observando ficheros de ejemplo y los que genera IM-Terra**; no reproduce documentación de terceros. Lo que no se ha podido confirmar está marcado como *sin confirmar*.
 
 Las clases no dependen de ningún CAD: se prueban con `tests/CoreTests` (ver el final).
 
@@ -27,7 +27,7 @@ Las clases no dependen de ningún CAD: se prueban con `tests/CoreTests` (ver el 
 …
 ```
 
-- **Cabecera:** `* ` + norma (sin espacios) + espacio + velocidad `%8.3f` + espacio + un entero (0 en todos los ejemplos; significado sin confirmar, se conserva como texto). Valores vistos: `Generica`, `ES-31IC-1`, `ES-REF3`. Hay ejes sin cabecera (de versiones anteriores).
+- **Cabecera:** `* ` + norma (sin espacios) + espacio + velocidad `%8.3f` + espacio + un entero (0 en todos los ejemplos; significado sin confirmar, se conserva como texto). Valores vistos: `Generica`, `ES-31IC-1`. Hay ejes sin cabecera (de versiones anteriores).
 - **Elemento** (inicio de una recta, arco o clotoide): `%15.8f%21.8f%21.8f%16.8f%16.8f%16.8f` = PK, X, Y, **azimut en grados centesimales**, parámetro A de clotoide y radio con signo (positivo a derechas, negativo a izquierdas; 0 en rectas). La longitud de cada elemento es la diferencia de PK con el siguiente.
 - **Alineaciones** (tabuladores; números con seis decimales; el primer campo es el código):
 
@@ -37,8 +37,8 @@ Las clases no dependen de ningún CAD: se prueban con `tests/CoreTests` (ver el 
 | `20` | Móvil | `Radio A1 A2` |
 | `30` | Giratoria | `X Y Radio A1 A2 Distancia` (X, Y es el punto de paso) |
 
-  Otros códigos o números de campos se conservan sin interpretar (`EjeAlignment`, con aviso). Los códigos de las demás alineaciones de el programa de referencia (acopladas, retroacopladas, enlace, fija con tres puntos…) *no se han observado*.
-- Calcular o resolver alineaciones no es cosa de estas clases: el programa de referencia recalcula el eje con un método iterativo y sus nodos pueden diferir unos milímetros al recalcular.
+  Otros códigos o números de campos se conservan sin interpretar (`EjeAlignment`, con aviso). Los códigos de las demás alineaciones (acopladas, retroacopladas, enlace, fija con tres puntos…) *no se han observado*.
+- Calcular o resolver alineaciones no es cosa de estas clases: el recálculo del eje es iterativo y sus nodos pueden diferir unos milímetros.
 
 ## `.LON` — perfil longitudinal del terreno (`LonFile`)
 
@@ -48,7 +48,7 @@ Las clases no dependen de ningún CAD: se prueban con `tests/CoreTests` (ver el 
 <PK %8.3f><cota %9.3f> <comentario>   una línea por corte; el comentario es opcional
 ```
 
-El comentario es texto libre (`REF`, `Punto Singular,REF`…); los PK pueden repetirse pero no decrecen. Los ficheros de otras versiones usan PK de 9 o 10 caracteres: se leen igual y se reescriben con el ancho de el programa de referencia.
+El comentario es texto libre (por ejemplo `Punto Singular`); los PK pueden repetirse pero no decrecen. Los ficheros de otras versiones usan PK de 9 o 10 caracteres: se leen igual y se reescriben con el ancho de la versión actual.
 
 ## `.TRA` — perfiles transversales (`TraFile`)
 
@@ -58,13 +58,13 @@ El comentario es texto libre (`REF`, `Punto Singular,REF`…); los PK pueden rep
 <PK %8.3f><desplazamiento %9.3f><cota %9.3f> <capa>
 ```
 
-Un perfil son las líneas consecutivas con el mismo PK; el desplazamiento es negativo a la izquierda del eje y crece dentro del perfil. La capa (`REF` en los ejemplos) es el resto de la línea. Una línea con `*` tras los datos (perfil incompleto, según la documentación del programa; sin ejemplo real) se conserva como línea no reconocida.
+Un perfil son las líneas consecutivas con el mismo PK; el desplazamiento es negativo a la izquierda del eje y crece dentro del perfil. La capa es el resto de la línea. Una línea con `*` tras los datos (perfil incompleto, según la documentación del programa; sin ejemplo real) se conserva como línea no reconocida.
 
 ## Rutas de las cabeceras `*ruta` (`.LON` y `.TRA`)
 
 - Los **espacios de la ruta se escriben como `|`** (`ruta|ñandú`); `|` no puede estar en una ruta de Windows, así que es reversible.
-- La **codificación no es uniforme** dentro de un mismo fichero: el programa de referencia escribe la ruta del eje en ANSI (Windows-1252) y la de la superficie en UTF-8. Se leen ambas (`RoadText.DecodePath`: UTF-8 si los bytes lo son, y si no Windows-1252) y el texto bruto de cada línea se conserva (`HeaderLines`) para reescribir los mismos bytes.
-- El eje y la superficie se distinguen por la extensión (`.EJE` frente a lo demás), porque una cabecera puede traer solo una. `SetEjePath` / `SetSurfacePath` codifican una ruta nueva (espacios como `|`; eje en ANSI y superficie en UTF-8). *Sin confirmar:* qué codificaciones admite el programa de referencia para una ruta nueva.
+- La **codificación no es uniforme** dentro de un mismo fichero: la ruta del eje va en ANSI (Windows-1252) y la de la superficie en UTF-8. Se leen ambas (`RoadText.DecodePath`: UTF-8 si los bytes lo son, y si no Windows-1252) y el texto bruto de cada línea se conserva (`HeaderLines`) para reescribir los mismos bytes.
+- El eje y la superficie se distinguen por la extensión (`.EJE` frente a lo demás), porque una cabecera puede traer solo una. `SetEjePath` / `SetSurfacePath` codifican una ruta nueva (espacios como `|`; eje en ANSI y superficie en UTF-8). *Sin confirmar:* qué otras codificaciones admite una ruta nueva.
 
 ## `.RAS` — rasante (`RasFile`)
 
@@ -86,18 +86,18 @@ Un vértice por línea (los vértices son las intersecciones de las rectas de la
 
 ## `.PRJ` — proyecto (solo lectura: `PrjFile`)
 
-XML UTF-8 con raíz `ProyectoREF5`: elementos `Elemento` (`Fichero` relativo a la carpeta del proyecto, `Descripcion`, `Obsoleto`, `Expandido`, y opcionalmente `Influencias` y `Dependencias` con nombres de ficheros), `Parametro` (`Nombre`, `Valor`) y `TabIndex`. Se procesa con el DTD prohibido y sin resolver recursos externos. Ojo: **otros ficheros con la misma extensión no son proyectos** (p. ej. la proyección de un shapefile, texto WKT): se rechazan con «no es un proyecto de REF».
+XML UTF-8 con un elemento raíz propio del formato: elementos `Elemento` (`Fichero` relativo a la carpeta del proyecto, `Descripcion`, `Obsoleto`, `Expandido`, y opcionalmente `Influencias` y `Dependencias` con nombres de ficheros), `Parametro` (`Nombre`, `Valor`) y `TabIndex`. Se procesa con el DTD prohibido y sin resolver recursos externos. Ojo: **otros ficheros con la misma extensión no son proyectos** (p. ej. la proyección de un shapefile, texto WKT): se rechazan con «no es un fichero de proyecto».
 
 ## `.lgn` y `.tgn` — parámetros de generación de perfiles (solo lectura: `ProfileParamFile`)
 
-Acompañan a los `.LON` (`.lgn`) y a los `.TRA` (`.tgn`) que genera el programa de referencia. Tres líneas con rutas (perfil, eje y superficie o malla; aquí los espacios **no** se sustituyen y la tercera ruta va en UTF-8) y después líneas de valores separados por tabuladores, copia de lo introducido en el diálogo de generación. el programa de referencia no los necesita para abrir un perfil, solo para regenerarlo; se entregan sin interpretar.
+Acompañan a los `.LON` (`.lgn`) y a los `.TRA` (`.tgn`) que genera la aplicación. Tres líneas con rutas (perfil, eje y superficie o malla; aquí los espacios **no** se sustituyen y la tercera ruta va en UTF-8) y después líneas de valores separados por tabuladores, copia de lo introducido en el diálogo de generación. No hacen falta para abrir un perfil, solo para regenerarlo; se entregan sin interpretar.
 
 ## Pruebas
 
-`tests/CoreTests` contiene las pruebas `Vial: …` (métodos `TestRoad*`). Las que usan ficheros de el programa de referencia necesitan carpetas **externas al repositorio** (no se suben ficheros ni dibujos de terceros):
+`tests/CoreTests` contiene las pruebas `Vial: …` (métodos `TestRoad*`). Las que usan ficheros de referencia necesitan carpetas **externas al repositorio** (no se suben ficheros ni dibujos de terceros):
 
-- `ITCP_EJEMPLOS25`: ejemplos de el programa de referencia (por defecto `C:\REF25_Ejemplos`).
-- `ITCP_PRUEBAS25`: ficheros generados con el programa de referencia para las pruebas (sin valor por defecto; sin ella esas pruebas se omiten con aviso).
+- `ITCP_EJEMPLOS25`: carpeta de ejemplos (por defecto `<carpeta de ejemplos>`).
+- `ITCP_PRUEBAS25`: datos de referencia para las pruebas, que no están en el repositorio (sin valor por defecto; sin ella esas pruebas se omiten con aviso).
 - `ITCP_SIN_EJEMPLOS25=1`: omite todas las que necesitan datos externos.
 
 Las pruebas sintéticas (textos en memoria) se ejecutan siempre.

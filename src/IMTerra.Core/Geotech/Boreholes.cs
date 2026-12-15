@@ -23,7 +23,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Las prospecciones de un punto (spec 048): una profundidad por capa de geotecnia. El nombre de la capa no distingue mayúsculas y se
-    /// conserva el primero que se escribió; las capas mantienen el orden en que se añadieron (en el programa de referencia, una cadena por capa en el punto, §64).
+    /// conserva el primero que se escribió; las capas mantienen el orden en que se añadieron (una cadena por capa en el punto, §64).
     /// </summary>
     public sealed class Boreholes
     {

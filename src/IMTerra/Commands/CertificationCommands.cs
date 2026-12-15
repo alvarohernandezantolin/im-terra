@@ -103,7 +103,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Certification;
-                if (!OptionsForm.Edit("Certificación rápida de un segmento", ref o, "Obra ejecutada de un segmento a partir de puntos tomados sobre el eje de la plataforma, como «Certificación Rápida» de el programa de referencia: por P.K., la cota teórica de la capa, la cota medida (interpolada entre los puntos), la superficie de desmonte y de terraplén ejecutada y la que falta, con su porcentaje y los totales. Necesita las transversales del terreno original del segmento.")) return;
+                if (!OptionsForm.Edit("Certificación rápida de un segmento", ref o, "Obra ejecutada de un segmento a partir de puntos tomados sobre el eje de la plataforma: por P.K., la cota teórica de la capa, la cota medida (interpolada entre los puntos), la superficie de desmonte y de terraplén ejecutada y la que falta, con su porcentaje y los totales. Necesita las transversales del terreno original del segmento.")) return;
                 Cfg.Certification = o;
                 ExecutedTable t;
                 CadUtil.Msg(Run(o, out t));

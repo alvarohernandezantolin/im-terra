@@ -75,7 +75,7 @@ namespace IMTerra.UI
             var line = new[] { new PointF(0.06f, 0.20f), new PointF(0.20f, 0.55f), new PointF(0.38f, 0.40f), new PointF(0.46f, 0.85f) };
             using (var pen = new Pen(BreakStays, 2f)) g.DrawLines(pen, line.Select(v => p(v.X, v.Y)).ToArray());
             for (int i = 0; i < line.Length; i++) SamplePoint(g, p(line[i].X, line[i].Y), (101 + i).ToString(CultureInfo.InvariantCulture), BreakPoint);
-            string[] text = format == FormatoRot.ref
+            string[] text = format == FormatoRot.Numerado
                 ? new[] { "ROT-LINEAS 5 Continuous", "101, 102, 103, 104", "", "ROT-ARCO 6 Continuous", ":ARC 12 14 0.4", "14, 15" }
                 : new[] { "ROT-LINEAS 5 CONTINUOUS 0 0", "", "ROT-LINEAS 256 CONTINUOUS 0 0", "", "257.836 264.781 46.570", "258.914 274.491 46.760" };
             float x = area.Left + area.Width * 0.52f, y = area.Top + 6;
@@ -89,14 +89,14 @@ namespace IMTerra.UI
         {
             var layers = LayerListEditor.SplitLayers(o.Layers);
             RotExchangePreview(g, r, o.Format,
-                o.Format == FormatoRot.ref ? "Números de punto; sin punto en un vértice, no se escribe" : "Coordenadas de los vértices; las 3D, con cota",
+                o.Format == FormatoRot.Numerado ? "Números de punto; sin punto en un vértice, no se escribe" : "Coordenadas de los vértices; las 3D, con cota",
                 layers.Count == 0 ? "Capas: las de roturas de la configuración" : "Capas: " + string.Join(", ", layers.Take(3)) + (layers.Count > 3 ? " y " + (layers.Count - 3) + " más" : ""));
         }
 
         static void RotImportPreview(Graphics g, Rectangle r, RotImportSettings o)
         {
             RotExchangePreview(g, r, o.Format,
-                o.Format == FormatoRot.ref ? "Los números se buscan en los puntos; «C» cierra" : "Con cota, polilínea 3D; sin cota, 2D",
+                o.Format == FormatoRot.Numerado ? "Los números se buscan en los puntos; «C» cierra" : "Con cota, polilínea 3D; sin cota, 2D",
                 o.DeleteLayers ? "Antes se borran (con aviso) las líneas de esas capas" : "Se añade a lo que ya haya en las capas");
         }
     }

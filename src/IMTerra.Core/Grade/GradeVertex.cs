@@ -19,7 +19,7 @@ namespace IMTerra.Core
         public double Tangent;
         /// <summary>Flecha (m).</summary>
         public double Sag;
-        /// <summary>Acuerdo asimétrico: la rama de salida tiene su propio Kv y tangente (el listado de el programa de referencia las ignora al evaluar).</summary>
+        /// <summary>Acuerdo asimétrico: la rama de salida tiene su propio Kv y tangente (el listado las ignora al evaluar).</summary>
         public bool HasExit;
         public double ExitParameter;
         public double ExitTangent;

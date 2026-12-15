@@ -20,7 +20,7 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum UnidadAzimut
     {
-        [Description("Gon (gradianes centesimales), como el programa de referencia")] Gon,
+        [Description("Gon (gradianes centesimales)")] Gon,
         [Description("Grados decimales")] Grados
     }
 
@@ -103,10 +103,10 @@ namespace IMTerra.UI
         [Category("1. Bases"), DisplayName("Método"), Description("Polar usa solo la estación; la bisección usa también la referencia, según coordenadas o por cero recíproco.")]
         public MetodoReplanteo Method { get; set; } = MetodoReplanteo.Polar;
 
-        [Category("4. Resultado"), DisplayName("Unidad del azimut"), Description("Gon (gradianes centesimales, desde el norte en sentido horario, como el programa de referencia) o grados decimales.")]
+        [Category("4. Resultado"), DisplayName("Unidad del azimut"), Description("Gon (gradianes centesimales, desde el norte en sentido horario) o grados decimales.")]
         public UnidadAzimut Unit { get; set; } = UnidadAzimut.Gon;
 
-        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt) con las columnas de el programa de referencia, CSV (.csv) o fichero de puntos (.pun) según la extensión. Vacío: solo se muestra el listado.")]
+        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt) con las columnas del listado, CSV (.csv) o fichero de puntos (.pun) según la extensión. Vacío: solo se muestra el listado.")]
         [Editor(typeof(StakeSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
     }
@@ -132,7 +132,7 @@ namespace IMTerra.UI
         [Limits(0, 100000)]
         public double Offset { get; set; } = 0;
 
-        [Category("3. Puntos"), DisplayName("Lado"), Description("Izquierda, derecha (por defecto, como el programa de referencia) o ambos lados.")]
+        [Category("3. Puntos"), DisplayName("Lado"), Description("Izquierda, derecha (por defecto) o ambos lados.")]
         public LadoReplanteo Side { get; set; } = LadoReplanteo.Derecha;
 
         [Category("3. Puntos"), DisplayName("Puntos singulares"), Description("Añade el inicio de cada elemento del eje, marcado con * (no se funde con el P.K. de intervalo que coincida).")]
@@ -153,7 +153,7 @@ namespace IMTerra.UI
         [Category("2. PK y desplazamientos"), DisplayName("Parejas"), Description("Parejas «PK desplazamiento» separadas por «;», por ejemplo: 100 -5; 110.5 3.")]
         public string Pairs { get; set; } = "";
 
-        [Category("3. Resultado"), DisplayName("Unidad del azimut"), Description("Azimut de la perpendicular del punto al eje: gon (como el programa de referencia) o grados decimales.")]
+        [Category("3. Resultado"), DisplayName("Unidad del azimut"), Description("Azimut de la perpendicular del punto al eje: gon o grados decimales.")]
         public UnidadAzimut Unit { get; set; } = UnidadAzimut.Gon;
 
         [Category("3. Resultado"), DisplayName("Fichero de salida"), Description("Listado completo (.txt), CSV (.csv) o fichero de puntos (.pun) según la extensión. Vacío: solo se muestra el listado.")]
@@ -201,7 +201,7 @@ namespace IMTerra.UI
     /// <summary>Importar o exportar bases (ITBASEIMPORTAR, ITBASEEXPORTAR).</summary>
     public class BaseFileCadOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero de bases"), Description("Fichero .BSE de el programa de referencia: una línea por base con nombre, X, Y, Z, anamorfosis y código.")]
+        [Category("1. Fichero"), DisplayName("Fichero de bases"), Description("Fichero .BSE: una línea por base con nombre, X, Y, Z, anamorfosis y código.")]
         [Editor(typeof(BseOpenEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
     }
@@ -242,14 +242,14 @@ namespace IMTerra.UI
     /// <summary>Cómo se dibujan las bases (capa, 3D y decimales de la cota); sección de ajustes de las bases.</summary>
     public class StakeDrawOptions
     {
-        [Category("1. Dibujo"), DisplayName("Capa de bases"), Description("Capa de los bloques BASE (TOPO-BASES en el programa de referencia).")]
+        [Category("1. Dibujo"), DisplayName("Capa de bases"), Description("Capa de los bloques BASE (habitual: TOPO-BASES).")]
         [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
         public string Layer { get; set; } = "TOPO-BASES";
 
         [Category("1. Dibujo"), DisplayName("Dibujar en 3D"), Description("Inserta el bloque a la cota de la base; si no, a cota 0 y la cota solo en el atributo.")]
         public bool Draw3D { get; set; } = true;
 
-        [Category("1. Dibujo"), DisplayName("Decimales de la cota"), Description("Decimales de la cota que rotula la base (2 en el programa de referencia).")]
+        [Category("1. Dibujo"), DisplayName("Decimales de la cota"), Description("Decimales de la cota que rotula la base (habitual: 2).")]
         [Limits(0, 6)]
         public int DecimalsZ { get; set; } = 2;
     }

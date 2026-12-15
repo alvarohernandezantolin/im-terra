@@ -47,7 +47,7 @@ namespace IMTerra.UI
         [Category("2. P.K."), DisplayName("Puntos singulares"), Description("Añade los P.K. donde cambia el eje (cada elemento) y las filas del peralte y del sobreancho.")]
         public bool Singular { get; set; } = true;
 
-        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato del listado de el programa de referencia) o CSV (.csv). Vacío: solo el resumen en la línea de comandos y el listado en ventana o tabla.")]
+        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato de listado) o CSV (.csv). Vacío: solo el resumen en la línea de comandos y el listado en ventana o tabla.")]
         [Editor(typeof(FirmListingSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
     }
@@ -55,15 +55,15 @@ namespace IMTerra.UI
     /// <summary>Listado de Áreas (ITAREAS): tierra vegetal, terraplén, desmonte por tipo de terreno, ocupación y asiento de terraplén.</summary>
     public class AreasCadOptions : AreasBaseOptions
     {
-        [Category("3. Cálculo"), DisplayName("Factor de desmonte"), Description("Multiplica las áreas de desmonte (esponjamiento). El listado de Ejemplo10 de el programa de referencia cuadra con 1,1.")]
+        [Category("3. Cálculo"), DisplayName("Factor de desmonte"), Description("Multiplica las áreas de desmonte (esponjamiento). Valor habitual: 1,1.")]
         [Limits(0, 1000)]
         public double CutFactor { get; set; } = 1;
 
-        [Category("3. Cálculo"), DisplayName("Factor de terraplén"), Description("Multiplica las áreas de terraplén (compactación). El listado de Ejemplo10 de el programa de referencia cuadra con 0,9.")]
+        [Category("3. Cálculo"), DisplayName("Factor de terraplén"), Description("Multiplica las áreas de terraplén (compactación). Valor habitual: 0,9.")]
         [Limits(0, 1000)]
         public double FillFactor { get; set; } = 1;
 
-        [Category("3. Cálculo"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0, como en el programa de referencia (0,2).")]
+        [Category("3. Cálculo"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0 (valor habitual: 0,2).")]
         [Limits(0, 100000)]
         public double MinArea { get; set; } = 0.2;
     }
@@ -84,7 +84,7 @@ namespace IMTerra.UI
         [Category("3. Cálculo"), DisplayName("Tipo de cálculo"), Description("Superficies en planta o desarrolladas, o longitudes de los elementos del perfil.")]
         public TipoMedicion Calc { get; set; } = TipoMedicion.SuperficiesPlanta;
 
-        [Category("3. Cálculo"), DisplayName("Capa de firme"), Description("Línea de la sección que se mide: la rasante (cabeza del firme) o la subrasante. Con la rasante se reproduce el programa de referencia.")]
+        [Category("3. Cálculo"), DisplayName("Capa de firme"), Description("Línea de la sección que se mide: la rasante (cabeza del firme) o la subrasante.")]
         public CapaMedicion Layer { get; set; } = CapaMedicion.Rasante;
     }
 

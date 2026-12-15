@@ -10,7 +10,7 @@ namespace CoreTests
     {
         static string NameList(IEnumerable<EditPoint> pts) { return string.Join(",", pts.OrderBy(p => p.Name, Comparer<string>.Create(PointNames.Compare)).Select(p => p.Name)); }
 
-        /// <summary>Spec 021, RF-7: renumerar con las dos reglas de el programa de referencia, choques, alfanuméricos y grupos.</summary>
+        /// <summary>Spec 021, RF-7: renumerar con las dos reglas de referencia, choques, alfanuméricos y grupos.</summary>
         static void TestRenumber()
         {
             // Oráculo p7: respetando saltos (Punto inicial 2, nuevo inicio 1000): 2→1000, 3→1001, 5→1003…

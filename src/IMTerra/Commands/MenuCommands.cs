@@ -11,7 +11,7 @@ using IMTerra.Core;
 
 namespace IMTerra.Commands
 {
-    /// <summary>Órdenes del menú de la barra como el de REF25 (spec 045): el aviso de las entradas sin función y el resumen de lo que falta.</summary>
+    /// <summary>Órdenes del menú de la barra (spec 045): el aviso de las entradas sin función y el resumen de lo que falta.</summary>
     public class MenuCommands
     {
         /// <summary>El aviso de una entrada pendiente o que no aplica.</summary>
@@ -36,10 +36,10 @@ namespace IMTerra.Commands
         /// <summary>Resumen por submenú y, en un fichero, la lista de lo que falta. Devuelve el texto de la línea de comandos.</summary>
         internal static string Pending(string folder)
         {
-            var REF = BarMenu.REF();
+            var refData = BarMenu.RefTree();
             string path = Path.Combine(folder, "IMTerra_menu_pendiente.txt");
-            File.WriteAllText(path, BarMenu.Report(REF, true), new UTF8Encoding(true));
-            return BarMenu.Report(REF, false) + "Lista de lo que falta, submenú a submenú: " + path;
+            File.WriteAllText(path, BarMenu.Report(refData, true), new UTF8Encoding(true));
+            return BarMenu.Report(refData, false) + "Lista de lo que falta, submenú a submenú: " + path;
         }
 
         [CommandMethod("ITCP", "ITMENUPENDIENTE", CommandFlags.Modal)]

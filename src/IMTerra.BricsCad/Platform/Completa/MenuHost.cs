@@ -9,7 +9,7 @@ namespace IMTerra.UI
 {
     /// <summary>
     /// Menú «IM-Terra» en la barra de menús de BricsCAD (spec 033). La API .NET no crea menús, pero sí carga un <c>.cui</c> parcial
-    /// (<c>Application.LoadPartialMenu</c>), como hace el programa de referencia con el suyo. Medido en BricsCAD V25 Pro (T0 de la 033):
+    /// (<c>Application.LoadPartialMenu</c>). Medido en BricsCAD V25 Pro (T0 de la 033):
     /// la carga no abre diálogos, es idempotente, el menú aparece al instante en todos los espacios de trabajo y no hace falta
     /// <c>menucmd</c>; <b>BricsCAD anota el parcial en el <c>.cui</c> activo y el menú sale solo al reiniciar</b>, aunque IM-Terra
     /// no se cargue, hasta que se descarga (<c>UnloadPartialMenu</c>, o el desinstalador). Por eso aquí solo se asegura que el

@@ -771,7 +771,7 @@ namespace IMTerra.Cad
         /// <summary>
         /// Borra etiquetas de curvas y/o cotas situadas entre <paramref name="only"/> (null = todo el espacio modelo),
         /// en la capa dada (vacía = todas). Las creadas con ITCP se reconocen por sus datos extendidos. Con
-        /// <paramref name="foreign"/>, los textos numéricos de otros programas (el programa de referencia...) se clasifican por su posición:
+        /// <paramref name="foreign"/>, los textos numéricos de otros programas se clasifican por su posición:
         /// sobre una curva de nivel de su misma cota = etiqueta; si no = cota. Las cotas se borran con su marcador.
         /// </summary>
         public static int DeleteLabels(Transaction tr, Database db, string layer, ICollection<ObjectId> only, bool labels, bool spots, bool foreign,

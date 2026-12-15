@@ -23,7 +23,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Recorrido de una gota sobre una superficie triangulada, como el programa de referencia (§62): en cada triángulo, la recta de máxima pendiente de su
+    /// Recorrido de una gota sobre una superficie triangulada (§62): en cada triángulo, la recta de máxima pendiente de su
     /// plano, con un vértice en cada arista cruzada; si el terreno del otro lado de la arista vierte hacia ella (vaguada), la gota la sigue
     /// hasta su extremo bajo; en un vértice toma la bajada más fuerte. Se detiene al llegar al borde o cuando ya no puede bajar. Como la cota
     /// disminuye en cada paso, el recorrido siempre termina.

@@ -5,10 +5,10 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Tipo de diagrama: la curva por tramos («Lineal» de el programa de referencia) o los bloques rectangulares («Acumulado»).</summary>
+    /// <summary>Tipo de diagrama: la curva por tramos («Lineal») o los bloques rectangulares («Acumulado»).</summary>
     public enum MassDiagram { Curve, Blocks }
 
-    /// <summary>Opciones del dibujo del diagrama de masas (spec 044, RF-8): las del cuadro «Dibujar» de el programa de referencia [APP §60].</summary>
+    /// <summary>Opciones del dibujo del diagrama de masas (spec 044, RF-8): las del cuadro «Dibujar» [APP §60].</summary>
     public sealed class MassDrawOptions
     {
         public MassDiagram Type = MassDiagram.Curve;
@@ -23,21 +23,21 @@ namespace IMTerra.Core
         public double PkStart, PkEnd;
         /// <summary>Origen del diagrama.</summary>
         public double OriginX, OriginY;
-        /// <summary>Tras mover tierras: dibuja cada bloque con lo que le queda (y quita los agotados) en lugar de su volumen entero (<b>no observado</b> en el programa de referencia).</summary>
+        /// <summary>Tras mover tierras: dibuja cada bloque con lo que le queda (y quita los agotados) en lugar de su volumen entero (<b>no observado</b> en el resultado de referencia).</summary>
         public bool UseRemaining;
     }
 
     /// <summary>
-    /// Dibujo del diagrama de masas como <see cref="DrawPlan"/> (spec 044, RF-3 y RF-8) con las capas, colores y textos que escribe el programa de referencia [APP §60]:
+    /// Dibujo del diagrama de masas como <see cref="DrawPlan"/> (spec 044, RF-3 y RF-8) con las capas, colores y textos de referencia [APP §60]:
     /// curva por tramos (dos polilíneas cerradas), bloques (rectángulo y texto <c>D1-1174 m3</c>), ejes <c>VOLUMEN-DMASAS</c> y marcas <c>TDMASAS</c>.
-    /// Las polilíneas se dibujan <b>una vez</b> (el programa de referencia las duplica).
+    /// Las polilíneas se dibujan <b>una vez</b> (el resultado de referencia las duplica).
     /// </summary>
     public static class MassDraw
     {
         public const string LayerCut = "DMASAS_DES", LayerFill = "DMASAS_TER", LayerEarth = "DMASAS_TIERRA", LayerTransit = "DMASAS_TRANSITO", LayerRock = "DMASAS_ROCA",
             LayerAxes = "VOLUMEN-DMASAS", LayerMarks = "TDMASAS";
 
-        /// <summary>Capas que crea el programa de referencia con su color (rojo, azul, amarillo, magenta, marrón, verde y blanco).</summary>
+        /// <summary>Capas que se crean con su color (rojo, azul, amarillo, magenta, marrón, verde y blanco).</summary>
         public static readonly KeyValuePair<string, int>[] Layers =
         {
             new KeyValuePair<string, int>(LayerCut, 1), new KeyValuePair<string, int>(LayerFill, 5), new KeyValuePair<string, int>(LayerEarth, 2),
@@ -95,7 +95,7 @@ namespace IMTerra.Core
             }
 
             double x0 = o.PkStart, x1 = o.PkEnd;
-            // ejes de volumen (VOLUMEN-DMASAS, verde pero con color 1 explícito como en el programa de referencia)
+            // ejes de volumen (VOLUMEN-DMASAS, verde pero con color 1 explícito)
             plan.Add(DrawPrim.Line(LayerAxes, P(x1, vmax), P(x1, vmin), 1));
             plan.Add(DrawPrim.Line(LayerAxes, P(x0, vmax), P(x0, vmin), 1));
             plan.Add(DrawPrim.Line(LayerAxes, P(x0, 0), P(x1, 0), 1));
@@ -115,7 +115,7 @@ namespace IMTerra.Core
                 }
             }
 
-            // marcas de volumen: múltiplos del intervalo desde trunc(mín/I)·I hasta ceil(máx/I)·I (la regla de el programa de referencia, que no llega al mínimo si pasa de un intervalo)
+            // marcas de volumen: múltiplos del intervalo desde trunc(mín/I)·I hasta ceil(máx/I)·I (que no llega al mínimo si pasa de un intervalo)
             if (o.VInterval > 1e-9)
             {
                 double top = levelMax > 1e-9 ? Math.Ceiling(levelMax / o.VInterval - 1e-9) * o.VInterval : 0;

@@ -108,7 +108,7 @@ namespace IMTerra.Cad
                     tr.Commit();
                 }
                 var doc = EjeFile.Read(eje);
-                Check(sb, ref bad, ".EJE exportado: 6 nodos como el de el programa de referencia (nodo 3 en 142,2291 / 21,1146)", doc.Elements.Count == 6 && Near(doc.Elements[2].X, 142.2291236, 1e-5) && Near(doc.Elements[2].Y, 21.1145618, 1e-5) && Near(doc.Elements[1].Radius, -200, 1e-6) && doc.Norm == "Generica", doc.Elements.Count + " nodos");
+                Check(sb, ref bad, ".EJE exportado: 6 nodos como el de referencia (nodo 3 en 142,2291 / 21,1146)", doc.Elements.Count == 6 && Near(doc.Elements[2].X, 142.2291236, 1e-5) && Near(doc.Elements[2].Y, 21.1145618, 1e-5) && Near(doc.Elements[1].Radius, -200, 1e-6) && doc.Norm == "Generica", doc.Elements.Count + " nodos");
 
                 // ---- aviso de inconsistencia al deformar un vértice
                 using (var tr = db.TransactionManager.StartTransaction())

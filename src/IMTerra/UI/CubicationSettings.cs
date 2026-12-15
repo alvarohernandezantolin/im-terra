@@ -25,18 +25,18 @@ namespace IMTerra.UI
     /// <summary>Datos comunes de los dos comandos: método, factores, superficie mínima y decimales.</summary>
     public class CubicationBaseOptions : AreasBaseOptions
     {
-        [Category("3. Cálculo"), DisplayName("Método"), Description("Áreas medias o prismatoides (como el programa de referencia).")]
+        [Category("3. Cálculo"), DisplayName("Método"), Description("Áreas medias o prismatoides.")]
         public MetodoVolumenSegmento Method { get; set; } = MetodoVolumenSegmento.AreasMedias;
 
-        [Category("3. Cálculo"), DisplayName("Factor de desmonte"), Description("Multiplica las áreas de desmonte (esponjamiento). 1: sin factor. El cuadro de cubicación de el programa de referencia propone 1,1 en esta instalación.")]
+        [Category("3. Cálculo"), DisplayName("Factor de desmonte"), Description("Multiplica las áreas de desmonte (esponjamiento). 1: sin factor. Valor habitual: 1,1.")]
         [Limits(0, 1000)]
         public double CutFactor { get; set; } = 1;
 
-        [Category("3. Cálculo"), DisplayName("Factor de terraplén"), Description("Multiplica las áreas de terraplén (compactación). 1: sin factor. El cuadro de cubicación de el programa de referencia propone 0,9 en esta instalación.")]
+        [Category("3. Cálculo"), DisplayName("Factor de terraplén"), Description("Multiplica las áreas de terraplén (compactación). 1: sin factor. Valor habitual: 0,9.")]
         [Limits(0, 1000)]
         public double FillFactor { get; set; } = 1;
 
-        [Category("3. Cálculo"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0, como en el programa de referencia (0,2).")]
+        [Category("3. Cálculo"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0 (valor habitual: 0,2).")]
         [Limits(0, 100000)]
         public double MinArea { get; set; } = 0.2;
 

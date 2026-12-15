@@ -43,7 +43,7 @@ namespace IMTerra.Core
             return newHeight / currentHeight;
         }
 
-        /// <summary>¿Escala no uniforme (en X e Y) o girado? Así quedan los bloques que el programa de referencia dibuja con dos o tres puntos.</summary>
+        /// <summary>¿Escala no uniforme (en X e Y) o girado? Así quedan los bloques que se dibujan con dos o tres puntos.</summary>
         public static bool IsTwoThreePoint(BlockInsert b)
         {
             double sx = Math.Abs(b.ScaleX), sy = Math.Abs(b.ScaleY);

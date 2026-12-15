@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>«Listado de Prospecciones» (spec 048, RF-5): Nombre, X, Y, Z y una columna por capa en el orden elegido, como el programa de referencia (§64).</summary>
+    /// <summary>«Listado de Prospecciones» (spec 048, RF-5): Nombre, X, Y, Z y una columna por capa en el orden elegido (§64).</summary>
     public static class BoreholeListing
     {
         /// <summary>Las capas que hay en los puntos, en orden natural (UG2 antes que UG10), cada una con el primer nombre escrito.</summary>

@@ -6,7 +6,7 @@ using System.Linq;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Generación del <c>.PER</c> de un eje (spec 028, RF-5 y RF-6). Las reglas están deducidas de los ficheros de el programa de referencia
+    /// Generación del <c>.PER</c> de un eje (spec 028, RF-5 y RF-6). Las reglas están deducidas de ficheros de ejemplo
     /// (Funciones_probadas §35.5): transición de 4·P metros centrada en el inicio de la curva, meseta de peralte pleno de al menos
     /// <c>LongMinBombeo</c> y tratamiento de las curvas próximas (bajada, peralte mantenido, transiciones separadas y «efecto diábolo»).
     /// </summary>
@@ -145,7 +145,7 @@ namespace IMTerra.Core
     /// </summary>
     public static class SobGenerator
     {
-        /// <summary>Longitud de la rampa (m) y parte de ella dentro de la curva (25 %): valores de la configuración de el programa de referencia.</summary>
+        /// <summary>Longitud de la rampa (m) y parte de ella dentro de la curva (25 %): valores de la configuración por defecto.</summary>
         public const double RampLength = 30, InsideRatio = 0.25;
 
         public static SobDocument Generate(PlanAxis axis, SobTable table, double speed, IList<string> warnings)

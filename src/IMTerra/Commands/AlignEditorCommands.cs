@@ -146,7 +146,7 @@ namespace IMTerra.Commands
                 if (pr.Status == PromptStatus.Keyword && pr.StringResult == "Nuevo") s.Editor = new AlignmentEditor(null, 0);
                 else if (pr.Status == PromptStatus.Keyword)
                 {
-                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE, *.ALN)|*.EJE;*.ALN|Todos (*.*)|*.*" })
+                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE, *.ALN)|*.EJE;*.ALN|Todos (*.*)|*.*" })
                     {
                         if (dlg.ShowDialog() != DialogResult.OK) return;
                         s.Editor = AlignEditorFiles.Open(dlg.FileName, s);
@@ -186,7 +186,7 @@ namespace IMTerra.Commands
                         case AlignEditorAction.PickP3:
                             if (s.Row < s.Editor.Rows.Count && act == AlignEditorAction.PickP1 && s.Editor.Rows[s.Row].Kind == AlignmentKind.Fixed3P)
                             {
-                                // Fija 3P: como el «...» de el programa de referencia, los tres puntos seguidos (spec 059, RF-7; §75.5)
+                                // Fija 3P: los tres puntos seguidos (spec 059, RF-7; §75.5)
                                 Point3d p1, pp, p2;
                                 if (Prompts.Point("Seleccione el punto inicial: ", out p1) && Prompts.Point("Seleccione un punto de paso: ", out pp) && Prompts.Point("Seleccione el punto final: ", out p2))
                                 {
@@ -224,7 +224,7 @@ namespace IMTerra.Commands
                             if (export)
                             {
                                 string dwg = db.Filename;
-                                using (var dlg = new SaveFileDialog { Title = "Fichero de eje", Filter = "Eje de REF (*.EJE)|*.EJE", DefaultExt = "EJE",
+                                using (var dlg = new SaveFileDialog { Title = "Fichero de eje", Filter = "Eje (*.EJE)|*.EJE", DefaultExt = "EJE",
                                     FileName = string.IsNullOrEmpty(dwg) ? name : Path.GetFileNameWithoutExtension(dwg) })
                                     if (dlg.ShowDialog() == DialogResult.OK) path = dlg.FileName;
                             }

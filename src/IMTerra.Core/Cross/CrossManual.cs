@@ -119,7 +119,7 @@ namespace IMTerra.Core
             return c;
         }
 
-        /// <summary>Texto de una fila como la lista de el programa de referencia: P.K., distancia y cota con 3 decimales y código.</summary>
+        /// <summary>Texto de una fila como en la lista: P.K., distancia y cota con 3 decimales y código.</summary>
         public static string Describe(ManualRow r)
         {
             var inv = System.Globalization.CultureInfo.InvariantCulture;

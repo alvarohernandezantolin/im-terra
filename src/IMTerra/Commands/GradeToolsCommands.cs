@@ -44,7 +44,7 @@ namespace IMTerra.Commands
 
         static string AskRas(string title)
         {
-            using (var dlg = new OpenFileDialog { Title = title, Filter = "Rasante de REF (*.ras)|*.ras|Todos los ficheros|*.*" })
+            using (var dlg = new OpenFileDialog { Title = title, Filter = "Rasante (*.ras)|*.ras|Todos los ficheros|*.*" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : null;
         }
 
@@ -192,7 +192,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Compare;
-                if (!OptionsForm.Edit("Comparación de Rasantes", ref o, "Compara dos rasantes (del dibujo o .RAS): cota de cada una y diferencia 1 − 2 en los vértices, a intervalo y en los PK dados, como el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Comparación de Rasantes", ref o, "Compara dos rasantes (del dibujo o .RAS): cota de cada una y diferencia 1 − 2 en los vértices, a intervalo y en los PK dados.")) return;
                 Cfg.Compare = o;
                 var lines = new GradeLine[2];
                 for (int k = 0; k < 2; k++)
@@ -238,7 +238,7 @@ namespace IMTerra.Commands
                 var g = PickLine("Rasante", out id, out file);
                 if (g == null) return;
                 var o = Cfg.ToLon;
-                if (!OptionsForm.Edit("Copiar Rasante a Terreno", ref o, "Escribe la rasante como perfil longitudinal .LON: un punto cada intervalo en todo el tramo, más vértices (V.) y tangencias (T.E., T.S.), con el formato de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Copiar Rasante a Terreno", ref o, "Escribe la rasante como perfil longitudinal .LON: un punto cada intervalo en todo el tramo, más vértices (V.) y tangencias (T.E., T.S.), en el formato .LON.")) return;
                 Cfg.ToLon = o;
                 CadUtil.Msg(RunToLon(g, o));
                 AppSettings.Save();

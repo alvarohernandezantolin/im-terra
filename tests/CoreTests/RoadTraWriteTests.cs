@@ -31,8 +31,8 @@ namespace CoreTests
             foreach (double pk in pks)
             {
                 var p = new TraProfile { Pk = pk };
-                p.Points.Add(new TraPoint { Offset = -1, Elevation = 10, Layer = "REF" });
-                p.Points.Add(new TraPoint { Offset = 1, Elevation = 11, Layer = "REF" });
+                p.Points.Add(new TraPoint { Offset = -1, Elevation = 10, Layer = RefProgram.Code });
+                p.Points.Add(new TraPoint { Offset = 1, Elevation = 11, Layer = RefProgram.Code });
                 d.Profiles.Add(p);
             }
             return d;
@@ -42,15 +42,15 @@ namespace CoreTests
         static void TestRoadTraWrite()
         {
             Check(TraFile.ToText(TraFile.Parse(TraText, "s.TRA")) == TraText, "ida y vuelta sintética (incluye -0.000)");
-            string odd = "   0.000   -1.000   10.000 Capa uno\r\n   0.000    1.000   11.000\r\n*  5.000   -1.000   10.000 REF\r\n   5.000    1.000   11.000 REF\r\nsuelta\r\n";
+            string odd = ("   0.000   -1.000   10.000 Capa uno\r\n   0.000    1.000   11.000\r\n*  5.000   -1.000   10.000 " + RefProgram.Code + "\r\n   5.000    1.000   11.000 " + RefProgram.Code + "\r\nsuelta\r\n");
             Check(TraFile.ToText(TraFile.Parse(odd, "o.TRA")) == odd, "capa con espacios, sin capa y líneas crudas");
-            Check(TraFile.ToText(TraFile.Parse("   0.000   -1.000   10.000 REF\n   0.000    1.000   11.000 REF", "n.TRA")) == "   0.000   -1.000   10.000 REF\r\n   0.000    1.000   11.000 REF\r\n", "normalización");
+            Check(TraFile.ToText(TraFile.Parse(("   0.000   -1.000   10.000 " + RefProgram.Code + "\n   0.000    1.000   11.000 " + RefProgram.Code), "n.TRA")) == ("   0.000   -1.000   10.000 " + RefProgram.Code + "\r\n   0.000    1.000   11.000 " + RefProgram.Code + "\r\n"), "normalización");
 
-            // Modelo construido a mano: eje con espacios y acentos (una sola línea de cabecera, como hizo el programa de referencia en la prueba)
+            // Modelo construido a mano: eje con espacios y acentos (una sola línea de cabecera, como hizo la referencia en la prueba)
             var d = TraDocOf(0, 5);
             d.SetEjePath("C:\\datos\\Eje \u00f1.EJE");
             Check(d.HeaderLines.Count == 1 && d.HeaderLines[0] == "*C:\\datos\\Eje|\u00f1.EJE", "cabecera nueva: " + string.Join(" // ", d.HeaderLines));
-            Check(TraFile.ToText(d) == "*C:\\datos\\Eje|\u00f1.EJE\r\n   0.000   -1.000   10.000 REF\r\n   0.000    1.000   11.000 REF\r\n   5.000   -1.000   10.000 REF\r\n   5.000    1.000   11.000 REF\r\n", "texto de un modelo nuevo");
+            Check(TraFile.ToText(d) == ("*C:\\datos\\Eje|\u00f1.EJE\r\n   0.000   -1.000   10.000 " + RefProgram.Code + "\r\n   0.000    1.000   11.000 " + RefProgram.Code + "\r\n   5.000   -1.000   10.000 " + RefProgram.Code + "\r\n   5.000    1.000   11.000 " + RefProgram.Code + "\r\n"), "texto de un modelo nuevo");
 
             // Modelos incoherentes (RF-14)
             AssertTraRejected(TraDocOf(5, 0), "PK");                                    // PK decrecientes entre perfiles

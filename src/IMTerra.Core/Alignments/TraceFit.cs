@@ -77,7 +77,7 @@ namespace IMTerra.Core
     /// </summary>
     public static class TraceFit
     {
-        /// <summary>Tolerancia de distancias (m) y angular (gon) de el programa de referencia.</summary>
+        /// <summary>Tolerancia de distancias (m) y angular (gon).</summary>
         public const double Tol = 0.001, AngTol = 0.0001;
 
         static double Dir(double azGon, out double ux) { double a = AxisMath.GonToRad(azGon); ux = Math.Sin(a); return Math.Cos(a); }

@@ -6,7 +6,7 @@ namespace IMTerra.Core
     /// <summary>Opciones de la superficie nueva de un movimiento de tierras.</summary>
     public sealed class EarthSurfaceOptions
     {
-        /// <summary>Capas de rotura de las líneas dibujadas (nombres de el programa de referencia, §59).</summary>
+        /// <summary>Capas de rotura de las líneas dibujadas (nombres de referencia, §59).</summary>
         public string ExplanadaLayer = "SUP-EXPLANADA", ContactLayer = "SUP-CONTACTOS", InflexionLayer = "SUP-INFLEXION";
         public int ExplanadaColor = 1, ContactColor = 3, InflexionColor = 5;
     }

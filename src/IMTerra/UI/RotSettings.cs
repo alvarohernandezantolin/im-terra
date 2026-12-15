@@ -1,6 +1,8 @@
 using System;
 using System.ComponentModel;
 using System.Drawing.Design;
+using System.Xml.Serialization;
+using IMTerra.Core;
 
 namespace IMTerra.UI
 {
@@ -10,7 +12,7 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum FormatoRot
     {
-        [Description("ref (.ROT, con números de punto)")] ref,
+        [Description("Numerado (.ROT, con números de punto)"), XmlEnum(RefProgram.RotFormat)] Numerado,
         [Description("ASCII (con coordenadas)")] Ascii
     }
 
@@ -36,7 +38,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool Crossings { get; set; } = true;
 
-        [Category("1. Qué se comprueba"), DisplayName("Cotas de los vértices"), Description("Vértices de las líneas 3D que coinciden con un punto de otra cota. el programa de referencia no llegó a marcar nada con su «Comprobar polilíneas 3D».")]
+        [Category("1. Qué se comprueba"), DisplayName("Cotas de los vértices"), Description("Vértices de las líneas 3D que coinciden con un punto de otra cota. El programa de referencia no llegó a marcar nada con su «Comprobar polilíneas 3D».")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool Elevations { get; set; } = false;
 
@@ -81,15 +83,15 @@ namespace IMTerra.UI
     /// <summary>Exportar líneas de rotura (ITROTEXPORTAR).</summary>
     public class RotExportSettings
     {
-        [Category("1. Fichero"), DisplayName("Formato"), Description("ref: una línea de números de punto por polilínea, como el .ROT de el programa de referencia. ASCII: los vértices con sus coordenadas.")]
-        public FormatoRot Format { get; set; } = FormatoRot.ref;
+        [Category("1. Fichero"), DisplayName("Formato"), Description("Numerado: una línea de números de punto por polilínea. ASCII: los vértices con sus coordenadas.")]
+        public FormatoRot Format { get; set; } = FormatoRot.Numerado;
 
         [Category("2. Capas"), DisplayName("Capas"), Description("Se escriben todas las líneas y polilíneas de estas capas. Vacío: las de roturas de la configuración que haya en el dibujo.")]
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
         public string Layers { get; set; } = "";
 
-        [Category("3. Puntos"), DisplayName("Distancia máxima vértice-punto (m)"), Description("En ref, un vértice toma el punto que coincide con él por X e Y a esta distancia o menos. La cota no cuenta.")]
-        [EnabledIf("Format", FormatoRot.ref)]
+        [Category("3. Puntos"), DisplayName("Distancia máxima vértice-punto (m)"), Description("Con el formato numerado, un vértice toma el punto que coincide con él por X e Y a esta distancia o menos. La cota no cuenta.")]
+        [EnabledIf("Format", FormatoRot.Numerado)]
         [Limits(0.00001, 100), DecimalPlaces(3, 0.001)]
         public double VertexTolerance { get; set; } = 0.001;
     }
@@ -97,8 +99,8 @@ namespace IMTerra.UI
     /// <summary>Importar líneas de rotura (ITROTIMPORTAR).</summary>
     public class RotImportSettings
     {
-        [Category("1. Fichero"), DisplayName("Formato"), Description("ref: números de punto, que se buscan en los puntos del dibujo. ASCII: coordenadas.")]
-        public FormatoRot Format { get; set; } = FormatoRot.ref;
+        [Category("1. Fichero"), DisplayName("Formato"), Description("Numerado: números de punto, que se buscan en los puntos del dibujo. ASCII: coordenadas.")]
+        public FormatoRot Format { get; set; } = FormatoRot.Numerado;
 
         [Category("2. Capas"), DisplayName("Borrar capas antes"), Description("Borra las polilíneas y líneas que hubiera en las capas del fichero antes de dibujar, con confirmación. Las capas bloqueadas se saltan.")]
         [TypeConverter(typeof(SiNoConverter))]
@@ -111,7 +113,7 @@ namespace IMTerra.UI
         public RotVerifySettings Verify { get; set; } = new RotVerifySettings();
         public RotExportSettings Export { get; set; } = new RotExportSettings();
         public RotImportSettings Import { get; set; } = new RotImportSettings();
-        /// <summary>Margen de localización de «Siguiente error»: la vista tiene el doble de altura (el programa de referencia: 20).</summary>
+        /// <summary>Margen de localización de «Siguiente error»: la vista tiene el doble de altura (habitual: 20).</summary>
         public double Margin { get; set; } = 20;
         /// <summary>Última clase que se pidió a «Siguiente error».</summary>
         public string NextClass { get; set; } = "Todos";

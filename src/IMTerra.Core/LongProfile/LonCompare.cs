@@ -52,7 +52,7 @@ namespace IMTerra.Core
             return pts[pts.Count - 1].Elevation;
         }
 
-        /// <summary>El listado «Comparación de Longitudinales»; el título lleva los nombres de los dos perfiles (el programa de referencia los pone al pie).</summary>
+        /// <summary>El listado «Comparación de Longitudinales»; el título lleva los nombres de los dos perfiles.</summary>
         public static ListingTable ToTable(List<GradeCompareRow> rows, string name1, string name2)
         {
             var t = new ListingTable("Comparación de Longitudinales (1: " + name1 + "; 2: " + name2 + ")");

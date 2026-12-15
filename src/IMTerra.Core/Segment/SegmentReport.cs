@@ -16,7 +16,7 @@ namespace IMTerra.Core
     /// <summary>Informe por rango de PK (spec 032a, RF-4): una tabla con la posición, la rasante, el peralte y el sobreancho.</summary>
     public static class SegmentReport
     {
-        /// <summary>Mensaje de el programa de referencia cuando falta el eje [MSG §39].</summary>
+        /// <summary>Mensaje cuando falta el eje [MSG §39].</summary>
         public const string NoAxis = "Para generar el informe debe importar el Eje en el Vial/Segmento";
 
         public static ListingTable Build(RoadSegment seg, string folder, SegmentReportOptions o)

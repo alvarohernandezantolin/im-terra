@@ -18,8 +18,8 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 062d (<c>ITPRUEBA062D</c>): monta como <c>.ITSEG</c> los viales de prueba V1 y V2 de <c>ITCP_PRUEBAS25\visib_062d</c>
-    /// (eje, longitudinal, transversales, rasante y una sección como la de el programa de referencia), ejecuta la rutina de <c>ITEJEVISIBILIDAD</c> y la compara con los
-    /// listados de el programa de referencia; comprueba avisos, ajustes, cuadros y menú. Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr062d_probe.txt</c>) y capturas.
+    /// (eje, longitudinal, transversales, rasante y una sección como la de referencia), ejecuta la rutina de <c>ITEJEVISIBILIDAD</c> y la compara con los
+    /// listados de referencia; comprueba avisos, ajustes, cuadros y menú. Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr062d_probe.txt</c>) y capturas.
     /// </summary>
     public class AxisVisibilityProbe
     {
@@ -56,8 +56,8 @@ namespace IMTerra.Cad
             if (ProbeData.Omit("ITPRUEBA062D", Line, _src, "V1.EJE", "V1.LON", "V1.TRA", "V1.RAS", "V2.EJE", "V2.LON", "V2.TRA", "V2.RAS", "w01_v1_visib.txt", "w02_v2_visib.txt",
                 "w04_v2_desp0_visib.txt")) return;
             Section("Segmentos .ITSEG de los viales de prueba", Build);
-            Section("V1 frente a el programa de referencia (w01)", V1);
-            Section("V2 frente a el programa de referencia (w02, w04)", V2);
+            Section("V1 frente al de referencia (w01)", V1);
+            Section("V2 frente al de referencia (w02, w04)", V2);
             Section("Avisos", Warnings);
             Section("Ajustes en config.xml", Settings);
             Section("Cuadros", Forms);
@@ -66,8 +66,8 @@ namespace IMTerra.Cad
             CadUtil.Msg("ITPRUEBA062D: " + (_bad == 0 ? "todo correcto" : _bad + " fallos") + " (" + _report + ")");
         }
 
-        /// <summary>La sección de los viales de prueba de el programa de referencia: calzada de 3,5 m y arcén de 2,5 m por lado, bombeo −2 %.</summary>
-        static TypicalSection refSection()
+        /// <summary>La sección de los viales de prueba de referencia: calzada de 3,5 m y arcén de 2,5 m por lado, bombeo −2 %.</summary>
+        static TypicalSection RefSection()
         {
             var s = new TypicalSection();
             foreach (var side in new[] { s.Left, s.Right })
@@ -88,7 +88,7 @@ namespace IMTerra.Cad
             seg.Components.Add(new SegmentComponent { Kind = SegmentComponentKind.Rasante, RelativePath = name + ".RAS" });
             if (withSection)
             {
-                SectionFile.Write(Path.Combine(_files, name + ".ITSEC"), refSection());
+                SectionFile.Write(Path.Combine(_files, name + ".ITSEC"), RefSection());
                 seg.Components.Add(new SegmentComponent { Kind = SegmentComponentKind.Seccion, RelativePath = name + ".ITSEC" });
             }
             string path = Path.Combine(_files, name + (withSection ? "" : "_sinseccion") + ".ITSEG");
@@ -112,7 +112,7 @@ namespace IMTerra.Cad
                 .Select(l => l.Split(new[] { " ; " }, StringSplitOptions.None).Select(s => s.Trim()).ToArray()).ToList();
         }
 
-        /// <summary>Número de filas cuya D.Disponible difiere del listado de el programa de referencia.</summary>
+        /// <summary>Número de filas cuya D.Disponible difiere del listado de referencia.</summary>
         int Diff(VisibilityReport rep, string oracle)
         {
             var o = Oracle(oracle); int bad = 0;
@@ -131,7 +131,7 @@ namespace IMTerra.Cad
             VisibilityReport rep;
             string msg = AxisVisibilityCommands.RunStudy(m, new VisibilityRequest(), out rep);
             Line(msg);
-            Check("161 filas y todas como el programa de referencia", rep.Visibility.Count == 161 && Diff(rep, Path.Combine(_src, "w01_v1_visib.txt")) == 0, Diff(rep, Path.Combine(_src, "w01_v1_visib.txt")) + " distintas");
+            Check("161 filas y todas como el de referencia", rep.Visibility.Count == 161 && Diff(rep, Path.Combine(_src, "w01_v1_visib.txt")) == 0, Diff(rep, Path.Combine(_src, "w01_v1_visib.txt")) + " distintas");
             Check("PK 0: ve hasta el 370; PK 405: hasta el final (fila vacía)", Math.Abs(rep.Visibility[0].Available - 370) < 1e-9 && double.IsNaN(rep.Visibility[81].Available));
             Check("el mensaje resume filas y avisos", msg.Contains("161 filas") && msg.Contains("hasta el final del eje"), msg);
         }
@@ -143,8 +143,8 @@ namespace IMTerra.Cad
             AxisVisibilityCommands.RunStudy(m, new VisibilityRequest(), out rep);
             AxisVisibilityCommands.RunStudy(m, new VisibilityRequest { Offset = 0 }, out rep0);
             int d2 = Diff(rep, Path.Combine(_src, "w02_v2_visib.txt")), d4 = Diff(rep0, Path.Combine(_src, "w04_v2_desp0_visib.txt"));
-            Check("desplazamiento 1,5: como el programa de referencia salvo las 3 filas rasantes conocidas (P-1)", d2 <= 3, d2 + " distintas");
-            Check("desplazamiento 0: todas como el programa de referencia", d4 == 0, d4 + " distintas");
+            Check("desplazamiento 1,5: como el de referencia salvo las 3 filas rasantes conocidas (P-1)", d2 <= 3, d2 + " distintas");
+            Check("desplazamiento 0: todas como el de referencia", d4 == 0, d4 + " distintas");
             var r300 = rep.Visibility.First(v => Math.Abs(v.Pk - 300) < 1e-9);
             Check("PK 300: 90 m, tapa el terreno con despeje −8", Math.Abs(r300.Available - 90) < 1e-9 && r300.Obstacle == "Terreno" && Math.Abs(r300.Clearance + 8) < 1e-9, r300.Available + " " + r300.Obstacle + " " + r300.Clearance);
         }
@@ -169,7 +169,7 @@ namespace IMTerra.Cad
             AxisUtilSettings back; using (var r = new StringReader(xml)) back = (AxisUtilSettings)ser.Deserialize(r);
             Check("los datos del cuadro se guardan y se leen en XML", back.VisibInterval == 10 && back.VisibReverse && back.VisibEyeHeight == 1.2 && back.VisibTargetHeight == 0.2 && back.VisibOffset == 2 && back.VisibSegment == "x.ITSEG");
             var def = new AxisUtilSettings();
-            Check("valores por defecto de el programa de referencia (5; 1,10; 0,50; 1,50; directo)", def.VisibInterval == 5 && def.VisibEyeHeight == 1.1 && def.VisibTargetHeight == 0.5 && def.VisibOffset == 1.5 && !def.VisibReverse);
+            Check("valores por defecto de referencia (5; 1,10; 0,50; 1,50; directo)", def.VisibInterval == 5 && def.VisibEyeHeight == 1.1 && def.VisibTargetHeight == 0.5 && def.VisibOffset == 1.5 && !def.VisibReverse);
         }
 
         void Forms()

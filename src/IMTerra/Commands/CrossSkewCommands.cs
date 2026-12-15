@@ -40,7 +40,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Skew;
-                if (!OptionsForm.Edit("Obtener transversales esviados a un .TRE", ref o, "Corta la superficie con rectas que pasan por el eje en cada PK, giradas el esviaje de su grupo (grados centesimales, −100 a 100) respecto de la normal, y guarda los cortes en un .TRE como el programa de referencia. Los grupos se editan en la tabla «Pks a generar» o se leen de un .TED.")) return;
+                if (!OptionsForm.Edit("Obtener transversales esviados a un .TRE", ref o, "Corta la superficie con rectas que pasan por el eje en cada PK, giradas el esviaje de su grupo (grados centesimales, −100 a 100) respecto de la normal, y guarda los cortes en un .TRE. Los grupos se editan en la tabla «Pks a generar» o se leen de un .TED.")) return;
                 Cfg.Skew = o;
                 string axisPath = "";
                 PlanAxis axis;

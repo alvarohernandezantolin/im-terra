@@ -11,7 +11,7 @@ namespace CoreTests
     static partial class Program
     {
         /// <summary>
-        /// Lee un volcado de puntos de el programa de referencia (<c>pdump.lsp</c>, spec 021): <c>manejador|capa|X Y Z|nombre;código;…|códigos de grupo</c>.
+        /// Lee un volcado de puntos de referencia (<c>pdump.lsp</c>, spec 021): <c>manejador|capa|X Y Z|nombre;código;…|códigos de grupo</c>.
         /// El nivel es el código de grupo 280 (los volcados anteriores a la prueba de niveles no lo traen: nivel 1, el de la importación).
         /// </summary>
         static List<EditPoint> ReadPointDump(string file)
@@ -91,10 +91,10 @@ namespace CoreTests
             Check(lst[1].Z == 1, "la lista de entrada no se modifica");
         }
 
-        /// <summary>Spec 021, RF-5: niveles de el programa de referencia.</summary>
+        /// <summary>Spec 021, RF-5: niveles de referencia.</summary>
         static void TestLevels()
         {
-            Check(Levels.Names.Length == 5 && Levels.Names[0] == "Por_defecto" && Levels.Names[1] == "Relleno" && Levels.Names[2] == "Rotura" && Levels.Names[3] == "Informacion" && Levels.Names[4] == "Replanteo", "los cinco niveles de el programa de referencia");
+            Check(Levels.Names.Length == 5 && Levels.Names[0] == "Por_defecto" && Levels.Names[1] == "Relleno" && Levels.Names[2] == "Rotura" && Levels.Names[3] == "Informacion" && Levels.Names[4] == "Replanteo", "los cinco niveles de referencia");
             Check(Levels.Name(3) == "Informacion" && Levels.Name(9) == "Nivel 9" && Levels.Name(-1) == "Nivel -1", "nombres y fuera de rango");
             Check(Levels.IsValid(0) && Levels.IsValid(4) && !Levels.IsValid(5) && !Levels.IsValid(-1), "rango válido 0-4");
             Check(Levels.Normalize(2) == 2 && Levels.Normalize(7) == 0 && Levels.Normalize(-3) == 0 && Levels.Default == 0, "los valores fuera de rango son el nivel por defecto");
@@ -114,7 +114,7 @@ namespace CoreTests
             var r = Levels.SetLevel(pts, 3);
             Check(r.Selected == 97 && r.Modified.Count == 97, "97 puntos cambian de nivel (" + r.Modified.Count + ")");
             var after = ApplyResult(pts, r);
-            Check(after.Count == exp.Count && after.Zip(exp, (a, b) => a.Name == b.Name && a.Level == b.Level).All(x => x), "niveles idénticos al volcado p5 de el programa de referencia");
+            Check(after.Count == exp.Count && after.Zip(exp, (a, b) => a.Name == b.Name && a.Level == b.Level).All(x => x), "niveles idénticos al volcado p5 de referencia");
             Check(pts.All(x => x.Level == 1), "la entrada no cambia");
             // Los que ya están en ese nivel no entran
             var r2 = Levels.SetLevel(after, 3);

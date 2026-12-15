@@ -14,7 +14,7 @@ using IMTerra.Core;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del menú de la barra (spec 045, <c>ITPRUEBAMENUREF</c>): comprueba que <b>toda orden que lanza el menú existe en esta DLL</b> (atributos
+    /// Sonda del menú de la barra (spec 045, <c>ITPRUEBAMENUBARRA</c>): comprueba que <b>toda orden que lanza el menú existe en esta DLL</b> (atributos
     /// <c>CommandMethod</c>), que las de la cinta también, que el <c>.cui</c> escrito es el de esta versión y que los avisos de las entradas sin función salen.
     /// El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>menu_probe.txt</c>).
     /// </summary>
@@ -26,7 +26,7 @@ namespace IMTerra.Cad
             if (!ok) bad++;
         }
 
-        [CommandMethod("ITCP", "ITPRUEBAMENUREF", CommandFlags.Modal)]
+        [CommandMethod("ITCP", "ITPRUEBAMENUBARRA", CommandFlags.Modal)]
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();

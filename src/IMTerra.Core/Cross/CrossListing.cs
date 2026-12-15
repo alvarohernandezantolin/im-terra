@@ -27,7 +27,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Un corte esviado por fila: <b>P.K. y Esviaje</b> (grados centesimales), tres decimales, como el «Listado de Transversales con Esviaje»
-        /// de el programa de referencia (spec 037a, RF-6; §48.2).
+        /// (spec 037a, RF-6; §48.2).
         /// </summary>
         public static ListingTable Skews(TraDocument doc)
         {

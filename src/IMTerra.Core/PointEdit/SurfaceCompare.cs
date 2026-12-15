@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Una fila de la tabla «Diferencia de Cotas» de el programa de referencia (§25.12).</summary>
+    /// <summary>Una fila de la tabla «Diferencia de Cotas» (§25.12).</summary>
     public class CompareRow
     {
         public string Name;
@@ -29,13 +29,13 @@ namespace IMTerra.Core
 
         static string F3(double v) { return v.ToString("0.000", CultureInfo.InvariantCulture); }
 
-        /// <summary>La tabla como textos (3 decimales; «--» fuera de la superficie), como se ve en el programa de referencia.</summary>
+        /// <summary>La tabla como textos (3 decimales; «--» fuera de la superficie).</summary>
         public List<string[]> ToTable()
         {
             return Rows.Select(r => new[] { r.Name, F3(r.X), F3(r.Y), double.IsNaN(r.Z) ? "--" : F3(r.Z), r.SurfaceZ.HasValue ? F3(r.SurfaceZ.Value) : "--", r.Diff.HasValue ? F3(r.Diff.Value) : "--" }).ToList();
         }
 
-        /// <summary>Resumen propio (el programa de referencia no lo da): máximo, mínimo, media y puntos fuera.</summary>
+        /// <summary>Resumen propio: máximo, mínimo, media y puntos fuera.</summary>
         public string Summary
         {
             get

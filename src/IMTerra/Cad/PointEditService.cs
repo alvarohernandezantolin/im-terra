@@ -48,7 +48,7 @@ namespace IMTerra.Cad
 
         /// <summary>
         /// Aplica un resultado del núcleo: modifica los puntos (nombre, código, cota, posición, capa y nivel), borra y añade. Crea las capas que
-        /// faltan. Los puntos en capas bloqueadas se modifican igualmente (como hace el programa de referencia al editar).
+        /// faltan. Los puntos en capas bloqueadas se modifican igualmente.
         /// </summary>
         public static ApplyReport Apply(Transaction tr, Database db, EditResult r, PointDrawOptions draw)
         {

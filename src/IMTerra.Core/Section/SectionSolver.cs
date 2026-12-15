@@ -65,7 +65,7 @@ namespace IMTerra.Core
             string lado = s < 0 ? "izquierda" : "derecha";
             var vectors = s < 0 ? sec.Left : sec.Right;
             double q = sec.SubgradePercent / 100.0, e = sec.FirmThickness, f = sec.FirmRatio;
-            double qs = percent > 0 ? q : -q; // la subrasante sube o baja hacia fuera como el peralte (deducido de el programa de referencia)
+            double qs = percent > 0 ? q : -q; // la subrasante sube o baja hacia fuera como el peralte (regla deducida de ejemplos)
             Func<double, double> zs = u => z0 - e + qs * u; // subrasante a u metros del eje
 
             // plataforma: el sobreancho se suma al último carril

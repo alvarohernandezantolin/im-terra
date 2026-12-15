@@ -19,8 +19,8 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la spec 056 (<c>ITPRUEBA056</c>): dibuja con los <c>Run…</c> de las órdenes (sin cuadros ni clics) la geometría
     /// de §72 y comprueba entidades, capa, colores, datos <c>INGEMISUR_TCP</c>/<c>ALIN</c> (con los manejadores 1005), recortes en el sitio
-    /// (mismo manejador), la cadena con su PK, *Modificar elementos* apagado y el extremo ya unido (D-3); lee los elementos de el programa de referencia de
-    /// una **copia** de <c>paso0_056.dwg</c> (base de datos aparte) y les quita el XDATA <c>REF</c> al recortarlos (P-5); pinta los cuadros
+    /// (mismo manejador), la cadena con su PK, *Modificar elementos* apagado y el extremo ya unido (D-3); lee los elementos de referencia de
+    /// una **copia** de <c>paso0_056.dwg</c> (base de datos aparte) y les quita el XDATA de referencia al recortarlos (P-5); pinta los cuadros
     /// y las vistas previas, y mira el menú, la cinta y la ayuda. Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>pr056_probe.txt</c>).
     /// </summary>
@@ -72,7 +72,7 @@ namespace IMTerra.Cad
             Section("clotoides tangentes", ClothoidsTangent);
             Section("Modificar elementos apagado (D-5)", NoModify);
             Section("extremo ya unido (D-3)", Busy);
-            Section("elementos de el programa de referencia (copia de paso0_056.dwg)", el programa de referencia);
+            Section("elementos de referencia (copia de paso0_056.dwg)", RefInstall);
             Section("cuadros, vistas previas y menú", Interface);
             Line(_bad == 0 ? "TODO CORRECTO" : "FALLOS: " + _bad);
             CadUtil.Msg("ITPRUEBA056: " + (_bad == 0 ? "todo correcto" : _bad + " fallos") + " (" + _report + ")");
@@ -167,7 +167,7 @@ namespace IMTerra.Cad
             CheckEntity("recta", ids[0], "LINE", 3); CheckEntity("curva", ids[1], "ARC", 2); CheckEntity("clotoide", ids[2], "LWPOLYLINE", 1);
             Check("Recta: final 420370,711 / 4173070,711", With(ids[0], e => NearP(((Line)e).EndPoint, 420370.711, 4173070.711)), With(ids[0], e => P(((Line)e).EndPoint)));
             var arc = With(ids[1], e => Tuple.Create(((Arc)e).Center, ((Arc)e).StartAngle, ((Arc)e).EndAngle));
-            Check("Curva: ARC de centro 420450/4173000 y ángulos 2,34159 a 3,14159 (como el programa de referencia)", NearP(arc.Item1, 420450, 4173000) && Near(arc.Item2, 2.34159265, 1e-6) && Near(arc.Item3, Math.PI, 1e-6),
+            Check("Curva: ARC de centro 420450/4173000 y ángulos 2,34159 a 3,14159 (como el resultado de referencia)", NearP(arc.Item1, 420450, 4173000) && Near(arc.Item2, 2.34159265, 1e-6) && Near(arc.Item3, Math.PI, 1e-6),
                 P(arc.Item1) + " " + F(arc.Item2) + " " + F(arc.Item3));
             var pl = With(ids[2], e => Tuple.Create(((Polyline)e).NumberOfVertices, ((Polyline)e).GetPoint2dAt(((Polyline)e).NumberOfVertices - 1)));
             Check("Clotoide: 37 vértices hasta Ts 420535,884 / 4172997,845", pl.Item1 == 37 && Near(pl.Item2.X, 420535.884) && Near(pl.Item2.Y, 4172997.845), pl.Item1 + " " + pl.Item2);
@@ -177,12 +177,12 @@ namespace IMTerra.Cad
             var di = Data(ids[3]);
             Check("Invertida: Re −100, Rs 0, Az 311,459156", di != null && di.Element.Re == -100 && di.Element.Rs == 0 && Near(di.Element.Azimuth, 311.459156, 1e-5), di == null ? "" : di.Element.ToString());
             var a3 = With(ids[4], e => Tuple.Create(((Arc)e).Center, ((Arc)e).Radius, ((Arc)e).StartAngle, ((Arc)e).EndAngle));
-            Check("Tres puntos: ARC como el programa de referencia (centro 420050/4167947,5, R 72,5, 0,80978 a 2,33181)", NearP(a3.Item1, 420050, 4167947.5) && Near(a3.Item2, 72.5) && Near(a3.Item3, 0.80978357, 1e-6) && Near(a3.Item4, 2.33180908, 1e-6),
+            Check("Tres puntos: ARC como el resultado de referencia (centro 420050/4167947,5, R 72,5, 0,80978 a 2,33181)", NearP(a3.Item1, 420050, 4167947.5) && Near(a3.Item2, 72.5) && Near(a3.Item3, 0.80978357, 1e-6) && Near(a3.Item4, 2.33180908, 1e-6),
                 P(a3.Item1) + " " + F(a3.Item2) + " " + F(a3.Item3) + " " + F(a3.Item4));
             var d3 = Data(ids[4]);
             Check("Tres puntos: radio + en los datos (horario)", d3 != null && Near(d3.Element.Radius, 72.5));
             var oc = With(ids[5], e => Tuple.Create(((Arc)e).StartAngle, ((Arc)e).EndAngle));
-            Check("Origen y centro: ARC de π/2 a π como el programa de referencia", Near(oc.Item1, Math.PI / 2, 1e-6) && Near(oc.Item2, Math.PI, 1e-6), F(oc.Item1) + " " + F(oc.Item2));
+            Check("Origen y centro: ARC de π/2 a π como el resultado de referencia", Near(oc.Item1, Math.PI / 2, 1e-6) && Near(oc.Item2, Math.PI, 1e-6), F(oc.Item1) + " " + F(oc.Item2));
             Check("Datos con su tipo ALIN e INGEMISUR_TCP", With(ids[0], e => CadUtil.XKind(e)) == TraceService.Kind);
         }
 
@@ -203,10 +203,10 @@ namespace IMTerra.Cad
             CheckEntity("curva tangente", created[0], "ARC", 2);
             CheckEntity("recta recortada", l1, "LINE", 3);
             var arc = With(created[0], e => Tuple.Create(((Arc)e).Center, ((Arc)e).StartAngle, ((Arc)e).EndAngle));
-            Check("ARC como el programa de referencia: centro 420079,289 / 4169050, de 4,712389 a 5,497787", NearP(arc.Item1, 420079.289321881, 4169050) && Near(arc.Item2, 4.712388981, 1e-6) && Near(arc.Item3, 5.49778714, 1e-6),
+            Check("ARC como el resultado de referencia: centro 420079,289 / 4169050, de 4,712389 a 5,497787", NearP(arc.Item1, 420079.289321881, 4169050) && Near(arc.Item2, 4.712388981, 1e-6) && Near(arc.Item3, 5.49778714, 1e-6),
                 P(arc.Item1) + " " + F(arc.Item2) + " " + F(arc.Item3));
             CheckChain("recta-curva-recta", new[] { l1, created[0], l2 });
-            Check("PK de la recta 2 = 118,559 (el programa de referencia)", Near(Data(l2).Element.Pk, 118.559230050961));
+            Check("PK de la recta 2 = 118,559 (referencia)", Near(Data(l2).Element.Pk, 118.559230050961));
             // los manejadores van como 1005
             var codes = With(l1, e => CadUtil.GetXData(e).Select(v => v.TypeCode).ToList());
             Check("Enlaces guardados como manejadores (1005)", codes.Contains(1005), string.Join(",", codes));
@@ -221,7 +221,7 @@ namespace IMTerra.Cad
             Apply(TraceCurves.LineBetween(Ref(a, 420050, y + 30), Ref(b, 420250, y + 30)), a, b, out created);
             var aa = With(a, e => Tuple.Create(((Arc)e).StartAngle, ((Arc)e).EndAngle));
             var ba = With(b, e => Tuple.Create(((Arc)e).StartAngle, ((Arc)e).EndAngle));
-            Check("Curvas recortadas en π/2 como el programa de referencia (π/2-π y 0-π/2)", Near(aa.Item1, Math.PI / 2, 1e-6) && Near(aa.Item2, Math.PI, 1e-6) && Near(ba.Item1, 0, 1e-6) && Near(ba.Item2, Math.PI / 2, 1e-6),
+            Check("Curvas recortadas en π/2 como el resultado de referencia (π/2-π y 0-π/2)", Near(aa.Item1, Math.PI / 2, 1e-6) && Near(aa.Item2, Math.PI, 1e-6) && Near(ba.Item1, 0, 1e-6) && Near(ba.Item2, Math.PI / 2, 1e-6),
                 F(aa.Item1) + "-" + F(aa.Item2) + " / " + F(ba.Item1) + "-" + F(ba.Item2));
             Check("Recta de 420050/4168630 a 420250/4168630", With(created[0], e => NearP(((Line)e).StartPoint, 420050, y + 30) && NearP(((Line)e).EndPoint, 420250, y + 30)));
             CheckChain("curva-recta-curva", new[] { a, created[0], b });
@@ -261,10 +261,10 @@ namespace IMTerra.Cad
             List<ObjectId> created;
             Apply(TraceClothoids.ClothoidLineClothoid(Ref(a, 420050, y + 30), Ref(b, 420250, y + 40), 25, 30), a, b, out created);
             Check("C-R-C: clotoide, recta y clotoide", created.Count == 3);
-            Check("C-R-C: recta de 420058,844/4170831,077 a 420236,782/4170839,919 (el programa de referencia)",
+            Check("C-R-C: recta de 420058,844/4170831,077 a 420236,782/4170839,919 (referencia)",
                 With(created[1], e => NearP(((Line)e).StartPoint, 420058.843527449, 4170831.07740992) && NearP(((Line)e).EndPoint, 420236.782201101, 4170839.91907133)));
             var aa = With(a, e => ((Arc)e).StartAngle);
-            Check("C-R-C: curva 1 desde 1,967667 como el programa de referencia", Near(aa, 1.967667088314, 1e-5), F(aa));
+            Check("C-R-C: curva 1 desde 1,967667 como el resultado de referencia", Near(aa, 1.967667088314, 1e-5), F(aa));
             CheckChain("C-R-C", new[] { a, created[0], created[1], created[2], b });
 
             y = 4172700;
@@ -272,7 +272,7 @@ namespace IMTerra.Cad
             var small = AddArc(420149, y, 50, -Math.PI / 2, Math.PI / 2);
             Apply(TraceClothoids.ClothoidBetweenCurves(Ref(big, 420100 + 100 * Math.Cos(0.5), y + 100 * Math.Sin(0.5)), Ref(small, 420149 + 50 * Math.Cos(-0.8), y + 50 * Math.Sin(-0.8))), big, small, out created);
             var d = Data(created[0]);
-            Check("Clotoide entre dos curvas: 100 → 50, A 70,137 (tolerancia de el programa de referencia)", d != null && d.Element.Re == 100 && d.Element.Rs == 50 && Near(d.Element.A, 70.1374789747376), d == null ? "" : d.Element.ToString());
+            Check("Clotoide entre dos curvas: 100 → 50, A 70,137 (tolerancia de referencia)", d != null && d.Element.Re == 100 && d.Element.Rs == 50 && Near(d.Element.A, 70.1374789747376), d == null ? "" : d.Element.ToString());
             Check("Clotoide entre dos curvas: 51 vértices (L 49,19)", With(created[0], e => ((Polyline)e).NumberOfVertices) == 51);
             CheckChain("clotoide entre dos curvas", new[] { big, created[0], small });
 
@@ -291,7 +291,7 @@ namespace IMTerra.Cad
             var c = AddArc(420150, y + 51, 50, Math.PI, 2 * Math.PI);
             List<ObjectId> created;
             Apply(TraceClothoids.ClothoidLineCurve(Ref(l, 420090, y), Ref(c, 420150, y + 1)), l, c, out created);
-            Check("Tangente a recta y curva: recta recortada en 420132,713 (tolerancia de el programa de referencia)", With(l, e => NearP(((Line)e).EndPoint, 420132.713103888, y, 2e-3)), With(l, e => P(((Line)e).EndPoint)));
+            Check("Tangente a recta y curva: recta recortada en 420132,713 (tolerancia de referencia)", With(l, e => NearP(((Line)e).EndPoint, 420132.713103888, y, 2e-3)), With(l, e => P(((Line)e).EndPoint)));
             CheckChain("recta-clotoide-curva", new[] { l, created[0], c });
 
             y = 4172000;
@@ -301,7 +301,7 @@ namespace IMTerra.Cad
             Check("Tangente a recta y punto: termina en el punto", Near(pl.X, 420160, 1e-6) && Near(pl.Y, y + 20, 1e-6), pl.ToString());
             var d = Data(created[0]);
             Check("Tangente a recta y punto: Rs −33,898, A 47,293, suelta", d != null && Near(d.Element.Rs, -33.8979226356232) && Near(d.Element.A, 47.2931075385431) && d.Prev == null && d.Next == null);
-            Check("Tangente a recta y punto: la recta no cambia ni se agrupa (como el programa de referencia)", With(l, e => NearP(((Line)e).EndPoint, 420100, y)) && Data(l) == null);
+            Check("Tangente a recta y punto: la recta no cambia ni se agrupa (como el resultado de referencia)", With(l, e => NearP(((Line)e).EndPoint, 420100, y)) && Data(l) == null);
         }
 
         void NoModify()
@@ -333,10 +333,10 @@ namespace IMTerra.Cad
             Check("Extremo ya unido: se avisa y no se tocan las referencias", msg.Contains("ya está unida") && With(l1, e => ((Line)e).EndPoint) == before && Data(l3) == null, msg);
         }
 
-        void el programa de referencia()
+        void RefInstall()
         {
             string src = Path.Combine(_src, "paso0_056.dwg");
-            if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de el programa de referencia)."); return; }
+            if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de referencia)."); return; }
             string copy = Path.Combine(_out, "pr056_paso0_copia.dwg");
             File.Copy(src, copy, true);
             using (var side = new Database(false, true))
@@ -360,19 +360,19 @@ namespace IMTerra.Cad
                     }
                     tr.Commit();
                 }
-                Line("   el programa de referencia: " + lines + " rectas, " + arcs + " curvas y " + clots + " clotoides con XDATA REF; " + refs + " valen como referencia");
-                Check("Se leen las rectas, curvas y clotoides de el programa de referencia", lines >= 20 && arcs >= 20 && clots >= 14, lines + "/" + arcs + "/" + clots);
-                Check("Las rectas y curvas de el programa de referencia valen como referencias", refs == lines + arcs, refs + " de " + (lines + arcs));
-                // la curva aislada de el programa de referencia (sentido −1) se lee horaria con su geometría
+                Line("   referencia: " + lines + " rectas, " + arcs + " curvas y " + clots + " clotoides con XDATA de referencia; " + refs + " valen como referencia");
+                Check("Se leen las rectas, curvas y clotoides de referencia", lines >= 20 && arcs >= 20 && clots >= 14, lines + "/" + arcs + "/" + clots);
+                Check("Las rectas y curvas leídas valen como referencias", refs == lines + arcs, refs + " de " + (lines + arcs));
+                // la curva aislada de referencia (sentido −1) se lee horaria con su geometría
                 using (var tr = side.TransactionManager.StartOpenCloseTransaction())
                 {
                     var d = TraceService.ReadData(tr.GetObject(isoArc, OpenMode.ForRead));
-                    Check("Curva aislada de el programa de referencia (sentido −1): Az 0, R +50, L 40 desde 420400/4173000",
+                    Check("Curva aislada de referencia (sentido −1): Az 0, R +50, L 40 desde 420400/4173000",
                         d != null && Near(d.Element.Radius, 50) && Near(d.Element.Length, 40) && Near(d.Element.X, 420400) && Near(d.Element.Y, 4173000) && Math.Abs(AxisMath.DiffGon(d.Element.Azimuth, 0)) < 1e-5,
                         d == null ? "" : d.Element.ToString());
                     tr.Commit();
                 }
-                // curva de R 40 tangente a la recta y a la curva aisladas de el programa de referencia, en la base de datos aparte: pierden el XDATA REF (P-5)
+                // curva de R 40 tangente a la recta y a la curva aisladas de referencia, en la base de datos aparte: pierden el XDATA de referencia (P-5)
                 TraceRef r1, r2;
                 using (var tr = side.TransactionManager.StartOpenCloseTransaction())
                 {
@@ -387,8 +387,8 @@ namespace IMTerra.Cad
                     List<ObjectId> created;
                     string msg = TraceService.Apply(tr, side, sol, isoLine, isoArc, _cfg, out created);
                     var a = tr.GetObject(isoLine, OpenMode.ForRead);
-                    Check("Al recortarlas pierden el XDATA REF y llevan los datos propios (P-5)",
-                        a.GetXDataForApplication(TraceService.refApp) == null && CadUtil.XKind(a) == TraceService.Kind && msg.Contains("el programa de referencia"), msg);
+                    Check("Al recortarlas pierden el XDATA de referencia y llevan los datos propios (P-5)",
+                        a.GetXDataForApplication(TraceService.RefApp) == null && CadUtil.XKind(a) == TraceService.Kind && msg.Contains("datos de otro programa"), msg);
                     tr.Commit();
                 }
             }

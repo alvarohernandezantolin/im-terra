@@ -120,7 +120,7 @@ namespace CoreTests
             });
         }
 
-        /// <summary>T1.4 (RF-1): todo Solera.EJE con Solera.SUP frente al .TRA de varias superficies generado por el programa de referencia (194 PK, ±1,5 mm).</summary>
+        /// <summary>T1.4 (RF-1): todo Solera.EJE con Solera.SUP frente al .TRA de varias superficies generado de referencia (194 PK, ±1,5 mm).</summary>
         static void TestCrossGenerateSolera()
         {
             RunRoadData(() =>
@@ -129,16 +129,16 @@ namespace CoreTests
                 if (Pruebas25Dir == null || !File.Exists(T034("Solera.EJE")) || !File.Exists(want)) return;
                 var axis = AxisEje.Read(T034("Solera.EJE"));
                 var got = CrossGenerate.Generate(axis, SoleraSurface(), new CrossGenOptions { Left = 30, Right = 30, Sampling = new CrossSamplerOptions { PkStart = 0, PkEnd = axis.EndPk, Interval = 2, CurveInterval = 2 } });
-                int total; var wantDoc = TraFile.Read(want); int same = CountEqualProfiles(got, wantDoc, 0.0015, out total); Console.WriteLine("       Solera completa: " + same + " de " + total + " perfiles idénticos a el programa de referencia");
+                int total; var wantDoc = TraFile.Read(want); int same = CountEqualProfiles(got, wantDoc, 0.0015, out total); Console.WriteLine("       Solera completa: " + same + " de " + total + " perfiles idénticos a la referencia");
                 Check(got.Profiles.Count == 194 && same >= 192, "Solera completa: " + same + " de " + total + " perfiles idénticos (se esperan ≥ 192 de 194)");
             });
         }
 
-        /// <summary>T2.1 (RF-2): cabecera de una línea y .tgn idéntico a los de el programa de referencia.</summary>
+        /// <summary>T2.1 (RF-2): cabecera de una línea y .tgn idéntico a los de referencia.</summary>
         static void TestCrossHeaderTgn()
         {
             var doc = new TraDocument();
-            var pr = new TraProfile { Pk = 0 }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = 10, Layer = "REF" }); doc.Profiles.Add(pr);
+            var pr = new TraProfile { Pk = 0 }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = 10, Layer = RefProgram.Code }); doc.Profiles.Add(pr);
             CrossHeader.SetSingle(doc, "Solera");
             Check(TraFile.ToText(doc).StartsWith("*Solera\r\n"), "cabecera de una línea");
             CrossHeader.SetStandard(doc, @"C:\a b\Solera.EJE", @"C:\a b\Solera.SUP");
@@ -188,7 +188,7 @@ namespace CoreTests
             try { CrossMulti.BySurfaces(new PlanAxis(), new ISurface[0], new CrossGenOptions()); throw new Exception("Comprobación fallida: sin superficies"); } catch (ArgumentException) { }
         }
 
-        /// <summary>Quita las líneas basura de cabecera que el programa de referencia deja al invertir (puntos sin código) para comparar con IM-Terra.</summary>
+        /// <summary>Quita las líneas basura de cabecera que la referencia deja al invertir (puntos sin código) para comparar con IM-Terra.</summary>
         static TraDocument WithoutJunk(TraDocument d)
         {
             var c = CrossEdit.Clone(d);
@@ -233,7 +233,7 @@ namespace CoreTests
         static void TestCrossShiftAxisElevation()
         {
             var d = new TraDocument();
-            var a = new TraProfile { Pk = 0 }; a.Points.Add(new TraPoint { Offset = -18.52, Elevation = 43.887, Layer = "REF" }); a.Points.Add(new TraPoint { Offset = 19.677, Elevation = 49.094, Layer = "REF" }); d.Profiles.Add(a);
+            var a = new TraProfile { Pk = 0 }; a.Points.Add(new TraPoint { Offset = -18.52, Elevation = 43.887, Layer = RefProgram.Code }); a.Points.Add(new TraPoint { Offset = 19.677, Elevation = 49.094, Layer = RefProgram.Code }); d.Profiles.Add(a);
             var s = CrossEdit.ShiftAxis(d, -15);
             Check(Math.Abs(s.Profiles[0].Points[0].Offset - (-33.52)) < 1e-9 && Math.Abs(s.Profiles[0].Points[1].Offset - 4.677) < 1e-9, "desplazar eje −15: −18,520 → −33,520 (ejemplo del manual)");
             var z = CrossEdit.ShiftElevation(d, 85);
@@ -252,7 +252,7 @@ namespace CoreTests
             try
             {
                 var d = new TraDocument();
-                var a = new TraProfile { Pk = 0 }; a.Points.Add(new TraPoint { Offset = 0, Elevation = 10, Layer = "REF" }); d.Profiles.Add(a);
+                var a = new TraProfile { Pk = 0 }; a.Points.Add(new TraPoint { Offset = 0, Elevation = 10, Layer = RefProgram.Code }); d.Profiles.Add(a);
                 string f = Path.Combine(dir, "x.TRA");
                 Check(CrossEdit.Save(d, f, true) == null && File.Exists(f), "primera escritura: sin copia");
                 string original = File.ReadAllText(f);
@@ -281,7 +281,7 @@ namespace CoreTests
             var d = new TraDocument();
             var p = new TraProfile { Pk = 0 };
             double[][] v = { new[] { -10.0, 10 }, new[] { -5.0, 10.2 }, new[] { 0.0, 10 }, new[] { 4.0, 11.5 }, new[] { 8.0, 10.0 }, new[] { 10.0, 10 } };
-            foreach (var q in v) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" });
+            foreach (var q in v) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = RefProgram.Code });
             d.Profiles.Add(p);
             var r = CrossEdit.ThinByRegression(d, 0.5);
             var offs = r.Profiles[0].Points.Select(t => t.Offset).ToList();
@@ -292,7 +292,7 @@ namespace CoreTests
             Check(d.Profiles[0].Points.Count == 6, "el original no se modifica");
             // Por PK
             var big = new TraDocument();
-            for (int i = 0; i < 6; i++) { var pr = new TraProfile { Pk = i * 5.0 }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = i, Layer = "REF" }); big.Profiles.Add(pr); }
+            for (int i = 0; i < 6; i++) { var pr = new TraProfile { Pk = i * 5.0 }; pr.Points.Add(new TraPoint { Offset = 0, Elevation = i, Layer = RefProgram.Code }); big.Profiles.Add(pr); }
             var byList = CrossEdit.FilterByPk(big, new[] { 5.0, 20.0 }, 0.001);
             Check(byList.Profiles.Count == 2 && byList.Profiles[1].Pk == 20, "filtrar por lista de PK");
             var iv = CrossEdit.PksByInterval(big, 0, 25, 10, 0.001);
@@ -315,7 +315,7 @@ namespace CoreTests
                 string txt = ListingText.Render(t, false);
                 Check(txt.Contains("LISTADO DE PERFILES TRANSVERSALES") && txt.Contains("1234.047"), "texto del listado");
                 var v = CrossListing.Vertices(src, 20);
-                Check(v.Rows.Count == 20 && v.Columns.Count == 4 && Convert.ToString(v.Rows[0][3]) == "REF", "vértices del PK 20: 20 filas con código REF");
+                Check(v.Rows.Count == 20 && v.Columns.Count == 4 && Convert.ToString(v.Rows[0][3]) == RefProgram.Code, "vértices del PK 20: 20 filas con el código esperado");
                 Check(ListingCsv.ToText(v, FieldSeparator.PuntoYComa, false, true).Split('\n').Length >= 22, "CSV de los vértices");
             });
             try { CrossListing.Vertices(new TraDocument(), 5); throw new Exception("Comprobación fallida: PK no definido"); } catch (InvalidOperationException e) { Check(e.Message.Contains("no está definido"), e.Message); }
@@ -324,7 +324,7 @@ namespace CoreTests
         static TraProfile Prof(double pk, params double[][] pts)
         {
             var p = new TraProfile { Pk = pk };
-            foreach (var q in pts) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" });
+            foreach (var q in pts) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = RefProgram.Code });
             return p;
         }
 

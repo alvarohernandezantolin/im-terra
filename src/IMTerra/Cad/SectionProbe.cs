@@ -141,7 +141,7 @@ namespace IMTerra.Cad
                 string me = SectionCommands.RunExport(db, axId, gid, new SectionExportOptions { File = tra, Interval = 5 });
                 var doc = TraFile.Read(tra);
                 var codes = new HashSet<string>(doc.Profiles.SelectMany(p => p.Points).Select(p => p.Layer));
-                Check(sb, ref bad, "Exportar: 61 perfiles con los códigos de el programa de referencia", doc.Profiles.Count == 61 && new[] { "0", "30", "45", "48", "80" }.All(codes.Contains) && (codes.Contains("139") || codes.Contains("119")), me.Split('\n')[0] + " códigos " + string.Join(" ", codes.OrderBy(c => c)));
+                Check(sb, ref bad, "Exportar: 61 perfiles con los códigos de referencia", doc.Profiles.Count == 61 && new[] { "0", "30", "45", "48", "80" }.All(codes.Contains) && (codes.Contains("139") || codes.Contains("119")), me.Split('\n')[0] + " códigos " + string.Join(" ", codes.OrderBy(c => c)));
                 Check(sb, ref bad, "El eje queda a la cota de rasante en el primer perfil (100)", doc.Profiles[0].Points.Any(p => p.Layer == "0" && Math.Abs(p.Elevation - 100) < 1e-3), "");
 
                 // nivel Tierra

@@ -90,7 +90,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = SurfaceManager.Get(db);
                 if (s == null) { CadUtil.Msg("** No hay superficie actual: use ITSUPACT."); return; }
-                // un clic, como el programa de referencia
+                // un clic
                 var pe = new PromptEntityOptions("\nSeleccione una polilínea");
                 pe.SetRejectMessage("\nTiene que ser una polilínea.");
                 pe.AddAllowedClass(typeof(Polyline), true); pe.AddAllowedClass(typeof(Polyline2d), true); pe.AddAllowedClass(typeof(Polyline3d), true);

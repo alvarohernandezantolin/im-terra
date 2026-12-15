@@ -2,7 +2,7 @@ using System;
 
 namespace IMTerra.Core
 {
-    /// <summary>Capas de «Convertir atributos a texto» (spec 053, RF-4): por defecto las de el programa de referencia (§69).</summary>
+    /// <summary>Capas de «Convertir atributos a texto» (spec 053, RF-4): por defecto las habituales (§69).</summary>
     public class AttributeTextOptions
     {
         public string PointLayer = "PUNTOS_1";
@@ -15,7 +15,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Reglas de «Convertir atributos a texto» (D-4): un punto simple por punto y un texto por atributo visible y no vacío, con su aspecto real,
-    /// en la capa de su tipo; las capas que se crean llevan los colores de el programa de referencia (2 puntos, 7 nombre, 1 cota, 3 código).
+    /// en la capa de su tipo; las capas que se crean llevan estos colores (2 puntos, 7 nombre, 1 cota, 3 código).
     /// </summary>
     public static class AttributeText
     {
@@ -31,7 +31,7 @@ namespace IMTerra.Core
         /// <summary>¿Da texto el atributo? Solo los visibles con algo escrito.</summary>
         public static bool MakesText(string text, bool invisible) { return !invisible && !string.IsNullOrWhiteSpace(text); }
 
-        /// <summary>Color con que se crea una de las cuatro capas (el de el programa de referencia); 7 si no es ninguna.</summary>
+        /// <summary>Color con que se crea una de las cuatro capas (el habitual); 7 si no es ninguna.</summary>
         public static short LayerColor(AttributeTextOptions o, string layer)
         {
             if (Same(layer, o.PointLayer)) return 2;

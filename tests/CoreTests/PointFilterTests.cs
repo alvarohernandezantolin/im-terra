@@ -16,7 +16,7 @@ namespace CoreTests
             var demo = ReadPointDump(P021("p0_demo1.txt"));
             Check(demo.Count == 101, "Demo1 trae 101 puntos");
             var r = PointFilter.Apply(demo, new FilterOptions { MinDistance = 0.5 });
-            Check(r.Summary == "101 puntos, 4 eliminados, 97 válidos" && r.Info[0] == r.Summary, "resumen como el programa de referencia: " + r.Summary);
+            Check(r.Summary == "101 puntos, 4 eliminados, 97 válidos" && r.Info[0] == r.Summary, "resumen como la referencia: " + r.Summary);
             Check(NameList(r.Erased) == "92,94,96,99" && r.Modified.Count == 0, "eliminados: " + NameList(r.Erased));
             CheckAgainstDump(ApplyResult(demo, r), P021("p1_filtro_2d_0.5.txt"), "puntos que quedan (p1)");
             Check(demo.Count == 101, "la entrada no cambia");

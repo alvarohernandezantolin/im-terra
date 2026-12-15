@@ -7,8 +7,7 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// «Revisar Rasante» (spec 063, RF-6, D-7): tabla de vértices de una rasante (PK, Cota, Kv, Tangente, Flecha, Pendiente), como el editor externo de
-    /// el editor del programa de referencia (<c>VerticalAlignmentEditor.exe</c>, §82), con Insertar, Borrar, Desplazar P.K., Desplazar cotas e Invertir sobre <see cref="GradeEdit"/>.
+    /// «Revisar Rasante» (spec 063, RF-6, D-7): tabla de vértices de una rasante (PK, Cota, Kv, Tangente, Flecha, Pendiente), con Insertar, Borrar, Desplazar P.K., Desplazar cotas e Invertir sobre <see cref="GradeEdit"/>.
     /// PK, Cota y Kv se editan en la tabla; la tangente y la flecha se recalculan. Aceptar devuelve la rasante (<see cref="Result"/>); Guardar .RAS…
     /// la escribe sin cerrar.
     /// </summary>
@@ -117,7 +116,7 @@ namespace IMTerra.UI
 
         void Save()
         {
-            using (var dlg = new SaveFileDialog { Filter = "Rasante de REF (*.ras)|*.ras", Title = "Guardar la rasante", DefaultExt = "ras", FileName = string.IsNullOrEmpty(_line.Name) ? "" : _line.Name })
+            using (var dlg = new SaveFileDialog { Filter = "Rasante (*.ras)|*.ras", Title = "Guardar la rasante", DefaultExt = "ras", FileName = string.IsNullOrEmpty(_line.Name) ? "" : _line.Name })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try { RasFile.Write(GradeRas.ToDocument(_line), dlg.FileName, true); _msg.ForeColor = SystemColors.ControlText; _msg.Text = "Rasante guardada en " + dlg.FileName + "."; }

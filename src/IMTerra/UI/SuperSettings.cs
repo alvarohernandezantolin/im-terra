@@ -47,7 +47,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new SaveFileDialog { Filter = "Peralte de REF (*.per)|*.per", Title = "Guardar el peralte", DefaultExt = "per", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Filter = "Peralte (*.per)|*.per", Title = "Guardar el peralte", DefaultExt = "per", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -58,7 +58,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new SaveFileDialog { Filter = "Sobreancho de REF (*.sob)|*.sob", Title = "Guardar el sobreancho", DefaultExt = "sob", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Filter = "Sobreancho (*.sob)|*.sob", Title = "Guardar el sobreancho", DefaultExt = "sob", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -70,11 +70,11 @@ namespace IMTerra.UI
         [Limits(10, 200)]
         public double Speed { get; set; } = 80;
 
-        [Category("1. Norma"), DisplayName("Bombeo (%)"), Description("Pendiente del bombeo en rectas (siempre se interpreta negativo, como en el programa de referencia). Si la tabla trae el parámetro @PeralteBombeo se usa el de la tabla.")]
+        [Category("1. Norma"), DisplayName("Bombeo (%)"), Description("Pendiente del bombeo en rectas (siempre se interpreta negativo). Si la tabla trae el parámetro @PeralteBombeo se usa el de la tabla.")]
         [Limits(0.1, 10)]
         public double Bombeo { get; set; } = 2;
 
-        [Category("1. Norma"), DisplayName("Tabla de peraltes (.dat)"), Description("Tabla de el programa de referencia (carpeta Config\\<país>\\peraltes): filas «velocidad radio peralte» y parámetros @… . Si se deja vacío se usa la tabla propia.")]
+        [Category("1. Norma"), DisplayName("Tabla de peraltes (.dat)"), Description("Tabla de peraltes: filas «velocidad radio peralte» y parámetros @… . Si se deja vacío se usa la tabla propia.")]
         [Editor(typeof(DatOpenEditor), typeof(UITypeEditor))]
         public string TableFile { get; set; } = "";
 
@@ -96,7 +96,7 @@ namespace IMTerra.UI
         [Limits(10, 200)]
         public double Speed { get; set; } = 80;
 
-        [Category("1. Norma"), DisplayName("Tabla del vehículo (.tsb)"), Description("Tabla de el programa de referencia del vehículo (carpeta Config\\<país>\\sobreanchos): filas «velocidad radio sobreancho». Si se deja vacío se usa la tabla propia.")]
+        [Category("1. Norma"), DisplayName("Tabla del vehículo (.tsb)"), Description("Tabla del vehículo: filas «velocidad radio sobreancho». Si se deja vacío se usa la tabla propia.")]
         [Editor(typeof(TsbOpenEditor), typeof(UITypeEditor))]
         public string TableFile { get; set; } = "";
 
@@ -134,7 +134,7 @@ namespace IMTerra.UI
         [Category("2. Operación"), DisplayName("Peralte derecho (%)"), Description("Valor a la derecha.")]
         public double Right { get; set; } = -2;
 
-        [Category("2. Operación"), DisplayName("Vértice de bombeo (B)"), Description("Marca el vértice con la «B» de el programa de referencia.")]
+        [Category("2. Operación"), DisplayName("Vértice de bombeo (B)"), Description("Marca el vértice con la «B».")]
         public bool Bombeo { get; set; } = false;
 
         [Category("2. Operación"), DisplayName("Nuevo PK inicial"), Description("Al desplazar: PK del primer vértice.")]

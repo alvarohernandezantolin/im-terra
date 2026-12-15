@@ -17,7 +17,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la cubicación por perfiles (spec 036, <c>ITPRUEBATRAVOL</c>): con los <c>.TRA</c> de Ejemplo03 (<c>ITCP_VOL036</c>, por defecto
     /// <c>_pruebas\ejemplos_copia\Ejemplo03</c> bajo <c>ITCP_PRUEBAS25</c>) ejecuta las mismas rutinas que el comando (áreas medias, prismatoides, tierra vegetal y factores,
-    /// curvatura con el eje, fronteras leídas de una capa del dibujo, listado en CSV y texto y dibujo de los perfiles), comprueba los totales de el programa de referencia, borra lo creado y
+    /// curvatura con el eje, fronteras leídas de una capa del dibujo, listado en CSV y texto y dibujo de los perfiles), comprueba los totales de referencia, borra lo creado y
     /// escribe el informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>cubicacion_probe.txt</c>).
     /// </summary>
     public class CrossVolumeProbe
@@ -64,7 +64,7 @@ namespace IMTerra.Cad
             if (string.IsNullOrEmpty(dir))
             {
                 string p25 = Environment.GetEnvironmentVariable("ITCP_PRUEBAS25");
-                dir = string.IsNullOrEmpty(p25) ? @"C:\REF25_Ejemplos\Ejemplo03" : Path.Combine(p25, "ejemplos_copia", "Ejemplo03");
+                dir = string.IsNullOrEmpty(p25) ? Path.Combine(ProbeData.Examples, "Ejemplo03") : Path.Combine(p25, "ejemplos_copia", "Ejemplo03");
             }
             var sb = new StringBuilder();
             var db = CadUtil.Doc.Database;
@@ -81,20 +81,20 @@ namespace IMTerra.Cad
                 TraDocument a, b; CrossVolumeOptions core;
                 var o = new CrossVolumeCadOptions { FirstFile = t1, SecondFile = t2 };
                 var r = CrossVolumeCommands.Compute(o, null, out a, out b, out core);
-                Check(sb, ref bad, "Áreas medias: 98 P.K., desmonte 1133,335 y terraplén 18514,840 (el programa de referencia)", r.Rows.Count == 98 && Math.Abs(r.TotalCut - 1133.335) < 0.01 && Math.Abs(r.TotalFill - 18514.840) < 0.01, CrossVolumeCommands.Summary(r).Split('\n')[0]);
+                Check(sb, ref bad, "Áreas medias: 98 P.K., desmonte 1133,335 y terraplén 18514,840 (de referencia)", r.Rows.Count == 98 && Math.Abs(r.TotalCut - 1133.335) < 0.01 && Math.Abs(r.TotalFill - 18514.840) < 0.01, CrossVolumeCommands.Summary(r).Split('\n')[0]);
                 o.Method = MetodoCubPerfiles.Prismatoides;
                 r = CrossVolumeCommands.Compute(o, null, out a, out b, out core);
-                Check(sb, ref bad, "Prismatoides: desmonte 1104,156 y terraplén 18380,852 (el programa de referencia)", Math.Abs(r.TotalCut - 1104.156) < 0.01 && Math.Abs(r.TotalFill - 18380.852) < 0.01, CrossVolumeCommands.Summary(r).Split('\n')[0]);
+                Check(sb, ref bad, "Prismatoides: desmonte 1104,156 y terraplén 18380,852 (de referencia)", Math.Abs(r.TotalCut - 1104.156) < 0.01 && Math.Abs(r.TotalFill - 18380.852) < 0.01, CrossVolumeCommands.Summary(r).Split('\n')[0]);
                 var o2 = new CrossVolumeCadOptions { FirstFile = t1, SecondFile = t2, VegThickness = 0.3, CutFactor = 1.1, FillFactor = 0.9 };
                 var d = CrossVolumeCommands.Compute(o2, null, out a, out b, out core);
-                Check(sb, ref bad, "Tierra vegetal 0,3 y factores 1,1 y 0,9: terraplén 27179,617 y tierra vegetal 12053,858 (el programa de referencia)", Math.Abs(d.TotalFill - 27179.617) < 0.02 && Math.Abs(d.TotalVeg - 12053.858) < 0.02, CrossVolumeCommands.Summary(d).Split('\n')[0]);
+                Check(sb, ref bad, "Tierra vegetal 0,3 y factores 1,1 y 0,9: terraplén 27179,617 y tierra vegetal 12053,858 (de referencia)", Math.Abs(d.TotalFill - 27179.617) < 0.02 && Math.Abs(d.TotalVeg - 12053.858) < 0.02, CrossVolumeCommands.Summary(d).Split('\n')[0]);
 
                 // Curvatura con el eje: cambia el volumen
                 if (File.Exists(eje))
                 {
                     var oc = new CrossVolumeCadOptions { FirstFile = t1, SecondFile = t2, Method = MetodoCubPerfiles.Prismatoides, Curvature = true, AxisFile = eje };
                     var c = CrossVolumeCommands.Compute(oc, null, out a, out b, out core);
-                    Check(sb, ref bad, "Curvatura (Pappus aproximado) con Eje1.EJE: el volumen cambia", Math.Abs(c.TotalFill - r.TotalFill) > 1, "terraplén " + c.TotalFill.ToString("0.0") + " frente a " + r.TotalFill.ToString("0.0") + " sin ella (el programa de referencia)");
+                    Check(sb, ref bad, "Curvatura (Pappus aproximado) con Eje1.EJE: el volumen cambia", Math.Abs(c.TotalFill - r.TotalFill) > 1, "terraplén " + c.TotalFill.ToString("0.0") + " frente a " + r.TotalFill.ToString("0.0") + " sin ella (referencia: 17318,589)");
                     bool noAxis = false; try { CrossVolumeCommands.Compute(new CrossVolumeCadOptions { FirstFile = t1, SecondFile = t2, Curvature = true }, null, out a, out b, out core); } catch (FormatException) { noAxis = true; }
                     Check(sb, ref bad, "Curvatura sin eje: error con indicación", noAxis, "");
 

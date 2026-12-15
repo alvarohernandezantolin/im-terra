@@ -13,25 +13,25 @@ namespace IMTerra.Core
         public CrossSamplerOptions Sampling = new CrossSamplerOptions();
         public double Left = 30, Right = 30;
         public CrossEnds Ends = CrossEnds.Cut;
-        /// <summary>Código de los vértices de la superficie (el programa de referencia escribe «REF»).</summary>
-        public string Code = "REF";
-        /// <summary>Código de los vértices que añaden Repetir e Interpolar (el programa de referencia escribe «Interpolado», §43).</summary>
+        /// <summary>Código de los vértices de la superficie (por defecto <see cref="RefProgram.Code"/>).</summary>
+        public string Code = RefProgram.Code;
+        /// <summary>Código de los vértices que añaden Repetir e Interpolar (por defecto «Interpolado», §43).</summary>
         public string ExtendCode = "Interpolado";
         public double? MinElevation, MaxElevation;
-        /// <summary>Garantiza un vértice en el eje de cada corte (opción «Interpolar Cota de Eje», activa en el programa de referencia).</summary>
+        /// <summary>Garantiza un vértice en el eje de cada corte (opción «Interpolar Cota de Eje», activa por defecto).</summary>
         public bool AxisVertex = true;
     }
 
     /// <summary>
     /// Eje + superficie → <see cref="TraDocument"/> (spec 034a, RF-1). Cada corte es la perpendicular al eje en cada PK de
     /// <see cref="CrossSampler"/>, de <c>Left</c> m a la izquierda a <c>Right</c> m a la derecha, muestreada sobre la superficie en
-    /// todos los cruces con las aristas del TIN (los vértices de el programa de referencia, §7 y §43). Fuera de la superficie no hay vértices (Cortar);
+    /// todos los cruces con las aristas del TIN (los vértices de la triangulación, §7 y §43). Fuera de la superficie no hay vértices (Cortar);
     /// Repetir e Interpolar añaden un vértice a la distancia pedida con la cota del último vértice o extrapolada con la pendiente de los dos últimos.
     /// </summary>
     public static class CrossGenerate
     {
         const double Eps = 1e-6;
-        /// <summary>Distancia mínima entre vértices consecutivos de un corte (m): el programa de referencia funde los que distan menos de 1 mm y se queda con el primero (§43.2; 0,82 mm fundidos en el corte esviado 100 de §48.1).</summary>
+        /// <summary>Distancia mínima entre vértices consecutivos de un corte (m): se funden los que distan menos de 1 mm y se queda con el primero (§43.2; 0,82 mm fundidos en el corte esviado 100 de §48.1).</summary>
         public const double MergeTolerance = 0.001;
         /// <summary>Un vértice a menos de 1 mm del eje cuenta como vértice del eje (§43.2).</summary>
         public const double AxisTolerance = 0.001;
@@ -54,7 +54,7 @@ namespace IMTerra.Core
         /// Cortes esviados de una lista de grupos (spec 037a, RF-3 y RF-5): los de <see cref="SkewGroups.Expand"/>, en su orden, cada uno con su
         /// esviaje; un corte que la superficie no cubre (sin vértices) no se escribe. Los PK no tienen que crecer ni ser distintos.
         /// </summary>
-        /// <exception cref="ArgumentException">Eje o superficie ausentes, longitud no positiva o grupos no válidos (con el mensaje de el programa de referencia).</exception>
+        /// <exception cref="ArgumentException">Eje o superficie ausentes, longitud no positiva o grupos no válidos (con el mensaje).</exception>
         public static TraDocument GenerateSkewed(PlanAxis axis, ISurface surface, IList<SkewGroup> groups, CrossGenOptions o)
         {
             if (axis == null || axis.Elements.Count == 0) throw new ArgumentException("El eje no tiene elementos.");
@@ -107,7 +107,7 @@ namespace IMTerra.Core
                 if (o.MaxElevation.HasValue && p.Z > o.MaxElevation.Value) continue;
                 list.Add(new TraPoint { Offset = p.Dist - o.Left, Elevation = p.Z, Layer = o.Code });
             }
-            // el programa de referencia funde los vértices a menos de ~0,6 mm del anterior y se queda con el primero (§43.2)
+            // se funden los vértices a menos de ~0,6 mm del anterior y se queda con el primero (§43.2)
             for (int i = 1; i < list.Count; ) { if (list[i].Offset - list[i - 1].Offset < MergeTolerance) list.RemoveAt(i); else i++; }
             if (o.AxisVertex && list.Count > 0 && !list.Any(t => Math.Abs(t.Offset) < AxisTolerance))
             {

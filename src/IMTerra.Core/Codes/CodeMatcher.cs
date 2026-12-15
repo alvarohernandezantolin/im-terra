@@ -7,7 +7,7 @@ namespace IMTerra.Core
     public enum SuffixKind { None, Start, End, Close, ArcStart, ArcMid, ArcEnd, ArcClose }
 
     /// <summary>
-    /// Sufijos de línea y de arco, configurables. Los valores por defecto son los de el programa de referencia (Configuración de Superficies, «Codificación»):
+    /// Sufijos de línea y de arco, configurables. Los valores por defecto son los habituales (Configuración de Superficies, «Codificación»):
     /// inicio <c>I</c>, final <c>F</c>, cierre <c>C</c>; arcos: punto inicial <c>CI</c>, medio <c>CC</c>, final <c>CF</c> y cierre <c>CP</c>.
     /// Un valor vacío o nulo vale el de por defecto. No se distinguen mayúsculas de minúsculas.
     /// </summary>

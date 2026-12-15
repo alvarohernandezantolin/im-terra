@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace IMTerra.Core
 {
-    /// <summary>Datos del «Estudio de Visibilidad» (spec 062d, RF-6; cuadro <c>oplisvisV8</c> de el programa de referencia).</summary>
+    /// <summary>Datos del «Estudio de Visibilidad» (spec 062d, RF-6; cuadro <c>oplisvisV8</c>).</summary>
     public sealed class VisibilityRequest
     {
         /// <summary>PK inicial y final; NaN = el del eje. El tramo se recorta al eje.</summary>
@@ -66,8 +66,8 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// <i>Listado de Visibilidad</i> de el programa de referencia (spec 062d): distancia de parada por PK (RF-2) y distancia disponible (RF-4, regla de §81), con las tres
-    /// tablas del visor de el programa de referencia (RF-5).
+    /// <i>Listado de Visibilidad</i> (spec 062d): distancia de parada por PK (RF-2) y distancia disponible (RF-4, regla de §81), con las tres
+    /// tablas del visor (RF-5).
     /// </summary>
     public static partial class VisibilityStudy
     {

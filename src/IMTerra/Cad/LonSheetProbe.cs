@@ -18,7 +18,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para la spec 064d (<c>ITPRUEBA064D</c>): <c>ITPERHOJAS</c> con <c>Solera.EJE</c> frente a los 4 marcos de el programa de referencia
+    /// Sonda del CAD para la spec 064d (<c>ITPRUEBA064D</c>): <c>ITPERHOJAS</c> con <c>Solera.EJE</c> frente a los 4 marcos de referencia
     /// (<c>paso0_064d_hojas.dxf</c>), <c>ITSEGPERFILES</c> de un segmento de Solera (componentes de Ejemplo08 y la sección tipo «Solera» de IM-Terra) con su
     /// vínculo, <c>ITPERSECCION</c> en dos PK frente al Listado de Áreas y <c>ITPERBORRAR</c>. Oráculos en <c>ITCP_PRUEBAS25\longitudinales_064d</c>; informe en
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>pr064d_probe.txt</c>).
@@ -63,7 +63,7 @@ namespace IMTerra.Cad
             _report = Path.Combine(_out, "pr064d_probe.txt");
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             if (ProbeData.Omit("ITPRUEBA064D", Line, _src, "Solera.EJE", "Solera.RAS", "Solera.TRA", "Solera.LON", "solera.PER", "Solera.SOB")) return;
-            Section("Dibujar Hojas de Cartografía frente a el programa de referencia", Sheets);
+            Section("Dibujar Hojas de Cartografía frente al de referencia", Sheets);
             Section("ITSEGPERFILES con vínculo y segmento", SegmentProfile);
             Section("Dibujar Sección en Perfil", Sections);
             Section("Borrar Perfil quita las secciones", Erase);
@@ -98,7 +98,7 @@ namespace IMTerra.Cad
             double worst = 0;
             if (frames.Count == 4)
                 for (int i = 0; i < 4; i++) for (int k = 0; k < 8; k++) worst = Math.Max(worst, Math.Abs(frames[i][k] - Want[i][k]));
-            Check("4 marcos como los de el programa de referencia (peor diferencia " + worst.ToString("0.0000", Inv) + " m)", frames.Count == 4 && worst < 0.01, frames.Count + " marcos");
+            Check("4 marcos como los de referencia (peor diferencia " + worst.ToString("0.0000", Inv) + " m)", frames.Count == 4 && worst < 0.01, frames.Count + " marcos");
             var nums = Of<DBText, string>(t => t.Layer == "PR064D-HOJAS", t => t.TextString);
             Check("número de hoja en cada marco (1 a 4)", nums.OrderBy(s => s).SequenceEqual(new[] { "1", "2", "3", "4" }), string.Join(",", nums));
             var xd = Of<Polyline, TypedValue[]>(p => p.Layer == "PR064D-HOJAS", CadUtil.GetXData).FirstOrDefault();
@@ -110,7 +110,7 @@ namespace IMTerra.Cad
             bool threw = false;
             try { LonSheetCommands.RunSheets(Db, axis, new LonSheetsOptions { Paper = "DIN-A3", Occupation = 300, Layer = "PR064D-HOJAS" }, formats, out sheets); }
             catch (ArgumentException) { threw = true; }
-            Check("ocupación mayor que la hoja: error como el programa de referencia", threw);
+            Check("ocupación mayor que la hoja: error como el de referencia", threw);
         }
 
         void SegmentProfile()

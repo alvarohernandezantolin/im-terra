@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Imagen de un mapa por triángulos (pendientes, orientaciones): cada píxel toma el color del triángulo que contiene su centro
-    /// (spec 023, RF-11, modo «Imagen» de el programa de referencia). Los píxeles fuera de la superficie o de triángulos sin color quedan negros.
+    /// (spec 023, RF-11, modo «Imagen»). Los píxeles fuera de la superficie o de triángulos sin color quedan negros.
     /// </summary>
     public static class TriangleRaster
     {

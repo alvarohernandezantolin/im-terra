@@ -35,10 +35,10 @@ namespace IMTerra.UI
 
     public class CurveGeneralizeOptions : CurveOutputOptions
     {
-        [Category("Generalización"), DisplayName("Método"), Description("Douglas-Peucker quita los vértices que se separan menos de la tolerancia del segmento que los sustituye; Visvalingam quita los de menor área efectiva (triángulo con sus vecinos). Son algoritmos clásicos: el resultado no coincide vértice a vértice con el de el programa de referencia.")]
+        [Category("Generalización"), DisplayName("Método"), Description("Douglas-Peucker quita los vértices que se separan menos de la tolerancia del segmento que los sustituye; Visvalingam quita los de menor área efectiva (triángulo con sus vecinos). Son algoritmos clásicos.")]
         public MetodoGeneralizar Method { get; set; } = MetodoGeneralizar.DouglasPeucker;
 
-        [Category("Generalización"), DisplayName("Escala del dibujo (1:)"), Description("Denominador de la escala. La tolerancia propuesta es 0,0002 × escala, como el programa de referencia (1:1000 → 0,2 m).")]
+        [Category("Generalización"), DisplayName("Escala del dibujo (1:)"), Description("Denominador de la escala. La tolerancia propuesta es 0,0002 × escala (1:1000 → 0,2 m).")]
         [Limits(1, 10000000)]
         public double Scale { get; set; } = 1000;
 

@@ -25,9 +25,9 @@ namespace IMTerra.UI
             var pl = PointListing.Build(pts, fields, Math.Max(0, Math.Min(8, o.DecimalsXY)), Math.Max(0, Math.Min(8, o.DecimalsZ)));
 
             var lon = new LonDocument();
-            lon.Points.Add(new LonPoint { Pk = 0, Elevation = 45.432, Comment = "Punto Singular,REF" });
-            lon.Points.Add(new LonPoint { Pk = 2.052, Elevation = 45.487, Comment = "REF" });
-            lon.Points.Add(new LonPoint { Pk = 14.473, Elevation = 45.818, Comment = "REF" });
+            lon.Points.Add(new LonPoint { Pk = 0, Elevation = 45.432, Comment = "Punto Singular," + RefProgram.Code });
+            lon.Points.Add(new LonPoint { Pk = 2.052, Elevation = 45.487, Comment = RefProgram.Code });
+            lon.Points.Add(new LonPoint { Pk = 14.473, Elevation = 45.818, Comment = RefProgram.Code });
             var prof = ProfileListing.FromLon(lon, new ProfileListingOptions
             {
                 Distance = o.ProfileDistance, Drop = o.ProfileDrop, SlopePercent = o.SlopePercent, Decimals = Math.Max(0, Math.Min(8, o.DecimalsXY))
@@ -56,7 +56,7 @@ namespace IMTerra.UI
                 ? string.Format("Tabla en el dibujo: capa {0}, texto {1} m, {2}.", o.Layer, o.TextHeight.ToString("0.##"), o.LinesPerTable > 0 ? "tablas de " + o.LinesPerTable + " líneas" : "una sola tabla")
                 : o.Destination == ListingDestination.Csv
                     ? "CSV: separador " + o.CsvSeparator + (o.CsvHeader ? ", con cabecera" : ", sin cabecera") + ", UTF-8 con BOM."
-                    : o.Destination == ListingDestination.Texto ? "Listado de texto como el de el programa de referencia (UTF-8, CRLF)." : "Ventana de listado (sólo lectura).";
+                    : o.Destination == ListingDestination.Texto ? "Listado de texto de ancho fijo (UTF-8, CRLF)." : "Ventana de listado (sólo lectura).";
             Note(g, r, dest);
         }
     }

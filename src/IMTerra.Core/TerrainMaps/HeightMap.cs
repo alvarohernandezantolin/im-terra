@@ -19,7 +19,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Mapa de alturas de una malla (spec 023, RF-3). Cada celda se forma con cuatro nodos vecinos de la malla (la celda (c, r) usa los nodos
     /// (c, r), (c+1, r), (c, r+1) y (c+1, r+1); r crece hacia el sur) y se colorea por el intervalo de la <b>cota máxima de sus cuatro
-    /// nodos</b>, como el programa de referencia (coincide el 99,997 % de las celdas de <c>Ejemplo04</c>; con la media, el 94 %). Una celda con algún
+    /// nodos</b> (coincide el 99,997 % de las celdas de <c>Ejemplo04</c>; con la media, el 94 %). Una celda con algún
     /// nodo sin dato no se dibuja.
     /// </summary>
     public static class HeightMap

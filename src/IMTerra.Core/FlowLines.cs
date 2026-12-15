@@ -18,7 +18,7 @@ namespace IMTerra.Core
             public double Spacing = 100;
             /// <summary>Paso de integración (m). 0 = automático (Spacing / 40, entre 0,5 y 3 m).</summary>
             public double Step = 0;
-            /// <summary>Base de las diferencias finitas del gradiente (m): suaviza el ruido de los REF de dron.</summary>
+            /// <summary>Base de las diferencias finitas del gradiente (m): suaviza el ruido de los modelos del terreno de dron.</summary>
             public double GradientBase = 3;
             /// <summary>Pendiente (%) por debajo de la cual el terreno es llano y la línea se detiene.</summary>
             public double MinSlopePercent = 2;

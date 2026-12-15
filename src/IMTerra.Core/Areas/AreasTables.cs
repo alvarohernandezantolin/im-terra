@@ -48,7 +48,7 @@ namespace IMTerra.Core
         public static readonly string[] TransversalColumns = { "C.Terraplén", "C.Desmonte", "Terraplén", "Desmonte", "Muro Izq", "Muro Der", "Cuneta Izq", "Cuneta Der" };
         public static readonly string[] SlopeColumns = { "Terraplén Izq.", "Terraplén Der.", "Desmonte Izq.", "Desmonte Der.", "Des. Tierra", "Des. Tránsito", "Des. Roca" };
 
-        /// <summary>Distancia entre dos PK con los PK redondeados al milímetro, como el programa de referencia (§50).</summary>
+        /// <summary>Distancia entre dos PK con los PK redondeados al milímetro (§50).</summary>
         static double Dist(double a, double b) { return Math.Round(b, 3) - Math.Round(a, 3); }
 
         static void CheckInput(IList<double> pks, IList<ProjectProfile> profiles)

@@ -7,8 +7,7 @@ using System.Windows.Forms;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// «Selección de Capas de Prospecciones» (spec 048): qué capas de geotecnia entran y en qué orden. Todas vienen marcadas, como en
-    /// el programa de referencia; con «Subir» y «Bajar» se ordenan las columnas del listado.
+    /// «Selección de Capas de Prospecciones» (spec 048): qué capas de geotecnia entran y en qué orden. Todas vienen marcadas; con «Subir» y «Bajar» se ordenan las columnas del listado.
     /// </summary>
     public class LayerPickForm : Form
     {

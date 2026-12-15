@@ -13,10 +13,10 @@ namespace IMTerra.Core
         public double PkEnd;
         /// <summary>Intervalo entre P.K. (m); 0 = sin intervalo (solo los singulares).</summary>
         public double Interval = 5;
-        /// <summary>Incluye los P.K. singulares: elementos del eje y filas del peralte y del sobreancho (el programa de referencia no añade los vértices de la rasante: Ejemplo10, §49).</summary>
+        /// <summary>Incluye los P.K. singulares: elementos del eje y filas del peralte y del sobreancho (no se añaden los vértices de la rasante: Ejemplo10, §49).</summary>
         public bool Singular = true;
         public PavementMeasureOptions Measure = new PavementMeasureOptions();
-        /// <summary>Factor de volumen de «Mediciones de Firmes» (spec 032b2, D-5); 1 = sin factor; con 0,9 coincide con el programa de referencia en Ejemplo10.</summary>
+        /// <summary>Factor de volumen de «Mediciones de Firmes» (spec 032b2, D-5); 1 = sin factor; con 0,9 coincide con el resultado de referencia en Ejemplo10.</summary>
         public double VolumeFactor = 1;
     }
 

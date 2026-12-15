@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Cuadro «Perfil por Regresion» (valores por defecto de el programa de referencia: franja 5, extremos y cota nula sí, código del punto).</summary>
+    /// <summary>Cuadro «Perfil por Regresion» (valores por defecto: franja 5, extremos y cota nula sí, código del punto).</summary>
     public sealed class LonRegressionOptions
     {
         /// <summary>PK inicial y final; NaN = el del eje.</summary>
@@ -43,7 +43,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Longitudinales ▸ <i>Obtener Perfil por Regresión</i> (spec 064a, RF-7; §84): perfil de los puntos próximos al eje, sin triangular. Cada punto a una distancia
-    /// del eje no mayor que la franja se proyecta y conserva su cota. Los extremos, las cotas nulas y los PK adicionales siguen el manual, no los fallos de el programa de referencia (D-7).
+    /// del eje no mayor que la franja se proyecta y conserva su cota. Los extremos, las cotas nulas y los PK adicionales siguen el manual (D-7).
     /// </summary>
     public static class LonRegression
     {

@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace IMTerra.Core
 {
-    /// <summary>Dónde va el texto de una marca de acotación (cuadro «Marcas de Acotacion» de el programa de referencia).</summary>
+    /// <summary>Dónde va el texto de una marca de acotación (cuadro «Marcas de Acotacion»).</summary>
     public enum DimTextMode { None = 0, Left = 1, Center = 2, Right = 3 }
 
     /// <summary>Lado de los textos de las curvas en los puntos singulares (Interior / Exterior / Ignorar).</summary>
@@ -21,7 +21,7 @@ namespace IMTerra.Core
         public DimMarkOptions Clone() { return (DimMarkOptions)MemberwiseClone(); }
     }
 
-    /// <summary>Opciones de «Acotar Eje» con los valores por defecto de el programa de referencia (spec 061, RF-2/RF-5; §77.1).</summary>
+    /// <summary>Opciones de «Acotar Eje» con los valores por defecto (spec 061, RF-2/RF-5; §77.1).</summary>
     public sealed class AxisDimOptions
     {
         public DimMarkOptions Short = new DimMarkOptions(10, 3, 0, DimTextMode.None);
@@ -76,7 +76,7 @@ namespace IMTerra.Core
         public readonly List<DimText> Texts = new List<DimText>();
     }
 
-    /// <summary>Formatos de los textos de la acotación de el programa de referencia (spec 061, §77.1).</summary>
+    /// <summary>Formatos de los textos de la acotación (spec 061, §77.1).</summary>
     public static class AxisDimFormat
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -112,7 +112,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Acotación de un eje como la de el programa de referencia (spec 061, RF-2; §77.1): marcas cortas, largas y singulares con sus textos, tangentes de los PI,
+    /// Acotación de un eje (spec 061, RF-2; §77.1): marcas cortas, largas y singulares con sus textos, tangentes de los PI,
     /// PKs específicos y nombre del eje. Devuelve líneas y textos neutros que el CAD dibuja.
     /// </summary>
     public static class AxisDimensioning

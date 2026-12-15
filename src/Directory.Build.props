@@ -5,7 +5,7 @@
     <Version>0.2.0</Version>
     <Company>INGEMISUR SL / IMGA SLP</Company>
     <Product>IM-Terra</Product>
-    <Description>Herramientas de topografía y REF para CAD</Description>
+    <Description>Herramientas de topografía y modelos del terreno para CAD</Description>
     <LangVersion>8.0</LangVersion>
     <Nullable>disable</Nullable>
     <NoWarn>$(NoWarn);CS1591;MSB3270</NoWarn>

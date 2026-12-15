@@ -8,7 +8,7 @@ namespace CoreTests
     /// <summary>Pruebas del formato .LON y de las rutas de cabecera (spec 020: RF-3, RF-11, RF-12, RF-13).</summary>
     static partial class Program
     {
-        /// <summary>Rutas de cabecera: los espacios se guardan como «|» y la codificación puede ser ANSI o UTF-8 (observado en el programa de referencia).</summary>
+        /// <summary>Rutas de cabecera: los espacios se guardan como «|» y la codificación puede ser ANSI o UTF-8 (observado en la referencia).</summary>
         static void TestRoadHeaderPaths()
         {
             // Los textos son Latin-1: cada carácter es un byte del fichero
@@ -32,22 +32,22 @@ namespace CoreTests
         }
 
         const string LonText =
-            "*C:\\REF25_Ejemplos\\Ejemplo08\\Solera.EJE\r\n" +
-            "*C:\\REF25_Ejemplos\\Ejemplo08\\Solera.SUP\r\n" +
-            "   0.000 1234.047 Punto Singular,REF\r\n" +
-            "   1.725 1234.061 REF\r\n" +
-            "  19.458 1234.199 Punto Singular,REF\r\n";
+            ("*C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.EJE\r\n") +
+            ("*C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.SUP\r\n") +
+            ("   0.000 1234.047 Punto Singular," + RefProgram.Code + "\r\n") +
+            ("   1.725 1234.061 " + RefProgram.Code + "\r\n") +
+            ("  19.458 1234.199 Punto Singular," + RefProgram.Code + "\r\n");
 
         /// <summary>T4.1 (RF-3): lectura de .LON.</summary>
         static void TestRoadLonRead()
         {
             var d = RasLonCheckBasics();
             // Cabeceras con 0, 1 y 2 líneas; el eje y la superficie se distinguen por la extensión
-            var none = LonFile.Parse("   0.000   45.432 REF\r\n   2.052   45.487 REF\r\n", "n.LON");
+            var none = LonFile.Parse(("   0.000   45.432 " + RefProgram.Code + "\r\n   2.052   45.487 " + RefProgram.Code + "\r\n"), "n.LON");
             Check(none.HeaderLines.Count == 0 && none.EjePath == null && none.SurfacePath == null && none.Points.Count == 2, "sin cabecera");
-            var onlySup = LonFile.Parse("*C:\\x\\s.SUP\r\n   0.000   45.432 REF\r\n", "s.LON");
+            var onlySup = LonFile.Parse(("*C:\\x\\s.SUP\r\n   0.000   45.432 " + RefProgram.Code + "\r\n"), "s.LON");
             Check(onlySup.EjePath == null && onlySup.SurfacePath == "C:\\x\\s.SUP", "solo superficie");
-            var onlyEje = LonFile.Parse("*C:\\x\\e.EJE\r\n   0.000   45.432 REF\r\n", "e.LON");
+            var onlyEje = LonFile.Parse(("*C:\\x\\e.EJE\r\n   0.000   45.432 " + RefProgram.Code + "\r\n"), "e.LON");
             Check(onlyEje.EjePath == "C:\\x\\e.EJE" && onlyEje.SurfacePath == null, "solo eje");
 
             // Comentarios: ausente, vacío y con comas; PK repetidos; anchos de PK de 8, 9 y 10 caracteres
@@ -60,13 +60,13 @@ namespace CoreTests
             Check(c.Points.Count == 4 && c.Points.All(p => p.Pk == (p.Line == 1 ? 0 : 1)) && c.Issues.Count == 0, "PK repetidos y anchos");
 
             // Línea que no encaja: aviso, se conserva en su posición y se sigue leyendo; un «*» tras los datos también
-            var u = LonFile.Parse("   0.000   45.432 REF\r\nsuelta\r\n*otro comentario\r\n   1.000   45.500 REF\r\n", "u.LON");
+            var u = LonFile.Parse(("   0.000   45.432 " + RefProgram.Code + "\r\nsuelta\r\n*otro comentario\r\n   1.000   45.500 " + RefProgram.Code + "\r\n"), "u.LON");
             Check(u.Points.Count == 2 && u.RawLines.Count == 2 && u.RawLines[0].Text == "suelta" && u.RawLines[0].Position == 1 && u.RawLines[1].Text == "*otro comentario"
                   && u.Issues.Count == 2 && u.Issues[0].Line == 2 && u.Issues[1].Line == 3, "líneas no reconocidas");
 
             // Errores de estructura
-            AssertRoadError(() => LonFile.Parse("abc 1.000 REF\r\n", "e.LON"), 1, "PK");
-            AssertRoadError(() => LonFile.Parse("   0.000   NaN REF\r\n", "e.LON"), 1, "cota");
+            AssertRoadError(() => LonFile.Parse(("abc 1.000 " + RefProgram.Code + "\r\n"), "e.LON"), 1, "PK");
+            AssertRoadError(() => LonFile.Parse(("   0.000   NaN " + RefProgram.Code + "\r\n"), "e.LON"), 1, "cota");
             AssertRoadError(() => LonFile.Parse("", "v.LON"), 0, "vacío");
             AssertRoadError(() => LonFile.Parse("*C:\\x\\e.EJE\r\n*C:\\x\\s.SUP\r\n", "solo_cabecera.LON"), 0, "puntos");
 
@@ -74,7 +74,7 @@ namespace CoreTests
             {
                 var s = LonFile.Read(Ex25(@"Ejemplo08\Resultados\Solera.LON"));
                 Check(s.HeaderLines.Count == 2 && s.EjePath.EndsWith(@"Ejemplo08\Solera.EJE", StringComparison.OrdinalIgnoreCase) && s.SurfacePath.EndsWith("Solera.SUP", StringComparison.OrdinalIgnoreCase), "cabecera de Solera.LON");
-                Check(s.Points[0].Pk == 0 && s.Points[0].Elevation == 1234.047 && s.Points[0].Comment == "Punto Singular,REF" && s.Points[1].Comment == "REF", "Solera.LON puntos");
+                Check(s.Points[0].Pk == 0 && s.Points[0].Elevation == 1234.047 && s.Points[0].Comment == ("Punto Singular," + RefProgram.Code) && s.Points[1].Comment == RefProgram.Code, "Solera.LON puntos");
             });
             RunRoadPruebas(() =>
             {
@@ -96,10 +96,10 @@ namespace CoreTests
         static LonDocument RasLonCheckBasics()
         {
             var d = LonFile.Parse(LonText, "Solera.LON");
-            Check(d.HeaderLines.Count == 2 && d.EjePath == "C:\\REF25_Ejemplos\\Ejemplo08\\Solera.EJE" && d.SurfacePath == "C:\\REF25_Ejemplos\\Ejemplo08\\Solera.SUP", "rutas de cabecera");
+            Check(d.HeaderLines.Count == 2 && d.EjePath == ("C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.EJE") && d.SurfacePath == ("C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.SUP"), "rutas de cabecera");
             Check(d.Points.Count == 3 && d.Issues.Count == 0, "tres puntos");
-            Check(d.Points[0].Pk == 0 && d.Points[0].Elevation == 1234.047 && d.Points[0].Comment == "Punto Singular,REF" && d.Points[0].Line == 3, "punto singular");
-            Check(d.Points[1].Pk == 1.725 && d.Points[1].Comment == "REF" && d.Points[2].Pk == 19.458 && d.Points[2].Elevation == 1234.199, "puntos 2 y 3");
+            Check(d.Points[0].Pk == 0 && d.Points[0].Elevation == 1234.047 && d.Points[0].Comment == ("Punto Singular," + RefProgram.Code) && d.Points[0].Line == 3, "punto singular");
+            Check(d.Points[1].Pk == 1.725 && d.Points[1].Comment == RefProgram.Code && d.Points[2].Pk == 19.458 && d.Points[2].Elevation == 1234.199, "puntos 2 y 3");
             return d;
         }
     }

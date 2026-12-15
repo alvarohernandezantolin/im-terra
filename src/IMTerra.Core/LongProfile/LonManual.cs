@@ -5,7 +5,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Modelo de la tabla de Longitudinales ▸ Crear Perfil ▸ <i>Entrada de Perfil</i> (spec 064a, RF-9; §84): vértices ordenados por distancia, sin distancias
-    /// repetidas («Vértice repetido», como el programa de referencia).
+    /// repetidas («Vértice repetido»).
     /// </summary>
     public static class LonManual
     {

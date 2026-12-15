@@ -7,7 +7,7 @@ namespace IMTerra.Core
     public sealed class PaletteInterval
     {
         public double Min, Max;
-        /// <summary>Color como entero <c>R + 256·G + 65536·B</c> (el byte bajo es el rojo), igual que en los <c>.plm</c> de el programa de referencia.</summary>
+        /// <summary>Color como entero <c>R + 256·G + 65536·B</c> (el byte bajo es el rojo), igual que en los <c>.plm</c>.</summary>
         public int Color;
         public string Label = "";
     }
@@ -20,7 +20,7 @@ namespace IMTerra.Core
     {
         public readonly List<PaletteInterval> Intervals = new List<PaletteInterval>();
 
-        /// <summary>Primer entero de un <c>.plm</c> (en el programa de referencia no es el nº de filas; se conserva tal cual al guardar).</summary>
+        /// <summary>Primer entero de un <c>.plm</c> (no es el nº de filas; se conserva tal cual al guardar).</summary>
         public int PlmHeader = -1;
 
         public int Count => Intervals.Count;
@@ -45,7 +45,7 @@ namespace IMTerra.Core
         /// <summary>
         /// Paleta automática (RF-2): <paramref name="n"/> intervalos iguales entre <paramref name="min"/> y <paramref name="max"/>;
         /// el color del intervalo k es el de la posición <c>⌊k·(m−1)/(n−1)⌋</c> de los <c>m</c> colores de la paleta base
-        /// (comprobado con los 10 intervalos de alturas de el programa de referencia). El último intervalo incluye el máximo.
+        /// (comprobado con los 10 intervalos de alturas de referencia). El último intervalo incluye el máximo.
         /// </summary>
         public static Palette Auto(double min, double max, int n, IList<int> baseColors, bool invert)
         {

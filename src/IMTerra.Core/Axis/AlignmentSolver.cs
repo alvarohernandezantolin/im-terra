@@ -51,7 +51,7 @@ namespace IMTerra.Core
             return res;
         }
 
-        /// <summary>Lo que le falta a una alineación para calcularse (mensajes de el programa de referencia, <c>alin.msg</c> 26), o null.</summary>
+        /// <summary>Lo que le falta a una alineación para calcularse (mensajes, <c>alin.msg</c> 26), o null.</summary>
         static string Missing(AxisAlignment a)
         {
             if (!AlignmentCodes.Supported(a.Kind)) return "Alineación no soportada";

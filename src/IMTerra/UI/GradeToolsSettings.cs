@@ -14,7 +14,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new SaveFileDialog { Filter = "Perfil longitudinal de REF (*.lon)|*.lon", Title = "Fichero de Perfil Longitudinal", DefaultExt = "lon", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Filter = "Perfil longitudinal (*.lon)|*.lon", Title = "Fichero de Perfil Longitudinal", DefaultExt = "lon", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -22,7 +22,7 @@ namespace IMTerra.UI
     /// <summary>Analizar Puntos en Perfil (ITRASANALIZAR): lo que se recuerda del cuadro.</summary>
     public class GradeAnalyzeOptions
     {
-        [Category("1. PK"), DisplayName("Intervalo"), Description("Añade los múltiplos del intervalo desde el PK inicial (el final no se fuerza, como el programa de referencia).")]
+        [Category("1. PK"), DisplayName("Intervalo"), Description("Añade los múltiplos del intervalo desde el PK inicial (el final no se fuerza).")]
         public bool UseInterval { get; set; } = true;
 
         [Category("1. PK"), DisplayName("Intervalo (m)"), Description("Distancia entre los PK del intervalo.")]
@@ -30,7 +30,7 @@ namespace IMTerra.UI
         public double Interval { get; set; } = 20;
     }
 
-    /// <summary>Comparar Rasantes (ITRASCOMPARAR): cuadro «Comparación de Rasantes» (por defecto, vértices e intervalo 10, como el programa de referencia).</summary>
+    /// <summary>Comparar Rasantes (ITRASCOMPARAR): cuadro «Comparación de Rasantes» (por defecto, vértices e intervalo 10).</summary>
     public class GradeCompareCadOptions
     {
         [Category("1. Rasantes"), DisplayName("Rasante 1 (.RAS)"), Description("Vacío: se designa la rasante en el dibujo.")]
@@ -77,7 +77,7 @@ namespace IMTerra.UI
         [Category("2. Intervalo"), DisplayName("P.K. Final"), Description("Si inicial y final son 0, toda la rasante.")]
         public double End { get; set; } = 0;
 
-        [Category("2. Intervalo"), DisplayName("Intervalo acuerdos verticales (m)"), Description("Un punto cada tantos metros en todo el tramo (como el programa de referencia, también en las rectas), más vértices y tangencias.")]
+        [Category("2. Intervalo"), DisplayName("Intervalo acuerdos verticales (m)"), Description("Un punto cada tantos metros en todo el tramo (también en las rectas), más vértices y tangencias.")]
         [Limits(0.001, 100000)]
         public double Interval { get; set; } = 1;
     }
@@ -85,7 +85,7 @@ namespace IMTerra.UI
     /// <summary>Adaptar a Longitudinal (ITRASADAPTAR).</summary>
     public class GradeAdaptOptions
     {
-        [Category("1. Tramo"), DisplayName("Designar los PK en el perfil"), Description("Sí: se designan los dos PK sobre el perfil, como el programa de referencia. No: se usan los de abajo.")]
+        [Category("1. Tramo"), DisplayName("Designar los PK en el perfil"), Description("Sí: se designan los dos PK sobre el perfil. No: se usan los de abajo.")]
         public bool Designate { get; set; } = true;
 
         [Category("1. Tramo"), DisplayName("P.K. Inicial"), Description("Con «Designar» en No.")]
@@ -94,12 +94,12 @@ namespace IMTerra.UI
         [Category("1. Tramo"), DisplayName("P.K. Final"), Description("Con «Designar» en No.")]
         public double Pk2 { get; set; } = 100;
 
-        [Category("2. Fichero"), DisplayName("Guardar también en .RAS"), Description("Vacío: solo se redibuja la rasante. el programa de referencia reescribe el .RAS del segmento sin preguntar; aquí solo si se indica.")]
+        [Category("2. Fichero"), DisplayName("Guardar también en .RAS"), Description("Vacío: solo se redibuja la rasante. El .RAS del segmento solo se reescribe si se indica.")]
         [Editor(typeof(RasSaveEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
     }
 
-    /// <summary>Rasante Automática (ITRASAUTO): cuadro de el programa de referencia; los extremos se proponen con el terreno del perfil.</summary>
+    /// <summary>Rasante Automática (ITRASAUTO): cuadro cuyos extremos se proponen con el terreno del perfil.</summary>
     public class GradeAutoOptions
     {
         [Category("1. Extremos"), DisplayName("PK Inicial"), Description("Se propone el inicio del perfil.")]
@@ -122,7 +122,7 @@ namespace IMTerra.UI
         [Limits(0.01, 100)]
         public double MaxSlope { get; set; } = 5;
 
-        [Category("2. Condiciones"), DisplayName("Tangente Mínima (m)"), Description("Longitud mínima de acuerdo (2T), como la «tangente» de el programa de referencia.")]
+        [Category("2. Condiciones"), DisplayName("Tangente Mínima (m)"), Description("Longitud mínima de acuerdo (2T).")]
         [Limits(0, 100000)]
         public double MinTangent { get; set; } = 25;
 

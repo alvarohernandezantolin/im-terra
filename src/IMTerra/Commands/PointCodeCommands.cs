@@ -49,11 +49,11 @@ namespace IMTerra.Commands
 
         // ------------------------------------------------------------- BDC
 
-        /// <summary>La BDC que usa <c>ITPUNCOD</c> (configurada → la de el programa de referencia → la de ejemplo de IM-Terra).</summary>
+        /// <summary>La BDC que usa <c>ITPUNCOD</c> (configurada → la de referencia → la de ejemplo de IM-Terra).</summary>
         internal static BdcLocation LocateBdc()
         {
             string dataDir = Path.GetDirectoryName(AppSettings.FilePath);
-            return BdcLocator.Resolve(AppSettings.Current.Codes.BdcPath, BdcLocator.Defaultel programa de referenciaRoots(), BdcLocator.DefaultLanguages(), dataDir);
+            return BdcLocator.Resolve(AppSettings.Current.Codes.BdcPath, BdcLocator.DefaultRefRoots(), BdcLocator.DefaultLanguages(), dataDir);
         }
 
         /// <summary>Lee la BDC y avisa de lo que haga falta; <c>null</c> si no hay ninguna.</summary>
@@ -154,7 +154,7 @@ namespace IMTerra.Commands
         // ------------------------------------------------------------- Listado de Códigos Diferentes (RF-9, D-4, P-2)
 
         /// <summary>
-        /// Añade los códigos a la BDC en uso si es de IM-Terra; si es la de el programa de referencia (o está protegida), crea —con permiso— una BDC propia como copia de
+        /// Añade los códigos a la BDC en uso si es de IM-Terra; si es la de referencia (o está protegida), crea —con permiso— una BDC propia como copia de
         /// ella más los nuevos y la deja configurada (spec 055, P-2). <paramref name="path"/> sale con la BDC usada. Devuelve sus filas, o
         /// <c>null</c> si no se añadió nada.
         /// </summary>
@@ -167,7 +167,7 @@ namespace IMTerra.Commands
         internal static IList<CodeEntry> AddCodes(ref string path, BdcSource source, IList<DistinctCode> items, Func<string, string> askOwnPath, Action<string> configure)
         {
             var entries = items.Select(d => BdcWriter.Defaults(d.Code)).ToList();
-            if (source == BdcSource.el programa de referencia || BdcWriter.IsProtected(path))
+            if (source == BdcSource.RefInstall || BdcWriter.IsProtected(path))
             {
                 string dest = askOwnPath?.Invoke(path);
                 if (string.IsNullOrEmpty(dest)) return null;
@@ -175,7 +175,7 @@ namespace IMTerra.Commands
                 bool existed = File.Exists(dest);
                 int n = existed ? BdcWriter.Append(dest, entries) : BdcWriter.CopyWith(path, dest, entries);
                 configure?.Invoke(dest);
-                CadUtil.Msg((existed ? "" : "BDC propia creada como copia de la de el programa de referencia: ") + n + (n == 1 ? " código añadido" : " códigos añadidos") + " en " + dest + ". Desde ahora IM-Terra usa esa BDC (opciones de ITPUNCOD).");
+                CadUtil.Msg((existed ? "" : "BDC propia creada como copia de la de referencia: ") + n + (n == 1 ? " código añadido" : " códigos añadidos") + " en " + dest + ". Desde ahora IM-Terra usa esa BDC (opciones de ITPUNCOD).");
                 path = dest;
             }
             else
@@ -189,14 +189,14 @@ namespace IMTerra.Commands
         /// <summary>Pregunta dónde crear la BDC propia (por defecto <c>%APPDATA%\IMTerra\Codigos.BDC</c>).</summary>
         static string AskOwnBdc(IWin32Window owner, string refPath)
         {
-            string msg = "La BDC en uso es la de el programa de referencia:\n" + refPath + "\n\nNo se modifica. ¿Crear una BDC propia de IM-Terra con sus códigos más los nuevos y usarla desde ahora?";
+            string msg = "La BDC en uso es la de referencia:\n" + refPath + "\n\nNo se modifica. ¿Crear una BDC propia de IM-Terra con sus códigos más los nuevos y usarla desde ahora?";
             if (MessageBox.Show(owner, msg, "Añadir a BDC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return null;
             string dataDir = Path.GetDirectoryName(AppSettings.FilePath);
             using (var dlg = new SaveFileDialog { Title = "BDC propia de IM-Terra", Filter = "Base de datos de códigos (*.bdc)|*.bdc|Todos (*.*)|*.*", OverwritePrompt = false, InitialDirectory = dataDir, FileName = BdcLocator.SampleFileName })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return null;
                 if (File.Exists(dlg.FileName) &&
-                    MessageBox.Show(owner, dlg.FileName + " ya existe: se le añadirán los códigos nuevos (no se copia la de el programa de referencia encima). ¿Seguir?", "Añadir a BDC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    MessageBox.Show(owner, dlg.FileName + " ya existe: se le añadirán los códigos nuevos (no se copia la de referencia encima). ¿Seguir?", "Añadir a BDC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     return null;
                 return dlg.FileName;
             }

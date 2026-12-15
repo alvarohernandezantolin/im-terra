@@ -57,7 +57,7 @@ namespace IMTerra.UI
             using (var br = new SolidBrush(Color.FromArgb(220, 230, 240)))
                 g.DrawString(title, f, br, r.Left + 12, r.Top + 14);
             Info(g, r, false, lines.ToArray());
-            Note(g, r, "Ejemplo calculado con el mismo código que los informes; las bases reales son la BC3 y el acv.csv de REF.");
+            Note(g, r, "Ejemplo calculado con el mismo código que los informes; las bases reales son la BC3 y el acv.csv de la instalación de referencia.");
         }
     }
 }

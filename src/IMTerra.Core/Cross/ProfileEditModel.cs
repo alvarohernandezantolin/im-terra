@@ -24,10 +24,10 @@ namespace IMTerra.Core
     /// </summary>
     public sealed class ProfileEditModel
     {
-        /// <summary>Distancia mínima entre dos vértices de un corte (m): no se admiten dos cotas a la misma distancia (§3.33; el programa de referencia funde a menos de 1 mm).</summary>
+        /// <summary>Distancia mínima entre dos vértices de un corte (m): no se admiten dos cotas a la misma distancia (§3.33; se funden a menos de 1 mm).</summary>
         public const double MinGap = 0.001;
         const double PkTol = 5e-4;
-        const string DefaultCode = "REF";
+        const string DefaultCode = RefProgram.Code;
 
         sealed class Entry
         {
@@ -173,7 +173,7 @@ namespace IMTerra.Core
             return ProfileEditResult.Done(index, 1);
         }
 
-        /// <summary>Inserta un vértice en su sitio por distancia; sin código se toma el del vértice anterior (o el siguiente, o «REF»).</summary>
+        /// <summary>Inserta un vértice en su sitio por distancia; sin código se toma el del vértice anterior (o el siguiente, o el código por defecto).</summary>
         public ProfileEditResult InsertVertex(double offset, double elevation, string code = null)
         {
             var p = Current; if (p == null) return NoProfile();
@@ -256,7 +256,7 @@ namespace IMTerra.Core
         // ------------------------------------------------------------------ Operaciones sobre el documento
 
         /// <summary>
-        /// Dibujar una polilínea: crea el corte del PK con esos vértices o, si ya existe, los sustituye (los vértices se ordenan por distancia y, sin código, llevan «REF»).
+        /// Dibujar una polilínea: crea el corte del PK con esos vértices o, si ya existe, los sustituye (los vértices se ordenan por distancia y, sin código, llevan el código por defecto).
         /// Pasa a ser el corte actual.
         /// </summary>
         public ProfileEditResult ReplaceProfile(double pk, IList<TraPoint> points)

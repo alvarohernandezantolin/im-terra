@@ -9,7 +9,7 @@ namespace IMTerra.Core
     /// <summary>Regla para pasar de las superficies de dos P.K. consecutivos al volumen del tramo.</summary>
     public enum VolumeRule
     {
-        /// <summary>Superficie del P.K. × distancia al siguiente (lo que hace el programa de referencia por defecto; el último P.K. vale 0).</summary>
+        /// <summary>Superficie del P.K. × distancia al siguiente (lo habitual por defecto; el último P.K. vale 0).</summary>
         NextDistance,
         /// <summary>Media de las superficies de los dos P.K. × distancia.</summary>
         MeanAreas,
@@ -57,7 +57,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Superficies y volúmenes de las capas de firme por P.K. (spec 032b1, RF-5 y RF-6; <c>Funciones_probadas.md</c> §49): superficie de cada capa en el P.K. y volumen =
-    /// superficie × distancia al P.K. siguiente (el último vale 0). el programa de referencia da la mitad en «Mezcla B.»; ese caso se documenta como reserva y no se reproduce.
+    /// superficie × distancia al P.K. siguiente (el último vale 0). El resultado de referencia da la mitad en «Mezcla B.»; ese caso se documenta como reserva y no se reproduce.
     /// </summary>
     public static class PavementMeasure
     {
@@ -131,7 +131,7 @@ namespace IMTerra.Core
         }
     }
 
-    /// <summary>Listados de la medición de capas (spec 032b1, RF-7), con el formato de «Medición de Capas de Firme» de el programa de referencia.</summary>
+    /// <summary>Listados de la medición de capas (spec 032b1, RF-7), con el formato de «Medición de Capas de Firme».</summary>
     public static class PavementListing
     {
         static string N(double v) { return v.ToString("0.000", CultureInfo.InvariantCulture); }

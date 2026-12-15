@@ -89,7 +89,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Areas;
-                if (!OptionsForm.Edit("Listado de áreas", ref o, "Listado de áreas de un segmento por P.K., como «Listado de Áreas» de el programa de referencia: tierra vegetal, terraplén, desmonte (tierra, tránsito y roca), superficie de ocupación y asiento de terraplén. Las áreas son las del terreno contra la subrasante, con los factores de desmonte y terraplén y la superficie mínima. Necesita las transversales del terreno del segmento.")) return;
+                if (!OptionsForm.Edit("Listado de áreas", ref o, "Listado de áreas de un segmento por P.K.: tierra vegetal, terraplén, desmonte (tierra, tránsito y roca), superficie de ocupación y asiento de terraplén. Las áreas son las del terreno contra la subrasante, con los factores de desmonte y terraplén y la superficie mínima. Necesita las transversales del terreno del segmento.")) return;
                 Cfg.Areas = o;
                 AreasResult r;
                 CadUtil.Msg(RunAreas(o, out r));
@@ -130,7 +130,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Platform;
-                if (!OptionsForm.Edit("Mediciones de plataforma", ref o, "Superficie en planta o desarrollada de cada vector de la plataforma de un segmento por tramos entre P.K. (anchura × distancia al P.K. siguiente), como «Mediciones de Plataforma» de el programa de referencia. No necesita las transversales del terreno.")) return;
+                if (!OptionsForm.Edit("Mediciones de plataforma", ref o, "Superficie en planta o desarrollada de cada vector de la plataforma de un segmento por tramos entre P.K. (anchura × distancia al P.K. siguiente). No necesita las transversales del terreno.")) return;
                 Cfg.Platform = o;
                 TramoTable t;
                 CadUtil.Msg(RunPlatform(o, out t));
@@ -164,7 +164,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Transversals;
-                if (!OptionsForm.Edit("Mediciones de transversales", ref o, "Superficies (en planta o desarrolladas) o longitudes de la coronación en terraplén y en desmonte, los taludes, los muros y las cunetas de un segmento por tramos entre P.K., como «Mediciones de Transversales» de el programa de referencia. La coronación es toda la polilínea de la sección repartida por la rasante frente al terreno. Necesita las transversales del terreno del segmento.")) return;
+                if (!OptionsForm.Edit("Mediciones de transversales", ref o, "Superficies (en planta o desarrolladas) o longitudes de la coronación en terraplén y en desmonte, los taludes, los muros y las cunetas de un segmento por tramos entre P.K. La coronación es toda la polilínea de la sección repartida por la rasante frente al terreno. Necesita las transversales del terreno del segmento.")) return;
                 Cfg.Transversals = o;
                 TramoTable t;
                 CadUtil.Msg(RunTransversals(o, out t));
@@ -196,7 +196,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Slopes;
-                if (!OptionsForm.Edit("Mediciones de taludes", ref o, "Superficies (en planta o desarrolladas) o longitudes de los taludes de terraplén y de desmonte de un segmento por lado y tramo entre P.K., con el desmonte desglosado en tierra, tránsito y roca, como «Mediciones de Taludes» de el programa de referencia. Necesita las transversales del terreno del segmento.")) return;
+                if (!OptionsForm.Edit("Mediciones de taludes", ref o, "Superficies (en planta o desarrolladas) o longitudes de los taludes de terraplén y de desmonte de un segmento por lado y tramo entre P.K., con el desmonte desglosado en tierra, tránsito y roca. Necesita las transversales del terreno del segmento.")) return;
                 Cfg.Slopes = o;
                 TramoTable t;
                 CadUtil.Msg(RunSlopes(o, out t));

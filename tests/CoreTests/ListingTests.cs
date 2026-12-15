@@ -41,7 +41,7 @@ namespace CoreTests
             // Vacíos y NaN
             Check(Fmt(3, null) == "" && Fmt(3, double.NaN) == "" && Fmt(3, double.PositiveInfinity) == "" && Fmt(3, "") == "", "vacío, NaN e infinito dan celda vacía");
             // Texto, enteros y números en columna de texto
-            Check(Fmt(-1, "Punto Singular,REF") == "Punto Singular,REF" && Fmt(3, "LBD") == "LBD", "el texto pasa tal cual");
+            Check(Fmt(-1, "Punto Singular," + RefProgram.Code) == "Punto Singular," + RefProgram.Code && Fmt(3, "LBD") == "LBD", "el texto pasa tal cual");
             Check(Fmt(3, 12) == "12.000" && Fmt(0, 12L) == "12", "enteros con los decimales de la columna");
             Check(Fmt(-1, 3.0) == "3" && Fmt(-1, 2.5) == "2.5", "número en columna sin decimales fijos: " + Fmt(-1, 3.0) + " " + Fmt(-1, 2.5));
             // Varias filas y columnas, y repetibilidad
@@ -153,7 +153,7 @@ namespace CoreTests
             }
         }
 
-        /// <summary>Spec 009, RF-9: listado de texto idéntico, byte a byte, al «.txt» del motor de listados de el programa de referencia.</summary>
+        /// <summary>Spec 009, RF-9: listado de texto idéntico, byte a byte, al «.txt» del motor de listados de referencia.</summary>
         static void TestListingText()
         {
             // Casos propios (no dependen de ficheros)
@@ -191,10 +191,10 @@ namespace CoreTests
             RunRoadPruebas(() =>
             {
                 string dir = Pruebas25("listados009");
-                // Puntos: la tabla de el programa de referencia (nombre;X;Y;Z;código) más la columna constante «Nivel» del listado de el programa de referencia
-                string oraclePts = dir + "\\listar_puntos_el programa de referencia.txt";
-                string tabla = dir + "\\tabla_el programa de referencia.csv";
-                Check(File.Exists(oraclePts) && File.Exists(tabla), "faltan los oráculos de puntos de el programa de referencia en " + dir);
+                // Puntos: la tabla de referencia (nombre;X;Y;Z;código) más la columna constante «Nivel» del listado de referencia
+                string oraclePts = dir + "\\listar_puntos_" + RefProgram.ShortLower + RefProgram.CodeLower + ".txt";
+                string tabla = dir + "\\tabla_" + RefProgram.ShortLower + RefProgram.CodeLower + ".csv";
+                Check(File.Exists(oraclePts) && File.Exists(tabla), "faltan los oráculos de puntos de referencia en " + dir);
                 if (File.Exists(oraclePts) && File.Exists(tabla))
                 {
                     var p = new ListingTable("LISTADO DE PUNTOS");
@@ -213,11 +213,11 @@ namespace CoreTests
                     string oracle = File.ReadAllText(oraclePts, new System.Text.UTF8Encoding(false));
                     string mine = ListingText.Render(p, false);
                     Check(p.Rows.Count == 101, "101 puntos del oráculo: " + p.Rows.Count);
-                    Check(mine == oracle, "listado de puntos idéntico al .txt de el programa de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
+                    Check(mine == oracle, "listado de puntos idéntico al .txt de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
                 }
-                // Perfil: Eje1.LON con las dos filas «0.000» que el programa de referencia añade al imprimir (condicionan el ancho de la pendiente)
-                string oracleLon = dir + "\\listar_perfil_el programa de referencia.txt";
-                Check(File.Exists(oracleLon), "falta el oráculo del perfil de el programa de referencia en " + dir);
+                // Perfil: Eje1.LON con las dos filas «0.000» que la referencia añade al imprimir (condicionan el ancho de la pendiente)
+                string oracleLon = dir + "\\listar_perfil_" + RefProgram.ShortLower + RefProgram.CodeLower + ".txt";
+                Check(File.Exists(oracleLon), "falta el oráculo del perfil de referencia en " + dir);
                 if (File.Exists(oracleLon))
                 {
                     var lon = LonFile.Read(Pruebas25("Eje1.LON"));
@@ -242,7 +242,7 @@ namespace CoreTests
                     }
                     string oracle = File.ReadAllText(oracleLon, new System.Text.UTF8Encoding(false));
                     string mine = ListingText.Render(q, false);
-                    Check(mine == oracle, "listado de perfil idéntico al .txt de el programa de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
+                    Check(mine == oracle, "listado de perfil idéntico al .txt de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
                 }
             });
         }
@@ -261,7 +261,7 @@ namespace CoreTests
             };
             var all = PointListing.Build(pts, PointFormat.ParseFields("NXYZC"));
             Check(all.Title == "LISTADO DE PUNTOS" && all.Columns.Count == 5, "título y cinco columnas");
-            Check(all.Columns[0].Header == "Nombre" && all.Columns[1].Header == "Coord. X" && all.Columns[2].Header == "Coord. Y" && all.Columns[3].Header == "Coord. Z" && all.Columns[4].Header == "Código", "cabeceras como el programa de referencia");
+            Check(all.Columns[0].Header == "Nombre" && all.Columns[1].Header == "Coord. X" && all.Columns[2].Header == "Coord. Y" && all.Columns[3].Header == "Coord. Z" && all.Columns[4].Header == "Código", "cabeceras como la referencia");
             Check(all.Columns[0].Align == ListingAlign.Left && all.Columns[1].Align == ListingAlign.Right && all.Columns[4].Align == ListingAlign.Left && all.Columns[1].Decimals == 3, "alineaciones y decimales");
             // Orden: nombres numéricos de menor a mayor y después el resto
             Check(Row(all, 0) == "2;257.836;264.781;46.570;" && Row(all, 1) == "10;272.797;315.505;48.180;" && Row(all, 2).StartsWith("16;") && Row(all, 3) == "A1;1.000;2.000;;PTE,LTE", "orden por nombre y celdas vacías: " + Row(all, 0) + " | " + Row(all, 3));
@@ -282,20 +282,20 @@ namespace CoreTests
 
             RunRoadPruebas(() =>
             {
-                string tabla = Pruebas25("listados009") + "\\tabla_el programa de referencia.csv";
-                Check(File.Exists(tabla), "falta el oráculo tabla_el programa de referencia.csv");
+                string tabla = Pruebas25("listados009") + "\\tabla_" + RefProgram.ShortLower + RefProgram.CodeLower + ".csv";
+                Check(File.Exists(tabla), "falta el oráculo de la tabla de puntos");
                 if (!File.Exists(tabla)) return;
                 var ci = System.Globalization.CultureInfo.InvariantCulture;
                 var lines = File.ReadAllLines(tabla, System.Text.Encoding.Default).Skip(2).ToList();
                 var recs = lines.Select(l => { var c = l.Split(';'); return new PointRecord { Name = c[0], X = double.Parse(c[1], ci), Y = double.Parse(c[2], ci), Z = double.Parse(c[3], ci), Code = c[4] }; }).ToList();
-                // Se mezclan los puntos y se comprueba que el listado devuelve la tabla de el programa de referencia celda a celda
+                // Se mezclan los puntos y se comprueba que el listado devuelve la tabla de referencia celda a celda
                 var shuffled = recs.OrderBy(r => (r.Name.GetHashCode() * 31) ^ 12345).ToList();
                 var listing = PointListing.Build(shuffled, PointFormat.ParseFields("NXYZC"));
                 Check(listing.Rows.Count == 101, "101 puntos: " + listing.Rows.Count);
                 int bad = 0;
                 for (int i = 0; i < lines.Count && i < listing.Rows.Count; i++)
-                    if (Row(listing, i) != lines[i]) { if (bad++ < 3) Check(false, "fila " + i + ": «" + Row(listing, i) + "» frente a «" + lines[i] + "» de el programa de referencia"); }
-                Check(bad == 0, "las 101 filas coinciden con la tabla de el programa de referencia (" + bad + " distintas)");
+                    if (Row(listing, i) != lines[i]) { if (bad++ < 3) Check(false, "fila " + i + ": «" + Row(listing, i) + "» frente a «" + lines[i] + "» de referencia"); }
+                Check(bad == 0, "las 101 filas coinciden con la tabla de referencia (" + bad + " distintas)");
             });
         }
 
@@ -310,13 +310,13 @@ namespace CoreTests
         static void TestProfileListing()
         {
             var lon = LonOf(0, 10, 2, 11, 5, 11, 7, 8);
-            lon.Points[0].Comment = "Punto Singular,REF"; lon.Points[1].Comment = "REF";
+            lon.Points[0].Comment = "Punto Singular," + RefProgram.Code; lon.Points[1].Comment = RefProgram.Code;
             var l = ProfileListing.FromLon(lon);
             Check(l.Title == "LISTADO DE PERFILES LONGITUDINALES" && l.Columns.Count == 5, "título y 5 columnas por defecto: " + l.Columns.Count);
-            Check(string.Join("|", l.Columns.Select(c => c.Header)) == "P.K.|Cota|Parcial|Pendiente|Código" && l.Columns.All(c => c.Align == ListingAlign.Right), "columnas y alineación de el programa de referencia");
+            Check(string.Join("|", l.Columns.Select(c => c.Header)) == "P.K.|Cota|Parcial|Pendiente|Código" && l.Columns.All(c => c.Align == ListingAlign.Right), "columnas y alineación de referencia");
             Check(l.Columns[3].Decimals == 6 && l.Columns[0].Decimals == 3, "pendiente a 6 decimales y el resto a 3");
-            Check(Row(l, 0) == "0.000;10.000;2.000;0.500000;Punto Singular,REF", "fila 0 (tramo 0→2): " + Row(l, 0));
-            Check(Row(l, 1) == "2.000;11.000;3.000;0.000000;REF", "fila 1 (cotas iguales: pendiente 0): " + Row(l, 1));
+            Check(Row(l, 0) == "0.000;10.000;2.000;0.500000;Punto Singular," + RefProgram.Code, "fila 0 (tramo 0→2): " + Row(l, 0));
+            Check(Row(l, 1) == "2.000;11.000;3.000;0.000000;" + RefProgram.Code, "fila 1 (cotas iguales: pendiente 0): " + Row(l, 1));
             Check(Row(l, 2) == "5.000;11.000;2.000;-1.500000;", "fila 2 (bajada): " + Row(l, 2));
             Check(Row(l, 3) == "7.000;8.000;;;", "última fila: parcial y pendiente vacíos: " + Row(l, 3));
             // Distancia y desnivel opcionales; pendiente en %
@@ -338,17 +338,17 @@ namespace CoreTests
 
             RunRoadPruebas(() =>
             {
-                string oracleLon = Pruebas25("listados009") + "\\listar_perfil_el programa de referencia.txt";
-                Check(File.Exists(oracleLon), "falta el oráculo del perfil de el programa de referencia");
+                string oracleLon = Pruebas25("listados009") + "\\listar_perfil_" + RefProgram.ShortLower + RefProgram.CodeLower + ".txt";
+                Check(File.Exists(oracleLon), "falta el oráculo del perfil de referencia");
                 if (!File.Exists(oracleLon)) return;
                 var t = ProfileListing.FromLon(LonFile.Read(Pruebas25("Eje1.LON")));
                 Check(t.Rows.Count == 36, "36 puntos de Eje1.LON: " + t.Rows.Count);
-                // el programa de referencia añade al imprimir dos filas «0.000» al principio (las líneas *ruta del .LON); se ponen para comparar byte a byte
+                // La referencia añade al imprimir dos filas «0.000» al principio (las líneas *ruta del .LON); se ponen para comparar byte a byte
                 t.Rows.Insert(0, new object[] { 0.0, 0.0, 0.0, 100000000.0, "" });
                 t.Rows.Insert(0, new object[] { 0.0, 0.0, 0.0, 0.0, "" });
                 string mine = ListingText.Render(t, false);
                 string oracle = File.ReadAllText(oracleLon, new System.Text.UTF8Encoding(false));
-                Check(mine == oracle, "las 36 filas de Eje1.LON coinciden con el listado de el programa de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
+                Check(mine == oracle, "las 36 filas de Eje1.LON coinciden con el listado de referencia" + (mine == oracle ? "" : ": " + FirstDifference(mine, oracle)));
             });
         }
 

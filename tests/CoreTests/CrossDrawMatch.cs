@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Comparación de un <see cref="DrawPlan"/> con un volcado de el programa de referencia (spec 034b): por tipo, capa, texto y posición.</summary>
+    /// <summary>Comparación de un <see cref="DrawPlan"/> con un volcado de referencia (spec 034b): por tipo, capa, texto y posición.</summary>
     static partial class Program
     {
         static XYZ KeyPoint(DrawPrim p)
@@ -86,7 +86,7 @@ namespace CoreTests
             return CrossDrawer.Build(doc, o, new XYZ(434.8444, 144, 0), title);
         }
 
-        /// <summary>T1.2 (RF-2): título, terreno, eje y textos del perfil frente a la matriz por defecto de el programa de referencia (d05b, partes TEXTO, TERRENO y EJE).</summary>
+        /// <summary>T1.2 (RF-2): título, terreno, eje y textos del perfil frente a la matriz por defecto de referencia (d05b, partes TEXTO, TERRENO y EJE).</summary>
         static void TestDrawTerrain()
         {
             if (Pruebas25Dir == null || !File.Exists(T034b("d05b_proyectar_pol.csv"))) return;
@@ -111,7 +111,7 @@ namespace CoreTests
             {
                 var p = new TraProfile { Pk = 10 * i };
                 foreach (var q in new[] { new[] { -6.0, 100.0 }, new[] { -2.0, 101 }, new[] { 0.0, 100.5 }, new[] { 3.0, 102 }, new[] { 6.0, 101.5 } })
-                    p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1] + i * 0.1, Layer = "REF" });
+                    p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1] + i * 0.1, Layer = RefProgram.Code });
                 d.Profiles.Add(p);
             }
             return d;
@@ -146,7 +146,7 @@ namespace CoreTests
             Check(dists.Contains("-6.000") && dists.Contains("0.000") && dists.Contains("6.000") && dists.Contains("4.000") && dists.Contains("-4.000"), "marcas a intervalo 4: extremos, eje y múltiplos");
         }
 
-        /// <summary>Formato de números de el programa de referencia (C «%.nf» exacto, empates al par, sin «-0.00»).</summary>
+        /// <summary>Formato de números de referencia (C «%.nf» exacto, empates al par, sin «-0.00»).</summary>
         static void TestDrawNumberFormat()
         {
             Check(CrossDrawer.F(1234.125, 2) == "1234.12", "1234.125 → 1234.12 (empate exacto al par)");
@@ -236,7 +236,7 @@ namespace CoreTests
             var want = LoadDrawCsv(T034b("d05b_proyectar_pol.csv")).OfKind(DrawKind.Insert).Where(p => p.Layer == "PRB-POL").ToList();
             int ok = 0;
             foreach (var w in want) if (hits.Any(h => Math.Abs(h.X - w.Points[0].X) < 0.02 && Math.Abs(h.Y - w.Points[0].Y) < 0.02)) ok++;
-            Check(ok == 7, "posiciones de los 7 bloques de el programa de referencia (≤ 0,02): " + ok + " de 7");
+            Check(ok == 7, "posiciones de los 7 bloques de referencia (≤ 0,02): " + ok + " de 7");
             Check(hits.All(h => Math.Abs(h.Offset - 3) < 0.05), "desplazamiento +3 en todos");
             bool none = false; try { CrossProject.Polylines(axis, drawn, new List<IList<XYZ>>()); } catch (ArgumentException) { none = true; }
             Check(none, "sin polilíneas: error");

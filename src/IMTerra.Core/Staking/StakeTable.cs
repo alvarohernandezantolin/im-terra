@@ -25,7 +25,7 @@ namespace IMTerra.Core
     {
         public string Name = "";
         public double Pk, Offset, X, Y;
-        /// <summary>NaN si no hay cota (el texto escribe 0.000, como el programa de referencia).</summary>
+        /// <summary>NaN si no hay cota (el texto escribe 0.000).</summary>
         public double Z = double.NaN;
         /// <summary>Azimut de la perpendicular al eje y radio del eje (solo <see cref="StakeTableKind.PkOffset"/>).</summary>
         public double Azimuth, Radius;

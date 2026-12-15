@@ -18,7 +18,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la spec 058 (<c>ITPRUEBA058</c>): el editor por sus <c>Run…</c> con el <c>Eje1.EJE</c> de Ejemplo13 (abrir, fijar, dibujar,
     /// aceptar creando y sustituyendo el eje, guardar .EJE y .ALN, abrir un eje sin alineaciones y un grupo de elementos) y la librería en un fichero
-    /// de pruebas (crear, guardar un grupo, dibujarlo, importar la de el programa de referencia copiada en <c>ITCP_PRUEBAS25</c>); pinta los cuadros y mira el menú,
+    /// de pruebas (crear, guardar un grupo, dibujarlo, importar la de referencia copiada en <c>ITCP_PRUEBAS25</c>); pinta los cuadros y mira el menú,
     /// la cinta y la ayuda. Borra el dibujo abierto: se lanza en uno de pruebas. Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr058_probe.txt</c>).
     /// </summary>
     public class AlignEditorProbe
@@ -142,11 +142,11 @@ namespace IMTerra.Cad
             AlignEditorFiles.Save(aln, s);
             var t = File.ReadAllText(aln);
             Check("Guardar .ALN con el enlace (código 50)", t.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries).Length == 10 && t.Contains("\r\n50\t"));
-            var ref = Path.Combine(_src, "tipos_valores.ALN");
-            if (File.Exists(ref))
+            var refData = Path.Combine(_src, "tipos_valores.ALN");
+            if (File.Exists(refData))
             {
-                var s3 = new AlignEditorState(); s3.Editor = AlignEditorFiles.Open(ref, s3);
-                Check("Abrir el .ALN de el programa de referencia con los 11 tipos (tipos_valores.ALN)", s3.Editor.Rows.Count == 11 && s3.Editor.Rows[6].Kind == AlignmentKind.CoupledP1 && s3.Editor.Rows[6].CoupledLength == 44);
+                var s3 = new AlignEditorState(); s3.Editor = AlignEditorFiles.Open(refData, s3);
+                Check("Abrir el .ALN con los 11 tipos (tipos_valores.ALN)", s3.Editor.Rows.Count == 11 && s3.Editor.Rows[6].Kind == AlignmentKind.CoupledP1 && s3.Editor.Rows[6].CoupledLength == 44);
             }
         }
 
@@ -179,7 +179,7 @@ namespace IMTerra.Cad
             var lib = new TraceLibrary();
             lib.AddCategory("Prueba");
             lib.Write(path);
-            Check("Categoría nueva: el fichero tiene 12 bytes como el de el programa de referencia", new FileInfo(path).Length == 12);
+            Check("Categoría nueva: el fichero tiene 12 bytes como el de referencia", new FileInfo(path).Length == 12);
             // un grupo de la sonda: recta, clotoide, curva, clotoide, recta (056)
             var l1 = TraceRef.Line(420000, 1000, 420100, 1000, 420050, 1000);
             var l2 = TraceRef.Line(420100, 1000, 420170.710678, 1070.710678, 420135, 1035);
@@ -201,16 +201,16 @@ namespace IMTerra.Cad
             using (var tr = _db.TransactionManager.StartTransaction()) { var loose = TraceService.Draw(tr, _db, new[] { TraceElement.NewLine(0, 0, 0, 10) }, AppSettings.Current.Axis.AlignDraw.Config, false); tr.Commit();
                 try { TraceLibraryCommands.RunPieces(_db, loose[0], out joints); } catch (TraceException ex) { notGrouped = ex.Message == "El elemento no esta agrupado"; } }
             Check("Un elemento suelto: «El elemento no esta agrupado»", notGrouped);
-            // importar la de el programa de referencia (copia en _pruebas)
-            string ref = Path.Combine(_src, "libAlin_ref.ini"), own = Path.Combine(_out, "pr058_importada.ini");
-            if (File.Exists(ref))
+            // importar la de referencia (copia en _pruebas)
+            string refData = Path.Combine(_src, "libAlin_" + RefProgram.ShortLower + ".ini"), own = Path.Combine(_out, "pr058_importada.ini");
+            if (File.Exists(refData))
             {
                 if (File.Exists(own)) File.Delete(own);
-                var imp = TraceLibraryCommands.RunImport(ref, own);
-                Check("Importar la librería de el programa de referencia: «Ovoide» y «Vertice», mismo texto", imp.Categories.Count == 1 && imp.Categories[0].Items.Count == 2
-                    && File.ReadAllText(own) == File.ReadAllText(ref) && File.ReadAllText(ref).Length > 0);
+                var imp = TraceLibraryCommands.RunImport(refData, own);
+                Check("Importar la librería de referencia: «Ovoide» y «Vertice», mismo texto", imp.Categories.Count == 1 && imp.Categories[0].Items.Count == 2
+                    && File.ReadAllText(own) == File.ReadAllText(refData) && File.ReadAllText(refData).Length > 0);
             }
-            else Check("Existe " + ref, false);
+            else Check("Existe " + refData, false);
         }
 
         void Save(Bitmap bmp, string name, int minColors)

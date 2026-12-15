@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Sección tipo, taludes y terreno modificado (spec 007): oráculo de el programa de referencia (Solera, Funciones_probadas §34).</summary>
+    /// <summary>Sección tipo, taludes y terreno modificado (spec 007): oráculo de referencia (Solera, Funciones_probadas §34).</summary>
     static partial class Program
     {
         static bool SectionOracleAvailable()
@@ -15,10 +15,10 @@ namespace CoreTests
             return !Skip25 && Pruebas25Dir != null && File.Exists(Ex25(@"Ejemplo11\Solera.EJE")) && File.Exists(Pruebas25(@"sec007\modif_firme_rasante.TRA"));
         }
 
-        /// <summary>T0 (RF-7): lectura del oráculo (92 PK, 1 011 puntos, códigos de el programa de referencia).</summary>
+        /// <summary>T0 (RF-7): lectura del oráculo (92 PK, 1 011 puntos, códigos de referencia).</summary>
         static void TestSectionOracleRead()
         {
-            if (!SectionOracleAvailable()) { Console.WriteLine("       (omitida: faltan los ejemplos o los .TRA de el programa de referencia)"); return; }
+            if (!SectionOracleAvailable()) { Console.WriteLine("       (omitida: faltan los ejemplos o los .TRA de referencia)"); return; }
             foreach (string f in new[] { "modif_firme_rasante.TRA", "modif_tierra_rasante.TRA" })
             {
                 var doc = TraFile.Read(Pruebas25(@"sec007\" + f));
@@ -29,10 +29,10 @@ namespace CoreTests
             }
         }
 
-        /// <summary>T0.3 (RF-7): la lista de PK del oráculo = múltiplos de 5 m + inicios de elemento del eje + final (los duplicados a 1-2 mm de el programa de referencia se funden).</summary>
+        /// <summary>T0.3 (RF-7): la lista de PK del oráculo = múltiplos de 5 m + inicios de elemento del eje + final (los duplicados a 1-2 mm de referencia se funden).</summary>
         static void TestSectionPks()
         {
-            if (!SectionOracleAvailable()) { Console.WriteLine("       (omitida: faltan los ejemplos o los .TRA de el programa de referencia)"); return; }
+            if (!SectionOracleAvailable()) { Console.WriteLine("       (omitida: faltan los ejemplos o los .TRA de referencia)"); return; }
             var axis = AxisEje.Read(Ex25(@"Ejemplo11\Solera.EJE"));
             var ours = SectionPks.Build(axis, 5);
             var oracle = TraFile.Read(Pruebas25(@"sec007\modif_firme_rasante.TRA")).Profiles.Select(p => p.Pk).ToList();
@@ -48,7 +48,7 @@ namespace CoreTests
         /// <summary>T0/T4 (RF-7): el cálculo completo reproduce modif_firme_rasante.TRA (92 PK, 1 011 puntos) y modif_tierra_rasante.TRA a 5 mm.</summary>
         static void TestSectionOracleSolve()
         {
-            if (!SectionOracleAvailable()) { Console.WriteLine("       (omitida: faltan los ejemplos o los .TRA de el programa de referencia)"); return; }
+            if (!SectionOracleAvailable()) { Console.WriteLine("       (omitida: faltan los ejemplos o los .TRA de referencia)"); return; }
             var axis = AxisEje.Read(Ex25(@"Ejemplo11\Solera.EJE"));
             var grade = SectionOracleGrade();
             var tin = SupFile.Read(Ex25(@"Ejemplo11\Solera.SUP"));

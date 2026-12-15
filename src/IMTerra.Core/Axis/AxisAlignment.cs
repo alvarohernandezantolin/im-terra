@@ -6,7 +6,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Tipo de alineación del eje: códigos 10, 30 y 20 del bloque del .EJE de el programa de referencia (spec 006d) y los demás tipos del editor de el programa de referencia (spec 058,
+    /// Tipo de alineación del eje: códigos 10, 30 y 20 del bloque del .EJE (spec 006d) y los demás tipos del editor (spec 058,
     /// §74): 11, 21, 31, 40-43 y 50. Unknown conserva una línea de otro código sin interpretar. Los valores numéricos se guardan en los datos del
     /// eje: no se reordena.
     /// </summary>
@@ -16,7 +16,7 @@ namespace IMTerra.Core
     /// Alineación tipada de un eje. Fija 2P1R (código 10): <c>X1 Y1 X2 Y2 Radio A1 A2 Retranqueo</c>; giratoria (30): <c>X Y Radio A1 A2 Distancia</c>
     /// con el punto de paso en (X1, Y1); móvil (20): <c>Radio A1 A2</c>. Spec 058: fija 3P (11) con el tercer punto en (X3, Y3); móvil especial (21) y
     /// retrogiratoria (31) como la móvil y la giratoria; acopladas (40-43) con Longitud, Long.(Acoplado) y un indicador; enlace (50) con Longitud.
-    /// Un valor vacío (el centinela de el programa de referencia) es NaN.
+    /// Un valor vacío (el centinela) es NaN.
     /// </summary>
     public sealed class AxisAlignment
     {
@@ -31,28 +31,28 @@ namespace IMTerra.Core
         public double X3, Y3;
         /// <summary>Longitud de las acopladas y del enlace, y longitud de la acoplada (Long.(Acoplado)) (spec 058).</summary>
         public double Length, CoupledLength;
-        /// <summary>Último campo de las acopladas («00» en el programa de referencia), sin interpretar.</summary>
+        /// <summary>Último campo de las acopladas («00»), sin interpretar.</summary>
         public string Flag = "00";
         /// <summary>Línea original del bloque si se leyó de un fichero ("" si no).</summary>
         public string RawLine = "";
 
         public AxisAlignment Clone() { return (AxisAlignment)MemberwiseClone(); }
 
-        /// <summary>Alineación nueva del tipo dado, como la crea el editor de el programa de referencia: puntos y radio vacíos, A1, A2 y el resto a 0.</summary>
+        /// <summary>Alineación nueva del tipo dado, como la crea el editor: puntos y radio vacíos, A1, A2 y el resto a 0.</summary>
         public static AxisAlignment New(AlignmentKind kind)
         {
             return new AxisAlignment { Kind = kind, X1 = double.NaN, Y1 = double.NaN, X2 = double.NaN, Y2 = double.NaN, X3 = double.NaN, Y3 = double.NaN, Radius = double.NaN };
         }
     }
 
-    /// <summary>Códigos, nombres y campos de los tipos de alineación de el programa de referencia (spec 058, §74; nombres de <c>alin.msg</c> grupo 25).</summary>
+    /// <summary>Códigos, nombres y campos de los tipos de alineación (spec 058, §74; nombres de <c>alin.msg</c> grupo 25).</summary>
     public static class AlignmentCodes
     {
-        /// <summary>Valor vacío de el programa de referencia en el .ALN y en el bloque del .EJE.</summary>
+        /// <summary>Valor vacío en el .ALN y en el bloque del .EJE.</summary>
         public const string Sentinel = "-9876543210.123457";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>Los tipos en el orden del desplegable de el programa de referencia.</summary>
+        /// <summary>Los tipos en el orden del desplegable.</summary>
         public static readonly AlignmentKind[] Kinds = { AlignmentKind.Fixed, AlignmentKind.Fixed3P, AlignmentKind.Mobile, AlignmentKind.MobileSpecial, AlignmentKind.Rotating,
             AlignmentKind.RetroRotating, AlignmentKind.CoupledP1, AlignmentKind.CoupledP2, AlignmentKind.RetroCoupledP1, AlignmentKind.RetroCoupledP2, AlignmentKind.Link };
 
@@ -81,7 +81,7 @@ namespace IMTerra.Core
             return AlignmentKind.Unknown;
         }
 
-        /// <summary>Nombre del tipo en el programa de referencia [MSG 25].</summary>
+        /// <summary>Nombre del tipo [MSG 25].</summary>
         public static string Name(AlignmentKind k)
         {
             switch (k)
@@ -101,7 +101,7 @@ namespace IMTerra.Core
             }
         }
 
-        /// <summary>true para los tipos que IM-Terra calcula: los 11 de el programa de referencia (spec 059; la 058 solo calculaba fija, fija 3P, móvil y giratoria).</summary>
+        /// <summary>true para los tipos que IM-Terra calcula: los 11 (spec 059; la 058 solo calculaba fija, fija 3P, móvil y giratoria).</summary>
         public static bool Supported(AlignmentKind k)
         {
             return k != AlignmentKind.Unknown;
@@ -254,7 +254,7 @@ namespace IMTerra.Core
         }
     }
 
-    /// <summary>Fichero .ALN de el programa de referencia (spec 058, §74): solo el bloque de alineaciones, una línea por alineación, CRLF.</summary>
+    /// <summary>Fichero .ALN (spec 058, §74): solo el bloque de alineaciones, una línea por alineación, CRLF.</summary>
     public static class AlnFile
     {
         public static List<AxisAlignment> Parse(string text)

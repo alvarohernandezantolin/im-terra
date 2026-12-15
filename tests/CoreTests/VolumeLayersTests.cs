@@ -6,7 +6,7 @@ using IMTerra.Core;
 namespace CoreTests
 {
     /// <summary>
-    /// Cubicación: capas de volúmenes (RF-13). el programa de referencia no muestra el reparto (solo sale por su listado externo), así que
+    /// Cubicación: capas de volúmenes (RF-13). la referencia no muestra el reparto (solo sale por su listado externo), así que
     /// se prueba el diseño propio: «Separación» = profundidad acumulada desde la primera superficie.
     /// </summary>
     static partial class Program
@@ -79,7 +79,7 @@ namespace CoreTests
 
         static void TestVolumeLayersExample()
         {
-            // Ejemplo03: el reparto de las capas suma el volumen calculado (internamente coherente; sin referencia de el programa de referencia)
+            // Ejemplo03: el reparto de las capas suma el volumen calculado (internamente coherente; sin referencia de referencia)
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var o = new VolumeOptions

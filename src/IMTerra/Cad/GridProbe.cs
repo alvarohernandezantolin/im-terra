@@ -83,7 +83,7 @@ namespace IMTerra.Cad
                             if (na != nb) pat++; else if (!na) max = Math.Max(max, Math.Abs(res.Data[i] - or.Data[i]));
                         }
                     else pat = -1;
-                    cmp = " | el programa de referencia: " + (pat == 0 && max <= tol ? "IGUAL" : "DISTINTO") + " (sin dato distinto " + pat + ", dif. máx " + max.ToString("G3") + ")";
+                    cmp = " | referencia: " + (pat == 0 && max <= tol ? "IGUAL" : "DISTINTO") + " (sin dato distinto " + pat + ", dif. máx " + max.ToString("G3") + ")";
                 }
                 sb.AppendLine("OK    " + name + " (" + sw.ElapsedMilliseconds + " ms): " + res.Cols + "×" + res.Rows + ", " + res.ValidCount + " nodos con cota" + cmp);
             }

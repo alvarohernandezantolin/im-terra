@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Formato de papel de <c>HOJAS.DAT</c> de el programa de referencia: nombre, ancho y alto y los cuatro márgenes, en mm (spec 064d, RF-1).</summary>
+    /// <summary>Formato de papel de <c>HOJAS.DAT</c>: nombre, ancho y alto y los cuatro márgenes, en mm (spec 064d, RF-1).</summary>
     public sealed class PaperFormat
     {
         public string Name = "";
@@ -15,13 +15,13 @@ namespace IMTerra.Core
         public override string ToString() { return Name; }
     }
 
-    /// <summary>Formatos de papel de los perfiles (<c>Config\&lt;idioma&gt;\perfiles\HOJAS.DAT</c> de el programa de referencia): una línea por formato,
+    /// <summary>Formatos de papel de los perfiles (<c>Config\&lt;idioma&gt;\perfiles\HOJAS.DAT</c> de la instalación de referencia): una línea por formato,
     /// «nombre ancho alto margen1 margen2 margen3 margen4» (spec 064d, RF-1).</summary>
     public static class PaperFormats
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>Los cinco formatos de <c>HOJAS.DAT</c> de el programa de referencia, para cuando no hay fichero.</summary>
+        /// <summary>Los cinco formatos de <c>HOJAS.DAT</c> de referencia, para cuando no hay fichero.</summary>
         public static List<PaperFormat> Defaults
         {
             get
@@ -58,7 +58,7 @@ namespace IMTerra.Core
             return formats.FirstOrDefault(f => string.Equals(f.Name, (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>El <c>HOJAS.DAT</c> de la primera instalación de el programa de referencia que lo tenga (o null).</summary>
+        /// <summary>El <c>HOJAS.DAT</c> de la primera instalación de referencia que lo tenga (o null).</summary>
         public static string Find(IEnumerable<string> configRoots, IEnumerable<string> languages)
         {
             foreach (string root in configRoots ?? new string[0])
@@ -70,7 +70,7 @@ namespace IMTerra.Core
             return null;
         }
 
-        /// <summary>Los formatos del <c>HOJAS.DAT</c> de el programa de referencia, o los de por defecto si no hay o no se lee.</summary>
+        /// <summary>Los formatos del <c>HOJAS.DAT</c>, o los de por defecto si no hay o no se lee.</summary>
         public static List<PaperFormat> Load(IEnumerable<string> configRoots, IEnumerable<string> languages)
         {
             try
@@ -92,20 +92,20 @@ namespace IMTerra.Core
     }
 
     /// <summary>Hojas de Cartografía (spec 064d, RF-2 y RF-3): los marcos de las hojas de papel del perfil sobre la planta del eje, como
-    /// «Dibujar Hojas de Cartografía» de el programa de referencia (§87).</summary>
+    /// «Dibujar Hojas de Cartografía» (§87).</summary>
     public static class CartoSheets
     {
-        /// <summary>Ancho de los títulos de la guitarra en el papel (mm) que el programa de referencia descuenta de la longitud de perfil por hoja (D-26).</summary>
+        /// <summary>Ancho de los títulos de la guitarra en el papel (mm) que se descuenta de la longitud de perfil por hoja (D-26).</summary>
         public const double DefaultTitles = 100;
 
-        /// <summary>Metros de perfil por hoja: (ancho − margen izquierdo − margen derecho − títulos) × escala / 1000. DIN-A3 a 1:500 → 110 m, como el programa de referencia.</summary>
+        /// <summary>Metros de perfil por hoja: (ancho − margen izquierdo − margen derecho − títulos) × escala / 1000. DIN-A3 a 1:500 → 110 m.</summary>
         public static double LengthPerSheet(PaperFormat f, double hScale, double titles = DefaultTitles)
         {
             if (f == null) throw new ArgumentNullException(nameof(f));
             return (f.Width - f.Left - f.Right - titles) * hScale / 1000.0;
         }
 
-        /// <summary>Ocupación por defecto (mm): la mitad de la altura del papel, como el programa de referencia.</summary>
+        /// <summary>Ocupación por defecto (mm): la mitad de la altura del papel.</summary>
         public static double Occupation(PaperFormat f) { return f.Height / 2; }
 
         static double[] At(PlanAxis axis, double pk)
@@ -117,7 +117,7 @@ namespace IMTerra.Core
         /// <summary>
         /// Marcos de las hojas entre <paramref name="pk0"/> y <paramref name="pk1"/>: la hoja i lleva la línea del eje que va del punto del PK pk0 + i·L al del
         /// PK pk0 + (i+1)·L (el extremo del eje si ese PK se sale); el marco empieza <paramref name="before"/> m antes del primero, mide L + antes + después
-        /// y su ancho es la ocupación (mm) a la escala horizontal, centrado en esa línea. Así salen los marcos de el programa de referencia (§87).
+        /// y su ancho es la ocupación (mm) a la escala horizontal, centrado en esa línea. Así salen los marcos (§87).
         /// </summary>
         public static List<CartoSheet> Build(PlanAxis axis, double pk0, double pk1, double length, double before, double after, double occupationMm, double hScale)
         {
@@ -132,7 +132,7 @@ namespace IMTerra.Core
             for (int i = 0; i < n; i++)
             {
                 double a = pk0 + i * length, b = pk0 + (i + 1) * length;
-                // Fuera del eje, el programa de referencia toma su extremo (no prolonga la tangente): la última hoja sigue la cuerda hasta el final del eje (§87)
+                // Fuera del eje se toma su extremo (no prolonga la tangente): la última hoja sigue la cuerda hasta el final del eje (§87)
                 var pa = At(axis, Math.Max(a, axis.StartPk)); var pb = At(axis, Math.Min(b, axis.EndPk));
                 double dx = pb[0] - pa[0], dy = pb[1] - pa[1], d = Math.Sqrt(dx * dx + dy * dy);
                 if (d < 1e-9) throw new InvalidOperationException("El eje no avanza en la hoja " + (i + 1) + ".");

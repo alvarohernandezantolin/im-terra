@@ -65,7 +65,7 @@ namespace IMTerra.Cad
             }
         }
 
-        /// <summary>Pone el color propio de la entidad en rojo (como el programa de referencia; no toca la capa). Falso si está en una capa bloqueada.</summary>
+        /// <summary>Pone el color propio de la entidad en rojo (no toca la capa). Falso si está en una capa bloqueada.</summary>
         public static bool MarkRed(Transaction tr, ObjectId id)
         {
             var e = (Entity)tr.GetObject(id, OpenMode.ForRead);

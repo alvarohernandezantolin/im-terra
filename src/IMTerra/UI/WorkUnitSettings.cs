@@ -45,7 +45,7 @@ namespace IMTerra.UI
     /// <summary>Asignar unidades de obra a entidades (ITUOASIGNAR).</summary>
     public class WorkUnitAssignOptions
     {
-        [Category("1. Base de precios"), DisplayName("Base de precios (.BC3)"), Description("Base de la que se eligen las unidades de obra. Vacía: la de REF (Config\\es\\BIM) si está instalado; sin base se escriben los códigos a mano.")]
+        [Category("1. Base de precios"), DisplayName("Base de precios (.BC3)"), Description("Base de la que se eligen las unidades de obra. Vacía: la de la instalación de referencia (Config\\es\\BIM), si está; sin base se escriben los códigos a mano.")]
         [Editor(typeof(Bc3OpenEditor), typeof(UITypeEditor))]
         public string PriceBaseFile { get; set; } = "";
     }
@@ -73,11 +73,11 @@ namespace IMTerra.UI
         [Category("2. P.K. del segmento"), DisplayName("Puntos singulares"), Description("Añade los P.K. donde cambia el eje y las filas del peralte y del sobreancho.")]
         public bool Singular { get; set; } = true;
 
-        [Category("3. Bases"), DisplayName("Base de precios (.BC3)"), Description("Vacía: la de REF (Config\\es\\BIM) si está instalado; sin base las filas salen sin descripción, capítulo ni precio.")]
+        [Category("3. Bases"), DisplayName("Base de precios (.BC3)"), Description("Vacía: la de la instalación de referencia (Config\\es\\BIM), si está; sin base las filas salen sin descripción, capítulo ni precio.")]
         [Editor(typeof(Bc3OpenEditor), typeof(UITypeEditor))]
         public string PriceBaseFile { get; set; } = "";
 
-        [Category("3. Bases"), DisplayName("Base de ACV (.CSV)"), Description("Factores de consumo y emisiones por código. Vacía: el acv.csv de REF si está instalado.")]
+        [Category("3. Bases"), DisplayName("Base de ACV (.CSV)"), Description("Factores de consumo y emisiones por código. Vacía: el acv.csv de la instalación de referencia, si está.")]
         [Editor(typeof(AcvOpenEditor), typeof(UITypeEditor))]
         public string AcvFile { get; set; } = "";
 

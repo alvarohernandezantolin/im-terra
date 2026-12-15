@@ -27,7 +27,7 @@ namespace IMTerra.Core
 
         /// <summary>PK del punto de tangencia de entrada del acuerdo del vértice i (el PK del vértice si no hay acuerdo).</summary>
         public double CurveStart(int i) { var v = Vertices[i]; return v.Curve == GradeCurve.None ? v.Pk : v.Pk - v.Tangent; }
-        /// <summary>PK del punto de tangencia de salida (simétrico: PK + tangente de entrada, como el listado de el programa de referencia).</summary>
+        /// <summary>PK del punto de tangencia de salida (simétrico: PK + tangente de entrada, como en el listado).</summary>
         public double CurveEnd(int i) { var v = Vertices[i]; return v.Curve == GradeCurve.None ? v.Pk : v.Pk + v.Tangent; }
 
         public GradeLine Clone()

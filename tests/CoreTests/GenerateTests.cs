@@ -8,7 +8,7 @@ namespace CoreTests
 {
     static partial class Program
     {
-        /// <summary>Compara puntos nuevos con los puntos del volcado de el programa de referencia que llevan el código dado y nombres a partir de <paramref name="fromName"/>.</summary>
+        /// <summary>Compara puntos nuevos con los puntos del volcado de referencia que llevan el código dado y nombres a partir de <paramref name="fromName"/>.</summary>
         static void CheckNewAgainstDump(IList<EditPoint> got, string file, long fromName, string what)
         {
             var exp = ReadPointDump(file).Where(p => long.Parse(p.Name) >= fromName).OrderBy(p => long.Parse(p.Name)).ToList();

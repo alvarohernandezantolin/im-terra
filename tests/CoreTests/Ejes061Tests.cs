@@ -10,14 +10,14 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 061 (Ejes ▸ acotar y rotular) con los volcados de el programa de referencia (§77 de Funciones_probadas.md): ficheros de
+        // Pruebas de la spec 061 (Ejes ▸ acotar y rotular) con los volcados de referencia (§77 de Funciones_probadas.md): ficheros de
         // ITCP_PRUEBAS25\ejes_061\ (acot_*.txt, curv_*.txt, rotalin_*.txt) y el eje t09b_adaptar_recta.EJE de ejes_060\.
 
         static string Pr061(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "ejes_061", name); }
         static bool Have061(params string[] names) { return Pruebas25Dir != null && names.All(n => File.Exists(Pr061(n))) && File.Exists(Pr060("t09b_adaptar_recta.EJE")); }
         static PlanAxis T09b061() { var a = AxisEje.Read(Pr060("t09b_adaptar_recta.EJE")); a.Name = "t09b_adaptar_recta"; return a; }
 
-        /// <summary>Una entidad de un volcado de el programa de referencia: tipo, capa, tipo de línea, y los grupos que importan.</summary>
+        /// <summary>Una entidad de un volcado de referencia: tipo, capa, tipo de línea, y los grupos que importan.</summary>
         sealed class DumpEntity
         {
             public string Handle, Type, Layer, LineType, Text;
@@ -84,8 +84,8 @@ namespace CoreTests
             var lines = oracle.Where(e => e.Type == "LINE").ToList(); var texts = oracle.Where(e => e.Type == "TEXT").ToList();
             var myLines = mine.Lines.Where(l => layerOnly == null || l.Layer == layerOnly).ToList();
             var myTexts = mine.Texts.Where(t => layerOnly == null || t.Layer == layerOnly).ToList();
-            Check(myLines.Count == lines.Count, what + ": " + myLines.Count + " líneas frente a " + lines.Count + " de el programa de referencia");
-            Check(myTexts.Count == texts.Count, what + ": " + myTexts.Count + " textos frente a " + texts.Count + " de el programa de referencia");
+            Check(myLines.Count == lines.Count, what + ": " + myLines.Count + " líneas frente a " + lines.Count + " de referencia");
+            Check(myTexts.Count == texts.Count, what + ": " + myTexts.Count + " textos frente a " + texts.Count + " de referencia");
             var usedL = new bool[myLines.Count]; var usedT = new bool[myTexts.Count];
             int badL = 0, badT = 0; string firstBadL = null, firstBadT = null;
             foreach (var o in lines)
@@ -139,7 +139,7 @@ namespace CoreTests
 
         static void TestUnits061()
         {
-            if (!Have061("rotalin_REF_inserts.txt")) { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_061)"); return; }
+            if (!Have061("rotalin_" + RefProgram.CodeLower + "_inserts.txt")) { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_061)"); return; }
             var axis = T09b061();
             var units = AxisUnits.Of(axis);
             Check(units.Count == 4, "t09b: 4 unidades de curva (" + units.Count + ")");
@@ -157,12 +157,12 @@ namespace CoreTests
 
         static void TestTables061()
         {
-            if (!Have061("rotalin_REF_inserts.txt", "rotalin_todos_inserts.txt")) { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_061)"); return; }
+            if (!Have061("rotalin_" + RefProgram.CodeLower + "_inserts.txt", "rotalin_todos_inserts.txt")) { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_061)"); return; }
             // t09b: los cuatro cuadros del §77.3 (el primero va en el punto indicado)
             var axis = T09b061();
             double px = 418567.716535433, py = 4167104.96062992;
             var mine = AxisAlignmentTables.Of(axis, px, py);
-            var oracle = ReadDump061(Pr061("rotalin_REF_inserts.txt")).Where(e => e.Type == "INSERT").OrderBy(e => Convert.ToInt32(e.Handle, 16)).ToList();
+            var oracle = ReadDump061(Pr061("rotalin_" + RefProgram.CodeLower + "_inserts.txt")).Where(e => e.Type == "INSERT").OrderBy(e => Convert.ToInt32(e.Handle, 16)).ToList();
             Check(mine.Count == 4 && oracle.Count == 4, "t09b: 4 cuadros (" + mine.Count + ")");
             // el volcado va en orden inverso de creación: el primero (unidad 1) es el de menor manejador
             for (int i = 0; i < 4; i++)
@@ -180,7 +180,7 @@ namespace CoreTests
                 }
                 Check(m.BlockName == "ITCP_VERTICE" + m.Rows.Count && (o.Handle != null), "cuadro " + (i + 1) + ": bloque " + m.BlockName);
                 double dx = m.X - o.P10[0], dy = m.Y - o.P10[1];
-                Check(Math.Sqrt(dx * dx + dy * dy) <= 1.0, "cuadro " + (i + 1) + ": posición a " + Math.Sqrt(dx * dx + dy * dy).ToString("0.00", CultureInfo.InvariantCulture) + " m del cuadro de el programa de referencia");
+                Check(Math.Sqrt(dx * dx + dy * dy) <= 1.0, "cuadro " + (i + 1) + ": posición a " + Math.Sqrt(dx * dx + dy * dy).ToString("0.00", CultureInfo.InvariantCulture) + " m del cuadro de referencia");
             }
             // geometría del bloque: 6 segmentos y atributos de VERTICE6 (rectángulo de 20 × 15; etiquetas a 0,25 y valores a 19,75)
             var seg = AxisAlignmentTables.BlockSegments(6);
@@ -192,7 +192,7 @@ namespace CoreTests
             var t1 = AxisAlignmentTables.Of(eje1, px, py);
             var o1 = ReadDump061(Pr061("rotalin_todos_inserts.txt")).Where(e => e.Type == "INSERT" && Convert.ToInt32(e.Handle, 16) >= 0x6C00).OrderBy(e => Convert.ToInt32(e.Handle, 16)).ToList();
             Check(t1.Count == 6 && o1.Count == 6, "Eje1: 6 cuadros (" + t1.Count + " frente a " + o1.Count + ")");
-            // orden de creación en el programa de referencia: la unidad 1 es la de menor manejador
+            // orden de creación en la referencia: la unidad 1 es la de menor manejador
             for (int i = 0; i < Math.Min(t1.Count, o1.Count); i++)
             {
                 var oAttr = o1[i].Attribs.ToList(); var m = t1[i];

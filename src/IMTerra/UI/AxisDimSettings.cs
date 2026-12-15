@@ -7,8 +7,8 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Ajustes de la acotación de ejes (spec 061, RF-5, D-3): lo último elegido en «Acotar Eje», con los valores por defecto de el programa de referencia. Se guardan en la
-    /// sección <c>Axis/Dimension</c> de <c>config.xml</c> (el programa de referencia los guarda en cada eje).
+    /// Ajustes de la acotación de ejes (spec 061, RF-5, D-3): lo último elegido en «Acotar Eje», con sus valores por defecto. Se guardan en la
+    /// sección <c>Axis/Dimension</c> de <c>config.xml</c>.
     /// </summary>
     public class AxisDimSettings
     {
@@ -90,7 +90,7 @@ namespace IMTerra.UI
         [Limits(0.001, 10000)]
         public double CurvatureTextHeight { get; set; } = 3;
 
-        /// <summary>Opciones del núcleo con lo guardado (valores fuera de rango, a los de el programa de referencia).</summary>
+        /// <summary>Opciones del núcleo con lo guardado (valores fuera de rango, a los por defecto).</summary>
         public AxisDimOptions ToOptions()
         {
             var o = new AxisDimOptions();

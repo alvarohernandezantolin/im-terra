@@ -45,7 +45,7 @@ namespace IMTerra.UI
         static TraProfile Make(double pk, params double[] dz)
         {
             var p = new TraProfile { Pk = pk };
-            for (int i = 0; i < dz.Length; i += 2) p.Points.Add(new TraPoint { Offset = dz[i], Elevation = dz[i + 1], Layer = "REF" });
+            for (int i = 0; i < dz.Length; i += 2) p.Points.Add(new TraPoint { Offset = dz[i], Elevation = dz[i + 1], Layer = RefProgram.Code });
             return p;
         }
 

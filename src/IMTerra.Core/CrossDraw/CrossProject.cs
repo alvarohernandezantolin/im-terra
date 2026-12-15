@@ -32,7 +32,7 @@ namespace IMTerra.Core
         public string Number = "", Code = "";
     }
 
-    /// <summary>Un punto que se quiere proyectar (de REF o coordenadas del dibujo).</summary>
+    /// <summary>Un punto que se quiere proyectar (del modelo del terreno o coordenadas del dibujo).</summary>
     public sealed class ProjectablePoint
     {
         public string Number = "", Code = "";

@@ -12,7 +12,7 @@ namespace IMTerra.Core
         /// <summary>Cota del terreno (NaN si el PK está fuera del perfil).</summary>
         public double Ground = double.NaN;
         public double Elevation;
-        /// <summary>Cota roja = terreno − rasante (desmonte +, terraplén −), como el listado de el programa de referencia (D-5).</summary>
+        /// <summary>Cota roja = terreno − rasante (desmonte +, terraplén −), como en el listado (D-5).</summary>
         public double Red = double.NaN;
         /// <summary>Pendiente en tanto por uno (cuerda de la rasante dibujada, plan P-1).</summary>
         public double Slope;
@@ -20,21 +20,21 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Rasantes ▸ <i>Analizar Puntos en Perfil</i> (spec 063, RF-1; §82): cota de terreno, de rasante y roja, y pendiente, en una lista de PK.
-    /// La pendiente es la de el programa de referencia: la de la cuerda de la rasante dibujada, cuyos acuerdos se discretizan cada <see cref="ChordStep"/> m desde
+    /// La pendiente es la de la cuerda de la rasante dibujada, cuyos acuerdos se discretizan cada <see cref="ChordStep"/> m desde
     /// la tangente de entrada; en el PK inicial, 0 (plan P-1, cuadra con el listado a 5e-7).
     /// </summary>
     public static class GradeAnalysis
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>Paso con que el programa de referencia dibuja los acuerdos de la rasante (m).</summary>
+        /// <summary>Paso con que se dibujan los acuerdos de la rasante (m).</summary>
         public const double ChordStep = 0.5;
 
         static double R3(double v) { return Math.Round(v, 3, MidpointRounding.AwayFromZero); }
 
         /// <summary>
         /// Lista de PK del cuadro: los sueltos, los de un fichero y, si <paramref name="interval"/> &gt; 0, los múltiplos desde
-        /// <paramref name="start"/> hasta <paramref name="end"/> (el final no se fuerza, como el programa de referencia). Redondeados a 3 decimales, ordenados y sin repetir.
+        /// <paramref name="start"/> hasta <paramref name="end"/> (el final no se fuerza). Redondeados a 3 decimales, ordenados y sin repetir.
         /// </summary>
         public static List<double> PkList(IEnumerable<double> loose, double start, double end, double interval, IEnumerable<double> fromFile)
         {
@@ -92,7 +92,7 @@ namespace IMTerra.Core
             return -1;
         }
 
-        /// <summary>Pendiente de el programa de referencia en el PK: la del tramo de la rasante dibujada que lo contiene (acuerdos cada 0,5 m); 0 en el PK inicial.</summary>
+        /// <summary>Pendiente en el PK: la del tramo de la rasante dibujada que lo contiene (acuerdos cada 0,5 m); 0 en el PK inicial.</summary>
         public static double ChordSlope(GradeLine line, double pk)
         {
             if (line.Vertices.Count < 2 || pk <= line.StartPk + 1e-9) return 0;
@@ -124,7 +124,7 @@ namespace IMTerra.Core
             return rows;
         }
 
-        /// <summary>El listado «Listado de Puntos en Perfil» con las columnas y decimales de el programa de referencia.</summary>
+        /// <summary>El listado «Listado de Puntos en Perfil» con las columnas y decimales habituales.</summary>
         public static ListingTable ToTable(List<GradeAnalysisRow> rows)
         {
             var t = new ListingTable("Listado de Puntos en Perfil");

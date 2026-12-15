@@ -8,7 +8,7 @@ namespace IMTerra.Core
     public static class AxisCreate
     {
         /// <summary>
-        /// Eje circular de el programa de referencia (§76.4): cuatro arcos de cuarto de vuelta de radio |<paramref name="radius"/>| desde el origen, que se proyecta
+        /// Eje circular (§76.4): cuatro arcos de cuarto de vuelta de radio |<paramref name="radius"/>| desde el origen, que se proyecta
         /// sobre la circunferencia; se recorre a derechas (radio positivo) o a izquierdas. El PK inicial es <paramref name="startPk"/>.
         /// </summary>
         /// <exception cref="ArgumentException">Radio no positivo o origen igual al centro.</exception>
@@ -34,7 +34,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Vértices de la polilínea de un eje (un vértice por recta o curva, con el arco como bulge, y la clotoide discretizada) y su paralela
-    /// (spec 060, RF-1 y RF-9): como el programa de referencia (§76.5), la paralela tiene los mismos vértices y bulges, cada vértice desplazado por la normal de su
+    /// (spec 060, RF-1 y RF-9; §76.5): la paralela tiene los mismos vértices y bulges, cada vértice desplazado por la normal de su
     /// rumbo (+ a la derecha).
     /// </summary>
     public sealed class AxisPolyline
@@ -53,7 +53,7 @@ namespace IMTerra.Core
             {
                 if (e.Kind == AxisKind.Clothoid)
                 {
-                    // un vértice cada intervalo exacto desde el inicio (el programa de referencia, §76.5); el último tramo es más corto
+                    // un vértice cada intervalo exacto desde el inicio; el último tramo es más corto
                     int n = (int)Math.Max(2, Math.Ceiling(e.Length / clothoidInterval - 1e-9));
                     for (int k = 0; k < n; k++)
                     {

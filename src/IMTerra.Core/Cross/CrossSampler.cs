@@ -18,7 +18,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// PK de los cortes (spec 034a, RF-1). Regla deducida de el programa de referencia (<c>Funciones_probadas.md</c> §43.1): PK inicial y final;
+    /// PK de los cortes (spec 034a, RF-1). Regla deducida (<c>Funciones_probadas.md</c> §43.1): PK inicial y final;
     /// en recta, PK inicial + n × intervalo; dentro de curvas (interior de un arco o una clotoide), PK inicial + m × intervalo en curvas;
     /// más los límites de cada elemento del eje. La malla no se reinicia tras un punto singular.
     /// </summary>

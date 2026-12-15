@@ -346,7 +346,7 @@ namespace IMTerra.UI
                 case ProfileTool.Draw:
                 case ProfileTool.Merge:
                 case ProfileTool.FastMerge:
-                    _pending.Add(new TraPoint { Offset = wx, Elevation = wz, Layer = "REF" });
+                    _pending.Add(new TraPoint { Offset = wx, Elevation = wz, Layer = RefProgram.Code });
                     Status(_pending.Count + " puntos: clic derecho o Intro para terminar, Esc para cancelar.");
                     break;
                 case ProfileTool.Measure:

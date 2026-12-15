@@ -33,7 +33,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Los triángulos de una malla: cada celda de cuatro nodos válidos se divide en dos por la diagonal noroeste-sureste
-        /// (diseño propio: el programa de referencia no se observó para las pendientes de una malla). Las celdas con algún nodo sin dato no dan triángulos.
+        /// (diseño propio para las pendientes de una malla). Las celdas con algún nodo sin dato no dan triángulos.
         /// </summary>
         public static TerrainTriangles From(GridDem g)
         {

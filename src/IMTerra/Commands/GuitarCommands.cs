@@ -21,7 +21,7 @@ namespace IMTerra.Commands
         {
             try
             {
-                using (var f = new GuitarEditorForm(GuitarDefinition.Template("REF")))
+                using (var f = new GuitarEditorForm(GuitarDefinition.Template(RefProgram.CodeLower)))
                 {
                     if (AcApp.ShowModalDialog(null, f, false) != System.Windows.Forms.DialogResult.OK) return;
                     var g = f.Result;

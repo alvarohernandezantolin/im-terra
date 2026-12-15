@@ -10,7 +10,7 @@ namespace CoreTests
     {
         static string P021(string file) { return Path.Combine(Pruebas25("puntos021"), file); }
 
-        /// <summary>Compara una lista de puntos con un volcado esperado de el programa de referencia (mismo orden) en nombre, Z, código, capa y nivel según <paramref name="what"/>.</summary>
+        /// <summary>Compara una lista de puntos con un volcado esperado de referencia (mismo orden) en nombre, Z, código, capa y nivel según <paramref name="what"/>.</summary>
         static void CheckAgainstDump(IList<EditPoint> got, string expectedFile, string what, bool z = false, bool code = false, bool layer = false, bool level = false, double tol = 1.5e-3)
         {
             var exp = ReadPointDump(expectedFile);

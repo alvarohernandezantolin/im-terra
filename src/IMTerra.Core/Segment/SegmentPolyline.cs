@@ -5,7 +5,7 @@ using System.IO;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Conversión segmento ↔ polilínea 3D (spec 032a, RF-7). La regla de los vértices es propia: el programa de referencia dibuja 533 vértices en Solera
+    /// Conversión segmento ↔ polilínea 3D (spec 032a, RF-7). La regla de los vértices es propia: en el programa de referencia salen 533 vértices en Solera
     /// con una regla que no se pudo deducir (§40); aquí se dibujan los extremos, los límites de cada elemento del eje y los vértices y
     /// tangencias de la rasante, más un vértice cada <c>interval</c> metros (en PK múltiplo del intervalo) dentro de las curvas en planta
     /// y de los acuerdos verticales.
@@ -76,7 +76,7 @@ namespace IMTerra.Core
             return double.NaN;
         }
 
-        /// <summary>Pendientes (%) de los tramos entre vértices consecutivos de la rasante, como las que rotula el programa de referencia en planta.</summary>
+        /// <summary>Pendientes (%) de los tramos entre vértices consecutivos de la rasante, como las que se rotulan en planta.</summary>
         public static List<double> Slopes(GradeLine grade)
         {
             var res = new List<double>();
@@ -111,7 +111,7 @@ namespace IMTerra.Core
             for (int i = 0; i < x.Count; i++)
             {
                 if (i > 0) pk += Math.Sqrt((x[i] - x[i - 1]) * (x[i] - x[i - 1]) + (y[i] - y[i - 1]) * (y[i] - y[i - 1]));
-                lon.Points.Add(new LonPoint { Pk = pk, Elevation = z[i], Comment = "REF" });
+                lon.Points.Add(new LonPoint { Pk = pk, Elevation = z[i], Comment = RefProgram.Code });
             }
             LonFile.Write(lon, Path.Combine(folder, name + ".LON"), true);
             return SegmentAuto.Build(folder, name);

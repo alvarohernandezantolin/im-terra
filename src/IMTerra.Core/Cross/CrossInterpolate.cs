@@ -53,7 +53,7 @@ namespace IMTerra.Core
             var ds = new List<double>();
             ds.AddRange(lo.Points.Select(p => p.Offset));
             ds.AddRange(hi.Points.Select(p => p.Offset));
-            // §45.4: además de los vértices de los dos cortes, el programa de referencia añade (dos veces) cada punto donde sus polilíneas se cruzan
+            // §45.4: además de los vértices de los dos cortes, se añade (dos veces) cada punto donde sus polilíneas se cruzan
             foreach (double c in Crossings(lo.Points, hi.Points)) { ds.Add(c); ds.Add(c); }
             var ordered = ds.Select((d, i) => new { d, i }).OrderBy(x => x.d).ThenBy(x => x.i).Select(x => x.d).ToList();
             ordered.RemoveAt(ordered.Count - 1); // y pierde el último vértice de la lista reunida (el de mayor distancia)

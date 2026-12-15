@@ -5,7 +5,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Una alineación del eje para la comprobación de normativa (spec 062b, RF-1; §79.1): una recta, o una curva con sus clotoides contiguas
-    /// (también clotoide-clotoide sin arco). Numeradas desde 1, como la columna «Alin.» de el programa de referencia.
+    /// (también clotoide-clotoide sin arco). Numeradas desde 1, como la columna «Alin.».
     /// </summary>
     public sealed class NormAlignment
     {

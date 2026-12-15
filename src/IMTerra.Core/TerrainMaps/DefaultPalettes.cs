@@ -5,7 +5,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Paletas propias de IM-Terra (spec 023, RF-1/RF-2): colores base para la paleta automática y paletas por defecto de pendientes y orientaciones.
-    /// No se copian las paletas de el programa de referencia (son datos de su instalación); sus ficheros <c>.plm</c> se pueden cargar con <see cref="PaletteIO"/>.
+    /// No se copian las paletas de otros programas (son datos de su instalación); sus ficheros <c>.plm</c> se pueden cargar con <see cref="PaletteIO"/>.
     /// </summary>
     public static class DefaultPalettes
     {

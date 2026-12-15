@@ -212,7 +212,7 @@ namespace IMTerra.Commands
             string k = Prompts.Keyword("Eje del perfil", "Dibujo", "Dibujo", "Fichero");
             if (k == null) return null;
             if (k == "Fichero")
-                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE|Todos los ficheros|*.*" })
+                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE|Todos los ficheros|*.*" })
                     return dlg.ShowDialog() == DialogResult.OK ? CrossCommands.LoadAxisFile(dlg.FileName) : null;
             string ap;
             return CrossCommands.PickAxis(out ap);
@@ -347,7 +347,7 @@ namespace IMTerra.Commands
                     if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                     {
                         CadUtil.Msg("El perfil no tiene .LON (está dibujado desde la superficie): se guardará en uno nuevo.");
-                        using (var dlg = new SaveFileDialog { Title = "Fichero de Perfil Longitudinal", Filter = "Perfil longitudinal de REF (*.LON)|*.LON", DefaultExt = "LON" })
+                        using (var dlg = new SaveFileDialog { Title = "Fichero de Perfil Longitudinal", Filter = "Perfil longitudinal (*.LON)|*.LON", DefaultExt = "LON" })
                             if (dlg.ShowDialog() != DialogResult.OK) return; else path = dlg.FileName;
                         start = TerrainOf(db, p);
                     }
@@ -355,7 +355,7 @@ namespace IMTerra.Commands
                 }
                 else if (r.Status == PromptStatus.None)
                 {
-                    using (var dlg = new OpenFileDialog { Title = "Fichero de Perfil Longitudinal", Filter = "Perfil longitudinal de REF (*.LON)|*.LON|Todos los ficheros|*.*" })
+                    using (var dlg = new OpenFileDialog { Title = "Fichero de Perfil Longitudinal", Filter = "Perfil longitudinal (*.LON)|*.LON|Todos los ficheros|*.*" })
                         if (dlg.ShowDialog() != DialogResult.OK) return; else path = dlg.FileName;
                     doc = LonFile.Read(path); LonEdit.SortIfNeeded(doc); start = doc.Points;
                 }
@@ -418,7 +418,7 @@ namespace IMTerra.Commands
                 var p = PickProfile("Seleccione terreno del perfil longitudinal: ", false);
                 if (p == null) return;
                 string lon;
-                using (var dlg = new OpenFileDialog { Title = "Perfil longitudinal a incorporar", Filter = "Perfil longitudinal de REF (*.LON)|*.LON|Todos los ficheros|*.*" })
+                using (var dlg = new OpenFileDialog { Title = "Perfil longitudinal a incorporar", Filter = "Perfil longitudinal (*.LON)|*.LON|Todos los ficheros|*.*" })
                     if (dlg.ShowDialog() != DialogResult.OK) return; else lon = dlg.FileName;
                 var o = Cfg.Incorpora;
                 if (!OptionsForm.Edit("Incorpora Perfil al Dibujo", ref o, "Añade otro .LON al perfil dibujado, con su marco, y una fila de cotas a la guitarra (debajo de las que hay).")) return;
@@ -675,7 +675,7 @@ namespace IMTerra.Commands
                 if (r.Status == PromptStatus.OK) { p = ProfileOf(db, r.ObjectId, false); pts = TerrainOf(db, p); }
                 else if (r.Status == PromptStatus.None)
                 {
-                    using (var dlg = new OpenFileDialog { Title = "Fichero de Perfil Longitudinal", Filter = "Perfil longitudinal de REF (*.LON)|*.LON|Todos los ficheros|*.*" })
+                    using (var dlg = new OpenFileDialog { Title = "Fichero de Perfil Longitudinal", Filter = "Perfil longitudinal (*.LON)|*.LON|Todos los ficheros|*.*" })
                         if (dlg.ShowDialog() != DialogResult.OK) return; else { var d = LonFile.Read(dlg.FileName); LonEdit.SortIfNeeded(d); pts = d.Points; }
                     p = new Picked();
                 }
@@ -725,7 +725,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Label;
-                if (!OptionsForm.Edit("Rotular Puntos en Perfil", ref o, "Rotula el PK y la cota de los puntos que se designen sobre el perfil (la cota del punto designado, como el programa de referencia).")) return;
+                if (!OptionsForm.Edit("Rotular Puntos en Perfil", ref o, "Rotula el PK y la cota de los puntos que se designen sobre el perfil (la cota del punto designado).")) return;
                 Cfg.Label = o;
                 AppSettings.Save();
                 var p = PickProfile("Seleccione terreno del perfil longitudinal: ", false);

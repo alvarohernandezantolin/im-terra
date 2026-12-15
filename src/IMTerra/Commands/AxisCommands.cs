@@ -83,7 +83,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Convert;
-                if (!OptionsForm.Edit("Convertir polilínea a eje", ref o, "Convierte una polilínea de rectas y arcos en un eje con PK, azimut y radio. El eje se guarda en el dibujo (polilínea con un vértice por recta o curva y datos propios de IM-Terra) y, si se pide, en un .EJE de el programa de referencia. Por defecto se conserva la polilínea original.")) return;
+                if (!OptionsForm.Edit("Convertir polilínea a eje", ref o, "Convierte una polilínea de rectas y arcos en un eje con PK, azimut y radio. El eje se guarda en el dibujo (polilínea con un vértice por recta o curva y datos propios de IM-Terra) y, si se pide, en un .EJE. Por defecto se conserva la polilínea original.")) return;
                 Cfg.Convert = o;
                 var ids = Prompts.Select("Designe la polilínea del eje: ", "LWPOLYLINE,POLYLINE");
                 if (ids == null || ids.Length == 0) return;
@@ -214,7 +214,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Export;
-                if (!OptionsForm.Edit("Exportar eje a .EJE", ref o, "Escribe el eje en un fichero .EJE de el programa de referencia (cabecera «* categoría velocidad 0» y un nodo por elemento).")) return;
+                if (!OptionsForm.Edit("Exportar eje a .EJE", ref o, "Escribe el eje en un fichero .EJE (cabecera «* categoría velocidad 0» y un nodo por elemento).")) return;
                 Cfg.Export = o;
                 ObjectId id;
                 var axis = PickAxis(db, "Designe el eje: ", out id);
@@ -528,7 +528,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.AlignExport;
-                if (!OptionsForm.Edit("Exportar alineaciones a .EJE", ref o, "Escribe el eje en un .EJE de el programa de referencia con los nodos y, tras dos líneas en blanco, el bloque de alineaciones (códigos 10, 30 y 20).")) return;
+                if (!OptionsForm.Edit("Exportar alineaciones a .EJE", ref o, "Escribe el eje en un .EJE con los nodos y, tras dos líneas en blanco, el bloque de alineaciones (códigos 10, 30 y 20).")) return;
                 Cfg.AlignExport = o;
                 ObjectId id;
                 var axis = PickAxis(db, "Designe el eje: ", out id);
@@ -570,7 +570,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.AlignImport;
-                if (!OptionsForm.Edit("Importar alineaciones desde .EJE", ref o, "Dibuja un eje de el programa de referencia con su bloque de alineaciones (fija, giratoria y móvil) y las guarda en el dibujo; opcionalmente recalcula los elementos.")) return;
+                if (!OptionsForm.Edit("Importar alineaciones desde .EJE", ref o, "Dibuja un eje con su bloque de alineaciones (fija, giratoria y móvil) y las guarda en el dibujo; opcionalmente recalcula los elementos.")) return;
                 Cfg.AlignImport = o;
                 ObjectId created;
                 CadUtil.Msg(RunAlignImport(db, o, out created));
@@ -586,7 +586,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Import;
-                if (!OptionsForm.Edit("Importar eje desde .EJE", ref o, "Dibuja como eje un fichero .EJE de el programa de referencia de rectas, arcos y clotoides (polilínea con un vértice por recta o arco, las clotoides discretizadas, y datos propios de IM-Terra). Una clotoide entre dos curvas se rechaza.")) return;
+                if (!OptionsForm.Edit("Importar eje desde .EJE", ref o, "Dibuja como eje un fichero .EJE de rectas, arcos y clotoides (polilínea con un vértice por recta o arco, las clotoides discretizadas, y datos propios de IM-Terra). Una clotoide entre dos curvas se rechaza.")) return;
                 Cfg.Import = o;
                 ObjectId created;
                 CadUtil.Msg(RunImport(db, o, out created));

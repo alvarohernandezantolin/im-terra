@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>.EJE de los ejemplos de el editor del programa de referencia y de los generados con el programa de referencia (spec 020: RF-1, RF-10, RF-16).</summary>
+    /// <summary>.EJE de los ejemplos de referencia y de los generados con el programa de referencia (spec 020: RF-1, RF-10, RF-16).</summary>
     static partial class Program
     {
         /// <summary>Arcos (A = 0, R ≠ 0) cuya longitud no cuadra con L = |R|·Δazimut (tolerancia 2 mm), contando el último elemento como final.</summary>
@@ -39,7 +39,7 @@ namespace CoreTests
                     if (d.HasHeader) { withHeader++; Check(d.Norm != null && d.Speed > 0, "cabecera sin interpretar en " + rel); }
                     if (d.Alignments.Count > 0) withAlignments++;
                     int a; inconsistent += CountInconsistentArcs(d, out a); arcs += a;
-                    CheckEjeRoundTrip(f);   // los 16 están en formato REF 25 (encuesta T1.3)
+                    CheckEjeRoundTrip(f);   // los 16 están en formato de referencia (encuesta T1.3)
                 }
                 Check(withHeader == 13 && withAlignments == 1, ".EJE: " + withHeader + " con cabecera y " + withAlignments + " con alineaciones (se esperaban 13 y 1)");
                 // RF-16: hay arcos que no cumplen la relación entre longitud, radio y azimut y se leen y se reescriben sin aviso ni cambio

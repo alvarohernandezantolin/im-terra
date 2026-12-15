@@ -20,7 +20,7 @@ namespace IMTerra.Commands
     /// <summary>
     /// Alineaciones ▸ Edición y agrupación (spec 057): Editar, Borrar, Partir, Unir, Copiar, Desplazar, Girar, Sustituir, Adaptar a Rectas,
     /// Conectar, Agrupar, Desagrupar y Convertir a Eje. La geometría está en el núcleo (<see cref="TraceGroupOps"/>, <see cref="TraceAxis"/>);
-    /// aquí se designa, se pregunta como el programa de referencia (<c>alin.msg</c> 9-19) y se aplica en una transacción (<see cref="TraceGroupService"/>), así
+    /// aquí se designa, se pregunta (<c>alin.msg</c> 9-19) y se aplica en una transacción (<see cref="TraceGroupService"/>), así
     /// que un solo <c>U</c> deshace cada orden. Cada orden tiene un <c>Run…</c> sin preguntas que usa también la sonda <c>ITPRUEBA057</c>.
     /// </summary>
     public class TraceEditCommands
@@ -51,12 +51,12 @@ namespace IMTerra.Commands
             }
         }
 
-        static string Done(string msg, bool ref, IEnumerable<string> warnings = null)
+        static string Done(string msg, bool refData, IEnumerable<string> warnings = null)
         {
             var parts = new List<string>();
             if (warnings != null) parts.AddRange(warnings.Select(w => "** " + w));
             if (!string.IsNullOrEmpty(msg)) parts.Add(msg);
-            if (ref) parts.Add("Se han quitado los datos de el programa de referencia (XDATA REF) de los elementos modificados: ahora llevan los de IM-Terra.");
+            if (refData) parts.Add("Se han quitado los datos de otro programa (XDATA) de los elementos modificados: ahora llevan los de IM-Terra.");
             return string.Join("\n", parts);
         }
 
@@ -66,13 +66,13 @@ namespace IMTerra.Commands
             var g = Load(db, id);
             if (g == null) throw new TraceException(NotTrace);
             var ed = op(g);
-            bool ref;
+            bool refData;
             using (var tr = db.TransactionManager.StartTransaction())
             {
-                result = TraceGroupService.Apply(tr, db, g.Ids, ed, Cfg, out ref);
+                result = TraceGroupService.Apply(tr, db, g.Ids, ed, Cfg, out refData);
                 tr.Commit();
             }
-            return Done(ed.Message, ref, g.Warnings);
+            return Done(ed.Message, refData, g.Warnings);
         }
 
         static TraceEdit Same(TraceGroup g)
@@ -252,13 +252,13 @@ namespace IMTerra.Commands
                 for (int k = 1; k < g2.Group.Count; k++) ed.Add(g2.Group.Elements[k].Clone(), g1.Ids.Count + k);
             }
             TraceFit.AssignPk(ed.Elements, ed.Elements[0].Pk);
-            bool ref;
+            bool refData;
             using (var tr = db.TransactionManager.StartTransaction())
             {
-                result = TraceGroupService.Apply(tr, db, inputs, ed, Cfg, out ref);
+                result = TraceGroupService.Apply(tr, db, inputs, ed, Cfg, out refData);
                 tr.Commit();
             }
-            return Done(msg, ref);
+            return Done(msg, refData);
         }
 
         [CommandMethod("ITCP", "ITALINUNIR", CommandFlags.Modal)]
@@ -427,13 +427,13 @@ namespace IMTerra.Commands
             }
             var ed = TraceGroupOps.Substitute(gd.Group, node, gi.Group.Elements);
             var inputs = new List<ObjectId>(gd.Ids); inputs.AddRange(gi.Ids);
-            bool ref;
+            bool refData;
             using (var tr = db.TransactionManager.StartTransaction())
             {
-                result = TraceGroupService.Apply(tr, db, inputs, ed, Cfg, out ref);
+                result = TraceGroupService.Apply(tr, db, inputs, ed, Cfg, out refData);
                 tr.Commit();
             }
-            return Done(ed.Message, ref);
+            return Done(ed.Message, refData);
         }
 
         [CommandMethod("ITCP", "ITALINSUSTITUIR", CommandFlags.Modal)]
@@ -544,13 +544,13 @@ namespace IMTerra.Commands
             chain = TraceGroupOps.Chain(els, ox, oy, pk0);
             var ed = new TraceEdit();
             for (int k = 0; k < chain.Group.Count; k++) ed.Add(chain.Group.Elements[k], chain.Source[k]);
-            bool ref;
+            bool refData;
             using (var tr = db.TransactionManager.StartTransaction())
             {
-                result = TraceGroupService.Apply(tr, db, inputs, ed, Cfg, out ref, true);
+                result = TraceGroupService.Apply(tr, db, inputs, ed, Cfg, out refData, true);
                 tr.Commit();
             }
-            return Done(TraceGroupOps.ChainMessage(chain), ref, chain.Warnings);
+            return Done(TraceGroupOps.ChainMessage(chain), refData, chain.Warnings);
         }
 
         [CommandMethod("ITCP", "ITALINAGRUPAR", CommandFlags.Modal)]
@@ -773,7 +773,7 @@ namespace IMTerra.Commands
                 if (export)
                 {
                     string dwg = db.Filename;
-                    using (var dlg = new SaveFileDialog { Title = "Fichero de eje", Filter = "Eje de REF (*.EJE)|*.EJE", DefaultExt = "EJE",
+                    using (var dlg = new SaveFileDialog { Title = "Fichero de eje", Filter = "Eje (*.EJE)|*.EJE", DefaultExt = "EJE",
                         FileName = string.IsNullOrEmpty(dwg) ? name : Path.GetFileNameWithoutExtension(dwg),
                         InitialDirectory = string.IsNullOrEmpty(dwg) ? "" : Path.GetDirectoryName(dwg) })
                     {

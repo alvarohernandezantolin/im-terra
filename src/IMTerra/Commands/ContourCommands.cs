@@ -210,7 +210,7 @@ namespace IMTerra.Commands
                 {
                     int f = ContourLabeler.CountForeignNumbers(tr, db, only);
                     if (f > 0)
-                        foreign = Prompts.YesNo(f + " textos numéricos no son de ITCP (p. ej. de el programa de referencia). ¿Incluirlos? Se toman como etiqueta si están sobre una curva de su cota y como cota si no", false);
+                        foreign = Prompts.YesNo(f + " textos numéricos no son de ITCP. ¿Incluirlos? Se toman como etiqueta si están sobre una curva de su cota y como cota si no", false);
                 }
                 using (var tr = db.TransactionManager.StartTransaction())
                 {

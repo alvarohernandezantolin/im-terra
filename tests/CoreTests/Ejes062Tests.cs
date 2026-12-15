@@ -9,7 +9,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 062 (Ejes ▸ utilidades: distancias, intersecciones y eje a polilínea) con los volcados de el programa de referencia
+        // Pruebas de la spec 062 (Ejes ▸ utilidades: distancias, intersecciones y eje a polilínea) con los volcados de referencia
         // (§78 de Funciones_probadas.md): ficheros de ITCP_PRUEBAS25\ejes_062\ (dist_*.txt, inter_listado.txt, eje2poli_i5_vertices.txt,
         // Eje1.EJE, Cruce1.EJE y Cruce2.EJE).
 
@@ -38,7 +38,7 @@ namespace CoreTests
                 if (p.Length == 3) oracle.Add(new[] { double.Parse(p[0], Inv062), double.Parse(p[1], Inv062), double.Parse(p[2], Inv062) });
             }
             var mine = AxisToPolyline.Build(axis, 5);
-            Check(mine.Count == oracle.Count, "vértices: " + mine.Count + " frente a " + oracle.Count + " de el programa de referencia");
+            Check(mine.Count == oracle.Count, "vértices: " + mine.Count + " frente a " + oracle.Count + " de referencia");
             int bad = 0; string first = null;
             for (int i = 0; i < Math.Min(mine.Count, oracle.Count); i++)
             {
@@ -55,7 +55,7 @@ namespace CoreTests
 
         // ------------------------------------------------------------------ T2: distancias entre ejes (RF-1)
 
-        /// <summary>Eje de nodos rectos con quiebres: cada nodo lleva el acimut del tramo que empieza en él (como el .EJE que hace el programa de referencia al convertir una polilínea).</summary>
+        /// <summary>Eje de nodos rectos con quiebres: cada nodo lleva el acimut del tramo que empieza en él (como el .EJE que hace la referencia al convertir una polilínea).</summary>
         static PlanAxis PolyAxis062(string name, params double[][] pts)
         {
             var sb = new System.Text.StringBuilder("* Generica   80.000 0\n\n");
@@ -77,7 +77,7 @@ namespace CoreTests
         static PlanAxis AxisA062() { return PolyAxis062("A", new[] { 0.0, 0 }, new[] { 100.0, 0 }, new[] { 200.0, 50 }, new[] { 300.0, 50 }); }
         static PlanAxis AxisB062() { return PolyAxis062("B", new[] { 150.0, -100 }, new[] { 150.0, 100 }); }
 
-        /// <summary>Filas de un listado de el programa de referencia: «PK ; RET ; Dist. ; X ; Y ; Azimut»; las celdas vacías son NaN.</summary>
+        /// <summary>Filas de un listado de referencia: «PK ; RET ; Dist. ; X ; Y ; Azimut»; las celdas vacías son NaN.</summary>
         static List<double[]> ReadListing062(string file)
         {
             var res = new List<double[]>();
@@ -96,12 +96,12 @@ namespace CoreTests
             var oracle = ReadListing062(file);
             if (allowExtra)
             {
-                // el programa de referencia dejó de dar filas en el modo Secundario cuando el punto del principal pasa al otro lado del secundario (distancia > 0): motivo desconocido, se declara
-                Check(mine.Count >= oracle.Count, what + ": " + mine.Count + " filas, menos que las " + oracle.Count + " de el programa de referencia");
+                // La referencia dejó de dar filas en el modo Secundario cuando el punto del principal pasa al otro lado del secundario (distancia > 0): motivo desconocido, se declara
+                Check(mine.Count >= oracle.Count, what + ": " + mine.Count + " filas, menos que las " + oracle.Count + " de referencia");
                 Check(mine.Skip(oracle.Count).Where(r => !r.IsMain).All(r => r.Distance > 0), what + ": las filas de más deben ser de distancia positiva");
                 mine = mine.Take(oracle.Count).ToList();
             }
-            else Check(mine.Count == oracle.Count, what + ": " + mine.Count + " filas frente a " + oracle.Count + " de el programa de referencia");
+            else Check(mine.Count == oracle.Count, what + ": " + mine.Count + " filas frente a " + oracle.Count + " de referencia");
             int bad = 0; string first = null;
             for (int i = 0; i < Math.Min(mine.Count, oracle.Count); i++)
             {
@@ -154,7 +154,7 @@ namespace CoreTests
         static void TestIntersections062()
         {
             if (!Have062("Eje1.EJE", "Cruce1.EJE", "Cruce2.EJE", "inter_listado.txt")) { Console.WriteLine("    (sin los ficheros de ejes_062: se omite)"); return; }
-            // el conjunto en el orden de la lista de el programa de referencia (por nombre)
+            // el conjunto en el orden de la lista de referencia (por nombre)
             var axes = new List<PlanAxis> { Eje062("Cruce1.EJE"), Eje062("Cruce2.EJE"), Eje062("Eje1.EJE") };
             var cr = AxisIntersections.All(axes);
             var rows = new List<string[]>();
@@ -163,7 +163,7 @@ namespace CoreTests
                 var p = l.Split(';');
                 if (p.Length == 9 && !l.StartsWith("#")) rows.Add(p.Select(s => s.Trim()).ToArray());
             }
-            Check(cr.Count == rows.Count && rows.Count == 2, "cruces: " + cr.Count + " frente a " + rows.Count + " de el programa de referencia");
+            Check(cr.Count == rows.Count && rows.Count == 2, "cruces: " + cr.Count + " frente a " + rows.Count + " de referencia");
             for (int i = 0; i < Math.Min(cr.Count, rows.Count); i++)
             {
                 var c = cr[i]; var o = rows[i];
@@ -185,7 +185,7 @@ namespace CoreTests
                 if (m.Success) oracle.Add(Tuple.Create(double.Parse(m.Groups[1].Value, Inv062), double.Parse(m.Groups[2].Value, Inv062), m.Groups[3].Value));
             }
             var labels = AxisIntersections.Labels(axes, cr, true, 1.5, 1000);
-            Check(oracle.Count == 8 && labels.Count == 8, "rótulos: " + labels.Count + " frente a " + oracle.Count + " de el programa de referencia");
+            Check(oracle.Count == 8 && labels.Count == 8, "rótulos: " + labels.Count + " frente a " + oracle.Count + " de referencia");
             foreach (var o in oracle)
                 Check(labels.Any(l => l.Text == o.Item3 && Math.Abs(l.X - o.Item1) < 0.003 && Math.Abs(l.Y - o.Item2) < 0.003), "falta el rótulo «" + o.Item3 + "» en (" + o.Item1.ToString("0.000", Inv062) + ", " + o.Item2.ToString("0.000", Inv062) + ")");
             Check(labels.All(l => Math.Abs(l.Height - 1.5) < 1e-12), "altura 1,5");

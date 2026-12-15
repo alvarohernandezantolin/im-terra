@@ -13,7 +13,7 @@ namespace IMTerra.Core
         Partial,
         /// <summary>La hace el propio CAD: lanza su orden.</summary>
         Native,
-        /// <summary>No aplica a IM-Terra (soporte o licencia de el programa de referencia, ajustes del CAD).</summary>
+        /// <summary>No aplica a IM-Terra (soporte o licencia de otro programa, ajustes del CAD).</summary>
         NotApplicable,
         /// <summary>Todavía no está en IM-Terra.</summary>
         Pending

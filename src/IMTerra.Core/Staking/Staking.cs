@@ -2,7 +2,7 @@ using System;
 
 namespace IMTerra.Core
 {
-    /// <summary>Unidad en que se muestran los azimut (D-3): gon (centesimal, la de el programa de referencia) o grados decimales.</summary>
+    /// <summary>Unidad en que se muestran los azimut (D-3): gon (centesimal, la habitual) o grados decimales.</summary>
     public enum AngleUnit { Gon, Degrees }
 
     /// <summary>

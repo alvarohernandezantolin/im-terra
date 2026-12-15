@@ -55,7 +55,7 @@ namespace IMTerra.Commands
             try
             {
                 string path;
-                using (var dlg = new OpenFileDialog { Filter = "Perfil longitudinal de REF (*.LON)|*.LON|Todos los ficheros|*.*", Title = "Perfil longitudinal (.LON) a listar" })
+                using (var dlg = new OpenFileDialog { Filter = "Perfil longitudinal (*.LON)|*.LON|Todos los ficheros|*.*", Title = "Perfil longitudinal (.LON) a listar" })
                 {
                     var o0 = AppSettings.Current.Listing;
                     if (!string.IsNullOrEmpty(o0.LastFolder) && Directory.Exists(o0.LastFolder)) dlg.InitialDirectory = o0.LastFolder;
@@ -70,7 +70,7 @@ namespace IMTerra.Commands
                 var s = AppSettings.Current;
                 var o = s.Listing;
                 o.LastFolder = Path.GetDirectoryName(path);
-                if (!OptionsForm.Edit("Listado de perfil longitudinal", ref o, "Columnas del perfil (P.K., Cota, Parcial, Pendiente y Código como el programa de referencia; Distancia y Desnivel opcionales), decimales y destino. Parcial, desnivel y pendiente son los del tramo que empieza en cada fila.")) return;
+                if (!OptionsForm.Edit("Listado de perfil longitudinal", ref o, "Columnas del perfil (P.K., Cota, Parcial, Pendiente y Código; Distancia y Desnivel opcionales), decimales y destino. Parcial, desnivel y pendiente son los del tramo que empieza en cada fila.")) return;
                 s.Listing = o;
                 AppSettings.Save();
 

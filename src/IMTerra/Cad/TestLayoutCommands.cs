@@ -170,7 +170,7 @@ namespace IMTerra.Cad
 
         /// <summary>
         /// Presentación sintética: ventana girada 25° (caso de la memoria) con su retícula, y cajetín AE_ESCALAS en dos
-        /// presentaciones más el bloque ESCALAS de el programa de referencia, que no debe tocarse.
+        /// presentaciones más el bloque ESCALAS de otro programa, que no debe tocarse.
         /// </summary>
         [CommandMethod("ITCP", "ITPRUEBAPRESENTACION", CommandFlags.Modal)]
         public void Synthetic()
@@ -182,7 +182,7 @@ namespace IMTerra.Cad
             string L1 = "PRUEBA-RET", L2 = "PRUEBA-RET2";
             foreach (var n in new[] { L1, L2 }) if (!Layouts(db).Contains(n)) lm.CreateLayout(n);
 
-            // Bloques: AE_ESCALAS (atributos) y ESCALAS (el de el programa de referencia, con las mismas etiquetas)
+            // Bloques: AE_ESCALAS (atributos) y ESCALAS (el de referencia, con las mismas etiquetas)
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);

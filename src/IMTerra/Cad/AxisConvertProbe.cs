@@ -17,7 +17,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para la spec 062c (<c>ITPRUEBA062C</c>): <i>Convertir Ejes</i> y <i>Revisar Eje</i> con <c>Eje1.EJE</c> y los ficheros de el programa de referencia de
+    /// Sonda del CAD para la spec 062c (<c>ITPRUEBA062C</c>): <i>Convertir Ejes</i> y <i>Revisar Eje</i> con <c>Eje1.EJE</c> y los ficheros de referencia de
     /// <c>ITCP_PRUEBAS25\ejes_062c</c>, con un eje del dibujo, los ajustes, los cuadros y el menú. Borra el dibujo abierto: se lanza en uno de pruebas.
     /// Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr062c_probe.txt</c>), capturas de los cuadros y ficheros escritos en su subcarpeta <c>062c</c>.
     /// </summary>
@@ -57,9 +57,9 @@ namespace IMTerra.Cad
 
             if (ProbeData.Omit("ITPRUEBA062C", Line, _src, "Eje1.EJE", "c01_Eje1_landxml.xml", "c02_Eje1_clipplt.asc", "c03_Eje1_inroads.asc",
                 "c04_Eje1_topograph.TGH", "c05_Eje1_triton.CL", "c06_Eje1_ferrovial.ODB", "e02_editor_landxml.xml")) return;
-            Section("Desde REF: Eje1.EJE en los seis formatos", FromFile);
-            Section("Desde REF: eje del dibujo", FromDrawing);
-            Section("A REF: los ficheros de el programa de referencia, .EJE y dibujo", ToMdt);
+            Section("Desde los formatos: Eje1.EJE en los seis formatos", FromFile);
+            Section("Desde los formatos: eje del dibujo", FromDrawing);
+            Section("A los formatos: los ficheros de referencia, .EJE y dibujo", ToRefFormat);
             Section("Revisar Eje: tabla, Insertar, Desplazar P.K., Invertir y guardar", Review);
             Section("Ajustes en config.xml", Settings);
             Section("Cuadros", Forms);
@@ -86,15 +86,15 @@ namespace IMTerra.Cad
             {
                 var f = AxisFormats.All[i];
                 string path = Path.Combine(_files, Oracles[i]);
-                string msg = AxisConvertCommands.RunFromMdt(doc, f, path);
+                string msg = AxisConvertCommands.RunFromRefFormat(doc, f, path);
                 var back = AxisConverter.Read(path, f, 0);
                 var oracle = AxisConverter.Read(Path.Combine(_src, Oracles[i]), f, 0);
-                // c03/c04 de el programa de referencia llevan la curva inicial como recta (D-4): se comparan desde el tercer nodo
+                // c03/c04 de referencia llevan la curva inicial como recta (D-4): se comparan desde el tercer nodo
                 int skip = f == AxisFormat.Inroads || f == AxisFormat.Topograph ? 2 : 0;
                 int off = f == AxisFormat.Topograph ? 1 : 0;
                 bool same = back.Elements.Count - skip == oracle.Elements.Count - skip + off
                     && back.Elements.Skip(skip).Zip(oracle.Elements.Skip(skip - off), (a, b) => Math.Abs(a.Pk - b.Pk) < 0.002 && Math.Abs(a.X - b.X) < 0.002 && Math.Abs(a.Y - b.Y) < 0.002).All(z => z);
-                Check(AxisFormats.Name(f) + ": " + Oracles[i] + " escrito y con los nodos del de el programa de referencia", File.Exists(path) && same && back.Elements.Count == 14, msg);
+                Check(AxisFormats.Name(f) + ": " + Oracles[i] + " escrito y con los nodos del de referencia", File.Exists(path) && same && back.Elements.Count == 14, msg);
             }
         }
 
@@ -105,14 +105,14 @@ namespace IMTerra.Cad
             var id = AxisCreateCommands.RunNewAxis(_db, axis, null);
             var loaded = AxisCreateCommands.LoadAxis(_db, id, null);
             string path = Path.Combine(_files, "dibujo_Eje1.xml");
-            Line(AxisConvertCommands.RunFromMdt(AxisEje.ToDocument(loaded), AxisFormat.LandXml, path));
+            Line(AxisConvertCommands.RunFromRefFormat(AxisEje.ToDocument(loaded), AxisFormat.LandXml, path));
             var back = AxisConverter.Read(path, AxisFormat.LandXml, 0);
             // la conversión, a la precisión del LandXML, con los nodos del eje del dibujo (que no son exactamente los de Eje1.EJE: el eje del dibujo
-            // recalcula los nodos con su geometría y Eje1 tiene quiebros de el programa de referencia, 0,0033 gon en el PK 469,788; se informa la diferencia)
+            // recalcula los nodos con su geometría y Eje1 tiene quiebros en los datos de referencia, 0,0033 gon en el PK 469,788; se informa la diferencia)
             string d1 = NodeDiff(back.Elements, AxisEje.ToDocument(loaded).Elements, 2e-6, 2e-5);
             Check("el eje del dibujo escrito en LandXML y leído da sus nodos", d1.Length == 0, back.Elements.Count + " nodos " + d1);
             Line("       (frente a Eje1.EJE: " + NodeDiff(back.Elements, EjeFile.Read(Path.Combine(_src, "Eje1.EJE")).Elements, 1e-3, 1e-3) + ")");
-            Check("el LandXML dice IM-Terra y no REF", File.ReadAllText(path).Contains("<Application name=\"IM-Terra\"") && !File.ReadAllText(path).Contains("el editor del programa de referencia"));
+            Check("el LandXML dice IM-Terra y no el programa de referencia", File.ReadAllText(path).Contains("<Application name=\"IM-Terra\"") && !File.ReadAllText(path).Contains(RefProgram.Vendor));
         }
 
         /// <summary>Primer nodo que difiere (PK, X, Y a <paramref name="tol"/>; R y A a <paramref name="tolRA"/>), o "" si todos coinciden.</summary>
@@ -129,16 +129,16 @@ namespace IMTerra.Cad
             return "";
         }
 
-        void ToMdt()
+        void ToRefFormat()
         {
             Clear();
             int drawn = 0;
             for (int i = 0; i < 6; i++)
             {
                 var f = AxisFormats.All[i];
-                string eje = Path.Combine(_files, "a_REF_" + i + ".EJE");
+                string eje = Path.Combine(_files, "a_ref_" + i + ".EJE");
                 ObjectId created;
-                string msg = AxisConvertCommands.RunToMdt(_db, Path.Combine(_src, Oracles[i]), f, 0, eje, 100, "Carretera general", i == 2, out created);
+                string msg = AxisConvertCommands.RunToRefFormat(_db, Path.Combine(_src, Oracles[i]), f, 0, eje, 100, "Carretera general", i == 2, out created);
                 var d = EjeFile.Read(eje);
                 Check(AxisFormats.Name(f) + " a .EJE: cabecera «Carretera_general 100» y " + d.Elements.Count + " nodos", d.HasHeader && d.Norm == "Carretera_general" && Math.Abs(d.Speed - 100) < 1e-9
                     && d.Elements.Count == (f == AxisFormat.Topograph ? 13 : 14), msg);
@@ -169,9 +169,9 @@ namespace IMTerra.Cad
             var rev = AxisEdit.ShiftPk(AxisEdit.Reverse(AxisEje.FromDocument(doc)), 1000).ToNodes();
             Check("invertido, desde el PK 1000 y con 25 m más, guardado en LandXML", back.Elements.Count == 15 && Math.Abs(back.Elements[0].Pk - 1000) < 1e-6
                 && Math.Abs(back.Elements[0].X - rev[0].X) < 1e-5 && Math.Abs(back.Elements[14].Pk - (rev[13].Pk + 25)) < 1e-5, back.Elements.Count + " nodos");
-            // LandXML de entrada (el del editor de el programa de referencia)
+            // LandXML de entrada (el del editor de ejes de referencia)
             var e02 = AxisCreateCommands.ReadReviewFile(Path.Combine(_src, "e02_editor_landxml.xml"), n => 0);
-            Check("abre el LandXML del editor de ejes de el programa de referencia", e02 != null && e02.Elements.Count == 14);
+            Check("abre el LandXML del editor de ejes de referencia", e02 != null && e02.Elements.Count == 14);
             // eje del dibujo
             Clear();
             var id = AxisCreateCommands.RunNewAxis(_db, AxisEje.FromDocument(doc), null);

@@ -9,8 +9,8 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 064b (Longitudinales ▸ perfil dibujado) con los oráculos de el programa de referencia de ITCP_PRUEBAS25\longitudinales_064b\ (§85):
-        // el perfil simple de Solera.LON que dibujó el programa de referencia (paso0_064b.dxf) tiene x = 468962,697 + PK e y = 4169442,89 + (cota − 1232,50)·10.
+        // Pruebas de la spec 064b (Longitudinales ▸ perfil dibujado) con los oráculos de referencia de ITCP_PRUEBAS25\longitudinales_064b\ (§85):
+        // el perfil simple de Solera.LON que dibujó la referencia (paso0_064b.dxf) tiene x = 468962,697 + PK e y = 4169442,89 + (cota − 1232,50)·10.
 
         static readonly CultureInfo Inv064b = CultureInfo.InvariantCulture;
         static string Pr064b(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "longitudinales_064b", name); }
@@ -44,7 +44,7 @@ namespace CoreTests
             Func<double, string> F = v => v.ToString("0.000", Inv064b);
             Check(F(p.PkStart) == "0.000" && F(p.PkEnd) == "358.332" && F(p.Length) == "358.332", "PK: " + F(p.PkStart) + " " + F(p.PkEnd) + " " + F(p.Length));
             Check(F(p.ZStart) == "1234.047" && F(p.ZEnd) == "1234.412" && F(p.ZMin) == "1232.863" && F(p.ZMax) == "1235.102", "cotas: " + F(p.ZStart) + " " + F(p.ZEnd) + " " + F(p.ZMin) + " " + F(p.ZMax));
-            // el programa de referencia da 1233,982: la media es (mín + máx)/2 = 1233,9825
+            // La referencia da 1233,982: la media es (mín + máx)/2 = 1233,9825
             Check(Math.Abs(p.ZMean - 1233.9825) < 1e-9, "media (mín + máx)/2: " + p.ZMean);
         }
 
@@ -60,7 +60,7 @@ namespace CoreTests
         {
             if (!Have064b("Solera.EJE", "puntos_regresion2.txt")) { Skip064b(); return; }
             var axis = AxisEje.Read(Pr064b("Solera.EJE"));
-            // Los textos de las 14 MLEADER que dibujó el programa de referencia (número, D:desplazamiento, código, Z:cota)
+            // Los textos de las 14 MLEADER que dibujó la referencia (número, D:desplazamiento, código, Z:cota)
             string[] want =
             {
                 "101|D:-1.201|R1|Z:1230.120", "102|D:0.800|R2|Z:1230.420", "103|D:2.400|R3|Z:1230.710", "104|D:2.600|FUERA|Z:1230.800",
@@ -81,10 +81,10 @@ namespace CoreTests
                 if (!ok) { bad++; if (first == null) first = marks[i].Text + " en lugar de " + want[i]; }
             }
             Check(bad == 0, bad + " textos distintos; " + first);
-            // La flecha del 101, como la MLEADER de el programa de referencia: (468974,697; 4169419,09)
+            // La flecha del 101, como la MLEADER de referencia: (468974,697; 4169419,09)
             var m = marks[0];
             Check(Math.Abs(m.X - 468974.6972763888) < 0.002 && Math.Abs(m.Y - 4169419.09) < 0.002, "flecha del 101: " + m.X + " " + m.Y);
-            // Exteriores: con las cotas por debajo del plano de comparación (1232,50) los 14 lo son, como en el programa de referencia (P-5)
+            // Exteriores: con las cotas por debajo del plano de comparación (1232,50) los 14 lo son, como en la referencia (P-5)
             Check(marks.All(k => k.Exterior), "los 14 por debajo del plano de comparación son exteriores");
             var hi = Frame064b(); hi.Datum = 1200;
             Check(ProfileTools.ProjectPoints(axis, hi, 358.332, Points064b(), o).Count(k => k.Exterior) == 1, "con plano 1200, solo el de cota 0 es exterior");
@@ -102,7 +102,7 @@ namespace CoreTests
             var got = ProfileTools.ProjectPolyline(axis, Frame064b(), 358.332, verts);
             var want = new[] { new XYZ(468992.6973325604, 4169470.89, 0), new XYZ(469012.696751269, 4169472.89, 0), new XYZ(469032.6971483721, 4169474.89, 0), new XYZ(469052.6968863015, 4169476.89, 0) };
             Check(got.Count == 4 && got.Zip(want, (g, w) => Math.Abs(g.X - w.X) < 0.002 && Math.Abs(g.Y - w.Y) < 0.002).All(b => b),
-                "la POLYLINE _Alzado de el programa de referencia: " + string.Join(" ", got.Select(g => g.X.ToString("0.000", Inv064b) + "," + g.Y.ToString("0.000", Inv064b))));
+                "la POLYLINE _Alzado de referencia: " + string.Join(" ", got.Select(g => g.X.ToString("0.000", Inv064b) + "," + g.Y.ToString("0.000", Inv064b))));
         }
 
         static void TestPlanPoints064b()
@@ -124,7 +124,7 @@ namespace CoreTests
             Check(pl.Count == 92, pl.Count + " vértices");
             var want = new[] { new XYZ(468415.70081285, 4169237.55121388, 1234.047), new XYZ(468416.0527723189, 4169239.239926269, 1234.061), new XYZ(468588.32066745, 4169534.53777755, 1234.412) };
             var got = new[] { pl[0], pl[1], pl[91] };
-            Check(want.Zip(got, (w, g) => Math.Abs(w.X - g.X) < 0.002 && Math.Abs(w.Y - g.Y) < 0.002 && Math.Abs(w.Z - g.Z) < 1e-6).All(k => k), "vértices como la POLYLINE de el programa de referencia");
+            Check(want.Zip(got, (w, g) => Math.Abs(w.X - g.X) < 0.002 && Math.Abs(w.Y - g.Y) < 0.002 && Math.Abs(w.Z - g.Z) < 1e-6).All(k => k), "vértices como la POLYLINE de referencia");
         }
 
         static void TestLabels064b()

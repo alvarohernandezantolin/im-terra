@@ -7,7 +7,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Ediciones de un <c>.TRA</c> como funciones puras (spec 034a, RF-5 y RF-6): devuelven un documento nuevo y conservan la cabecera del original
-    /// (hueco 3). Reglas observadas en el programa de referencia: <c>Funciones_probadas.md</c> §42.
+    /// (hueco 3). Reglas observadas: <c>Funciones_probadas.md</c> §42.
     /// </summary>
     public static class CrossEdit
     {
@@ -217,7 +217,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Escribe el documento; si el fichero ya existe y <paramref name="backup"/> es verdadero deja antes una copia <c>.BAK</c> con el mismo nombre
-        /// (como el programa de referencia, §42.2) (RF-6). Devuelve la ruta de la copia o null.
+        /// (RF-6). Devuelve la ruta de la copia o null.
         /// </summary>
         public static string Save(TraDocument doc, string path, bool backup)
         {

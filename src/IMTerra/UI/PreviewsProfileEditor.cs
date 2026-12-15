@@ -22,7 +22,7 @@ namespace IMTerra.UI
             {
                 var pts = new List<TraPoint>();
                 foreach (var q in new[] { new[] { -6.0, 0.0 }, new[] { -3.0, 0.8 }, new[] { 0.0, 1.0 }, new[] { 2.5, 0.4 }, new[] { 6.0, -0.2 } })
-                    pts.Add(new TraPoint { Offset = q[0], Elevation = 100 + q[1] + (k - 2) * 0.35, Layer = "REF" });
+                    pts.Add(new TraPoint { Offset = q[0], Elevation = 100 + q[1] + (k - 2) * 0.35, Layer = RefProgram.Code });
                 cuts.Add(pts);
             }
             int cur = 2;

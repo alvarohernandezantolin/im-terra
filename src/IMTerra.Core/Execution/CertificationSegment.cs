@@ -60,7 +60,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Estado estimado como <c>.TRA</c> (spec 041, RF-6): un perfil por fila con la plataforma a la cota medida y el terreno original fuera del proyecto. Es el estado propio de IM-Terra
-        /// (D-4), pensado para seguir con la obra ejecutada; no es el que guarda el programa de referencia.
+        /// (D-4), pensado para seguir con la obra ejecutada.
         /// </summary>
         public static TraDocument EstimatedTra(AreasProfiles info, CertificationResult result, bool subgrade)
         {

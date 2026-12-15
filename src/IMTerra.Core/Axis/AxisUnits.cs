@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Tipo de unidad de curva de un eje (spec 061, RF-1): lo que el programa de referencia agrupa en un «vértice» al rotular las alineaciones.</summary>
+    /// <summary>Tipo de unidad de curva de un eje (spec 061, RF-1): lo que se agrupa en un «vértice» al rotular las alineaciones.</summary>
     public enum AxisUnitKind
     {
         /// <summary>Arco suelto.</summary>
@@ -39,7 +39,7 @@ namespace IMTerra.Core
         public double ArcLength { get { return Arc == null ? 0 : Arc.Length; } }
         public double EntryLength { get { return Entry == null ? 0 : Entry.Length; } }
         public double ExitLength { get { return Exit == null ? 0 : Exit.Length; } }
-        /// <summary>Punto medio del arco (o de la unidad si no hay arco), con su azimut: donde el programa de referencia cuelga el cuadro de la unidad.</summary>
+        /// <summary>Punto medio del arco (o de la unidad si no hay arco), con su azimut: donde cuelga el cuadro de la unidad.</summary>
         public double MidX, MidY, MidAzimuth;
         /// <summary>Signo de giro: +1 a derechas, −1 a izquierdas.</summary>
         public int Turn { get { return Radius < 0 ? -1 : 1; } }
@@ -57,7 +57,7 @@ namespace IMTerra.Core
         public AxisUnit Unit;
     }
 
-    /// <summary>Agrupa los elementos de un eje en unidades de curva y vértices como el programa de referencia (spec 061, RF-1; §77.3).</summary>
+    /// <summary>Agrupa los elementos de un eje en unidades de curva y vértices (spec 061, RF-1; §77.3).</summary>
     public static class AxisUnits
     {
         public static List<AxisUnit> Of(PlanAxis axis)

@@ -4,7 +4,7 @@ using System.IO;
 
 namespace IMTerra.Core
 {
-    /// <summary>Estado de un segmento tras verificarlo (el programa de referencia muestra «No Generado» y «Generado sin errores» [APP §39]).</summary>
+    /// <summary>Estado de un segmento tras verificarlo (estados «No Generado» y «Generado sin errores» [APP §39]).</summary>
     public enum SegmentState { NoGenerado, GeneradoSinErrores, GeneradoConAvisos }
 
     /// <summary>Error o advertencia de la verificación, con su rango de PK, un código estable y el texto en castellano.</summary>

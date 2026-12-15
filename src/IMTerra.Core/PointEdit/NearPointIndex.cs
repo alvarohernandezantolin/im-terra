@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Índice de puntos en planta para saber si ya hay uno a menos de una tolerancia (spec 053, D-2: 1 mm, como el programa de referencia, que no crea un punto a
+    /// Índice de puntos en planta para saber si ya hay uno a menos de una tolerancia (spec 053, D-2: 1 mm: no se crea un punto a
     /// 0,7 mm de otro y sí a 1,3 mm). Celdas del tamaño de la tolerancia: cada consulta mira las 9 celdas vecinas, sin coste cuadrático.
     /// </summary>
     public sealed class NearPointIndex

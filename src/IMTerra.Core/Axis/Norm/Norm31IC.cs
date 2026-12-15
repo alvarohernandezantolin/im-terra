@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Parámetros y reglas de la norma 3.1-IC (2016) para la comprobación en planta (spec 062b, RF-2). Las tablas son las de la norma (radio
-    /// mínimo por grupo, recta dependiente); la búsqueda y las reglas de coordinación y de clotoides reproducen a el programa de referencia
+    /// mínimo por grupo, recta dependiente); la búsqueda y las reglas de coordinación y de clotoides reproducen los resultados de referencia
     /// (Funciones_probadas.md §79). Funciones puras.
     /// </summary>
     public static class Norm31IC
@@ -17,7 +17,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Búsqueda en una tabla por Vp (§79.1): el valor del mayor Vp de la tabla ≤ Vp; por debajo de la tabla, el del menor Vp
-        /// (<paramref name="belowIsZero"/>: 0, como el programa de referencia con el radio mínimo del grupo 1).
+        /// (<paramref name="belowIsZero"/>: 0 con el radio mínimo del grupo 1).
         /// </summary>
         static double Lookup(double[] t, double vp, bool belowIsZero)
         {

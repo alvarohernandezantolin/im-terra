@@ -14,7 +14,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Prueba automática sin interfaz (para accoreconsole). Usa los ejemplos de el programa de referencia.
+    /// Prueba automática sin interfaz (para accoreconsole). Usa los ejemplos de referencia.
     /// Variables de entorno: ITCP_EJEMPLOS (carpeta de ejemplos), ITCP_SALIDA (carpeta de resultados).
     /// </summary>
     public class TestCommands
@@ -24,7 +24,8 @@ namespace IMTerra.Cad
         [CommandMethod("ITCP", "ITPRUEBA", CommandFlags.Modal)]
         public void RunTests()
         {
-            string ex = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS") ?? @"C:\Ejemplos";
+            string ex = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
+            if (string.IsNullOrWhiteSpace(ex)) { CadUtil.Msg("ITPRUEBA: omitida. No está definida la variable ITCP_EJEMPLOS (carpeta de ejemplos)."); return; }
             string outDir = Environment.GetEnvironmentVariable("ITCP_SALIDA") ?? Path.Combine(Path.GetTempPath(), "itcp_prueba");
             Directory.CreateDirectory(outDir);
             var db = CadUtil.Doc.Database;
@@ -285,7 +286,7 @@ namespace IMTerra.Cad
                     foreach (var id in ContourLabeler.CurvesOnLayers(tr, db, new[] { "Cv_5m" }))
                         lab.LabelAt(id, lab.AutoDistances((Curve)tr.GetObject(id, OpenMode.ForRead)));
                     int grid = SpotService.PlaceGrid(tr, db, sup, new Point3d(b.MinX, b.MinY, 0), new Point3d(b.MaxX, b.MaxY, 0), new SpotOptions { Layer = "PRUEBA-MIXTA", GridSpacing = 40 });
-                    // Textos "de el programa de referencia" sin datos ITCP: uno sobre una directora con su cota y otro suelto
+                    // Textos de otros programas sin datos ITCP: uno sobre una directora con su cota y otro suelto
                     Curve cv = null;
                     foreach (var id in ContourLabeler.CurvesOnLayers(tr, db, new[] { "Cv_5m" })) { cv = (Curve)tr.GetObject(id, OpenMode.ForRead); if (cv.GetDistanceAtParameter(cv.EndParam) > 30) break; }
                     var onCurve = cv.GetPointAtDist(cv.GetDistanceAtParameter(cv.EndParam) / 2);
@@ -388,7 +389,7 @@ namespace IMTerra.Cad
                 }
             });
 
-            Step("Perfiles longitudinal y transversal desde curvas de nivel (sin REF)", () =>
+            Step("Perfiles longitudinal y transversal desde curvas de nivel (sin modelo del terreno)", () =>
             {
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
@@ -406,9 +407,9 @@ namespace IMTerra.Cad
                     ProfileDrawer.DrawLongitudinal(tr, db, "EJE DESDE CURVAS", al, new[] { "Curvas" }, profs, o, new Point3d(sup.Bounds.MinX, sup.Bounds.MinY - 1100, 0), lay);
                     var sec = al.Section(al.Length / 2, 25, 25, new List<ISurface> { cs }, 1, true);
                     tr.Commit();
-                    Check(errs.Count > 50 && errs.Average() < 0.3, string.Format("error medio frente al REF {0:F2} m", errs.Count > 0 ? errs.Average() : -1));
+                    Check(errs.Count > 50 && errs.Average() < 0.3, string.Format("error medio frente al modelo del terreno {0:F2} m", errs.Count > 0 ? errs.Average() : -1));
                     Check(sec.Terrains[0].Count(p => !double.IsNaN(p.Z)) > 10, "transversal desde curvas");
-                    return string.Format("{0}: perfil de {1} puntos, error medio frente al REF {2:F2} m (máx. {3:F2}); transversal de {4} puntos",
+                    return string.Format("{0}: perfil de {1} puntos, error medio frente al modelo del terreno {2:F2} m (máx. {3:F2}); transversal de {4} puntos",
                         cs.Describe(), prof.Count, errs.Average(), errs.Max(), sec.Terrains[0].Count);
                 }
             });

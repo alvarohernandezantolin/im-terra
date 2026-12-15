@@ -153,7 +153,7 @@ namespace CoreTests
         {
             var g = GridDem.ReadMde(G022("in_huecos.MDE"));
             var f = GridFillHoles.Apply(g, out int filled);
-            Check(filled == 10, "el programa de referencia rellena 10 vértices (" + filled + ")");
+            Check(filled == 10, "la referencia rellena 10 vértices (" + filled + ")");
             CheckGridsEqual(f, GridDem.ReadMde(G022("out_huecos.MDE")), 0.15, "out_huecos");
         }
 
@@ -210,7 +210,7 @@ namespace CoreTests
             var g = GridDem.ReadMde(G022("in_picos.MDE"));
             CheckGridsEqual(GridDespike.Apply(g, 1, 1, 5, out int m1), GridDem.ReadMde(G022("out_picos_r1_i1_t5.MDE")), 1e-3, "out_picos_r1_i1_t5");
             CheckGridsEqual(GridDespike.Apply(g, 2, 1, 5, out int m2), GridDem.ReadMde(G022("out_picos_r2_i1_t5.MDE")), 1e-3, "out_picos_r2_i1_t5");
-            Check(Math.Abs(GridDespike.DefaultTolerance(g) - 1.035) < 1e-3, "tolerancia por defecto 1,035 como el cuadro de el programa de referencia (" + GridDespike.DefaultTolerance(g) + ")");
+            Check(Math.Abs(GridDespike.DefaultTolerance(g) - 1.035) < 1e-3, "tolerancia por defecto 1,035 como el cuadro de referencia (" + GridDespike.DefaultTolerance(g) + ")");
         }
 
         /// <summary>T3.1 a T3.5 (RF-7 a RF-9, RF-11, RF-12).</summary>

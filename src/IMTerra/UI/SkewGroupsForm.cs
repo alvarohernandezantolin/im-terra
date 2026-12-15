@@ -10,7 +10,7 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Tabla «Pks a Generar» de el programa de referencia (spec 037a, RF-8; Funciones_probadas §48.1): grupos de PK inicial, PK final, intervalo y esviaje, con Insertar, Editar,
+    /// Tabla «Pks a Generar» (spec 037a, RF-8; Funciones_probadas §48.1): grupos de PK inicial, PK final, intervalo y esviaje, con Insertar, Editar,
     /// Borrar, Leer y Grabar (fichero <c>.TED</c>). La lógica (validación y expansión) es la de <see cref="SkewGroups"/>; aquí solo se muestra y se edita la lista.
     /// </summary>
     public class SkewGroupsForm : Form
@@ -138,7 +138,7 @@ namespace IMTerra.UI
         }
     }
 
-    /// <summary>Cuadro «Perfiles Esviados» de el programa de referencia: Pk Inicial, Pk Final, Intervalo y Esviaje de un grupo (RF-8, RF-5).</summary>
+    /// <summary>Cuadro «Perfiles Esviados»: Pk Inicial, Pk Final, Intervalo y Esviaje de un grupo (RF-8, RF-5).</summary>
     public class SkewGroupEditForm : Form
     {
         readonly TextBox _a = new TextBox(), _b = new TextBox(), _i = new TextBox(), _s = new TextBox();

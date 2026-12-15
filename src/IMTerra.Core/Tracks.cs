@@ -52,7 +52,7 @@ namespace IMTerra.Core
         public double Brightness, Saturation;
     }
 
-    /// <summary>Delineación de pistas, caminos y viales sobre un REF (y opcionalmente una ortofoto).</summary>
+    /// <summary>Delineación de pistas, caminos y viales sobre un modelo del terreno (y opcionalmente una ortofoto).</summary>
     public sealed class TrackAnalyzer
     {
         readonly ISurface _s;

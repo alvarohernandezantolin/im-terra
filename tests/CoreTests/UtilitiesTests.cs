@@ -11,7 +11,7 @@ namespace CoreTests
     {
         static string Util029(string rel) { return Pruebas25(@"utilidades029\" + rel); }
 
-        /// <summary>Spec 029b, RF-1: cota de los vértices frente a la superficie (oráculo de el programa de referencia, §37) y casos sintéticos.</summary>
+        /// <summary>Spec 029b, RF-1: cota de los vértices frente a la superficie (oráculo de referencia, §37) y casos sintéticos.</summary>
         static void TestUtilElevation()
         {
             // sintético: plano z = 10 + 0,1·x sobre el cuadrado 0..100
@@ -49,24 +49,24 @@ namespace CoreTests
             // entradas vacías
             Check(Elevation.Polyline(tin, new List<PolyVertex>(), null, false, 0.05).Points.Count == 0, "sin vértices: nada");
 
-            // oráculo de el programa de referencia con u029.SUP (§37): cotas de ElevEnt ▸ Superficie
+            // oráculo de referencia con u029.SUP (§37): cotas de ElevEnt ▸ Superficie
             if (Pruebas25Dir == null || !File.Exists(Util029("u029.SUP"))) { Console.WriteLine("       (oráculo omitido: falta ITCP_PRUEBAS25\\utilidades029)"); return; }
             var sup = SupFile.Read(Util029("u029.SUP"));
             double z;
-            Check(sup.TryGetZ(270, 250, out z) && Near(z, 45.4991500252136, 1e-3), "cota en (270, 250) = 45,49915 (el programa de referencia): " + z);
-            Check(sup.TryGetZ(290, 310, out z) && Near(z, 47.6105704442772, 1e-3), "cota en (290, 310) = 47,61057 (el programa de referencia): " + z);
-            Check(!sup.TryGetZ(310, 350, out z) && !sup.TryGetZ(320, 290, out z), "(310, 350) y (320, 290) quedan fuera de la triangulación (cota 0 en el programa de referencia)");
+            Check(sup.TryGetZ(270, 250, out z) && Near(z, 45.4991500252136, 1e-3), "cota en (270, 250) = 45,49915 (la referencia): " + z);
+            Check(sup.TryGetZ(290, 310, out z) && Near(z, 47.6105704442772, 1e-3), "cota en (290, 310) = 47,61057 (la referencia): " + z);
+            Check(!sup.TryGetZ(310, 350, out z) && !sup.TryGetZ(320, 290, out z), "(310, 350) y (320, 290) quedan fuera de la triangulación (cota 0 en la referencia)");
             var line = Elevation.Polyline(sup, new List<PolyVertex> { new PolyVertex(260, 300, 0), new PolyVertex(290, 310, 0), new PolyVertex(320, 290, 0) }, null, false, 0.05);
-            Check(line.Outside == 2 && Near(line.Points[0].Z, 0, 1e-12) && Near(line.Points[1].Z, 47.6105704442772, 1e-3) && Near(line.Points[2].Z, 0, 1e-12), "polilínea de el programa de referencia: extremos fuera (0,0) y vértice interior 47,61057");
+            Check(line.Outside == 2 && Near(line.Points[0].Z, 0, 1e-12) && Near(line.Points[1].Z, 47.6105704442772, 1e-3) && Near(line.Points[2].Z, 0, 1e-12), "polilínea de referencia: extremos fuera (0,0) y vértice interior 47,61057");
         }
 
         /// <summary>Spec 029b, RF-2: longitudes 2D y 3D y pendiente.</summary>
         static void TestUtilMeasure()
         {
-            // oráculo de el programa de referencia (§37): Pol 1 -> Dist 2D 67.678, Dist 3D 116.878
+            // oráculo de referencia (§37): Pol 1 -> Dist 2D 67.678, Dist 3D 116.878
             var v = new List<PolyVertex> { new PolyVertex(260, 300, 0), new PolyVertex(290, 310, 0), new PolyVertex(320, 290, 0) };
             var m = PolyMeasure.Of(v, new[] { 0.0, 47.6105704442772, 0.0 }, false);
-            Check(Near(m.L2, 67.678, 5e-4) && Near(m.L3, 116.878, 5e-4), "polilínea de el programa de referencia: 2D " + m.L2.ToString("0.0000") + " y 3D " + m.L3.ToString("0.0000"));
+            Check(Near(m.L2, 67.678, 5e-4) && Near(m.L3, 116.878, 5e-4), "polilínea de referencia: 2D " + m.L2.ToString("0.0000") + " y 3D " + m.L3.ToString("0.0000"));
             // a la mano
             var m1 = PolyMeasure.Of(new List<PolyVertex> { new PolyVertex(0, 0, 0), new PolyVertex(3, 4, 0) }, new[] { 0.0, 12.0 }, false);
             Check(Near(m1.L2, 5, 1e-12) && Near(m1.L3, 13, 1e-12), "3-4-5 con desnivel 12: 2D 5 y 3D 13");
@@ -88,12 +88,12 @@ namespace CoreTests
             Check(double.IsNaN(PolyMeasure.Slope(10, 12, 0)), "distancia nula: sin pendiente");
             Check(Near(PolyMeasure.Slope(5, 5, 30), 0, 1e-12), "mismo nivel: 0 %");
             Check(PolyMeasure.Percent(-297.4123) == "-297.4%" && PolyMeasure.Percent(10) == "10.0%" && PolyMeasure.Percent(0.04) == "0.0%", "texto de la pendiente con un decimal y %");
-            Check(PolyMeasure.LengthText("Pol 1", m.L2, m.L3, true, true, true) == "Pol 1\nDist 2D:67.678\nDist 3D:116.878", "texto de longitud como el de el programa de referencia: " + PolyMeasure.LengthText("Pol 1", m.L2, m.L3, true, true, true).Replace("\n", "|"));
+            Check(PolyMeasure.LengthText("Pol 1", m.L2, m.L3, true, true, true) == "Pol 1\nDist 2D:67.678\nDist 3D:116.878", "texto de longitud como el de referencia: " + PolyMeasure.LengthText("Pol 1", m.L2, m.L3, true, true, true).Replace("\n", "|"));
             Check(PolyMeasure.LengthText("Pol 2", 121.272, 121.272, true, false, false) == "Dist 2D:121.272", "solo 2D y sin nombre");
             Check(PolyMeasure.LengthText("Pol 3", 1, 2, false, true, true) == "Pol 3\nDist 3D:2.000", "solo 3D con nombre");
         }
 
-        /// <summary>Spec 029b, RF-3: listas de capas .CAP (oráculo: el .CAP que escribió el programa de referencia).</summary>
+        /// <summary>Spec 029b, RF-3: listas de capas .CAP (oráculo: el .CAP que escribió la referencia).</summary>
         static void TestUtilLayerList()
         {
             Check(LayerList.ToText(new[] { "EJE", "SUP-PRUEBA_PUNTOS" }) == "EJE\r\nSUP-PRUEBA_PUNTOS\r\n", "texto del .CAP: una capa por línea, CRLF y salto final");
@@ -111,7 +111,7 @@ namespace CoreTests
                 LayerList.Write(tmp, new[] { "EJE", "SUP-PRUEBA_PUNTOS" });
                 Check(File.ReadAllText(tmp) == "EJE\r\nSUP-PRUEBA_PUNTOS\r\n" && LayerList.Read(tmp).SequenceEqual(new[] { "EJE", "SUP-PRUEBA_PUNTOS" }), "escribir y leer un .CAP");
                 if (Pruebas25Dir != null && File.Exists(Util029("u029.CAP")))
-                    Check(File.ReadAllBytes(tmp).SequenceEqual(File.ReadAllBytes(Util029("u029.CAP"))), "el .CAP escrito es idéntico byte a byte al de el programa de referencia");
+                    Check(File.ReadAllBytes(tmp).SequenceEqual(File.ReadAllBytes(Util029("u029.CAP"))), "el .CAP escrito es idéntico byte a byte al de referencia");
                 else Console.WriteLine("       (oráculo .CAP omitido: falta ITCP_PRUEBAS25\\utilidades029)");
             }
             finally { try { File.Delete(tmp); } catch { } }

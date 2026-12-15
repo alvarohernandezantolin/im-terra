@@ -58,7 +58,7 @@ namespace CoreTests
             AssertRoadError(() => RasFile.Parse("", "vacio.RAS"), 0, "vacío");
             AssertRoadError(() => RasFile.Parse("\r\n  \r\n", "blancos.RAS"), 0, "vértices");
 
-            // Ficheros reales de el editor del programa de referencia y de el programa de referencia
+            // Ficheros reales de referencia
             RunRoadData(() =>
             {
                 var s = RasFile.Read(Ex25(@"Ejemplo11\Solera.RAS"));

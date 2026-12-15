@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Filas de la guitarra (spec 035, RF-4). Oráculo: volcado de la guitarra <c>REF</c> de el programa de referencia (<c>_pruebas\guitarras_035\solera_REF.csv</c>, 25/11/2026).</summary>
+    /// <summary>Filas de la guitarra (spec 035, RF-4). Oráculo: volcado de la guitarra de referencia (<c>_pruebas\guitarras_035</c>, 25/11/2026).</summary>
     static partial class Program
     {
         sealed class OracleText { public string Text, Layer; public double X, Y, H, Rot, X11, Y11; }
@@ -15,7 +15,7 @@ namespace CoreTests
         static List<OracleText> LoadGuitarOracle()
         {
             if (Pruebas25Dir == null) return null;
-            string f = Pruebas25(Path.Combine("guitarras_035", "solera_REF.csv"));
+            string f = Pruebas25(Path.Combine("guitarras_035", "solera_" + RefProgram.CodeLower + ".csv"));
             if (!File.Exists(f)) return null;
             var res = new List<OracleText>();
             var inv = CultureInfo.InvariantCulture;
@@ -54,11 +54,11 @@ namespace CoreTests
             return d;
         }
 
-        /// <summary>T2.1 (RF-4): cotas, distancias y parciales como en el programa de referencia.</summary>
+        /// <summary>T2.1 (RF-4): cotas, distancias y parciales como en la referencia.</summary>
         static void TestGuitarRowsBasic()
         {
             var txt = LoadGuitarOracle();
-            if (txt == null) { Console.WriteLine("  (sin el volcado de la guitarra REF: se omite)"); return; }
+            if (txt == null) { Console.WriteLine("  (sin el volcado de la guitarra de referencia: se omite)"); return; }
             List<OracleText> origin, terrain, grade;
             var data = OracleData(txt, out origin, out terrain, out grade);
             Check(data.Marks.Count == 63 && origin.Count == 63, "63 marcas del oráculo: " + data.Marks.Count);
@@ -66,14 +66,14 @@ namespace CoreTests
             Func<List<GuitarCell>, List<string>> texts = cs => cs.Select(c => c.Text).ToList();
 
             var t0 = GuitarRows.Compute(el(GuitarElementType.Terrain), data, null);
-            Check(texts(t0).SequenceEqual(terrain.Select(t => t.Text)), "cotas de terreno iguales a las de el programa de referencia (" + t0.Count + ")");
+            Check(texts(t0).SequenceEqual(terrain.Select(t => t.Text)), "cotas de terreno iguales a las de referencia (" + t0.Count + ")");
             var g0 = GuitarRows.Compute(el(GuitarElementType.Grade), data, null);
-            Check(texts(g0).SequenceEqual(grade.Select(t => t.Text)), "cotas de rasante iguales a las de el programa de referencia (" + g0.Count + ")");
+            Check(texts(g0).SequenceEqual(grade.Select(t => t.Text)), "cotas de rasante iguales a las de referencia (" + g0.Count + ")");
             var o0 = GuitarRows.Compute(el(GuitarElementType.OriginDistance), data, null);
             Check(o0.Count == 63 && o0.Zip(origin, (c, t) => Math.Abs(double.Parse(c.Text, CultureInfo.InvariantCulture) - double.Parse(t.Text, CultureInfo.InvariantCulture)) < 0.0011).All(b => b), "distancias a origen iguales (≤ 1,1 mm; " + o0.Count + ")");
             var part = txt.Where(t => t.Layer == "PERLONG-GUIT-LINEASEP" && OracleRow(t) == 0 && char.IsDigit(t.Text[0])).OrderBy(t => t.X).ToList();
             var p0 = GuitarRows.Compute(el(GuitarElementType.PartialDistance), data, null);
-            for (int q = 0; q < Math.Min(p0.Count, part.Count); q++) if (Math.Abs(double.Parse(p0[q].Text, CultureInfo.InvariantCulture) - double.Parse(part[q].Text, CultureInfo.InvariantCulture)) >= 0.0011) Console.WriteLine("    parcial " + q + " mine " + p0[q].Text + " el programa de referencia " + part[q].Text + " en " + (part[q].X - GuitX0));
+            for (int q = 0; q < Math.Min(p0.Count, part.Count); q++) if (Math.Abs(double.Parse(p0[q].Text, CultureInfo.InvariantCulture) - double.Parse(part[q].Text, CultureInfo.InvariantCulture)) >= 0.0011) Console.WriteLine("    parcial " + q + " mine " + p0[q].Text + " la referencia " + part[q].Text + " en " + (part[q].X - GuitX0));
             Check(part.Count == 47 && p0.Count == 47 && p0.Zip(part, (c, t) => Math.Abs(double.Parse(c.Text, CultureInfo.InvariantCulture) - double.Parse(t.Text, CultureInfo.InvariantCulture)) < 0.0011).All(b => b), "distancias parciales iguales (≤ 1,1 mm; " + p0.Count + " frente a " + part.Count + ")");
             Check(p0.Zip(part, (c, t) => Math.Abs(c.D - (t.X - GuitX0)) < 0.0011).All(b => b), "las parciales se sitúan en el extremo final del tramo");
 
@@ -91,11 +91,11 @@ namespace CoreTests
             Check(GuitarRows.F(-0.0004, 3) == "0.000", "sin «-0.000»");
         }
 
-        /// <summary>T2.2 (RF-4): rojas y pendientes como en el programa de referencia.</summary>
+        /// <summary>T2.2 (RF-4): rojas y pendientes como en la referencia.</summary>
         static void TestGuitarRowsRedSlopes()
         {
             var txt = LoadGuitarOracle();
-            if (txt == null) { Console.WriteLine("  (sin el volcado de la guitarra REF: se omite)"); return; }
+            if (txt == null) { Console.WriteLine("  (sin el volcado de la guitarra de referencia: se omite)"); return; }
             var inv = CultureInfo.InvariantCulture;
             List<OracleText> origin, terrain, grade;
             var data = OracleData(txt, out origin, out terrain, out grade);
@@ -116,12 +116,12 @@ namespace CoreTests
                 var other = (diff > 0 ? cc : fc).Where(c => Math.Abs(c.D - m) < 1e-9).ToList();
                 var theirs = diff > 0 ? inFill : inCut;
                 checkedN++;
-                if (other.Count != 0 || mine.Count != theirs.Count || mine.Count == 0 || Math.Abs(double.Parse(mine[0].Text, inv) - double.Parse(theirs[0].Text, inv)) > 0.0011) { bad++; Console.WriteLine("    marca " + m + " dif " + diff + " mine " + string.Join(",", mine.Select(c => c.Text)) + " other " + other.Count + " el programa de referencia " + string.Join(",", theirs.Select(c => c.Text))); }
+                if (other.Count != 0 || mine.Count != theirs.Count || mine.Count == 0 || Math.Abs(double.Parse(mine[0].Text, inv) - double.Parse(theirs[0].Text, inv)) > 0.0011) { bad++; Console.WriteLine("    marca " + m + " dif " + diff + " mine " + string.Join(",", mine.Select(c => c.Text)) + " other " + other.Count + " la referencia " + string.Join(",", theirs.Select(c => c.Text))); }
             }
-            Check(checkedN > 20 && bad == 0, "rojas iguales a las de el programa de referencia en las " + checkedN + " marcas no ambiguas (" + bad + " distintas)");
+            Check(checkedN > 20 && bad == 0, "rojas iguales a las de referencia en las " + checkedN + " marcas no ambiguas (" + bad + " distintas)");
             Check(fc.Concat(cc).All(c => double.Parse(c.Text, inv) >= 0), "las rojas son positivas");
 
-            // Pendientes: el programa de referencia usa la pendiente de la alineación de la rasante (rectas entre vértices), no la de la curva acordada [APP §46]; el oráculo da las seis
+            // Pendientes: la referencia usa la pendiente de la alineación de la rasante (rectas entre vértices), no la de la curva acordada [APP §46]; el oráculo da las seis
             var sl = txt.Where(t => t.Layer == "PERLONG-GUIT-LINEA" && t.Text.StartsWith("i = ")).ToList();
             Check(sl.Count == 6, "seis textos de pendiente en el oráculo");
             Func<OracleText, double> centre = t => (t.Rot > 1 ? t.X : t.X11) - GuitX0;
@@ -130,7 +130,7 @@ namespace CoreTests
             double acc = 0;
             foreach (var s in segs) { gd.GradeSlopes.Add(new GuitarSlopeSpan { D0 = acc, D1 = acc + s.d, SlopePercent = s.i }); acc += s.d; }
             var slopes = GuitarRows.Compute(GuitarDefinition.NewElement(GuitarElementType.Slopes), gd, null);
-            Check(slopes.Count == 6 && slopes.Select(c => c.Text).SequenceEqual(segs.Select(s => s.t.Text)), "pendientes: texto idéntico al de el programa de referencia «i = …%  d = …»: " + string.Join(" | ", slopes.Select(s => s.Text)));
+            Check(slopes.Count == 6 && slopes.Select(c => c.Text).SequenceEqual(segs.Select(s => s.t.Text)), "pendientes: texto idéntico al de referencia «i = …%  d = …»: " + string.Join(" | ", slopes.Select(s => s.Text)));
             Check(Math.Abs(acc - 358.333) < 0.002 && slopes.All(s => s.IsSpan), "los tramos suman el perfil (" + acc + ")");
             // Sin tramos dados: se usan los segmentos de la polilínea de la rasante
             var poly = GuitarRows.Compute(GuitarDefinition.NewElement(GuitarElementType.Slopes), new GuitarData { Grade = new GuitarLine().Add(0, 100).Add(50, 101).Add(80, 100.5) }, null);
@@ -166,8 +166,8 @@ namespace CoreTests
             Check(GuitarRows.Compute(el(GuitarElementType.TurnAngles), ax, null).Count == 1, "ángulo de giro solo donde cambia el acimut (vértice en 50)");
             var w = new List<string>();
             Check(GuitarRows.Compute(el(GuitarElementType.Curvature), new GuitarData { Marks = { 0 } }, w).Count == 0 && w.Count == 1 && w[0].Contains("eje"), "sin eje: aviso");
-            var REF = GuitarDefinition.Template("REF");
-            Check(GuitarRows.Missing(REF, new GuitarData { Marks = { 0 }, Terrain = new GuitarLine().Add(0, 1) }).Count >= 3, "elementos de rasante sin rasante: avisos");
+            var refData = GuitarDefinition.Template(RefProgram.CodeLower);
+            Check(GuitarRows.Missing(refData, new GuitarData { Marks = { 0 }, Terrain = new GuitarLine().Add(0, 1) }).Count >= 3, "elementos de rasante sin rasante: avisos");
             Check(GuitarRows.Compute(new GuitarElement { Type = GuitarElementType.Unsupported }, d, null).Count == 0, "no soportado: sin celdas");
         }
     }

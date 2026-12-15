@@ -8,8 +8,8 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Escritura de filas en una BDC con el formato de el programa de referencia (spec 055, RF-4 y D-4): se añaden al final sin reescribir las que hay,
-    /// con la codificación (UTF-8 o ANSI) y el fin de línea del fichero. Nunca se escribe en la BDC de una instalación de el programa de referencia
+    /// Escritura de filas en una BDC con el formato (spec 055, RF-4 y D-4): se añaden al final sin reescribir las que hay,
+    /// con la codificación (UTF-8 o ANSI) y el fin de línea del fichero. Nunca se escribe en la BDC de una instalación
     /// (<see cref="IsProtected"/>). Sin referencias de CAD.
     /// </summary>
     public static class BdcWriter
@@ -25,7 +25,7 @@ namespace IMTerra.Core
             };
         }
 
-        /// <summary>Una fila de 13 columnas separadas por tabuladores, como las de `REF.BDC`.</summary>
+        /// <summary>Una fila de 13 columnas separadas por tabuladores, como las de una BDC.</summary>
         public static string Row(CodeEntry e)
         {
             var ci = CultureInfo.InvariantCulture;
@@ -40,14 +40,14 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// ¿Es la BDC de una instalación (carpeta de programas o de el editor del programa de referencia)? En esas no se escribe nunca (spec 055, RNF-2).
+        /// ¿Es la BDC de una instalación (carpeta de programas o del fabricante)? En esas no se escribe nunca (spec 055, RNF-2).
         /// </summary>
         public static bool IsProtected(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) return true;
             string p;
             try { p = Path.GetFullPath(path); } catch (Exception) { return true; }
-            if (p.IndexOf(@"\el editor del programa de referencia\", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (p.IndexOf(@"\" + RefProgram.Vendor + @"\", StringComparison.OrdinalIgnoreCase) >= 0) return true;
             foreach (var sf in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
             {
                 string root = Environment.GetFolderPath(sf);
@@ -87,7 +87,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Crea <paramref name="dest"/> como copia de <paramref name="source"/> (la BDC en uso, también la de el programa de referencia, que solo se lee) más
+        /// Crea <paramref name="dest"/> como copia de <paramref name="source"/> (la BDC en uso, también la de una instalación, que solo se lee) más
         /// las filas nuevas (spec 055, P-2). No sobrescribe un fichero que ya exista. Devuelve las filas añadidas.
         /// </summary>
         public static int CopyWith(string source, string dest, IEnumerable<CodeEntry> entries)
@@ -100,7 +100,7 @@ namespace IMTerra.Core
             return Append(dest, entries);
         }
 
-        /// <summary>¿Tiene caracteres no ASCII y son UTF-8 válido? (si solo hay ASCII, se escribe en ANSI como las BDC de el programa de referencia).</summary>
+        /// <summary>¿Tiene caracteres no ASCII y son UTF-8 válido? (si solo hay ASCII, se escribe en ANSI como las BDC).</summary>
         static bool IsUtf8WithText(byte[] bytes)
         {
             bool any = false;

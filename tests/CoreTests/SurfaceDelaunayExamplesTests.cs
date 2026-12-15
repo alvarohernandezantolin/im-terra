@@ -22,7 +22,7 @@ namespace CoreTests
         }
 
         /// <summary>
-        /// T2.5: con los vértices de cada .SUP de ejemplo de el programa de referencia se rehace la triangulación de Delaunay libre y se compara con los
+        /// T2.5: con los vértices de cada .SUP de ejemplo de referencia se rehace la triangulación de Delaunay libre y se compara con los
         /// triángulos del fichero. Los ficheros tienen además contorno, roturas o filtros, así que no tienen que coincidir del todo:
         /// se anota el grado de coincidencia y se exige que sea alto.
         /// </summary>

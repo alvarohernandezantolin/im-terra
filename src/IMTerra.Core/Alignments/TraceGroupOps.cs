@@ -21,7 +21,7 @@ namespace IMTerra.Core
         public void Add(TraceElement e, int source) { Elements.Add(e); Source.Add(source); }
     }
 
-    /// <summary>Elemento que no entra en el grupo al agrupar, con el motivo de el programa de referencia [MSG 15] (D-10).</summary>
+    /// <summary>Elemento que no entra en el grupo al agrupar, con el motivo [MSG 15] (D-10).</summary>
     public sealed class TraceRejected
     {
         public int Index;
@@ -42,7 +42,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Operaciones de edición y agrupación de elementos de trazado (spec 057, RF-2 a RF-9), sin CAD. No cambian la entrada: devuelven
-    /// elementos nuevos. Los errores salen como <see cref="TraceException"/> con los mensajes de el programa de referencia (<c>alin.msg</c> 9-15) cuando los hay.
+    /// elementos nuevos. Los errores salen como <see cref="TraceException"/> con los mensajes (<c>alin.msg</c> 9-15) cuando los hay.
     /// </summary>
     public static class TraceGroupOps
     {
@@ -163,7 +163,7 @@ namespace IMTerra.Core
             }
         }
 
-        /// <summary>*Girar* (RF-4): alrededor del origen del grupo hasta que el primer elemento tenga el azimut dado (absoluto, como el programa de referencia).</summary>
+        /// <summary>*Girar* (RF-4): alrededor del origen del grupo hasta que el primer elemento tenga el azimut dado (absoluto).</summary>
         public static void RotateTo(IList<TraceElement> els, double azimuthGon)
         {
             if (els.Count == 0) return;

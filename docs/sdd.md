@@ -20,7 +20,9 @@ Constitución → Spec → Clarificación → Plan → Tareas → Implementació
 
 ## Convenciones
 
-**Carpetas.** `specs/NNN-nombre-en-kebab/` con tres ficheros; `NNN` son tres dígitos, el siguiente libre. La hoja de ruta (fases A, B, C…, estado, orden y estimaciones) está en [`specs/README.md`](../specs/README.md).
+**Carpetas.** `specs/NNN-nombre-en-kebab/` con tres ficheros; `NNN` son tres dígitos, el siguiente libre. La hoja de ruta detallada (fases A, B, C…, estado, orden y estimaciones) está en `specs/README.md`.
+
+**Las specs son locales.** La carpeta `specs/` está en `.gitignore`: cada desarrollador lleva allí sus specs, su hoja de ruta y sus validaciones, y no se suben al repositorio (que es público). Cada uno puede llevar specs distintas para funciones distintas; si dos usan el mismo número no pasa nada, porque no se mezclan. Lo que cada uno tiene entre manos se resume en la hoja de ruta pública, [`hoja-de-ruta.md`](hoja-de-ruta.md), sin detalles; los PR citan la subtarea y el RF de la spec local.
 
 **Spec.** Plantilla de hello-sdd (`samples/spec.md`) con una cabecera añadida (Estado, Fase, Depende de, Estimación):
 *Contexto y objetivo · Usuarios · Historias (`H1`…) · Requisitos funcionales · Requisitos no funcionales · Casos límite · Fuera de alcance · Criterios de finalización · Dudas abiertas.*

@@ -86,7 +86,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Executed;
-                if (!OptionsForm.Edit("Obra ejecutada de un segmento", ref o, "Listado de Obra Ejecutada como el de el programa de referencia: por P.K. (o por tramo, en volúmenes), la superficie de desmonte y de terraplén total del proyecto, la ejecutada ya en el terreno del estado actual (otro .TRA) y la que falta, con su porcentaje y los totales. Necesita las transversales del terreno original del segmento y las del estado actual.")) return;
+                if (!OptionsForm.Edit("Obra ejecutada de un segmento", ref o, "Listado de Obra Ejecutada: por P.K. (o por tramo, en volúmenes), la superficie de desmonte y de terraplén total del proyecto, la ejecutada ya en el terreno del estado actual (otro .TRA) y la que falta, con su porcentaje y los totales. Necesita las transversales del terreno original del segmento y las del estado actual.")) return;
                 Cfg.Executed = o;
                 ExecutedTable t;
                 CadUtil.Msg(Run(o, out t));

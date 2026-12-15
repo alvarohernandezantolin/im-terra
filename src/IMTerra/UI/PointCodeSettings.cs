@@ -11,7 +11,7 @@ namespace IMTerra.UI
     {
         [Description("Dejarlos como están")] Dejar,
         [Description("Nivel 0 (por defecto)")] Nivel0,
-        [Description("Nivel 1 (relleno, como el programa de referencia)")] Nivel1,
+        [Description("Nivel 1 (relleno)")] Nivel1,
         [Description("Nivel 2 (rotura)")] Nivel2,
         [Description("Nivel 3 (información)")] Nivel3,
         [Description("Nivel 4 (replanteo)")] Nivel4,
@@ -20,7 +20,7 @@ namespace IMTerra.UI
     /// <summary>Clasificar Puntos por Niveles (ITPUNCLASIFICAR).</summary>
     public class ClassifyOptions
     {
-        [Category("1. Clasificar"), DisplayName("Puntos cuyo código no está en la BDC"), Description("Qué nivel se pone a los puntos sin código o con un código que no está en la base de datos de códigos. el programa de referencia les pone el 1 (relleno) aunque tuvieran otro; por defecto se dejan como están.")]
+        [Category("1. Clasificar"), DisplayName("Puntos cuyo código no está en la BDC"), Description("Qué nivel se pone a los puntos sin código o con un código que no está en la base de datos de códigos. El programa de referencia les pone el 1 (relleno) aunque tuvieran otro; por defecto se dejan como están.")]
         public NivelSinCodigo Unmatched { get; set; } = NivelSinCodigo.Dejar;
 
         /// <summary>El nivel para <see cref="CodeLevels.Classify"/> (<c>null</c> = dejarlos).</summary>
@@ -40,12 +40,12 @@ namespace IMTerra.UI
         [Category("1. Asignación del código"), DisplayName("Asignación"), Description("Sustituir: el código del punto pasa a ser el nombre de la capa de la polilínea. Añadir: se añade al final con «, » si el punto no lo tiene ya.")]
         public AsignacionCodigo Mode { get; set; } = AsignacionCodigo.Sustituir;
 
-        [Category("1. Asignación del código"), DisplayName("Tolerancia"), Description("Distancia en planta entre un vértice de la polilínea y el punto para darle el código (los tramos no cuentan, como en el programa de referencia). No puede ser 0.")]
+        [Category("1. Asignación del código"), DisplayName("Tolerancia"), Description("Distancia en planta entre un vértice de la polilínea y el punto para darle el código (los tramos no cuentan). No puede ser 0.")]
         [Limits(0.000001, 1000), DecimalPlaces(3, 0.01)]
         public double Tolerance { get; set; } = 0.010;
     }
 
-    /// <summary>Rotular Puntos (ITPUNROTULAR): el cuadro «Tabla de Puntos» de el programa de referencia.</summary>
+    /// <summary>Rotular Puntos (ITPUNROTULAR): el cuadro «Tabla de Puntos».</summary>
     public class RotulateOptions
     {
         int _tables = 1, _lines = 0;
@@ -97,12 +97,12 @@ namespace IMTerra.UI
         [Limits(0.01, 1000), DecimalPlaces(2, 0.25)]
         public double TextHeight { get; set; } = 1.5;
 
-        [Category("3. Dibujo"), DisplayName("Capa"), Description("Capa de las tablas (TOPO-ROTULOS, como el programa de referencia); se crea si no existe.")]
+        [Category("3. Dibujo"), DisplayName("Capa"), Description("Capa de las tablas (TOPO-ROTULOS); se crea si no existe.")]
         public string Layer { get; set; } = "TOPO-ROTULOS";
 
         public bool AnyElement() { return Name || Code || XY || Z; }
 
-        /// <summary>Columnas en el orden de la tabla de el programa de referencia: Nombre, X, Y, Z, Código.</summary>
+        /// <summary>Columnas en el orden de la tabla: Nombre, X, Y, Z, Código.</summary>
         public System.Collections.Generic.List<PointField> Fields()
         {
             var f = new System.Collections.Generic.List<PointField>();

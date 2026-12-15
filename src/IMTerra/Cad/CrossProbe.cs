@@ -14,7 +14,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para los transversales como fichero de la spec 034a (<c>ITPRUEBATRA</c>): sobre Solera (<c>ITCP_EJEMPLOS</c>, por defecto
-    /// <c>C:\REF25_Ejemplos\Ejemplo11</c>) obtiene, lista, edita, une, concatena, recorta, compara y ajusta transversales con las mismas rutinas que
+    /// <c>ITCP_EJEMPLOS\Ejemplo11</c>) obtiene, lista, edita, une, concatena, recorta, compara y ajusta transversales con las mismas rutinas que
     /// los comandos, dibuja las vistas previas a PNG y escribe el informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>tra_probe.txt</c>). No toca el dibujo.
     /// </summary>
     public class CrossProbe
@@ -29,8 +29,7 @@ namespace IMTerra.Cad
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
-            string src = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            src = Path.Combine(string.IsNullOrWhiteSpace(src) ? @"C:\REF25_Ejemplos" : src, "Ejemplo11");
+            string src = Path.Combine(ProbeData.Examples, "Ejemplo11");
             string tmp = Path.Combine(Path.GetTempPath(), "imterra_probe_tra_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             Directory.CreateDirectory(tmp);
             var sb = new StringBuilder();

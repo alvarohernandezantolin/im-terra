@@ -41,7 +41,7 @@ namespace IMTerra.Core
         static string F(double v) { return v.ToString("0.000", Inv); }
 
         /// <summary>
-        /// Texto del <c>.tgn</c> que escribe el programa de referencia junto a cada <c>.TRA</c> (spec 034a, RF-2; §43): tres rutas, <c>PKi⇥PKf⇥izq⇥der⇥extremos</c>,
+        /// Texto del <c>.tgn</c> que se escribe junto a cada <c>.TRA</c> (spec 034a, RF-2; §43): tres rutas, <c>PKi⇥PKf⇥izq⇥der⇥extremos</c>,
         /// <c>1⇥1⇥intervalo⇥intervaloCurvas</c> (casillas y valores), <c>1</c> y una línea vacía; CRLF.
         /// </summary>
         public string ToText()
@@ -110,7 +110,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Un <c>.TRA</c> por superficie con el mismo muestreo y cabecera de una línea. Si dos superficies dan el mismo nombre de fichero
-        /// (el programa de referencia sobrescribe sin avisar, §41.1) la segunda lleva un aviso en <see cref="CrossMultiItem.Warning"/> y un sufijo numérico.
+        /// (el original sobrescribe sin avisar, §41.1) la segunda lleva un aviso en <see cref="CrossMultiItem.Warning"/> y un sufijo numérico.
         /// </summary>
         public static List<CrossMultiItem> BySurfaces(PlanAxis axis, IList<ISurface> surfaces, CrossGenOptions o)
         {

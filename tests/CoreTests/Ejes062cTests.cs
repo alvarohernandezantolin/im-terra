@@ -10,7 +10,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 062c (Ejes ▸ Convertir Ejes y Revisar Eje) con los ficheros de el programa de referencia (§80 de Funciones_probadas.md):
+        // Pruebas de la spec 062c (Ejes ▸ Convertir Ejes y Revisar Eje) con los ficheros de referencia (§80 de Funciones_probadas.md):
         // ITCP_PRUEBAS25\ejes_062c\ (Eje1.EJE; c01…c06 = Eje1 en los seis formatos; r01…r05 = vuelta a .EJE; e02 = LandXML del editor de ejes).
 
         static string Pr062c(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "ejes_062c", name); }
@@ -103,13 +103,13 @@ namespace CoreTests
             if (!Have062c("Eje1.EJE", "c01_Eje1_landxml.xml")) { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_062c)"); return; }
             var doc = EjeFile.Read(Pr062c("Eje1.EJE"));
             string got = WriteAs062c(doc, AxisFormat.LandXml, "c01_Eje1_landxml.xml");
-            // el programa de referencia acaba casi todas las líneas con CR CR LF (escribe CRLF en modo texto); nosotros, con CRLF (diferencia declarada)
+            // La referencia acaba casi todas las líneas con CR CR LF (escribe CRLF en modo texto); nosotros, con CRLF (diferencia declarada)
             string oracle = File.ReadAllText(Pr062c("c01_Eje1_landxml.xml")).Replace("\r\r\n", "\r\n");
             var gl = RoadText.SplitLines(got); var ol = RoadText.SplitLines(oracle);
-            // línea 2: fecha y hora; línea 7: Application (P-4 del plan: IM-Terra y no REF/el editor del programa de referencia)
+            // línea 2: fecha y hora; línea 7: Application (P-4 del plan: IM-Terra y no el programa de referencia)
             Check(gl[1].StartsWith("<LandXML xmlns=\"http://www.landxml.org/schema/LandXML-1.0\"") && gl[1].Contains("version=\"1.0\" date=\"" + DateTime.Now.ToString("yyyy-MM-dd", Inv062c) + "\""), "cabecera LandXML: " + gl[1]);
             Check(gl[6].StartsWith("\t<Application name=\"IM-Terra\""), "Application: " + gl[6]);
-            // tanLong y tanShort: el programa de referencia las calcula con una serie de la clotoide algo más corta (difieren hasta 3e-8 de la exacta)
+            // tanLong y tanShort: la referencia las calcula con una serie de la clotoide algo más corta (difieren hasta 3e-8 de la exacta)
             CompareText062c("LandXML de Eje1 frente a c01", got, oracle, 1, i => i == 1 || i == 6, (i, k) => ol[i].Contains("tanLong") && Decimals062c(Tokens062c(ol[i])[k]) == 8 ? 1e-7 : -1);
             Check(got.EndsWith("</LandXML>\r\n"), "final de línea CRLF");
         }
@@ -122,7 +122,7 @@ namespace CoreTests
             var r = AxisConverter.Read(Pr062c("c01_Eje1_landxml.xml"), AxisFormat.LandXml, 0);
             CompareNodes062c("c01 leído", r.Elements, eje.Elements, 1.5e-6, 2e-5, 2e-5, 2e-6);
             Check(!r.HasHeader && r.Alignments.Count == 0, "sin cabecera ni alineaciones");
-            // el del editor de ejes de el programa de referencia: sin <Alignments>, otra referencia de direcciones y otro centro en 1e-6
+            // el del editor de ejes de referencia: sin <Alignments>, otra referencia de direcciones y otro centro en 1e-6
             var e = AxisConverter.Read(Pr062c("e02_editor_landxml.xml"), AxisFormat.LandXml, 0);
             CompareNodes062c("e02 leído", e.Elements, eje.Elements, 1.5e-6, 2e-5, 2e-5, 2e-6);
         }
@@ -168,10 +168,10 @@ namespace CoreTests
 
         // ------------------------------------------------------------------ Clip PLT, Ferrovial, Inroads, Topograph y Tritón
 
-        /// <summary>Nodos de un .EJE de el programa de referencia.</summary>
+        /// <summary>Nodos de un .EJE de referencia.</summary>
         static List<EjeElement> Nodes062c(string name) { return EjeFile.Read(Pr062c(name)).Elements; }
 
-        /// <summary>El .EJE que escribe la orden al convertir a REF: los nodos leídos con la cabecera «Generica 80» (D-6 con los valores por defecto).</summary>
+        /// <summary>El .EJE que escribe la orden al convertir: los nodos leídos con la cabecera «Generica 80» (D-6 con los valores por defecto).</summary>
         static EjeDocument AsEje062c(EjeDocument read)
         {
             read.HasHeader = true; read.Norm = AxisEje.DefaultCategory; read.Speed = 80; read.Extra = "0";
@@ -188,7 +188,7 @@ namespace CoreTests
             CompareNodes062c("c02 leído", clip.Elements, eje, 1.5e-6, 1.5e-6, 1.5e-6, 1.5e-6);
             var fer = AxisConverter.Read(Pr062c("c06_Eje1_ferrovial.ODB"), AxisFormat.Ferrovial, 0);
             CompareNodes062c("c06 leído", fer.Elements, eje, 1.5e-4, 1.5e-5, 1.5e-4, 1.5e-4);
-            // vuelta de Clip: la de el programa de referencia (r02) da los mismos nodos que la nuestra
+            // vuelta de Clip: la de referencia (r02) da los mismos nodos que la nuestra
             var ours = EjeFile.Parse(EjeFile.ToText(AsEje062c(clip)), "r02");
             Check(EjeFile.ToText(ours).StartsWith("* Generica   80.000 0\r\n\r\n"), "cabecera del .EJE convertido");
             CompareNodes062c("vuelta de Clip frente a r02", ours.Elements, Nodes062c("r02_desde_clipplt.EJE"), 1.5e-6, 2e-6, 1.5e-6, 1.5e-6);
@@ -198,17 +198,17 @@ namespace CoreTests
         {
             if (!Have062c("Eje1.EJE", "c03_Eje1_inroads.asc", "c04_Eje1_topograph.TGH", "c05_Eje1_triton.CL")) { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_062c)"); return; }
             var doc = EjeFile.Read(Pr062c("Eje1.EJE"));
-            // Inroads: D-4, la curva del PK 0 se escribe CIR (el programa de referencia la escribe LIN); la primera línea lleva la ruta del fichero
+            // Inroads: D-4, la curva del PK 0 se escribe CIR (la referencia la escribe LIN); la primera línea lleva la ruta del fichero
             string inr = WriteAs062c(doc, AxisFormat.Inroads, "c03_Eje1_inroads.asc");
             Check(inr.StartsWith("*Alineación:" + Out062c("c03_Eje1_inroads.asc") + "\r\n"), "cabecera de Inroads: " + inr.Substring(0, Math.Min(80, inr.Length)));
             string inrOracle = File.ReadAllText(Pr062c("c03_Eje1_inroads.asc"), RoadText.Latin1);
-            Check(inrOracle.Contains("LIN       0+000.000           0.000     418405.3541"), "c03: el programa de referencia escribe LIN en la curva inicial");
+            Check(inrOracle.Contains("LIN       0+000.000           0.000     418405.3541"), "c03: la referencia escribe LIN en la curva inicial");
             inrOracle = inrOracle.Replace("LIN       0+000.000           0.000     418405.3541", "CIR       0+000.000         -95.000     418405.3541");
             CompareText062c("Inroads de Eje1 frente a c03 (D-4)", inr, inrOracle, 1, i => i == 0);
-            // Topograph: D-4, la curva del PK 0 es ARC y sigue su clotoide de salida (el programa de referencia escribe LIN y la omite)
+            // Topograph: D-4, la curva del PK 0 es ARC y sigue su clotoide de salida (la referencia escribe LIN y la omite)
             string top = WriteAs062c(doc, AxisFormat.Topograph, "c04_Eje1_topograph.TGH");
             var topOracle = File.ReadAllLines(Pr062c("c04_Eje1_topograph.TGH")).ToList();
-            Check(topOracle[0].StartsWith("LIN  1           0.000") && topOracle[1].StartsWith("LIN  1          98.655"), "c04: el programa de referencia escribe LIN y omite la clotoide");
+            Check(topOracle[0].StartsWith("LIN  1           0.000") && topOracle[1].StartsWith("LIN  1          98.655"), "c04: la referencia escribe LIN y omite la clotoide");
             topOracle[0] = "ARC  6           0.000      418405.354     4167131.367        100.9470          34.790         -95.000           0.000           0.000";
             topOracle.Insert(1, "ESP  7          34.790      418439.462     4167137.160         77.6334          63.865         -95.000           0.000          77.892");
             CompareText062c("Topograph de Eje1 frente a c04 (D-4)", top, string.Join("\r\n", topOracle) + "\r\n");
@@ -223,13 +223,13 @@ namespace CoreTests
             if (!Have062c("Eje1.EJE", "c01_Eje1_landxml.xml", "c03_Eje1_inroads.asc", "c04_Eje1_topograph.TGH", "c05_Eje1_triton.CL", "r01_desde_landxml.EJE", "r03_desde_inroads.EJE", "r04_desde_topograph.EJE", "r05_desde_triton.EJE"))
             { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\ejes_062c)"); return; }
             var eje = Nodes062c("Eje1.EJE");
-            // LandXML: la vuelta de el programa de referencia (r01)
+            // LandXML: la vuelta de referencia (r01)
             var lx = AxisConverter.Read(Pr062c("c01_Eje1_landxml.xml"), AxisFormat.LandXml, 0);
             CompareNodes062c("vuelta de LandXML frente a r01", lx.Elements, Nodes062c("r01_desde_landxml.EJE"), 1.5e-6, 2e-5, 1e-4, 1.5e-6);
-            // Inroads (c03 de el programa de referencia, con la curva inicial como LIN): nuestra lectura da la A y no la longitud (D-4)
+            // Inroads (c03 de referencia, con la curva inicial como LIN): nuestra lectura da la A y no la longitud (D-4)
             var inr = AxisConverter.Read(Pr062c("c03_Eje1_inroads.asc"), AxisFormat.Inroads, 0);
             var r03 = Nodes062c("r03_desde_inroads.EJE");
-            Check(Math.Abs(r03[1].ClothoidParameter - 63.865) < 1e-6, "r03: el programa de referencia pone la longitud (63,865) en la A");
+            Check(Math.Abs(r03[1].ClothoidParameter - 63.865) < 1e-6, "r03: la referencia pone la longitud (63,865) en la A");
             var exp03 = r03.Select(n => new EjeElement { Pk = n.Pk, X = n.X, Y = n.Y, Azimuth = n.Azimuth, ClothoidParameter = n.ClothoidParameter, Radius = n.Radius }).ToList();
             for (int i = 0; i < exp03.Count; i++) exp03[i].ClothoidParameter = eje[i].ClothoidParameter;
             exp03[0].Radius = 0; exp03[1].ClothoidParameter = 0; exp03[1].Radius = 0; // c03 dice LIN en la curva y LIN antes de la clotoide: queda una clotoide sin curvas, que se lee como recta
@@ -237,14 +237,14 @@ namespace CoreTests
             // nuestro Inroads, leído: los nodos de Eje1
             var inr2 = AxisConverter.Read(Out062c("c03_Eje1_inroads.asc"), AxisFormat.Inroads, 0);
             CompareNodes062c("nuestro Inroads leído", inr2.Elements, eje, 5e-4, 1.5e-4, 2e-3, 5e-4);
-            // Topograph: el nuestro tiene los 14 nodos; el de el programa de referencia (r04) 13, sin la curva inicial
+            // Topograph: el nuestro tiene los 14 nodos; el de referencia (r04) 13, sin la curva inicial
             var top = AxisConverter.Read(Out062c("c04_Eje1_topograph.TGH"), AxisFormat.Topograph, 0);
             CompareNodes062c("nuestro Topograph leído", top.Elements, eje, 5e-4, 1.5e-4, 1e-3, 1e-3);
             var r04 = Nodes062c("r04_desde_topograph.EJE");
-            Check(r04.Count == 13, "r04: el programa de referencia pierde un nodo");
+            Check(r04.Count == 13, "r04: la referencia pierde un nodo");
             CompareNodes062c("vuelta de Topograph frente a r04 (sin los dos primeros tramos)", Skip(top.Elements, 2), Skip(r04, 1), 5e-4, 1.5e-4, 1e-3, 1e-3);
-            var topref = AxisConverter.Read(Pr062c("c04_Eje1_topograph.TGH"), AxisFormat.Topograph, 0);
-            CompareNodes062c("c04 de el programa de referencia leído frente a r04", Skip(topref.Elements, 1), Skip(r04, 1), 5e-4, 1.5e-4, 1e-3, 1e-3);
+            var topRef = AxisConverter.Read(Pr062c("c04_Eje1_topograph.TGH"), AxisFormat.Topograph, 0);
+            CompareNodes062c("c04 de referencia leído frente a r04", Skip(topRef.Elements, 1), Skip(r04, 1), 5e-4, 1.5e-4, 1e-3, 1e-3);
             // Tritón: c05 y r05
             var tri = AxisConverter.Read(Pr062c("c05_Eje1_triton.CL"), AxisFormat.Triton, 0);
             CompareNodes062c("c05 leído", tri.Elements, eje, 5e-5, 5e-5, 2e-4, 2e-5);
@@ -393,14 +393,14 @@ namespace CoreTests
             ExpectThrows062c(() => t.Append(0, 0, -1), "positiva", "Insertar con longitud negativa");
         }
 
-        // ------------------------------------------------------------------ Paso 0 bis (T0): Solera y N4 en los seis formatos de el programa de referencia
+        // ------------------------------------------------------------------ Paso 0 bis (T0): Solera y N4 en los seis formatos de referencia
 
-        /// <summary>Compara nuestra salida de un .EJE con la de el programa de referencia (<c>cNM_*</c>) en un formato.</summary>
-        static void ComparerefOutput062c(string eje, string prefix, AxisFormat f)
+        /// <summary>Compara nuestra salida de un .EJE con la de referencia (<c>cNM_*</c>) en un formato.</summary>
+        static void CompareRefOutput062c(string eje, string prefix, AxisFormat f)
         {
             int n = Array.IndexOf(AxisFormats.All, f) + 1;
             var found = Directory.GetFiles(Path.Combine(Pruebas25Dir, "ejes_062c"), prefix + n + "_*");
-            Check(found.Length == 1, "falta el fichero de el programa de referencia " + prefix + n + "_*");
+            Check(found.Length == 1, "falta el fichero de referencia " + prefix + n + "_*");
             string oracleName = Path.GetFileName(found[0]);
             var doc = EjeFile.Read(Pr062c(eje));
             string got = WriteAs062c(doc, f, oracleName);
@@ -409,7 +409,7 @@ namespace CoreTests
             {
                 string oracle = File.ReadAllText(found[0]).Replace("\r\r\n", "\r\n");
                 var ol = RoadText.SplitLines(oracle);
-                // centro: el de el programa de referencia en la curva de R 1000 de Solera difiere 4,5e-5 m del calculado con el inicio y el azimut (el de su Tritón y el nuestro)
+                // centro: el de referencia en la curva de R 1000 de Solera difiere 4,5e-5 m del calculado con el inicio y el azimut (el de su Tritón y el nuestro)
                 CompareText062c(what, got, oracle, 1, i => i == 1 || i == 6, (i, k) => ol[i].Contains("tanLong") && Decimals062c(Tokens062c(ol[i])[k]) == 8 ? 1e-7 : ol[i].Contains("<Center>") ? 1e-4 : -1);
             }
             else if (f == AxisFormat.Inroads) CompareText062c(what, got, File.ReadAllText(found[0], RoadText.Latin1), 1, i => i == 0);
@@ -421,18 +421,18 @@ namespace CoreTests
             else CompareText062c(what, got, File.ReadAllText(found[0]));
         }
 
-        static void TestrefMore062c()
+        static void TestRefMore062c()
         {
             if (!Have062c("Solera.EJE", "N4.EJE")) { Console.WriteLine("       (omitida: faltan Solera.EJE y N4.EJE del Paso 0 bis en ITCP_PRUEBAS25\\ejes_062c)"); return; }
             var errors = new List<string>();
             foreach (var axis in new[] { Tuple.Create("Solera.EJE", "c1"), Tuple.Create("N4.EJE", "c2") })
                 foreach (var f in AxisFormats.All)
                 {
-                    try { ComparerefOutput062c(axis.Item1, axis.Item2, f); }
+                    try { CompareRefOutput062c(axis.Item1, axis.Item2, f); }
                     catch (Exception e) { errors.Add(e.Message); }
                 }
             Check(errors.Count == 0, errors.Count + " diferencias:\n" + string.Join("\n", errors));
-            // vueltas de el programa de referencia desde Topograph y Tritón (r14, r15, r24, r25): nuestra lectura de sus ficheros da los mismos nodos
+            // vueltas de referencia desde Topograph y Tritón (r14, r15, r24, r25): nuestra lectura de sus ficheros da los mismos nodos
             if (!Have062c("r14_sol.EJE", "r15_sol.EJE", "r24_n4.EJE", "r25_n4.EJE")) { Console.WriteLine("       (vueltas omitidas: faltan r14, r15, r24 y r25)"); return; }
             foreach (var v in new[] { Tuple.Create("c14_sol.TGH", "r14_sol.EJE", AxisFormat.Topograph), Tuple.Create("c15_sol.CL", "r15_sol.EJE", AxisFormat.Triton),
                                       Tuple.Create("c24_n4.TGH", "r24_n4.EJE", AxisFormat.Topograph), Tuple.Create("c25_n4.CL", "r25_n4.EJE", AxisFormat.Triton) })

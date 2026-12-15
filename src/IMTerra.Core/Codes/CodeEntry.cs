@@ -3,10 +3,10 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Tipo de una fila de la BDC de el programa de referencia (columna 3): <c>P</c> bloque de un punto, <c>L</c> línea, <c>2</c> y <c>3</c> bloque de 2 y 3 puntos.</summary>
+    /// <summary>Tipo de una fila de la BDC (columna 3): <c>P</c> bloque de un punto, <c>L</c> línea, <c>2</c> y <c>3</c> bloque de 2 y 3 puntos.</summary>
     public enum CodeKind { Block, Line, Block2, Block3, Unknown }
 
-    /// <summary>Una fila de la base de datos de códigos (BDC) de el programa de referencia (spec 010, RF-1). Sin referencias de CAD.</summary>
+    /// <summary>Una fila de la base de datos de códigos (BDC) (spec 010, RF-1). Sin referencias de CAD.</summary>
     public class CodeEntry
     {
         /// <summary>Código tal como está en el fichero; admite <c>?</c> y <c>*</c> como comodines.</summary>

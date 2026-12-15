@@ -126,7 +126,7 @@ namespace CoreTests
                 // Texto y CSV con el formato de la 009
                 Check(ListingText.Render(t, false).Contains("Informe del segmento Solera") && ListingCsv.ToText(t, FieldSeparator.PuntoYComa, true, true).Split('\n').Length > 12, "texto y CSV");
             });
-            // Sin eje: mensaje de el programa de referencia
+            // Sin eje: mensaje de referencia
             try { SegmentReport.Build(new RoadSegment { Name = "X" }, ".", new SegmentReportOptions { PkStart = 0, PkEnd = 1 }); throw new Exception("Comprobación fallida: sin eje"); }
             catch (InvalidOperationException e) { Check(e.Message == "Para generar el informe debe importar el Eje en el Vial/Segmento", e.Message); }
         }
@@ -246,7 +246,7 @@ namespace CoreTests
                     Check(File.Exists(Path.Combine(outDir, "Solera_100_200.ITSEG")) && File.Exists(Path.Combine(outDir, "Solera_100_200", "Solera_100_200.RAS")), "ficheros en la subcarpeta");
                     Check(ext1.Find(SegmentComponentKind.Eje).RelativePath == "Solera_100_200/Solera_100_200.EJE", "ruta relativa con subcarpeta");
                     string itseg = File.ReadAllText(Path.Combine(outDir, "Solera_100_200.ITSEG"));
-                    Check(itseg.IndexOf(':') < 0 && itseg.IndexOf('\\') < 0, "el .ITSEG extraído no tiene rutas absolutas (el programa de referencia sí, §38)");
+                    Check(itseg.IndexOf(':') < 0 && itseg.IndexOf('\\') < 0, "el .ITSEG extraído no tiene rutas absolutas (la referencia sí, §38)");
                     var back = SegmentText.Read(Path.Combine(outDir, "Solera_100_200.ITSEG"));
                     Check(Math.Abs(back.Find(SegmentComponentKind.Eje).PkStart - 100) < 1e-6 && Math.Abs(back.Find(SegmentComponentKind.Eje).PkEnd - 200) < 1e-6, "PK 100-200 conservados (D-3)");
 
@@ -288,17 +288,17 @@ namespace CoreTests
                 string folder = Ex25("Ejemplo11");
                 var seg = SegmentAuto.Build(folder, "Solera");
                 var v = SegmentPolyline.ToVertices(seg, folder, 0.5);
-                // §38: longitud 358,331 m, extremos y número de vértices (el programa de referencia: 533; la regla exacta no se dedujo, §40)
+                // §38: longitud 358,331 m, extremos y número de vértices (la referencia: 533; la regla exacta no se dedujo, §40)
                 double len = 0;
                 for (int i = 1; i < v.Count; i++) len += Math.Sqrt((v[i][0] - v[i - 1][0]) * (v[i][0] - v[i - 1][0]) + (v[i][1] - v[i - 1][1]) * (v[i][1] - v[i - 1][1]));
                 Check(Math.Abs(len - 358.331) < 0.002, "longitud en planta 358,331 m: " + len);
                 Check(Math.Abs(v[0][0] - 468415.701) < 0.001 && Math.Abs(v[0][1] - 4169237.551) < 0.001 && Math.Abs(v[0][2] - 1234.047) < 0.001, "extremo inicial");
                 var e = v[v.Count - 1];
                 Check(Math.Abs(e[0] - 468588.321) < 0.001 && Math.Abs(e[1] - 4169534.538) < 0.001 && Math.Abs(e[2] - 1234.651) < 0.001, "extremo final: " + e[0] + " " + e[1] + " " + e[2]);
-                Check(v.Count >= 400 && v.Count <= 700, "número de vértices próximo a los 533 de el programa de referencia: " + v.Count);
+                Check(v.Count >= 400 && v.Count <= 700, "número de vértices próximo a los 533 de referencia: " + v.Count);
                 for (int i = 1; i < v.Count; i++) Check(v[i][0] != v[i - 1][0] || v[i][1] != v[i - 1][1], "sin vértices repetidos");
 
-                // Pendientes rotuladas por el programa de referencia en Solera (§38): las seis, en orden inverso al del listado
+                // Pendientes rotuladas por la referencia en Solera (§38): las seis, en orden inverso al del listado
                 var sl = SegmentPolyline.Slopes(SegmentFiles.Load(seg, folder).Grade);
                 var oracle = new[] { 0.824, -1.419, 3.304, -0.633, 1.497, -1.101 }; // en §38 van de la última a la primera
                 Check(sl.Count == 6, "seis pendientes");
@@ -421,9 +421,9 @@ namespace CoreTests
                 var tra = new System.Text.StringBuilder();
                 for (int i = 0; i <= 5000; i++)
                 {
-                    lon.AppendFormat(inv, "{0,9:0.000} {1,9:0.000} REF\r\n", (double)i, 100 + i * 0.01);
-                    tra.AppendFormat(inv, "{0,8:0.000} {1,8:0.000} {2,8:0.000} REF\r\n", (double)i, -3.0, 100 + i * 0.01);
-                    tra.AppendFormat(inv, "{0,8:0.000} {1,8:0.000} {2,8:0.000} REF\r\n", (double)i, 3.0, 100 + i * 0.01);
+                    lon.AppendFormat(inv, ("{0,9:0.000} {1,9:0.000} " + RefProgram.Code + "\r\n"), (double)i, 100 + i * 0.01);
+                    tra.AppendFormat(inv, ("{0,8:0.000} {1,8:0.000} {2,8:0.000} " + RefProgram.Code + "\r\n"), (double)i, -3.0, 100 + i * 0.01);
+                    tra.AppendFormat(inv, ("{0,8:0.000} {1,8:0.000} {2,8:0.000} " + RefProgram.Code + "\r\n"), (double)i, 3.0, 100 + i * 0.01);
                 }
                 for (int i = 0; i <= 5000; i += 500) ras.AppendFormat(inv, "{0,12:0.000000} {1,12:0.000000} {2,9:0.000} {3,9:0.000} {4,9:0.000} P\r\n", (double)i, 100 + i * 0.01, 0.0, 0.0, 0.0);
                 File.WriteAllText(Path.Combine(dir, "Largo.LON"), lon.ToString());

@@ -4,7 +4,7 @@ using System.Drawing.Design;
 
 namespace IMTerra.UI
 {
-    /// <summary>Selector de una guitarra: un fichero <c>.ITGTR</c> o un <c>.GTR</c> de el programa de referencia (también se puede escribir el nombre de una plantilla: simple, REF, Doster, Dosras, colombia, chile).</summary>
+    /// <summary>Selector de una guitarra: un fichero <c>.ITGTR</c> o un <c>.GTR</c> (también se puede escribir el nombre de una plantilla de las que ofrece ITGUITARRA).</summary>
     public class GuitarOpenEditor : UITypeEditor
     {
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }

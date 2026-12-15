@@ -46,14 +46,14 @@ namespace IMTerra.Commands
         {
             if (!string.IsNullOrWhiteSpace(file)) return PeralTable.Read(file.Trim());
             if (!string.IsNullOrWhiteSpace(own)) return PeralTable.Parse(own.Replace(';', '\n'), "tabla propia");
-            throw new InvalidOperationException("Indique una tabla de peraltes (.dat de el programa de referencia) o escriba una tabla propia.");
+            throw new InvalidOperationException("Indique una tabla de peraltes (.dat) o escriba una tabla propia.");
         }
 
         internal static SobTable LoadSobTable(string file, string own)
         {
             if (!string.IsNullOrWhiteSpace(file)) return SobTable.Read(file.Trim());
             if (!string.IsNullOrWhiteSpace(own)) return SobTable.Parse(own.Replace(';', '\n'), "tabla propia");
-            throw new InvalidOperationException("Indique una tabla de sobreanchos (.tsb de el programa de referencia) o escriba una tabla propia.");
+            throw new InvalidOperationException("Indique una tabla de sobreanchos (.tsb) o escriba una tabla propia.");
         }
 
         static PlanAxis LoadAxis(Database db, ObjectId axisId, List<string> warnings)
@@ -98,7 +98,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.PeralGen;
-                if (!OptionsForm.Edit("Generar peraltes de un eje", ref o, "Calcula el diagrama de peraltes de un eje (transiciones de 4·P metros centradas en el inicio de cada curva, curvas próximas y efecto diábolo) con una tabla de peraltes y lo guarda en un .PER de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Generar peraltes de un eje", ref o, "Calcula el diagrama de peraltes de un eje (transiciones de 4·P metros centradas en el inicio de cada curva, curvas próximas y efecto diábolo) con una tabla de peraltes y lo guarda en un .PER.")) return;
                 Cfg.PeralGen = o;
                 if (!Pick(out var ax)) return;
                 CadUtil.Msg(RunPeralGen(db, ax, o));
@@ -127,7 +127,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.SobGen;
-                if (!OptionsForm.Edit("Generar sobreanchos de un eje", ref o, "Calcula el sobreancho de un eje para un vehículo (tabla radio → sobreancho por velocidad; rampas de 30 m) y lo guarda en un .SOB de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Generar sobreanchos de un eje", ref o, "Calcula el sobreancho de un eje para un vehículo (tabla radio → sobreancho por velocidad; rampas de 30 m) y lo guarda en un .SOB.")) return;
                 Cfg.SobGen = o;
                 if (!Pick(out var ax)) return;
                 CadUtil.Msg(RunSobGen(db, ax, o));

@@ -24,12 +24,13 @@ Dos opciones; recomiendo la primera porque el proyecto es de las dos empresas y 
 * **Organización** (gratuita): github.com > "+" > New organization, por ejemplo `IMGA-INGEMISUR`. Ambos entráis como *Owner*.
 * Repositorio en la cuenta de uno de los dos y el otro como *Collaborator* (Settings > Collaborators > Add people, rol *Write*).
 
-**El repositorio debe ser privado**: el código reproduce un formato propietario de el programa de referencia (se dedujo de ficheros de ejemplo)
-y mezcla material de las dos empresas.
+**El repositorio es público** (`alvarohernandezantolin/im-terra`): las versiones se publican en él y los AutoCAD del gabinete las
+descargan sin token. Por eso no lleva material de terceros ni datos de clientes, y las specs de cada desarrollador se quedan
+en su copia local (`specs/`, ignorada por Git; ver [sdd.md](sdd.md)).
 
 ## 3. Crear el repositorio y subir el proyecto
 
-1. En GitHub: **New repository** > nombre `im-terra` > **Private** > **sin** README, sin .gitignore y sin licencia (ya los lleva el proyecto).
+1. En GitHub: **New repository** > nombre `im-terra` > **sin** README, sin .gitignore y sin licencia (ya los lleva el proyecto).
 2. En la carpeta del proyecto (la que contiene `src`, `deploy`, `tests`):
 
    ```bash
@@ -38,7 +39,7 @@ y mezcla material de las dos empresas.
    git status
    ```
 
-   Antes de seguir, mire la lista de `git status`: **no** deben aparecer `manuales/` (PDF de el editor del programa de referencia, 98 MB), `pruebas_ref.dwg`,
+   Antes de seguir, mire la lista de `git status`: **no** deben aparecer `manuales/` (manuales de terceros), dibujos de prueba con datos reales, `specs/`,
    `dist/`, `bin/` ni `obj/` (el `.gitignore` ya los excluye). Si aparece algo así, no continúe y avise.
 
    ```bash
@@ -64,7 +65,8 @@ powershell -ExecutionPolicy Bypass -File deploy/instalar.ps1
 ```
 
 Necesita **.NET SDK 6+** y **AutoCAD 2018** instalado (se usan sus DLL; para otra versión: `-p:AcadDir="C:\Program Files\Autodesk\AutoCAD 2024"`).
-Las pruebas del núcleo que usan los ejemplos de el programa de referencia necesitan `C:\Ejemplos` (no está en el repositorio); sin ellos se pueden
+Las pruebas del núcleo que usan ficheros de ejemplo necesitan la carpeta de ejemplos (primer argumento de `CoreTests.exe` o variable
+`ITCP_EJEMPLOS`; no está en el repositorio); sin ella se pueden
 ejecutar el resto fijando `ITCP_SIN_RED=1` para saltar las que usan Internet.
 El fichero `CLAUDE.md` de la raíz resume las normas del proyecto para quien programe con Claude Code.
 
@@ -94,7 +96,7 @@ Consejos para no pisarse:
   `git add fichero && git commit`. Compile y pase las pruebas antes de subir.
 * **Antes de abrir el PR**: `dotnet build` sin errores y `CoreTests` en verde. Si se toca algo que se ve en AutoCAD, una prueba con `ITPRUEBA...`.
 * **Mensajes de commit** claros y en castellano: qué cambia y por qué, no «arreglos».
-* **Cada PR cita su spec**: las subtareas que cierra (`T2.3` de `specs/012-…`) y los RF que cubre; si cambia un comportamiento, el PR incluye antes el cambio de la spec (ver [sdd.md](sdd.md)).
+* **Cada PR cita su spec** (local, no se sube): las subtareas que cierra (`T2.3` de la spec) y los RF que cubre; si cambia un comportamiento, el PR incluye antes el cambio de la spec (ver [sdd.md](sdd.md)).
 * **Un tema por PR**: el número de versión (`<Version>` en `src/Directory.Build.props`) lo sube quien publica (ver abajo), no cada PR.
 
 ## 6. Publicar una versión para el gabinete
@@ -105,7 +107,9 @@ como *Release* de GitHub; los AutoCAD de los compañeros la detectan al iniciars
 ## 7. Qué no debe subirse nunca
 
 * Dibujos con datos reales de clientes, ortofotos, nubes de puntos, ficheros de proyecto.
-* Manuales y programas de terceros (los PDF de el programa de referencia, el instalador de GeoRefImg...).
+* Manuales y programas de terceros (manuales en PDF, el instalador de GeoRefImg...).
+* Las specs (`specs/`): son locales de cada desarrollador.
+* Nombres de clientes y rutas personales, también en comentarios y mensajes de commit.
 * Tokens, contraseñas y claves (el `.gitignore` excluye ficheros con «token» en el nombre, pero la regla es no escribirlos en ningún fichero del proyecto).
 * Compilados (`bin/`, `obj/`, `dist/`): se generan.
 

@@ -9,7 +9,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 064c (Longitudinales ▸ Líneas Eléctricas) con los oráculos de el programa de referencia de ITCP_PRUEBAS25\longitudinales_064c\ (§86):
+        // Pruebas de la spec 064c (Longitudinales ▸ Líneas Eléctricas) con los oráculos de referencia de ITCP_PRUEBAS25\longitudinales_064c\ (§86):
         // Solera.CTN con 3 apoyos (PK 0, 20 m, amarre; PK 150, 18 m, suspensión; PK 300, 22 m, amarre) y K 2000, dibujado en paso0_064c.dxf
         // sobre el perfil simple de Solera.LON (x = 468962,697 + PK; y = 4169442,89 + (cota − 1232,50)·10).
 
@@ -18,7 +18,7 @@ namespace CoreTests
         static bool Have064c(params string[] names) { return Pruebas25Dir != null && names.All(n => File.Exists(Pr064c(n))); }
         static void Skip064c() { Console.WriteLine("       (omitida: faltan los oráculos de ITCP_PRUEBAS25\\longitudinales_064c)"); }
 
-        // Origen x exacto del marco de el programa de referencia (el LINE del apoyo del PK 0 de paso0_064c.dxf)
+        // Origen x exacto del marco de referencia (el LINE del apoyo del PK 0 de paso0_064c.dxf)
         const double X0064c = 468962.6971566784, Y0064c = 4169442.89, Datum064c = 1232.5, Ex064c = 10;
 
         /// <summary>Entidades de un DXF ASCII: tipo, capa y los pares (código, valor) en orden.</summary>
@@ -64,7 +64,7 @@ namespace CoreTests
             }
             var back = d.ToBytes();
             Check(back.Length == raw.Length, "tamaño al escribir: " + back.Length);
-            // Igual byte a byte salvo la basura que el programa de referencia deja detrás del 0 del nombre
+            // Igual byte a byte salvo la basura que la referencia deja detrás del 0 del nombre
             int diff = 0;
             for (int i = 0; i < Math.Min(back.Length, raw.Length); i++)
             {
@@ -105,11 +105,11 @@ namespace CoreTests
             var want = new List<double[]>();
             for (int i = 0; i < xs.Count; i++)
                 if (want.Count == 0 || Math.Abs(want[want.Count - 1][0] - xs[i]) > 1e-6) want.Add(new[] { xs[i], ys[i] });
-            Check(want.Count == 601 && line.Points.Count == 601, "601 puntos distintos: el programa de referencia " + want.Count + ", IM-Terra " + line.Points.Count);
+            Check(want.Count == 601 && line.Points.Count == 601, "601 puntos distintos: la referencia " + want.Count + ", IM-Terra " + line.Points.Count);
             double worst = 0;
             for (int i = 0; i < Math.Min(want.Count, line.Points.Count); i++)
                 worst = Math.Max(worst, Math.Max(Math.Abs(want[i][0] - line.Points[i].Pk), Math.Abs(want[i][1] - line.Points[i].Z)));
-            Check(worst < 1e-4, "la curva coincide con la de el programa de referencia (peor diferencia " + worst.ToString("0.000000", Inv064c) + ")");
+            Check(worst < 1e-4, "la curva coincide con la de referencia (peor diferencia " + worst.ToString("0.000000", Inv064c) + ")");
         }
 
         static void TestCatenaryVerify064c()
@@ -124,7 +124,7 @@ namespace CoreTests
             }
             doc.K = 50;
             var err = Catenary.Verify(Catenary.Build(doc, terrain, 0.5), terrain, doc.MinClearance);
-            // La ventana «Catenaria. Errores de distancia» de el programa de referencia con K 50: Pk, Z Catenaria, Z Terreno, Diferencia
+            // La ventana «Catenaria. Errores de distancia» de referencia con K 50: Pk, Z Catenaria, Z Terreno, Diferencia
             double[][] want =
             {
                 new[] { 8.000, 1238.276, 1234.113, -0.837 }, new[] { 8.500, 1237.382, 1234.117, -1.735 }, new[] { 9.000, 1236.498, 1234.121, -2.623 },
@@ -138,7 +138,7 @@ namespace CoreTests
                 var r = err.FirstOrDefault(e => Math.Abs(e.Pk - w[0]) < 1e-9);
                 if (r == null || Math.Abs(r.ZCatenary - w[1]) > 1.5e-3 || Math.Abs(r.ZGround - w[2]) > 1.5e-3 || Math.Abs(r.Difference - w[3]) > 1.5e-3) bad++;
             }
-            Check(bad == 0, "las 8 filas observadas en el programa de referencia (" + bad + " distintas)");
+            Check(bad == 0, "las 8 filas observadas en la referencia (" + bad + " distintas)");
             var t = Catenary.ErrorTable(err);
             Check(t.Title == "Catenaria. Errores de distancia" && t.Columns.Select(c => c.Header).SequenceEqual(new[] { "Pk", "Z Catenaria", "Z Terreno", "Diferencia" }), "tabla de errores");
         }

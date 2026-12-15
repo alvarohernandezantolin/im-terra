@@ -90,7 +90,7 @@ namespace IMTerra.Core
                     if (left) { v.DitchLeft += len; v.HasDitchLeft = true; } else { v.DitchRight += len; v.HasDitchRight = true; }
                 }
             }
-            // con un lado sin talud se cuenta su tramo exterior (la cara del firme o la pared de la cuneta) como terraplén a la derecha y como desmonte a la izquierda (el programa de referencia, §53)
+            // con un lado sin talud se cuenta su tramo exterior (la cara del firme o la pared de la cuneta) como terraplén a la derecha y como desmonte a la izquierda
             if (!slopeRight && p.StretchCount > 0 && p.Kinds[p.StretchCount - 1] != StretchKind.Wall) { int i = p.StretchCount - 1; v.SlopeFill += Len(p.Vertices[i + 1].X - p.Vertices[i].X, p.Z(i + 1, top) - p.Z(i, top), developed); }
             if (!slopeLeft && p.StretchCount > 0 && p.Kinds[0] != StretchKind.Wall) { v.SlopeCut += Len(p.Vertices[1].X - p.Vertices[0].X, p.Z(1, top) - p.Z(0, top), developed); }            if (p.WallLeft > 0) { v.HasWallLeft = true; v.WallLeft = developed ? p.WallLeft : 0; }
             if (p.WallRight > 0) { v.HasWallRight = true; v.WallRight = developed ? p.WallRight : 0; }
@@ -101,7 +101,7 @@ namespace IMTerra.Core
         public static SlopeValues Slopes(ProjectProfile p, bool developed, double earth, double transit)
         {
             var v = new SlopeValues();
-            // sin talud en un lado, la pared exterior de la cuneta cuenta como talud (a la izquierda de desmonte y a la derecha de terraplén); la cara del firme no (el programa de referencia, §53)
+            // sin talud en un lado, la pared exterior de la cuneta cuenta como talud (a la izquierda de desmonte y a la derecha de terraplén); la cara del firme no
             int n = p.StretchCount;
             bool slopeLeft = Enumerable.Range(0, n).Any(i => (p.Kinds[i] == StretchKind.CutSlope || p.Kinds[i] == StretchKind.FillSlope) && p.Vertices[i].X + p.Vertices[i + 1].X < 0);
             bool slopeRight = Enumerable.Range(0, n).Any(i => (p.Kinds[i] == StretchKind.CutSlope || p.Kinds[i] == StretchKind.FillSlope) && p.Vertices[i].X + p.Vertices[i + 1].X >= 0);

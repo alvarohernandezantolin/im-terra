@@ -8,7 +8,7 @@ namespace IMTerra.Core
     public enum AttrJustify { Izquierda, Centro, Derecha }
 
     /// <summary>
-    /// Aspecto de un texto del punto (nombre, cota o código) en <i>Cambiar Formato</i> (spec 054, RF-6): las columnas de la tabla de el programa de referencia. Altura y
+    /// Aspecto de un texto del punto (nombre, cota o código) en <i>Cambiar Formato</i> (spec 054, RF-6): las columnas de la tabla. Altura y
     /// desplazamientos van en múltiplos de la altura del punto (la escala del bloque), así <i>Cambiar Escala</i> los conserva.
     /// </summary>
     public class AttrStyle
@@ -105,7 +105,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Los 20 símbolos de el programa de referencia (spec 054, RF-6): los de <c>PDMODE</c> 0 (punto), 1 (nada), 2 (+), 3 (×) y 4 (raya hacia arriba) solos o con
+    /// Los 20 símbolos (spec 054, RF-6): los de <c>PDMODE</c> 0 (punto), 1 (nada), 2 (+), 3 (×) y 4 (raya hacia arriba) solos o con
     /// círculo (+32), cuadrado (+64) o ambos (+96) [APP §70]. Se dibujan con líneas y círculos dentro del bloque (el <c>POINT</c> del centro se deja
     /// siempre para poder designar el punto); no dependen del <c>PDMODE</c> del dibujo.
     /// </summary>

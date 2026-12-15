@@ -3,10 +3,10 @@ using System;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Distancia de parada de la norma 3.1-IC, apartado 3.2.1, como la calcula el programa de referencia (spec 062d, RF-1; §80.1):
+    /// Distancia de parada de la norma 3.1-IC, apartado 3.2.1, como la calculan los datos de referencia (spec 062d, RF-1; §80.1):
     /// <c>Dp = V·t/3,6 + V²/(254·(fl + i))</c>, con t = 2 s, i la inclinación de la rasante en tanto por uno (positiva en subida) y fl el coeficiente de
     /// rozamiento longitudinal de la velocidad. Los fl son los que reproducen las 204 filas de <c>Config\es\visibilidad\ES-Visibilidad.dat</c> de la
-    /// instalación de el programa de referencia (40 a 150 km/h); entre dos velocidades se interpola (P-4).
+    /// instalación (40 a 150 km/h); entre dos velocidades se interpola (P-4).
     /// </summary>
     public static class StoppingDistance
     {
@@ -44,7 +44,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Velocidad (km/h) cuya distancia de parada es <paramref name="distance"/>, con el fl dado (el programa de referencia usa el de la velocidad de proyecto): bisección en
+        /// Velocidad (km/h) cuya distancia de parada es <paramref name="distance"/>, con el fl dado (se usa el de la velocidad de proyecto): bisección en
         /// [0, 400]. NaN si fl + i ≤ 0 o la distancia no es positiva.
         /// </summary>
         public static double SpeedFor(double distance, double fl, double grade)

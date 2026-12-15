@@ -140,7 +140,7 @@ namespace IMTerra.Cad
         {
             string sup = Path.Combine(_src, "Solera.SUP");
             _tin = File.Exists(sup) ? SupFile.Read(sup) : null;
-            Check("Solera.SUP de los datos de el programa de referencia", _tin != null && _tin.VertexCount == 1321, _tin == null ? sup + " no existe" : _tin.VertexCount + " vértices");
+            Check("Solera.SUP de los datos de referencia", _tin != null && _tin.VertexCount == 1321, _tin == null ? sup + " no existe" : _tin.VertexCount + " vértices");
             string eje = Path.Combine(_src, "Solera.EJE");
             _axis = File.Exists(eje) ? CrossCommands.LoadAxisFile(eje) : null;
             Check("Solera.EJE", _axis != null && Math.Abs(_axis.EndPk - 358.3316) < 0.001, _axis == null ? "no existe" : _axis.EndPk.ToString("0.0000", Inv));
@@ -158,7 +158,7 @@ namespace IMTerra.Cad
             ConvertResult res;
             string text = PointCreateCommands.RunVerSup(_db, _tin, out res);
             var c = Count();
-            Check("1321 puntos, uno por vértice (como el programa de referencia)", c.Points == 1321, c.Points + " · " + text);
+            Check("1321 puntos, uno por vértice (como el de referencia)", c.Points == 1321, c.Points + " · " + text);
             Check("Nombres 1…1321", c.Names.Contains("1") && c.Names.Contains("1321") && c.Names.Distinct().Count() == 1321);
             Check("En la capa de puntos de la configuración", c.PointLayers.Count == 1 && c.PointLayers.Contains(CadUtil.CleanSymbolName(AppSettings.Current.Points.Layer)), string.Join(",", c.PointLayers));
             Check("No cambia la capa actual", CurrentLayer() == layer0, layer0 + " → " + CurrentLayer());
@@ -174,9 +174,9 @@ namespace IMTerra.Cad
             ConvertResult res;
             string text = PointCreateCommands.RunEjeTra(_db, _axis, _tra, new CrossPointsSettings { AssignCodes = true, DrawProfiles = true, DrawContour = true }, out res);
             var c = Count();
-            Check("1765 puntos (el programa de referencia: D-2 deja el 83, a 1,02 mm del 82)", c.Points == 1765, c.Points + " · " + text);
+            Check("1765 puntos (el de referencia da 1764: D-2 deja el 83, a 1,02 mm del 82)", c.Points == 1765, c.Points + " · " + text);
             Check("86 perfiles en planta en PERTRAN-TRANS", c.Profiles == 86, c.Profiles.ToString());
-            Check("Un contorno cerrado de 205 vértices en ROT-CONTORNO (el programa de referencia repite el primero: 206)", c.Contours == 1 && c.ContourVertices == 205, c.Contours + " · " + c.ContourVertices);
+            Check("Un contorno cerrado de 205 vértices en ROT-CONTORNO (el de referencia repite el primero: 206)", c.Contours == 1 && c.ContourVertices == 205, c.Contours + " · " + c.ContourVertices);
             Check("Capas PERTRAN-TRANS y ROT-CONTORNO en blanco (7)", LayerColor("PERTRAN-TRANS") == 7 && LayerColor("ROT-CONTORNO") == 7);
             Check("Resumen en la línea de comandos", text.Contains("puntos creados") && text.Contains("perfiles") && text.Contains("contorno") && text.Contains("coinciden"), text);
             Clear();
@@ -203,7 +203,7 @@ namespace IMTerra.Cad
             ConvertResult res;
             string text = PointCreateCommands.RunEjeLon(_db, _axis, _lon, new ProfilePointsSettings(), out res);
             var c = Count();
-            Check("92 puntos sobre el eje (el programa de referencia: D-3 acepta el de PK 358,332, 0,4 mm tras el final)", c.Points == 92, c.Points + " · " + text);
+            Check("92 puntos sobre el eje (el de referencia da 91: D-3 acepta el de PK 358,332, 0,4 mm tras el final)", c.Points == 92, c.Points + " · " + text);
         }
 
         // ------------------------------------------------------------------ atributos a texto (sobre los 92 del longitudinal)
@@ -230,7 +230,7 @@ namespace IMTerra.Cad
             var c = Count();
             Check("Un punto simple por punto y un texto por atributo visible", c.SimplePoints == 92 && c.Texts == rep.Texts && rep.Texts >= 92 && c.Points == 92, c.SimplePoints + " puntos, " + c.Texts + " textos (" + visible + " visibles en el primero) · " + text);
             Check("Textos en PUNTOS-N_1 / -Z_1 / -CODIGOS_1", c.TextsByLayer.Keys.All(k => k == "PUNTOS-N_1" || k == "PUNTOS-Z_1" || k == "PUNTOS-CODIGOS_1"), string.Join(", ", c.TextsByLayer.Select(k => k.Key + " " + k.Value)));
-            Check("Capas con los colores de el programa de referencia (2, 7, 1, 3)", LayerColor("PUNTOS_1") == 2 && (LayerColor("PUNTOS-N_1") == 7 || LayerColor("PUNTOS-N_1") == -1) && (LayerColor("PUNTOS-Z_1") == 1 || LayerColor("PUNTOS-Z_1") == -1) && (LayerColor("PUNTOS-CODIGOS_1") == 3 || LayerColor("PUNTOS-CODIGOS_1") == -1),
+            Check("Capas con los colores de referencia (2, 7, 1, 3)", LayerColor("PUNTOS_1") == 2 && (LayerColor("PUNTOS-N_1") == 7 || LayerColor("PUNTOS-N_1") == -1) && (LayerColor("PUNTOS-Z_1") == 1 || LayerColor("PUNTOS-Z_1") == -1) && (LayerColor("PUNTOS-CODIGOS_1") == 3 || LayerColor("PUNTOS-CODIGOS_1") == -1),
                 LayerColor("PUNTOS_1") + "," + LayerColor("PUNTOS-N_1") + "," + LayerColor("PUNTOS-Z_1") + "," + LayerColor("PUNTOS-CODIGOS_1"));
             Check("No cambia la capa actual", CurrentLayer() == layer0);
             // el texto queda donde estaba el atributo (posición y altura)
@@ -266,7 +266,7 @@ namespace IMTerra.Cad
             PointCreateReport rep;
             string text = PointCreateCommands.RunEntry(_db, t, out rep);
             var c = Count();
-            Check("Los 4 puntos de el programa de referencia (v6_intro), repetidos incluidos", c.Points == 4 && c.Names.Count(n => n == "1") == 2, c.Points + " · " + text);
+            Check("Los 4 puntos de referencia (v6_intro), repetidos incluidos", c.Points == 4 && c.Names.Count(n => n == "1") == 2, c.Points + " · " + text);
             Check("Avisa de nombres y coordenadas repetidos al aceptar", text.Contains("Nombres repetidos") && text.Contains("mismas coordenadas"), text);
             using (var f = new PointEntryForm(t, new List<EditPoint>()))
             using (var bmp = f.Snapshot())

@@ -13,31 +13,31 @@ namespace IMTerra.Core
         public double Pk;
         /// <summary>Altura libre sobre el terreno (m): la cabeza del apoyo, de donde cuelga el cable.</summary>
         public double Height = 20;
-        /// <summary>Ángulo de giro (g). Solo se guarda y se lista, como en el programa de referencia.</summary>
+        /// <summary>Ángulo de giro (g). Solo se guarda y se lista.</summary>
         public double Angle;
-        /// <summary>Cadena de suspensión (si no, de amarre). Solo se guarda y se lista, como en el programa de referencia.</summary>
+        /// <summary>Cadena de suspensión (si no, de amarre). Solo se guarda y se lista.</summary>
         public bool Suspension;
 
         public CatenarySupport Clone() { return (CatenarySupport)MemberwiseClone(); }
     }
 
-    /// <summary>Definición de una línea eléctrica: el fichero <c>.CTN</c> de el programa de referencia (spec 064c, RF-1).</summary>
+    /// <summary>Definición de una línea eléctrica: el fichero <c>.CTN</c> (spec 064c, RF-1).</summary>
     public sealed class CatenaryDoc
     {
-        /// <summary>Primer entero del fichero (1 en todos los de el programa de referencia vistos); se conserva tal cual.</summary>
+        /// <summary>Primer entero del fichero (1 en todos los vistos); se conserva tal cual.</summary>
         public int Header = 1;
         /// <summary>Parámetro de la catenaria (m).</summary>
         public double K = 2000;
         /// <summary>Distancia mínima del cable al terreno (m).</summary>
         public double MinClearance = 5;
-        /// <summary>Longitud de la cadena de aisladores (m). Solo se guarda y se lista, como en el programa de referencia.</summary>
+        /// <summary>Longitud de la cadena de aisladores (m). Solo se guarda y se lista.</summary>
         public double Insulator = 0.5;
         public readonly List<CatenarySupport> Supports = new List<CatenarySupport>();
 
         public byte[] ToBytes() { return CatenaryFile.ToBytes(this); }
     }
 
-    /// <summary>Lectura y escritura del <c>.CTN</c> de el programa de referencia (spec 064c, D-18): binario little-endian sin relleno.
+    /// <summary>Lectura y escritura del <c>.CTN</c> (spec 064c, D-18): binario little-endian sin relleno.
     /// Cabecera de 32 bytes: int32 (1), double K, double distancia mínima, double cadena, int32 número de apoyos.
     /// 48 bytes por apoyo: char[20] nombre terminado en 0, double PK, double altura libre, double ángulo, int32 tipo (0 amarre, 1 suspensión).</summary>
     public static class CatenaryFile

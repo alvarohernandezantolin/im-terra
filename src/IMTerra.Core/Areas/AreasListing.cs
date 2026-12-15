@@ -5,7 +5,7 @@ using System.Text;
 
 namespace IMTerra.Core
 {
-    /// <summary>Listados de «Mediciones ▸ Áreas» (spec 038, RF-11) con el formato de los textos que exporta el programa de referencia (§53): cabecera, filas y pie de totales; texto, CSV y tabla.</summary>
+    /// <summary>Listados de «Mediciones ▸ Áreas» (spec 038, RF-11) con el formato de los textos exportados (§53): cabecera, filas y pie de totales; texto, CSV y tabla.</summary>
     public static class AreasListing
     {
         static string N(double v) { return v.ToString("0.000", CultureInfo.InvariantCulture); }

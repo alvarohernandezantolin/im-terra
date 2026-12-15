@@ -35,7 +35,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Mapa de pendientes por triángulo (spec 023, RF-4): <c>100·|∇z|</c> del plano de cada triángulo ([APP] el programa de referencia, §27). Con una dirección, la pendiente lleva
+    /// Mapa de pendientes por triángulo (spec 023, RF-4): <c>100·|∇z|</c> del plano de cada triángulo ([APP] §27). Con una dirección, la pendiente lleva
     /// signo y es positiva si el terreno <b>sube</b> en esa dirección. Los triángulos fuera de la paleta (por ejemplo ≥ 100 % con la paleta por
     /// defecto) quedan sin color y se cuentan.
     /// </summary>

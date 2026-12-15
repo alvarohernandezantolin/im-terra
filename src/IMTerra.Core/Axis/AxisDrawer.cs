@@ -4,14 +4,14 @@ using System.Globalization;
 
 namespace IMTerra.Core
 {
-    /// <summary>Datos de un tramo dibujado, los del cuadro «Dibujar Eje» de el programa de referencia (§76.2).</summary>
+    /// <summary>Datos de un tramo dibujado, los del cuadro «Dibujar Eje» (§76.2).</summary>
     public sealed class DrawnPart
     {
         public double Azimuth, Radius, Parameter, Length;
     }
 
     /// <summary>
-    /// «Dibujar Eje» punto a punto de el programa de referencia (spec 060, RF-4; §76.2): el eje crece tramo a tramo desde un origen y un azimut. Cada tramo
+    /// «Dibujar Eje» punto a punto (spec 060, RF-4; §76.2): el eje crece tramo a tramo desde un origen y un azimut. Cada tramo
     /// siguiente parte del azimut final del anterior y se da por su punto final: la recta, por la proyección sobre el azimut; la curva, el arco
     /// tangente que pasa por el punto; la clotoide de entrada, la que sale de la recta y pasa por el punto. <i>Borrar</i> quita el último tramo.
     /// </summary>
@@ -104,7 +104,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Clotoide de salida (de la curva a la recta) tras un arco: mantiene el radio del arco y calcula el parámetro para que la cuerda de la clotoide
-        /// vaya hacia el punto (sin oráculo de el programa de referencia: solo se sabe que conserva el radio inicial y calcula el parámetro).
+        /// vaya hacia el punto (sin oráculo: solo se sabe que conserva el radio inicial y calcula el parámetro).
         /// </summary>
         public DrawnPart AddClothoidExitToPoint(double x, double y)
         {

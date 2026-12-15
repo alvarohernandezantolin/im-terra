@@ -89,7 +89,7 @@ namespace IMTerra.Commands
 
         static string AskSavePath(string name)
         {
-            using (var dlg = new SaveFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE", FileName = name + ".EJE", DefaultExt = "EJE", OverwritePrompt = true })
+            using (var dlg = new SaveFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE", FileName = name + ".EJE", DefaultExt = "EJE", OverwritePrompt = true })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : null;
         }
 
@@ -377,7 +377,7 @@ namespace IMTerra.Commands
                 }
                 else if (pr.Status == PromptStatus.Keyword)
                 {
-                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE|Todos (*.*)|*.*" })
+                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE|Todos (*.*)|*.*" })
                     {
                         if (dlg.ShowDialog() != DialogResult.OK) return;
                         var doc = EjeFile.Read(dlg.FileName);
@@ -443,7 +443,7 @@ namespace IMTerra.Commands
                 if (pr.Status == PromptStatus.Keyword)
                 {
                     string path;
-                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF o LandXML (*.EJE;*.xml)|*.EJE;*.xml|Eje de REF (*.EJE)|*.EJE|LandXML (*.xml)|*.xml|Todos (*.*)|*.*" })
+                    using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje o LandXML (*.EJE;*.xml)|*.EJE;*.xml|Eje (*.EJE)|*.EJE|LandXML (*.xml)|*.xml|Todos (*.*)|*.*" })
                     {
                         if (dlg.ShowDialog() != DialogResult.OK) return;
                         path = dlg.FileName;
@@ -457,7 +457,7 @@ namespace IMTerra.Commands
                         if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
                         if (f.Modified && doc.Alignments.Count > 0
                             && !Prompts.YesNo("El eje tiene asociadas alineaciones fijas, móviles, etc. Al haber cambiado los nodos, se guardará sin ellas. ¿Continuar?", false)) return;
-                        using (var dlg = new SaveFileDialog { Title = "Guardar eje", Filter = "Eje de REF (*.EJE)|*.EJE|LandXML (*.xml)|*.xml", FileName = Path.GetFileNameWithoutExtension(path) + ".EJE", InitialDirectory = Path.GetDirectoryName(path), OverwritePrompt = true })
+                        using (var dlg = new SaveFileDialog { Title = "Guardar eje", Filter = "Eje (*.EJE)|*.EJE|LandXML (*.xml)|*.xml", FileName = Path.GetFileNameWithoutExtension(path) + ".EJE", InitialDirectory = Path.GetDirectoryName(path), OverwritePrompt = true })
                         {
                             if (dlg.ShowDialog() != DialogResult.OK) return;
                             CadUtil.Msg(RunReviewSave(doc, table, f.Modified, dlg.FileName));

@@ -37,7 +37,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// «Cota de la superficie»: cada punto toma la cota de la superficie en su X, Y (<b>relativa</b>: más el valor; con
-        /// <b>absoluta</b> el valor no se usa). Un punto fuera de la superficie no cambia (como el programa de referencia, §25.13).
+        /// <b>absoluta</b> el valor no se usa). Un punto fuera de la superficie no cambia (§25.13).
         /// </summary>
         public static EditResult ToSurface(IEnumerable<EditPoint> points, ElevationMode mode, double value, SurfaceZ surface)
         {

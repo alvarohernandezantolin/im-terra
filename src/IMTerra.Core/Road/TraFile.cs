@@ -12,7 +12,7 @@ namespace IMTerra.Core
         public double Offset;
         /// <summary>Cota (m).</summary>
         public double Elevation;
-        /// <summary>Nombre de la capa o fuente cortada tal cual (p. ej. «REF»); null si la línea no lleva.</summary>
+        /// <summary>Nombre de la capa o fuente cortada tal cual (p. ej. el código del terreno, <see cref="RefProgram.Code"/>); null si la línea no lleva.</summary>
         public string Layer;
         /// <summary>Línea del fichero de origen (1…); 0 si no viene de un fichero.</summary>
         public int Line;
@@ -27,7 +27,7 @@ namespace IMTerra.Core
         public readonly List<TraPoint> Points = new List<TraPoint>();
     }
 
-    /// <summary>Contenido de un fichero de perfiles transversales de el programa de referencia (.TRA).</summary>
+    /// <summary>Contenido de un fichero de perfiles transversales (.TRA).</summary>
     public sealed class TraDocument
     {
         public string FileName;
@@ -44,7 +44,7 @@ namespace IMTerra.Core
         public void SetSurfacePath(string path) { RoadHeader.SetSurfacePath(HeaderLines, path); }
     }
 
-    /// <summary>Lectura y escritura de ficheros de perfiles transversales .TRA de el programa de referencia (spec 020).</summary>
+    /// <summary>Lectura y escritura de ficheros de perfiles transversales .TRA (spec 020).</summary>
     public static class TraFile
     {
         public static TraDocument Read(string path)
@@ -100,7 +100,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Texto con el formato que escribe el programa de referencia: las líneas de cabecera tal cual y después, por cada perfil y punto,
+        /// Texto con el formato del .TRA: las líneas de cabecera tal cual y después, por cada perfil y punto,
         /// <c>%8.3f%9.3f%9.3f</c> y, si hay capa, un espacio y la capa; CRLF y salto de línea final.
         /// </summary>
         /// <exception cref="ArgumentException">Modelo incoherente: sin perfiles, perfiles sin puntos, PK que decrecen entre perfiles,

@@ -10,17 +10,17 @@ namespace IMTerra.UI
     // Opciones de las órdenes de transversales de la spec 063b (Añadir Perfiles, Proyectar Puntos en Planta, Dibujar Cortes); se guardan en config.xml
     // dentro de AppSettings.Transversales y se muestran con vista previa (Previews.For).
 
-    /// <summary>Añadir Perfiles al Dibujo (ITTRAANADIR): cuadro «Adicionar perfiles transversales» con los valores por defecto de el programa de referencia.</summary>
+    /// <summary>Añadir Perfiles al Dibujo (ITTRAANADIR): cuadro «Adicionar perfiles transversales».</summary>
     public class CrossAddOptions
     {
-        [Category("1. Dibujo"), DisplayName("Capa"), Description("Capa de los perfiles añadidos (el programa de referencia: PERTRAN-TRANS).")]
+        [Category("1. Dibujo"), DisplayName("Capa"), Description("Capa de los perfiles añadidos (habitual: PERTRAN-TRANS).")]
         public string Layer { get; set; } = "PERTRAN-TRANS";
 
-        [Category("1. Dibujo"), DisplayName("Color"), Description("Color (índice 1-255; el programa de referencia: 3, verde).")]
+        [Category("1. Dibujo"), DisplayName("Color"), Description("Color (índice 1-255; habitual: 3, verde).")]
         [Limits(1, 255)]
         public int Color { get; set; } = 3;
 
-        [Category("1. Dibujo"), DisplayName("Tipo de línea"), Description("Tipo de línea cargado en el dibujo (el programa de referencia: CONTINUOUS).")]
+        [Category("1. Dibujo"), DisplayName("Tipo de línea"), Description("Tipo de línea cargado en el dibujo (habitual: CONTINUOUS).")]
         public string Linetype { get; set; } = "CONTINUOUS";
     }
 
@@ -30,13 +30,13 @@ namespace IMTerra.UI
         [Category("1. Planta"), DisplayName("Bloque"), Description("Bloque del dibujo que se inserta en planta; vacío o inexistente: un círculo.")]
         public string Block { get; set; } = "";
 
-        [Category("1. Planta"), DisplayName("Capa en planta"), Description("Capa de los bloques en planta (el programa de referencia: TRANSVER_PTPROY_PLANTA).")]
+        [Category("1. Planta"), DisplayName("Capa en planta"), Description("Capa de los bloques en planta (habitual: TRANSVER_PTPROY_PLANTA).")]
         public string PlanLayer { get; set; } = "TRANSVER_PTPROY_PLANTA";
 
-        [Category("2. Alzado"), DisplayName("Capa en alzado"), Description("Capa de los círculos sobre el perfil (el programa de referencia: TRANSVER_PTPROY_ALZADO).")]
+        [Category("2. Alzado"), DisplayName("Capa en alzado"), Description("Capa de los círculos sobre el perfil (habitual: TRANSVER_PTPROY_ALZADO).")]
         public string ProfileLayer { get; set; } = "TRANSVER_PTPROY_ALZADO";
 
-        [Category("2. Alzado"), DisplayName("Radio del círculo (m)"), Description("el programa de referencia: 0,1.")]
+        [Category("2. Alzado"), DisplayName("Radio del círculo (m)"), Description("Valor habitual: 0,1.")]
         [Limits(0.001, 1000)]
         public double Radius { get; set; } = 0.1;
     }
@@ -51,7 +51,7 @@ namespace IMTerra.UI
         [Limits(0, 100000)]
         public double Interval { get; set; } = 20;
 
-        [Category("2. Dibujo"), DisplayName("Capa"), Description("Capa de las polilíneas 3D de los cortes (el programa de referencia: PERTRAN-TRANS).")]
+        [Category("2. Dibujo"), DisplayName("Capa"), Description("Capa de las polilíneas 3D de los cortes (habitual: PERTRAN-TRANS).")]
         public string Layer { get; set; } = "PERTRAN-TRANS";
 
         [Category("2. Dibujo"), DisplayName("Radio de búsqueda (m)"), Description("Se toma el punto de IM-Terra (o POINT) más cercano al clic dentro de este radio.")]

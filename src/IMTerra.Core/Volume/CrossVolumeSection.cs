@@ -6,7 +6,7 @@ namespace IMTerra.Core
 {
     public enum CrossVolumeMethod { AverageAreas, Prismatoid }
 
-    /// <summary>Opciones de la cubicación por perfiles (spec 036), como el cuadro «Volúmenes por Diferencia de Perfiles» de el programa de referencia [REF cap. 17 pp. 530-534; APP §47].</summary>
+    /// <summary>Opciones de la cubicación por perfiles (spec 036), como el cuadro «Volúmenes por Diferencia de Perfiles» [REF cap. 17 pp. 530-534; APP §47].</summary>
     public sealed class CrossVolumeOptions
     {
         public CrossVolumeMethod Method = CrossVolumeMethod.AverageAreas;
@@ -45,7 +45,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Superficie de desmonte y terraplén entre dos perfiles (spec 036, RF-1, RF-3, RF-5). Reglas de el programa de referencia [APP §47]: zona común, tramos entre los vértices de los
+    /// Superficie de desmonte y terraplén entre dos perfiles (spec 036, RF-1, RF-3, RF-5). Reglas observadas [APP §47]: zona común, tramos entre los vértices de los
     /// dos perfiles y los cruces, terraplén si el final queda sobre el inicial, y <b>se descarta cada tramo elemental</b> de menos de la superficie mínima.
     /// </summary>
     public static class CrossVolumeSection

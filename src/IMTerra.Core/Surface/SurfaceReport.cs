@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace IMTerra.Core
 {
-    /// <summary>Resumen en castellano de la creación de una superficie (contadores no nulos), como los mensajes de el programa de referencia.</summary>
+    /// <summary>Resumen en castellano de la creación de una superficie (contadores no nulos).</summary>
     public static class SurfaceReport
     {
         /// <summary>Líneas de resumen: lo descartado en cada filtro, los tramos de rotura y el tamaño final de la malla.</summary>

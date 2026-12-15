@@ -13,7 +13,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Fichero `.PKD` de el programa de referencia (spec 027a, RF-8): dos columnas, PK y desplazamiento, separadas por uno o más espacios o tabuladores
+    /// Fichero `.PKD` (spec 027a, RF-8): dos columnas, PK y desplazamiento, separadas por uno o más espacios o tabuladores
     /// (no hace falta que estén encolumnadas) [REF cap. 16 p. 500, APP §57].
     /// </summary>
     public static class PkdFile

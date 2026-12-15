@@ -4,7 +4,7 @@ using System.Globalization;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// <i>Adaptar a Curva</i> y <i>Editar Vértice…</i> de <i>Ejes ▸ Editar eje</i> (spec 060, RF-6). Sin oráculo de el programa de referencia (§76.8): se siguen el manual y
+    /// <i>Adaptar a Curva</i> y <i>Editar Vértice…</i> de <i>Ejes ▸ Editar eje</i> (spec 060, RF-6). Sin oráculo (§76.8): se siguen el manual y
     /// los mensajes de <c>ejes.msg</c>. Devuelven un eje nuevo; las alineaciones tipadas se descartan con aviso, como en las demás ediciones.
     /// </summary>
     public static class AxisVertexEdit

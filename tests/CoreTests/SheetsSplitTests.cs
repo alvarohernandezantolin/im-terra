@@ -19,12 +19,12 @@ namespace CoreTests
             return string.Join(" | ", ps.Select(p => p.Sheet + ":" + string.Join(">", p.Vertices.Select(v => v.X.ToString("0.###") + "," + v.Y.ToString("0.###")))));
         }
 
-        /// <summary>Spec 029a, RF-3 y RF-4: hojas tocadas y partido frente al dibujo de prueba de el programa de referencia (§36), más casos sintéticos.</summary>
+        /// <summary>Spec 029a, RF-3 y RF-4: hojas tocadas y partido frente al dibujo de prueba de referencia (§36), más casos sintéticos.</summary>
         static void TestSheetSplit()
         {
             var g = SheetGrid.Create(0, 0, 5000, 5000, 1188, 840, 1000, 100);
 
-            // línea (500,500)-(4500,3200): los 7 tramos de el programa de referencia (coordenadas ≤ 1 mm)
+            // línea (500,500)-(4500,3200): los 7 tramos de referencia (coordenadas ≤ 1 mm)
             var segs = SheetSplit.SplitPolyline(g, PV(500, 500, 0, 4500, 3200, 0), false);
             double[][] expect =
             {
@@ -40,17 +40,17 @@ namespace CoreTests
             }
             var touched = segs.Select(p => p.Sheet).Distinct().Count();
             Check(touched == 7, "la diagonal toca 7 hojas distintas");
-            // el programa de referencia omitió la hoja (0,840) que la línea pisa entre x 1003,7 y 1188: el criterio geométrico la incluye
+            // La referencia omitió la hoja (0,840) que la línea pisa entre x 1003,7 y 1188: el criterio geométrico la incluye
             var s0840 = g.Sheets.First(s => Near(s.X0, 0, 1e-9) && Near(s.Y0, 840, 1e-9));
             Check(segs.Any(p => p.Sheet == s0840.Index), "criterio geométrico: la hoja (0,840) rozada por la diagonal se incluye");
 
-            // línea casi vertical (3000,200)-(3200,4800): 6 tramos con los puntos de el programa de referencia
+            // línea casi vertical (3000,200)-(3200,4800): 6 tramos con los puntos de referencia
             var v = SheetSplit.SplitPolyline(g, PV(3000, 200, 0, 3200, 4800, 0), false);
             Check(v.Count == 6, "línea casi vertical: 6 tramos, obtuve " + v.Count);
             Check(Near(v[0].Vertices[1].X, 3027.82608695652, 1e-3) && Near(v[0].Vertices[1].Y, 840, 1e-9), "primer corte de la casi vertical");
             Check(Near(v[4].Vertices[1].X, 3173.91304347826, 1e-3) && Near(v[4].Vertices[1].Y, 4200, 1e-9), "último corte de la casi vertical");
 
-            // polilínea con arco (oráculo de el programa de referencia: partida en x = 1188 en dos polilíneas de 3 vértices; el corte cae en y = 355,0926)
+            // polilínea con arco (oráculo de referencia: partida en x = 1188 en dos polilíneas de 3 vértices; el corte cae en y = 355,0926)
             double th = 2 * (Math.Atan2(400, 500) - Math.Atan2(100, 800));
             double bulge = Math.Tan(th / 4);
             var pl = SheetSplit.SplitPolyline(g, PV(200, 200, 0, 1000, 300, bulge, 1500, 700, 0, 2000, 600, 0), false);

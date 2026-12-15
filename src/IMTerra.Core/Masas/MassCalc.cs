@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Factores de volumen del diagrama de masas (spec 044, D-3): 1,0 y 1,0 por defecto; el programa de referencia usa desmonte × 1,1 y terraplén × 0,9 [APP §60].</summary>
+    /// <summary>Factores de volumen del diagrama de masas (spec 044, D-3): 1,0 y 1,0 por defecto; los valores de referencia son desmonte × 1,1 y terraplén × 0,9 [APP §60].</summary>
     public sealed class MassOptions
     {
         public double CutFactor = 1.0, FillFactor = 1.0;

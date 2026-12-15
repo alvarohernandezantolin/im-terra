@@ -63,7 +63,7 @@ namespace IMTerra.Core
                         case SuffixKind.Close: // añade el punto y cierra (sin repetir el primer vértice); con menos de 3 vértices queda abierta
                             if (cur != null) { cur.Vertices.Add(Vertex(p, part.Suffix)); cur.Closed = true; open.Remove(key); }
                             break;
-                        case SuffixKind.ArcClose: // añade el punto y cierra repitiendo el primer vértice (el programa de referencia); con menos de 3 vértices no se cierra
+                        case SuffixKind.ArcClose: // añade el punto y cierra repitiendo el primer vértice; con menos de 3 vértices no se cierra
                             if (cur != null)
                             {
                                 cur.Vertices.Add(Vertex(p, part.Suffix));

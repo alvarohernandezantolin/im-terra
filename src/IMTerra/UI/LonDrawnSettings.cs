@@ -5,7 +5,7 @@ namespace IMTerra.UI
 {
     // Opciones de las órdenes sobre el perfil longitudinal dibujado (spec 064b): Incorpora, Proyectar Puntos y Polilínea en Perfil, Proyectar Puntos y
     // Longitudinal en Planta, Rotular, Insertar Bloques e Insertar Textos. Se guardan en config.xml (AppSettings.Longitudinales) con los valores por defecto
-    // de el programa de referencia (§85) y se muestran con vista previa (Previews.For → LonDrawnPreview). «Capa» vacía = la capa actual, como el programa de referencia (D-16).
+    // (§85) y se muestran con vista previa (Previews.For → LonDrawnPreview). «Capa» vacía = la capa actual (D-16).
 
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum RepresentacionPuntos
@@ -32,14 +32,14 @@ namespace IMTerra.UI
     /// <summary>Incorpora Perfil al Dibujo (ITPERINCORPORA).</summary>
     public class LonIncorporaOptions
     {
-        [Category("1. Terreno"), DisplayName("Capa"), Description("Capa del terreno incorporado (el programa de referencia propone PERLONG-TERRENO).")]
+        [Category("1. Terreno"), DisplayName("Capa"), Description("Capa del terreno incorporado (habitual: PERLONG-TERRENO).")]
         public string Layer { get; set; } = "PERLONG-TERRENO";
 
         [Category("1. Terreno"), DisplayName("Color"), Description("Color del terreno incorporado (índice 1-255; 0 = por capa).")]
         [Limits(0, 255)]
         public int Color { get; set; } = 3;
 
-        [Category("2. Guitarra"), DisplayName("Nombre de la fila"), Description("Título de la fila de cotas que se añade a la guitarra (el programa de referencia: Cota Terreno).")]
+        [Category("2. Guitarra"), DisplayName("Nombre de la fila"), Description("Título de la fila de cotas que se añade a la guitarra (habitual: Cota Terreno).")]
         public string RowName { get; set; } = "Cota Terreno";
     }
 
@@ -53,7 +53,7 @@ namespace IMTerra.UI
         [Editor(typeof(PointFileOpenEditor), typeof(UITypeEditor)), EnabledIf(nameof(Source), OrigenPuntos.Fichero)]
         public string PointsFile { get; set; } = "";
 
-        [Category("1. Puntos"), DisplayName("Ignorar puntos exteriores"), Description("No dibuja los puntos fuera del perfil en PK o por debajo del plano de comparación (como el programa de referencia).")]
+        [Category("1. Puntos"), DisplayName("Ignorar puntos exteriores"), Description("No dibuja los puntos fuera del perfil en PK o por debajo del plano de comparación.")]
         public bool IgnoreExterior { get; set; } = true;
 
         [Category("2. Representación"), DisplayName("Representación"), Description("Marca (línea y texto) o bloque del dibujo en cada punto.")]
@@ -75,11 +75,11 @@ namespace IMTerra.UI
         [Category("3. Información a rotular"), DisplayName("Código"), Description("Código del punto.")]
         public bool Code { get; set; } = false;
 
-        [Category("3. Información a rotular"), DisplayName("Altura de texto"), Description("el programa de referencia: 1,5.")]
+        [Category("3. Información a rotular"), DisplayName("Altura de texto"), Description("Valor habitual: 1,5.")]
         [Limits(0.01, 1000)]
         public double TextHeight { get; set; } = 1.5;
 
-        [Category("4. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual, como el programa de referencia.")]
+        [Category("4. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual.")]
         public string Layer { get; set; } = "";
     }
 
@@ -93,7 +93,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Mode), SeleccionPolilineas.PorCapas)]
         public string Layers { get; set; } = "";
 
-        [Category("2. Dibujo"), DisplayName("Sufijo de capa"), Description("La polilínea proyectada va a la capa de la original + este sufijo (el programa de referencia: _Alzado).")]
+        [Category("2. Dibujo"), DisplayName("Sufijo de capa"), Description("La polilínea proyectada va a la capa de la original + este sufijo (habitual: _Alzado).")]
         public string Suffix { get; set; } = "_Alzado";
     }
 
@@ -103,17 +103,17 @@ namespace IMTerra.UI
         [Category("1. Planta"), DisplayName("Bloque"), Description("Bloque del dibujo que se inserta en planta; vacío o inexistente: un círculo.")]
         public string Block { get; set; } = "";
 
-        [Category("1. Planta"), DisplayName("Escala"), Description("Escala del plano (1:E); el bloque se inserta a E/1000 (el programa de referencia: 100 → 0,1).")]
+        [Category("1. Planta"), DisplayName("Escala"), Description("Escala del plano (1:E); el bloque se inserta a E/1000 (habitual: 100 → 0,1).")]
         [Limits(1, 100000)]
         public double Scale { get; set; } = 100;
 
-        [Category("1. Planta"), DisplayName("Capa en planta"), Description("el programa de referencia: LONG_PTPROY_PLANTA.")]
+        [Category("1. Planta"), DisplayName("Capa en planta"), Description("Valor habitual: LONG_PTPROY_PLANTA.")]
         public string PlanLayer { get; set; } = "LONG_PTPROY_PLANTA";
 
-        [Category("2. Perfil"), DisplayName("Capa en el perfil"), Description("Círculo en el punto designado (el programa de referencia: LONG_PTPROY_ALZADO).")]
+        [Category("2. Perfil"), DisplayName("Capa en el perfil"), Description("Círculo en el punto designado (habitual: LONG_PTPROY_ALZADO).")]
         public string ProfileLayer { get; set; } = "LONG_PTPROY_ALZADO";
 
-        [Category("2. Perfil"), DisplayName("Radio del círculo"), Description("el programa de referencia: 0,1.")]
+        [Category("2. Perfil"), DisplayName("Radio del círculo"), Description("Valor habitual: 0,1.")]
         [Limits(0.001, 1000)]
         public double Radius { get; set; } = 0.1;
     }
@@ -121,14 +121,14 @@ namespace IMTerra.UI
     /// <summary>Proyectar Longitudinal en Planta (ITPERAPLANTA).</summary>
     public class LonToPlanOptions
     {
-        [Category("1. Dibujo"), DisplayName("Capa"), Description("Capa de la polilínea 3D; vacía: la capa actual, como el programa de referencia.")]
+        [Category("1. Dibujo"), DisplayName("Capa"), Description("Capa de la polilínea 3D; vacía: la capa actual.")]
         public string Layer { get; set; } = "";
     }
 
     /// <summary>Rotular P.K. y Cota en Perfil (ITPERROTULAR): cuadro «Rotular Puntos en Perfil».</summary>
     public class LonLabelOptions
     {
-        [Category("1. Rótulo"), DisplayName("Vertical"), Description("Textos verticales (el programa de referencia: Horizontal por defecto).")]
+        [Category("1. Rótulo"), DisplayName("Vertical"), Description("Textos verticales (habitual: Horizontal por defecto).")]
         public bool Vertical { get; set; } = false;
 
         [Category("1. Rótulo"), DisplayName("Distancias (P.K.)"), Description("Rotular el PK.")]
@@ -140,15 +140,15 @@ namespace IMTerra.UI
         [Category("1. Rótulo"), DisplayName("Rotular prefijo"), Description("«PK » y «Cota » delante del valor.")]
         public bool Prefix { get; set; } = true;
 
-        [Category("2. Texto"), DisplayName("Altura de texto"), Description("el programa de referencia: 1,5.")]
+        [Category("2. Texto"), DisplayName("Altura de texto"), Description("Valor habitual: 1,5.")]
         [Limits(0.01, 1000)]
         public double TextHeight { get; set; } = 1.5;
 
-        [Category("2. Texto"), DisplayName("Decimales"), Description("Comunes a PK y cota (el programa de referencia: 2).")]
+        [Category("2. Texto"), DisplayName("Decimales"), Description("Comunes a PK y cota (habitual: 2).")]
         [Limits(0, 6)]
         public int Decimals { get; set; } = 2;
 
-        [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual, como el programa de referencia.")]
+        [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual.")]
         public string Layer { get; set; } = "";
     }
 
@@ -158,31 +158,31 @@ namespace IMTerra.UI
         [Category("1. Bloque"), DisplayName("Bloque"), Description("Bloque del dibujo; si no existe, se dibuja un círculo.")]
         public string Block { get; set; } = "";
 
-        [Category("1. Bloque"), DisplayName("Factor de anchura"), Description("Escala X del bloque (el programa de referencia: 1).")]
+        [Category("1. Bloque"), DisplayName("Factor de anchura"), Description("Escala X del bloque (habitual: 1).")]
         [Limits(0.001, 1000)]
         public double WidthFactor { get; set; } = 1;
 
         [Category("1. Bloque"), DisplayName("Altura sobre el perfil"), Description("Se suma a la cota del terreno en el PK designado.")]
         public double Height { get; set; } = 0;
 
-        [Category("2. Texto"), DisplayName("Altura de texto"), Description("el programa de referencia: 1,5.")]
+        [Category("2. Texto"), DisplayName("Altura de texto"), Description("Valor habitual: 1,5.")]
         [Limits(0.01, 1000)]
         public double TextHeight { get; set; } = 1.5;
 
         [Category("2. Texto"), DisplayName("Texto"), Description("Opcional: vertical, bajo el bloque.")]
         public string Text { get; set; } = "";
 
-        [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual, como el programa de referencia.")]
+        [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual.")]
         public string Layer { get; set; } = "";
     }
 
     /// <summary>Insertar Textos (ITPERTEXTO): cuadro «Insertar textos manualmente».</summary>
     public class LonTextOptions
     {
-        [Category("1. Texto"), DisplayName("Estilo"), Description("Estilo de texto del dibujo (el programa de referencia: STANDARD).")]
+        [Category("1. Texto"), DisplayName("Estilo"), Description("Estilo de texto del dibujo (habitual: STANDARD).")]
         public string Style { get; set; } = "STANDARD";
 
-        [Category("1. Texto"), DisplayName("Altura"), Description("el programa de referencia: 2.")]
+        [Category("1. Texto"), DisplayName("Altura"), Description("Valor habitual: 2.")]
         [Limits(0.01, 1000)]
         public double Height { get; set; } = 2;
 
@@ -201,75 +201,75 @@ namespace IMTerra.UI
         [Category("2. Líneas"), DisplayName("Línea 4"), Description("")]
         public string Line4 { get; set; } = "";
 
-        [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual, como el programa de referencia.")]
+        [Category("3. Capa"), DisplayName("Capa"), Description("Vacía: la capa actual.")]
         public string Layer { get; set; } = "";
     }
     /// <summary>Líneas Eléctricas ▸ Definir Catenaria (ITPERCATENARIA, spec 064c): valores de un .CTN nuevo, capas y paso. Los del cuadro «Definición de
     /// Líneas Eléctricas» van en el propio .CTN.</summary>
     public class LonCatenaryOptions
     {
-        [Category("1. Fichero nuevo"), DisplayName("Parámetro (K)"), Description("Parámetro de la catenaria z = K·cosh((PK − m)/K) + c (el programa de referencia: 2000).")]
+        [Category("1. Fichero nuevo"), DisplayName("Parámetro (K)"), Description("Parámetro de la catenaria z = K·cosh((PK − m)/K) + c (habitual: 2000).")]
         [Limits(0.001, 1e9)]
         public double K { get; set; } = 2000;
 
-        [Category("1. Fichero nuevo"), DisplayName("Distancia mínima al terreno"), Description("Gálibo que comprueba Verificar (el programa de referencia: 5).")]
+        [Category("1. Fichero nuevo"), DisplayName("Distancia mínima al terreno"), Description("Gálibo que comprueba Verificar (habitual: 5).")]
         [Limits(0, 1000)]
         public double MinClearance { get; set; } = 5;
 
-        [Category("1. Fichero nuevo"), DisplayName("Longitud cadena aisladores"), Description("Solo se guarda y se lista, como en el programa de referencia (0,5).")]
+        [Category("1. Fichero nuevo"), DisplayName("Longitud cadena aisladores"), Description("Solo se guarda y se lista (habitual: 0,5).")]
         [Limits(0, 100)]
         public double Insulator { get; set; } = 0.5;
 
-        [Category("1. Fichero nuevo"), DisplayName("Altura libre de un apoyo nuevo"), Description("Altura de la cabeza del apoyo sobre el terreno (el programa de referencia: 20).")]
+        [Category("1. Fichero nuevo"), DisplayName("Altura libre de un apoyo nuevo"), Description("Altura de la cabeza del apoyo sobre el terreno (habitual: 20).")]
         [Limits(0, 1000)]
         public double Height { get; set; } = 20;
 
-        [Category("2. Dibujo"), DisplayName("Capa de la catenaria"), Description("el programa de referencia: CATENARIA.")]
+        [Category("2. Dibujo"), DisplayName("Capa de la catenaria"), Description("Valor habitual: CATENARIA.")]
         public string Layer { get; set; } = "CATENARIA";
 
-        [Category("2. Dibujo"), DisplayName("Capa de los apoyos"), Description("el programa de referencia: CATENARIA_APOYO.")]
+        [Category("2. Dibujo"), DisplayName("Capa de los apoyos"), Description("Valor habitual: CATENARIA_APOYO.")]
         public string SupportLayer { get; set; } = "CATENARIA_APOYO";
 
-        [Category("2. Dibujo"), DisplayName("Color de los apoyos"), Description("Índice de color (el programa de referencia: 2, amarillo; 0 = por capa).")]
+        [Category("2. Dibujo"), DisplayName("Color de los apoyos"), Description("Índice de color (habitual: 2, amarillo; 0 = por capa).")]
         [Limits(0, 255)]
         public int SupportColor { get; set; } = 2;
 
-        [Category("2. Dibujo"), DisplayName("Paso (m de PK)"), Description("Separación de los vértices de la catenaria y de los puntos que comprueba Verificar (el programa de referencia: 0,5).")]
+        [Category("2. Dibujo"), DisplayName("Paso (m de PK)"), Description("Separación de los vértices de la catenaria y de los puntos que comprueba Verificar (habitual: 0,5).")]
         [Limits(0.01, 100)]
         public double Step { get; set; } = 0.5;
     }
 
-    /// <summary>Dibujo ▸ Dibujar Hojas de Cartografía (ITPERHOJAS, spec 064d): cuadro «Hojas de Cartografía» de el programa de referencia (§87).</summary>
+    /// <summary>Dibujo ▸ Dibujar Hojas de Cartografía (ITPERHOJAS, spec 064d): cuadro «Hojas de Cartografía» (§87).</summary>
     public class LonSheetsOptions
     {
-        [Category("1. Formato"), DisplayName("Dimensiones del papel"), Description("Nombre del formato de HOJAS.DAT de el programa de referencia: DIN-A0, DIN-A1, DIN-A2, DIN-A3 o USER (si no está el programa de referencia, los mismos valores).")]
+        [Category("1. Formato"), DisplayName("Dimensiones del papel"), Description("Nombre del formato de HOJAS.DAT: DIN-A0, DIN-A1, DIN-A2, DIN-A3 o USER (si no hay HOJAS.DAT, los mismos valores).")]
         public string Paper { get; set; } = "DIN-A0";
 
-        [Category("1. Formato"), DisplayName("Escala horizontal (1:n)"), Description("el programa de referencia: 1000.")]
+        [Category("1. Formato"), DisplayName("Escala horizontal (1:n)"), Description("Valor habitual: 1000.")]
         [Limits(1, 1000000)]
         public double HorizontalScale { get; set; } = 1000;
 
-        [Category("1. Formato"), DisplayName("Escala vertical (1:n)"), Description("el programa de referencia: 100. Se guarda con cada hoja.")]
+        [Category("1. Formato"), DisplayName("Escala vertical (1:n)"), Description("Valor habitual: 100. Se guarda con cada hoja.")]
         [Limits(1, 1000000)]
         public double VerticalScale { get; set; } = 100;
 
-        [Category("1. Formato"), DisplayName("Longitud de perfil por hoja (m)"), Description("0 = la de el programa de referencia: (ancho del papel − márgenes − 100 mm de títulos de la guitarra) × escala; DIN-A3 a 1:500 da 110 m.")]
+        [Category("1. Formato"), DisplayName("Longitud de perfil por hoja (m)"), Description("0 = la habitual: (ancho del papel − márgenes − 100 mm de títulos de la guitarra) × escala; DIN-A3 a 1:500 da 110 m.")]
         [Limits(0, 1000000)]
         public double LengthPerSheet { get; set; } = 0;
 
-        [Category("2. Solape"), DisplayName("Hoja anterior (m)"), Description("Lo que cada hoja empieza antes de su tramo (el programa de referencia: 5).")]
+        [Category("2. Solape"), DisplayName("Hoja anterior (m)"), Description("Lo que cada hoja empieza antes de su tramo (habitual: 5).")]
         [Limits(0, 10000)]
         public double Before { get; set; } = 5;
 
-        [Category("2. Solape"), DisplayName("Hoja posterior (m)"), Description("Lo que cada hoja acaba después de su tramo (el programa de referencia: 5).")]
+        [Category("2. Solape"), DisplayName("Hoja posterior (m)"), Description("Lo que cada hoja acaba después de su tramo (habitual: 5).")]
         [Limits(0, 10000)]
         public double After { get; set; } = 5;
 
-        [Category("3. Altura"), DisplayName("Ocupación (mm)"), Description("Altura de la planta en la hoja; 0 = la mitad de la altura del papel, como el programa de referencia. No puede pasar de la altura de la hoja.")]
+        [Category("3. Altura"), DisplayName("Ocupación (mm)"), Description("Altura de la planta en la hoja; 0 = la mitad de la altura del papel. No puede pasar de la altura de la hoja.")]
         [Limits(0, 10000)]
         public double Occupation { get; set; } = 0;
 
-        [Category("4. Representación"), DisplayName("Capa"), Description("Capa de los marcos (el programa de referencia muestra HOJAS pero dibuja en la actual; aquí se usa esta, D-27). Vacía = la actual.")]
+        [Category("4. Representación"), DisplayName("Capa"), Description("Capa de los marcos (si se deja vacía se dibuja en la actual, D-27). Vacía = la actual.")]
         public string Layer { get; set; } = "HOJAS";
 
         [Category("4. Representación"), DisplayName("Limpiar capa"), Description("Borra antes los marcos de hojas de cartografía que haya en esa capa.")]
@@ -280,7 +280,7 @@ namespace IMTerra.UI
         public double NumberHeight { get; set; } = 5;
     }
 
-    /// <summary>Dibujo ▸ Dibujar Sección en Perfil (ITPERSECCION, spec 064d): cuadro «Dibujar Sección en Perfil» de el programa de referencia (manual, cap. 9).</summary>
+    /// <summary>Dibujo ▸ Dibujar Sección en Perfil (ITPERSECCION, spec 064d): cuadro «Dibujar Sección en Perfil» (manual, cap. 9).</summary>
     public class LonSectionOptions
     {
         [Category("1. Dibujar"), DisplayName("Terreno"), Description("Dibuja el terreno de la sección (de las transversales del segmento).")]
@@ -289,7 +289,7 @@ namespace IMTerra.UI
         [Category("1. Dibujar"), DisplayName("Sección"), Description("Dibuja la sección terminada (plataforma, cunetas y taludes).")]
         public bool Section { get; set; } = true;
 
-        [Category("2. Rotular"), DisplayName("Textos"), Description("«P.K.: … Sd: … St: …»: superficies de desmonte y terraplén, como el programa de referencia.")]
+        [Category("2. Rotular"), DisplayName("Textos"), Description("«P.K.: … Sd: … St: …»: superficies de desmonte y terraplén.")]
         public bool Texts { get; set; } = true;
 
         [Category("2. Rotular"), DisplayName("Marco"), Description("Rectángulo alrededor de la sección.")]
@@ -306,7 +306,7 @@ namespace IMTerra.UI
         [Limits(0, 1000)]
         public double Margin { get; set; } = 2;
 
-        [Category("3. Dibujo"), DisplayName("Capa"), Description("Vacía: la capa actual, como el programa de referencia.")]
+        [Category("3. Dibujo"), DisplayName("Capa"), Description("Vacía: la capa actual.")]
         public string Layer { get; set; } = "";
     }
 }

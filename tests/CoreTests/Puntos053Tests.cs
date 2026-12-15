@@ -10,13 +10,13 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 053 (Puntos ▸ Crear Puntos) con los volcados de el programa de referencia de _pruebas\puntos_053 (§69, Ejemplo09).
+        // Pruebas de la spec 053 (Puntos ▸ Crear Puntos) con los volcados de referencia de _pruebas\puntos_053 (§69, Ejemplo09).
 
         static string T053(string file) { return Pruebas25(Path.Combine("puntos_053", file)); }
 
         static double D053(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }
 
-        /// <summary>Un punto del volcado de el programa de referencia (`volcar.lsp`): nombre, código, nivel y coordenadas.</summary>
+        /// <summary>Un punto del volcado de referencia (`volcar.lsp`): nombre, código, nivel y coordenadas.</summary>
         sealed class Dump053Point { public string Name = "", Code = ""; public int Level; public double X, Y, Z; }
 
         static Dictionary<string, Dump053Point> ReadPoints053(string file)
@@ -121,12 +121,12 @@ namespace CoreTests
             var oracle = ReadPoints053("v2_ejetra_pts.txt");
             var r = PointConvert.FromCross(axis, tra, new EditPoint[0], new CrossPointOptions { AssignCodes = true, DrawProfiles = true, DrawContour = true });
             Check(oracle.Count == 1764, "volcado de 1764 puntos");
-            // Diferencia declarada: el programa de referencia no crea el 83 (fila de distancia 0,000 tras la de −0,001, en el PK 19,458) pero sí el 5 a 1,000 mm del 4;
+            // Diferencia declarada: la referencia no crea el 83 (fila de distancia 0,000 tras la de −0,001, en el PK 19,458) pero sí el 5 a 1,000 mm del 4;
             // con nuestro eje el 83 queda a 1,02 mm del 82 y, con la tolerancia de 1 mm (D-2), se crea: 1765 puntos, uno más.
             Check(r.Points.Added.Count == 1765 && r.Duplicates == 3, "1765 puntos: " + r.Points.Added.Count + " (" + r.Duplicates + " repetidos)");
             var got = ByName053(r.Points.Added);
             Check(got.ContainsKey("83") && Dist2D053(got["83"].X, got["83"].Y, got["82"].X, got["82"].Y) > 0.001, "el 83 a más de 1 mm del 82");
-            // D-2: se conserva el primero. el programa de referencia dejó el 1748 (PK 357,655) y quitó el 1674, el 1695 y el 1726, que caen en el mismo sitio;
+            // D-2: se conserva el primero. La referencia dejó el 1748 (PK 357,655) y quitó el 1674, el 1695 y el 1726, que caen en el mismo sitio;
             // nosotros dejamos el 1674 y quitamos los otros tres.
             foreach (string n in new[] { "1695", "1726", "1748" }) Check(!got.ContainsKey(n), "el " + n + " no debe crearse (D-2)");
             Check(got.ContainsKey("1674"), "el 1674 se conserva (D-2)");
@@ -138,10 +138,10 @@ namespace CoreTests
                 Check(got.TryGetValue(name, out p), "falta el punto " + name);
                 max = Math.Max(max, Dist2D053(p.X, p.Y, o.X, o.Y));
                 maxZ = Math.Max(maxZ, Math.Abs(p.Z - o.Z));
-                Check(p.Code == "REF" && o.Code == "REF", "código del " + name + ": " + p.Code);
+                Check(p.Code == RefProgram.Code && o.Code == RefProgram.Code, "código del " + name + ": " + p.Code);
                 Check(p.Level == 0, "nivel del " + name);
             }
-            Check(max <= 0.01, "posición frente a el programa de referencia ≤ 0,01 m: " + max);
+            Check(max <= 0.01, "posición frente al resultado de referencia ≤ 0,01 m: " + max);
             Check(maxZ <= 1e-6, "cota del perfil: " + maxZ);
 
             // Perfiles en planta y contorno (v2_ejetra_polys.txt)
@@ -158,9 +158,9 @@ namespace CoreTests
                 for (int i = 0; i < o.Count; i++) { maxP = Math.Max(maxP, Dist2D053(mine[i].X, mine[i].Y, o[i].X, o[i].Y)); Check(Math.Abs(mine[i].Z - o[i].Z) < 1e-6, "cota del perfil"); }
             }
             Check(maxP <= 0.01, "perfiles en planta ≤ 0,01 m: " + maxP);
-            // el programa de referencia repite el primer vértice al final de la polilínea cerrada (206 = 205 + 1): nosotros no lo repetimos.
+            // la referencia repite el primer vértice al final de la polilínea cerrada (206 = 205 + 1): nosotros no lo repetimos.
             var oc = cont[0];
-            Check(Dist2D053(oc[0].X, oc[0].Y, oc[205].X, oc[205].Y) < 1e-9, "el programa de referencia repite el primer vértice al final");
+            Check(Dist2D053(oc[0].X, oc[0].Y, oc[205].X, oc[205].Y) < 1e-9, "la referencia repite el primer vértice al final");
             oc = oc.Take(205).ToList();
             Check(r.Contour != null && r.Contour.Count == 205, "contorno de 205 vértices: " + (r.Contour == null ? 0 : r.Contour.Count));
             int start = Enumerable.Range(0, r.Contour.Count).OrderBy(i => Dist2D053(r.Contour[i].X, r.Contour[i].Y, oc[0].X, oc[0].Y)).First();
@@ -206,7 +206,7 @@ namespace CoreTests
             var oracle = ReadPoints053("v4_ejelon.txt");
             var r = PointConvert.FromProfile(axis, lon, new EditPoint[0], new ProfilePointOptions());
             Check(oracle.Count == 91, "volcado de 91");
-            // D-3: el vértice de PK 358,332 (0,4 mm tras el fin del eje) entra con la tolerancia de 1 mm: 92, uno más que el programa de referencia.
+            // D-3: el vértice de PK 358,332 (0,4 mm tras el fin del eje) entra con la tolerancia de 1 mm: 92, uno más que la referencia.
             Check(r.Points.Added.Count == 92, "92 puntos: " + r.Points.Added.Count);
             var got = ByName053(r.Points.Added);
             double max = 0;
@@ -219,7 +219,7 @@ namespace CoreTests
                 Check(p.Code == o.Code, "código del " + o.Name + ": " + p.Code + " / " + o.Code);
             }
             Check(max <= 0.01, "longitudinal ≤ 0,01 m: " + max);
-            Check(got.ContainsKey("92") && got["92"].Code == "Punto Singular,REF", "el 92.º (PK 358,332)");
+            Check(got.ContainsKey("92") && got["92"].Code == ("Punto Singular," + RefProgram.Code), "el 92.º (PK 358,332)");
 
             // Un PK más de 1 mm fuera del eje no da punto
             var lon2 = LonFile.Parse("*x\r\n*y\r\n   10.000 100.000 A\r\n  358.340 100.000 B\r\n  -0.010 100.000 C\r\n", "x.LON");
@@ -239,7 +239,7 @@ namespace CoreTests
         {
             var o = new AttributeTextOptions();
             Check(o.PointLayer == "PUNTOS_1" && o.NameLayer == "PUNTOS-N_1" && o.ZLayer == "PUNTOS-Z_1" && o.CodeLayer == "PUNTOS-CODIGOS_1", "capas por defecto");
-            Check(AttributeText.LayerColor(o, o.PointLayer) == 2 && AttributeText.LayerColor(o, o.NameLayer) == 7 && AttributeText.LayerColor(o, o.ZLayer) == 1 && AttributeText.LayerColor(o, o.CodeLayer) == 3, "colores de el programa de referencia");
+            Check(AttributeText.LayerColor(o, o.PointLayer) == 2 && AttributeText.LayerColor(o, o.NameLayer) == 7 && AttributeText.LayerColor(o, o.ZLayer) == 1 && AttributeText.LayerColor(o, o.CodeLayer) == 3, "colores de referencia");
             Check(AttributeText.LayerFor(o, "NUMERO") == "PUNTOS-N_1" && AttributeText.LayerFor(o, "cota") == "PUNTOS-Z_1" && AttributeText.LayerFor(o, "CODIGO") == "PUNTOS-CODIGOS_1", "capa por etiqueta");
             Check(AttributeText.LayerFor(o, "OTRO") == "PUNTOS-N_1", "otras etiquetas en la del nombre");
             Check(AttributeText.MakesText("12", false) && !AttributeText.MakesText("12", true) && !AttributeText.MakesText("  ", false), "solo los visibles con texto");
@@ -250,7 +250,7 @@ namespace CoreTests
             var t = new PointEntryTable(new[] { "7", "A3" });
             Check(t.NextName() == "8", "siguiente tras 7: " + t.NextName());
             string err;
-            // Las filas de v6_intro.txt, tecleadas como en el programa de referencia
+            // Las filas de v6_intro.txt, tecleadas como en la referencia
             Check(t.Add("1", "0", "468500", "4169400", "1235", "Insertado", out err), "fila 1: " + err);
             Check(t.Add("1", "0", "468510", "4169410", "1236", "Insertado", out err), "fila 1 repetida: " + err);
             Check(t.Add("2", "0", "468500", "4169400", "1240", "Insertado", out err), "fila 2: " + err);
@@ -283,7 +283,7 @@ namespace CoreTests
             var r = PointConvert.FromCross(axis, tra, new EditPoint[0], new CrossPointOptions { PkStart = 1000, PkEnd = 2000 });
             Check(r.Points.Added.Count == 0 && r.Points.Warnings.Any(w => w.Contains("ningún perfil")), "rango sin perfiles: " + string.Join(" | ", r.Points.Warnings));
             // Un solo perfil con un vértice: un punto; el contorno necesita dos perfiles
-            var one = TraFile.Parse("*a\r\n*b\r\n   50.000    2.000 1000.000 REF\r\n", "u.TRA");
+            var one = TraFile.Parse(("*a\r\n*b\r\n   50.000    2.000 1000.000 " + RefProgram.Code + "\r\n"), "u.TRA");
             var r1 = PointConvert.FromCross(axis, one, new EditPoint[0], new CrossPointOptions { DrawProfiles = true, DrawContour = true });
             Check(r1.Points.Added.Count == 1 && r1.Contour == null && r1.Profiles.Count == 0, "un perfil de un vértice: un punto, sin polilíneas");
             // Nombres no numéricos en el dibujo: se ignoran para numerar

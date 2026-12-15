@@ -30,7 +30,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Alineaciones del eje invertido (spec 060, D-4): en orden inverso; en las fijas P1 ↔ P2; el signo del radio cambia y A1 ↔ A2 se intercambian
-        /// (el programa de referencia no los intercambia, §76.7); la Giratoria pasa a Retrogiratoria y al revés. Los tipos sin oráculo (acopladas, enlace y los
+        /// (no se intercambian, §76.7); la Giratoria pasa a Retrogiratoria y al revés. Los tipos sin oráculo (acopladas, enlace y los
         /// desconocidos) hacen que se descarten todas, con aviso.
         /// </summary>
         static void ReverseAlignments(PlanAxis from, PlanAxis to)

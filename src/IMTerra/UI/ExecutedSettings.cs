@@ -12,7 +12,7 @@ namespace IMTerra.UI
     public enum TipoListadoObra
     {
         [Description("Una fila por P.K. con las superficies total, ejecutada y por ejecutar")] Superficies,
-        [Description("Volumen de cada tramo por áreas medias (como el Listado de Volúmenes de el programa de referencia; la columna Total sale a 0)")] Volumenes
+        [Description("Volumen de cada tramo por áreas medias (la columna Total sale a 0)")] Volumenes
     }
 
     /// <summary>Listado de Obra Ejecutada de un segmento frente al terreno de un estado actual (ITOBRAEJECUTADA).</summary>
@@ -25,15 +25,15 @@ namespace IMTerra.UI
         [Category("3. Cálculo"), DisplayName("Capa de proyecto"), Description("Capa con la que se compara el terreno: la rasante (por defecto) o la subrasante. Las capas intermedias del firme quedan fuera.")]
         public CapaMedicion Layer { get; set; } = CapaMedicion.Rasante;
 
-        [Category("3. Cálculo"), DisplayName("Factor de desmonte"), Description("Multiplica las áreas de desmonte (esponjamiento). El listado de Ejemplo10 de el programa de referencia cuadra con 1,1.")]
+        [Category("3. Cálculo"), DisplayName("Factor de desmonte"), Description("Multiplica las áreas de desmonte (esponjamiento). Valor habitual: 1,1.")]
         [Limits(0, 1000)]
         public double CutFactor { get; set; } = 1;
 
-        [Category("3. Cálculo"), DisplayName("Factor de terraplén"), Description("Multiplica las áreas de terraplén (compactación). El listado de Ejemplo10 de el programa de referencia cuadra con 0,9.")]
+        [Category("3. Cálculo"), DisplayName("Factor de terraplén"), Description("Multiplica las áreas de terraplén (compactación). Valor habitual: 0,9.")]
         [Limits(0, 1000)]
         public double FillFactor { get; set; } = 1;
 
-        [Category("3. Cálculo"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0, como en el programa de referencia (0,2).")]
+        [Category("3. Cálculo"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0 (valor habitual: 0,2).")]
         [Limits(0, 100000)]
         public double MinArea { get; set; } = 0.2;
 

@@ -31,7 +31,7 @@ namespace IMTerra.UI
 
         public ListingForm(ListingTable table, ListingOptions options) : this(new[] { table }, options, table.Title) { }
 
-        /// <summary>Varias tablas, una por pestaña, como el visor de listados de el programa de referencia (spec 062d, D-9).</summary>
+        /// <summary>Varias tablas, una por pestaña, (spec 062d, D-9).</summary>
         public ListingForm(System.Collections.Generic.IList<ListingTable> tables, ListingOptions options, string title)
         {
             if (tables == null || tables.Count == 0) throw new ArgumentException("No hay tablas que mostrar.");

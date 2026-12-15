@@ -9,7 +9,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 064a (Longitudinales ▸ ficheros .LON) con los oráculos de el programa de referencia de ITCP_PRUEBAS25\longitudinales_064a\ (§84):
+        // Pruebas de la spec 064a (Longitudinales ▸ ficheros .LON) con los oráculos de referencia de ITCP_PRUEBAS25\longitudinales_064a\ (§84):
         // e01-e03 Editar, m01 Mezclar, x01 Mezclar con Transversales, c01 Comparación, t01-t02 y p01 desde el .TRA, r02-r04 Regresión,
         // d01-d02 Convertir Perfil de Dibujo (vértices del DXF paso0_064a.dxf) y n01 Entrada de Perfil.
 
@@ -46,11 +46,11 @@ namespace CoreTests
             SameLon064a(e01.Points, LonFile.Read(Pr064a("e01_despk.LON")).Points, true, "Desplazar P.K. 1000 (e01)");
             Check(e01.HeaderLines.Count == 2 && lon.Points[0].Pk == 0, "conserva la cabecera (D-5) y no toca el original");
             SameLon064a(LonEdit.ShiftElevation(lon, 50).Points, LonFile.Read(Pr064a("e02_descota.LON")).Points, true, "Desplazar Cotas +50 (e02)");
-            // el programa de referencia corta el código en el primer espacio y añade dos vértices (358,332; 0) de la cabecera: aquí no (D-6)
+            // La referencia corta el código en el primer espacio y añade dos vértices (358,332; 0) de la cabecera: aquí no (D-6)
             var inv = LonEdit.Invert(lon);
             var want = LonFile.Read(Pr064a("e03_invertir.LON")).Points.Take(lon.Points.Count).ToList();
             SameLon064a(inv.Points, want, false, "Invertir (e03 sin sus dos líneas finales)");
-            Check(inv.Points[0].Comment == "Punto Singular,REF" && inv.Points[inv.Points.Count - 1].Comment == "Punto Singular,REF" && inv.HeaderLines.Count == 2,
+            Check(inv.Points[0].Comment == "Punto Singular," + RefProgram.Code && inv.Points[inv.Points.Count - 1].Comment == "Punto Singular," + RefProgram.Code && inv.HeaderLines.Count == 2,
                 "Invertir conserva los códigos enteros y la cabecera: «" + inv.Points[0].Comment + "»");
             var twice = LonEdit.Invert(inv);
             SameLon064a(twice.Points, lon.Points, true, "invertir dos veces devuelve el original");
@@ -151,15 +151,15 @@ namespace CoreTests
             var w04 = LonFile.Read(Pr064a("r04_regresion.LON")).Points.Take(8).ToList();
             w04.Add(P064a(85, 1231.40 + (1231.40 - 1231.61) / 8 * 5));
             SameLon064a(r04, w04, true, "r04 hasta el PK 80 y el extremo del PK 85 (D-7)");
-            // PK adicionales 50 y 100 con cota nula: se interpolan después de resolverla (D-7; el programa de referencia da 691,03 y 547,18 en r02)
+            // PK adicionales 50 y 100 con cota nula: se interpolan después de resolverla (D-7; la referencia da 691,03 y 547,18 en r02)
             var r02 = LonRegression.Build(axis, pts, new LonRegressionOptions { Start = 0, End = 150, Band = 2.5, Extra = new List<double> { 50, 100 } }, new LonRegressionReport());
             var p46 = r02.FirstOrDefault(p => Math.Abs(p.Pk - 46) < 0.001);
             var p50 = r02.FirstOrDefault(p => Math.Abs(p.Pk - 50) < 0.001);
             var p100 = r02.FirstOrDefault(p => Math.Abs(p.Pk - 100) < 0.001);
             Check(p46 != null && Math.Abs(p46.Elevation - 1230.805) < 0.0006 && p46.Comment == "CERO", "PK 46 interpolado: " + (p46 == null ? "falta" : Fmt064a(p46)));
             Check(p50 != null && Math.Abs(p50.Elevation - (1230.38 + 0.68 * 19 / 24)) < 0.0006 && p50.Comment == "Distancia Especificada", "PK 50: " + (p50 == null ? "falta" : Fmt064a(p50)));
-            Check(p100 != null && Math.Abs(p100.Elevation - 1231.961) < 0.0006, "PK 100 como el programa de referencia (1231,961): " + (p100 == null ? "falta" : Fmt064a(p100)));
-            Check(Math.Abs(r02[0].Pk) < 1e-9 && Math.Abs(r02[0].Elevation - 1229.400) < 0.0006 && r02[0].Comment == null, "extremo inicial como el programa de referencia (0; 1229,400)");
+            Check(p100 != null && Math.Abs(p100.Elevation - 1231.961) < 0.0006, "PK 100 como la referencia (1231,961): " + (p100 == null ? "falta" : Fmt064a(p100)));
+            Check(Math.Abs(r02[0].Pk) < 1e-9 && Math.Abs(r02[0].Elevation - 1229.400) < 0.0006 && r02[0].Comment == null, "extremo inicial como la referencia (0; 1229,400)");
             var last = r02[r02.Count - 1];
             Check(Math.Abs(last.Pk - 150) < 1e-9 && Math.Abs(last.Elevation - (1232.01 + 46 * 0.16 / 13)) < 0.002, "extremo final en el PK 150 con los dos últimos vértices: " + Fmt064a(last));
             // Errores
@@ -172,11 +172,11 @@ namespace CoreTests
 
         static void TestLonFromDrawing064a()
         {
-            // Terreno de n01 dibujado por el programa de referencia (paso0_064a.dxf, capa PERLONG-TERRENO): PK 0 en X 468387,3396, cota 100 en Y 4169300,4799, 10 de Y por metro
+            // Terreno de n01 dibujado por la referencia (paso0_064a.dxf, capa PERLONG-TERRENO): PK 0 en X 468387,3396, cota 100 en Y 4169300,4799, 10 de Y por metro
             var terrain = new List<XYZ> { new XYZ(468387.3395727274, 4169300.479914546, 0), new XYZ(468407.3395727274, 4169317.479914546, 0), new XYZ(468437.3395727274, 4169320.479914546, 0) };
             var f = new ProfileFrame { OriginX = 468387.3395727274, OriginY = 4169300.479914546, Datum = 100, Pk0 = 0, Exaggeration = 10 };
-            SameLon064a(LonFromDrawing.FromFrame(terrain, f, 10, 40), new List<LonPoint> { P064a(20, 101.7) }, false, "perfil de REF, intervalo 10-40 (d01)");
-            SameLon064a(LonFromDrawing.FromFrame(terrain, f, double.NaN, double.NaN), new List<LonPoint> { P064a(0, 100), P064a(20, 101.7), P064a(50, 102) }, false, "perfil de REF entero");
+            SameLon064a(LonFromDrawing.FromFrame(terrain, f, 10, 40), new List<LonPoint> { P064a(20, 101.7) }, false, "perfil del modelo, intervalo 10-40 (d01)");
+            SameLon064a(LonFromDrawing.FromFrame(terrain, f, double.NaN, double.NaN), new List<LonPoint> { P064a(0, 100), P064a(20, 101.7), P064a(50, 102) }, false, "perfil del modelo entero");
             // La polilínea suelta de paso0_064a.dxf con PK 100, cota 500, H 1000 y V 100 (d02)
             var poly = new List<XYZ> { new XYZ(468362.7800127275, 4169332.394209091, 0), new XYZ(468373.024107273, 4169338.041594546, 0), new XYZ(468383.0055327275, 4169333.707554546, 0) };
             var d02 = new List<LonPoint> { P064a(100, 500), P064a(110.244, 500.565), P064a(120.226, 500.131) };

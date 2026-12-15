@@ -3,10 +3,10 @@ using System;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Convierte una triangulación (TIN) en una malla de píxeles (spec 023, RF-8). el programa de referencia hace lo mismo antes de calcular la visibilidad:
+    /// Convierte una triangulación (TIN) en una malla de píxeles (spec 023, RF-8). Se hace lo mismo antes de calcular la visibilidad:
     /// el ráster de cotas tiene píxeles cuadrados (1 m en la prueba), la rejilla se alinea con los múltiplos del tamaño de píxel
     /// (<c>x₀ = ⌊x<sub>mín</sub>/p⌋·p</c>, <c>x₁ = ⌈x<sub>máx</sub>/p⌉·p</c>, y lo mismo en Y), cada píxel toma la cota del TIN en su <b>esquina inferior izquierda</b>
-    /// (comprobado: 5 649 de 5 649 píxeles iguales a los de el programa de referencia; muestrear el centro da 5 533 distintos) y los píxeles fuera de la triangulación quedan sin dato ([APP] §27: 62 × 154 píxeles, 3 898 sin dato, de la superficie de 178 triángulos).
+    /// (comprobado: 5 649 de 5 649 píxeles iguales a los de referencia; muestrear el centro da 5 533 distintos) y los píxeles fuera de la triangulación quedan sin dato ([APP] §27: 62 × 154 píxeles, 3 898 sin dato, de la superficie de 178 triángulos).
     /// </summary>
     public static class TinRaster
     {

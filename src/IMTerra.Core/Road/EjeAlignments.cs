@@ -2,8 +2,8 @@
 
 namespace IMTerra.Core
 {
-    // Alineaciones tipadas que el programa de referencia guarda tras los elementos de un .EJE para poder seguir editándolas (spec 020, RF-2).
-    // Los códigos y el orden de campos se observaron en la ventana «Calcular Alineaciones» de el programa de referencia (Funciones_probadas §15).
+    // Alineaciones tipadas que se guardan tras los elementos de un .EJE para poder seguir editándolas (spec 020, RF-2).
+    // Los códigos y el orden de campos se observaron en la ventana «Calcular Alineaciones» (Funciones_probadas §15).
     // Aquí solo se leen y se escriben; calcular o resolver alineaciones queda fuera de esta spec.
 
     /// <summary>Código 10: alineación fija definida por dos puntos y un radio (radio 0 = recta), con clotoides de entrada y de salida.</summary>

@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 039: cubicación por segmento (Listado de Cubicación y Listado de Volúmenes). Oráculos de el programa de referencia en _pruebas\cubica_039 (§54) y perfiles de areas_038.
+    // Spec 039: cubicación por segmento (Listado de Cubicación y Listado de Volúmenes). Oráculos de referencia en _pruebas\cubica_039 (§54) y perfiles de areas_038.
     static partial class Program
     {
         static string C039(string file) { return Pruebas25(Path.Combine("cubica_039", file)); }
@@ -30,7 +30,7 @@ namespace CoreTests
         }
 
 
-        /// <summary>Áreas medidas de los 116 PK de Ejemplo10 (el último con las superficies por lados del listado de el programa de referencia, que el volcado no trae).</summary>
+        /// <summary>Áreas medidas de los 116 PK de Ejemplo10 (el último con las superficies por lados del listado de referencia, que el volcado no trae).</summary>
         static List<ProfileAreas> CubicaAreas116(List<AreasDumpProfile> all, List<double[]> lados)
         {
             var f = new AreaOptions(1.1, 0.9);
@@ -95,8 +95,8 @@ namespace CoreTests
                 Check(Math.Abs(res.TotalCut.Total - totals["des"]) < 0.2 && Math.Abs(res.TotalFill.Total - totals["ter"]) < 0.1 && Math.Abs(res.Net - totals["neto"]) < 0.3 && res.TotalVeg.Total == 0, m.File + ": totales del pie");
             }
             // casos analíticos
-            Check(Math.Abs(CubicationCalc.Volume(5, 29.508, 26.462, SegmentVolumeMethod.AverageAreas) - 139.925) < 1e-9, "áreas medias del PK 5 de el programa de referencia");
-            Check(Math.Abs(CubicationCalc.Volume(5, 29.508, 26.462, SegmentVolumeMethod.Prismatoid) - 139.8551) < 1e-3, "prismatoide del PK 5 de el programa de referencia");
+            Check(Math.Abs(CubicationCalc.Volume(5, 29.508, 26.462, SegmentVolumeMethod.AverageAreas) - 139.925) < 1e-9, "áreas medias del PK 5 de referencia");
+            Check(Math.Abs(CubicationCalc.Volume(5, 29.508, 26.462, SegmentVolumeMethod.Prismatoid) - 139.8551) < 1e-3, "prismatoide del PK 5 de referencia");
             Check(Math.Abs(CubicationCalc.Volume(6, 0, 9, SegmentVolumeMethod.Prismatoid) - 18) < 1e-12 && Math.Abs(CubicationCalc.Volume(6, 0, 9, SegmentVolumeMethod.AverageAreas) - 27) < 1e-12, "con una superficie 0 el prismatoide es L/3·S y las áreas medias L·S/2");
             Check(CubicationCalc.Volume(6, 4, 4, SegmentVolumeMethod.Prismatoid) == CubicationCalc.Volume(6, 4, 4, SegmentVolumeMethod.AverageAreas), "superficies iguales: los dos métodos coinciden");
             // volúmenes de partida: se suman al total y a los acumulados
@@ -164,7 +164,7 @@ namespace CoreTests
         }
 
 
-        /// <summary>Compara un texto generado con el exportado por el programa de referencia línea a línea: mismas palabras y números a la tolerancia dada. Devuelve el primer desacuerdo o null.</summary>
+        /// <summary>Compara un texto generado con el exportado de referencia línea a línea: mismas palabras y números a la tolerancia dada. Devuelve el primer desacuerdo o null.</summary>
         static string CompareListing(string mine, string oracleFile, double tol)
         {
             var inv = CultureInfo.InvariantCulture;
@@ -186,7 +186,7 @@ namespace CoreTests
             return null;
         }
 
-        /// <summary>T1.4 (RF-7): texto, CSV y tabla de los cinco listados frente a los exportados por el programa de referencia.</summary>
+        /// <summary>T1.4 (RF-7): texto, CSV y tabla de los cinco listados frente a los exportados de referencia.</summary>
         static void TestCubicationListings()
         {
             string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
@@ -209,7 +209,7 @@ namespace CoreTests
             foreach (var c in cases)
             {
                 string diff = CompareListing(c.Text, C039(c.File), c.Tol);
-                Check(diff == null, "texto «" + c.Name + "» frente al de el programa de referencia: " + diff);
+                Check(diff == null, "texto «" + c.Name + "» frente al de referencia: " + diff);
             }
             // CSV y tabla
             string[] csv = CubicationListing.Csv(am, CubicationLayout.Accumulated, 3).TrimEnd().Split(new[] { "\r\n" }, StringSplitOptions.None);
@@ -279,7 +279,7 @@ namespace CoreTests
             Check(table.Rows.Count == 10001 && sw.Elapsed.TotalSeconds < 5, "10 000 tramos en " + sw.Elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture) + " s");
         }
 
-        /// <summary>T1.1 (RF-1, RF-4): áreas a cada lado del eje frente al Listado de Cubicación «por lados» de el programa de referencia, sin alterar el total de la 038.</summary>
+        /// <summary>T1.1 (RF-1, RF-4): áreas a cada lado del eje frente al Listado de Cubicación «por lados» de referencia, sin alterar el total de la 038.</summary>
         static void TestCubicationSides()
         {
             string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");

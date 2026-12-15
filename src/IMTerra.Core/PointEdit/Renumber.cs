@@ -23,7 +23,7 @@ namespace IMTerra.Core
         public Dictionary<string, string> NameMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>Renumerar puntos (spec 021, RF-7), con las reglas observadas en el programa de referencia (Funciones_probadas §25.6).</summary>
+    /// <summary>Renumerar puntos (spec 021, RF-7), con las reglas observadas (Funciones_probadas §25.6).</summary>
     public static class Renumber
     {
         static bool TryLong(string name, out long v)

@@ -11,7 +11,7 @@ namespace IMTerra.Core
         ProfileNumber = 8, Codes = 9, Kilometrage = 10, Distance3D = 11, GradeAngles = 12, TurnAngles = 13,
         Curvature = 14, Cant = 15, Widening = 16, TerrainSlopes = 17, GradeTerrain = 18, SlopeDifference = 19,
         User = 20, Parametric = 21,
-        /// <summary>Elemento de el programa de referencia que IM-Terra no implementa (catenaria, redes, bloques…): se conserva desactivado.</summary>
+        /// <summary>Elemento de otros formatos que IM-Terra no implementa (catenaria, redes, bloques…): se conserva desactivado.</summary>
         Unsupported = 99
     }
 
@@ -23,14 +23,14 @@ namespace IMTerra.Core
         public string Title = "";
         /// <summary>2.º terreno o 2.ª rasante (según el tipo).</summary>
         public bool Second;
-        /// <summary>Alto de la fila en unidades de dibujo: 16 (6 en las pendientes) en el programa de referencia, el doble del valor del fichero [APP §46].</summary>
+        /// <summary>Alto de la fila en unidades de dibujo: 16 (6 en las pendientes) por defecto, el doble del valor del fichero [APP §46].</summary>
         public double RowHeight = 16;
         public int Decimals = 3;
         public bool Enabled = true;
         public int Color = 7;
         /// <summary>Texto del elemento «Usuario» o plantilla del «Definido por parámetros» (<c>%P</c> P.K., <c>%D</c> distancia, <c>%Z</c> cota).</summary>
         public string Text = "";
-        /// <summary>Nombre original en el fichero de el programa de referencia (para los elementos no soportados).</summary>
+        /// <summary>Nombre original en el fichero (para los elementos no soportados).</summary>
         public string SourceName = "";
 
         public GuitarElement Clone() { return (GuitarElement)MemberwiseClone(); }
@@ -41,7 +41,7 @@ namespace IMTerra.Core
     {
         public GuitarElementType Type;
         public string Name;
-        /// <summary>Número de tipo en el <c>.GTR</c> de el programa de referencia (0 = no observado).</summary>
+        /// <summary>Número de tipo en el <c>.GTR</c> (0 = no observado).</summary>
         public int GtrCode;
         public bool Longitudinal, Cross;
         /// <summary>Necesita eje (<c>.EJE</c>/<c>.PER</c>) para calcularse.</summary>
@@ -50,7 +50,7 @@ namespace IMTerra.Core
         public bool NeedsGrade;
     }
 
-    /// <summary>Guitarra: lista ordenada de elementos (de arriba abajo, como en el cuadro de el programa de referencia) más opciones y escalas (spec 035).</summary>
+    /// <summary>Guitarra: lista ordenada de elementos (de arriba abajo, como en el cuadro) más opciones y escalas (spec 035).</summary>
     public sealed class GuitarDefinition
     {
         public string Name = "Guitarra";
@@ -120,7 +120,7 @@ namespace IMTerra.Core
         public static GuitarElement NewElement(GuitarElementType t, bool second = false)
         {
             string title = NameOf(t);
-            if (t == GuitarElementType.FillRed) title = "Cotas Rojas Terraplen";   // sin tilde, como lo rotula el programa de referencia [APP §46]
+            if (t == GuitarElementType.FillRed) title = "Cotas Rojas Terraplen";   // sin tilde, tal como se rotula [APP §46]
             return new GuitarElement { Type = t, Title = title, Second = second, RowHeight = t == GuitarElementType.Slopes ? 6 : 16, Decimals = t == GuitarElementType.Slopes ? 4 : 3 };
         }
 
@@ -135,7 +135,7 @@ namespace IMTerra.Core
 
         static GuitarElement El(GuitarElementType t, bool second = false) { return NewElement(t, second); }
 
-        /// <summary>Plantillas con las guitarras de el programa de referencia (sin los elementos exclusivos de catenaria y redes) [formato_GTR.md §2].</summary>
+        /// <summary>Plantillas con las guitarras originales (sin los elementos exclusivos de catenaria y redes) [formato_GTR.md §2].</summary>
         public static IList<GuitarDefinition> Templates()
         {
             var T = GuitarElementType.Terrain; var O = GuitarElementType.OriginDistance; var P = GuitarElementType.PartialDistance;
@@ -143,7 +143,7 @@ namespace IMTerra.Core
             return new List<GuitarDefinition>
             {
                 Make("simple", 1000, 500, 100, El(T), El(O), El(P)),
-                Make("REF", 1000, 500, 100, El(S), El(C), El(F), El(G), El(T), El(O), El(P)),
+                Make(RefProgram.CodeLower, 1000, 500, 100, El(S), El(C), El(F), El(G), El(T), El(O), El(P)),
                 Make("Doster", 1000, 100, 100, El(T), El(T, true), El(O)),
                 Make("Dosras", 1000, 100, 100, El(G), El(G, true), El(O)),
                 Make("colombia", 1000, 500, 100, El(C), El(F), El(G), El(T), El(O)),
@@ -159,12 +159,12 @@ namespace IMTerra.Core
             var lon = Make(LegacyLongitudinalName, 1000, 1000, 100, El(GuitarElementType.Terrain), El(GuitarElementType.OriginDistance), El(GuitarElementType.PartialDistance));
             lon.Legacy = "longitudinal";
             var cross = Make(LegacyCrossName, 1000, 1000, 100, El(GuitarElementType.OriginDistance), El(GuitarElementType.Terrain), El(GuitarElementType.Codes));
-            cross.Elements[0].Title = "Distancias"; cross.Elements[1].Title = "Cota Terreno"; cross.Elements[2].Title = "Códigos";   // los títulos de el programa de referencia en transversales [APP §44.1]
+            cross.Elements[0].Title = "Distancias"; cross.Elements[1].Title = "Cota Terreno"; cross.Elements[2].Title = "Códigos";   // los títulos en transversales [APP §44.1]
             cross.Legacy = "transversal";
             return new List<GuitarDefinition> { lon, cross };
         }
 
-        /// <summary>Todas las plantillas: las dos propias y las de el programa de referencia.</summary>
+        /// <summary>Todas las plantillas: las dos propias y las originales.</summary>
         public static IList<GuitarDefinition> AllTemplates() { return LegacyTemplates().Concat(Templates()).ToList(); }
 
         public static GuitarDefinition Template(string name)

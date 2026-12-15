@@ -77,7 +77,7 @@ namespace IMTerra.Commands
         public void GeneralizeCmd()
         {
             var o = AppSettings.Current.Curves.Generalize;
-            OneByOne("Generalizar curvas", "Reduce los vértices de las curvas. La tolerancia propuesta es 0,0002 × la escala del dibujo (como el programa de referencia: 1:1000 → 0,2 m). Los tramos curvos se discretizan antes y el resultado es una polilínea recta.", o,
+            OneByOne("Generalizar curvas", "Reduce los vértices de las curvas. La tolerancia propuesta es 0,0002 × la escala del dibujo (1:1000 → 0,2 m). Los tramos curvos se discretizan antes y el resultado es una polilínea recta.", o,
                 v => AppSettings.Current.Curves.Generalize = v, RunGeneralize);
         }
 

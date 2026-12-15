@@ -42,7 +42,7 @@ namespace IMTerra.Commands
             if (d.Axis == null) throw new InvalidOperationException(SegmentReport.NoAxis);
 
             var so = o.Stations();
-            // sin intervalo, la tabla de cotas usa los P.K. de las transversales del segmento (como el programa de referencia)
+            // sin intervalo, la tabla de cotas usa los P.K. de las transversales del segmento
             if (o.Listing == ListadoSegmento.Cotas && o.Interval == 0 && d.Tra != null)
                 so.Extra.AddRange(d.Tra.Profiles.Select(p => p.Pk).Where(pk => pk >= Math.Max(o.PkStart, d.Axis.StartPk) && (o.PkEnd <= o.PkStart || pk <= o.PkEnd) && pk <= d.Axis.EndPk));
             var warnings = new List<string>();
@@ -175,7 +175,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.SegmentList;
-                if (!OptionsForm.Edit("Replanteo de un segmento", ref o, "Listados de replanteo de un segmento por P.K., como los de el programa de referencia: líneas de la sección, tabla de cotas, vértices de plataforma, de cuneta y de talud y cotas de las capas de firme a las distancias que se indiquen. En Líneas y Capas, con bases, azimut y distancia.")) return;
+                if (!OptionsForm.Edit("Replanteo de un segmento", ref o, "Listados de replanteo de un segmento por P.K.: líneas de la sección, tabla de cotas, vértices de plataforma, de cuneta y de talud y cotas de las capas de firme a las distancias que se indiquen. En Líneas y Capas, con bases, azimut y distancia.")) return;
                 Cfg.SegmentList = o;
                 Result r;
                 CadUtil.Msg(RunSegment(o, out r));

@@ -21,7 +21,7 @@ namespace IMTerra.Core
         public const string LayerSegments = "SUP-ERROR-LINEAS";
         public const string LayerElevations = "SUP-ERROR-COTAS";
 
-        /// <summary>Margen de localización por defecto de el programa de referencia.</summary>
+        /// <summary>Margen de localización por defecto.</summary>
         public const double DefaultMargin = 20;
 
         public static string LayerOf(RotErrorKind kind)
@@ -75,7 +75,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// La vista de «Siguiente error»: centrada en la marca y con una altura de <c>2 × margen</c>, como el programa de referencia (el margen es la mitad de la altura).
+        /// La vista de «Siguiente error»: centrada en la marca y con una altura de <c>2 × margen</c> (el margen es la mitad de la altura).
         /// </summary>
         public static void Frame(RotMarkRef mark, double margin, out double centerX, out double centerY, out double height)
         {

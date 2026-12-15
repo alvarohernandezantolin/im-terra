@@ -12,7 +12,7 @@ namespace IMTerra.Core
         public double Pk, Elevation, Slope;
         /// <summary>Kv o radio, tangente y flecha (0 si no procede).</summary>
         public double Parameter, Tangent, Sag;
-        /// <summary>Cota del terreno (NaN si no hay terreno) y cota roja = terreno − rasante (desmonte +, terraplén −), como el programa de referencia (spec 063, D-5).</summary>
+        /// <summary>Cota del terreno (NaN si no hay terreno) y cota roja = terreno − rasante (desmonte +, terraplén −) (spec 063, D-5).</summary>
         public double Ground = double.NaN, Red = double.NaN;
     }
 

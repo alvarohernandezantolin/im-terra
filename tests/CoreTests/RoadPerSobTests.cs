@@ -59,7 +59,7 @@ namespace CoreTests
             });
             RunRoadPruebas(() =>
             {
-                // Lo que genera el programa de referencia desde Solera.EJE coincide con los ficheros de el editor del programa de referencia
+                // Lo que genera el programa de referencia desde Solera.EJE coincide con los ficheros de los ejemplos
                 RunRoadData(() =>
                 {
                     var a = PerFile.Read(Ex25(@"Ejemplo11\solera.PER")); var b = PerFile.Read(Pruebas25("Solera_generado.PER"));

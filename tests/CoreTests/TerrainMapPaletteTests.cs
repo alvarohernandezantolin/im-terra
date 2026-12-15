@@ -15,7 +15,7 @@ namespace CoreTests
         /// <summary>El color true color de DXF (código 420) es <c>R·65536 + G·256 + B</c>; el de las paletas, <c>R + 256·G + 65536·B</c>.</summary>
         static int DxfToColor(int c) => ((c >> 16) & 255) | (c & 0xFF00) | ((c & 255) << 16);
 
-        /// <summary>Una entidad volcada de el programa de referencia: color (true color) y sus vértices.</summary>
+        /// <summary>Una entidad volcada de referencia: color (true color) y sus vértices.</summary>
         sealed class DumpFace { public int Color; public double[][] V; }
 
         /// <summary>Lee un volcado <c>color x,y,z x,y,z …</c> de <c>_pruebas\mapas023</c>.</summary>
@@ -109,7 +109,7 @@ namespace CoreTests
             Check(colors.Count == 20, "SPECTRE tiene 20 colores");
             var p = Palette.Auto(45.085, 52.663, 10, colors, false);
             Check(p.Count == 10 && Math.Abs(p.Intervals[1].Min - (45.085 + 0.7578)) < 1e-9 && p.Classify(52.663) == 9 && p.Classify(45.085) == 0, "10 intervalos iguales; el máximo cae en el último");
-            // colores de las 10 clases dibujadas por el programa de referencia en prueba_puntos (alt_caras.txt, ordenadas por cota)
+            // colores de las 10 clases dibujadas por la referencia en prueba_puntos (alt_caras.txt, ordenadas por cota)
             int[] dxf = { 9961670, 2162902, 27622, 61406, 65346, 5045505, 16774912, 16760072, 16221184, 16711680 };
             int[] seen = dxf.Select(DxfToColor).ToArray();
             for (int k = 0; k < 10; k++) Check(p.Intervals[k].Color == seen[k], "color del intervalo " + k + ": " + p.Intervals[k].Color + " ≠ " + seen[k]);

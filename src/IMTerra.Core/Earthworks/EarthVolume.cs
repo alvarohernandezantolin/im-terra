@@ -6,7 +6,7 @@ namespace IMTerra.Core
     /// <summary>Parámetros de la cubicación de un movimiento de tierras.</summary>
     public sealed class EarthVolumeOptions
     {
-        /// <summary>Por mallas (como el programa de referencia, celda de 1 m por defecto) o TIN exacto (008).</summary>
+        /// <summary>Por mallas (celda de 1 m por defecto) o TIN exacto (008).</summary>
         public VolumeMethod Method = VolumeMethod.Grid;
         public double CellSize = 1.0;
         /// <summary>Factores de esponjamiento y compactación del desmonte y del terraplén.</summary>

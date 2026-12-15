@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Un material de la librería <c>REF.mtr</c> de el programa de referencia (spec 032b1, RF-3): color, factores de compactación y esponjamiento, nombre y abreviatura.</summary>
+    /// <summary>Un material de la librería de materiales (spec 032b1, RF-3): color, factores de compactación y esponjamiento, nombre y abreviatura.</summary>
     public sealed class PavementMaterial
     {
         public int Color;
@@ -35,7 +35,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Lectura de la librería de materiales <c>REF.mtr</c> (spec 032b1, RF-3; <c>Config\&lt;idioma&gt;\Secciones</c> de REF): ASCII Latin-1, una línea por material
+    /// Lectura de la librería de materiales (spec 032b1, RF-3; <c>Config\&lt;idioma&gt;\Secciones</c> de la instalación de referencia): ASCII Latin-1, una línea por material
     /// <c>color,compactación,esponjamiento,nombre,abreviatura</c>. Solo se lee; el fichero no se copia al repositorio.
     /// </summary>
     public static class MtrFile
@@ -98,7 +98,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Lectura del catálogo de firmes <c>firmes.cat</c> (spec 032b1, RF-3; <c>Config\&lt;idioma&gt;\Secciones</c> de REF): ASCII, primera línea <c>*Normativa: …</c> y
+    /// Lectura del catálogo de firmes <c>firmes.cat</c> (spec 032b1, RF-3; <c>Config\&lt;idioma&gt;\Secciones</c> de la instalación de referencia): ASCII, primera línea <c>*Normativa: …</c> y
     /// una fila <c>código,abreviatura espesor,abreviatura espesor,…</c> por sección. Solo se lee; el fichero no se copia al repositorio.
     /// </summary>
     public static class CatFile

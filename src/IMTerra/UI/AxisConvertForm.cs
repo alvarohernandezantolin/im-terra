@@ -7,16 +7,16 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// «Conversión de Ficheros de Ejes» (spec 062c, RF-5; §80.2): la lista de formatos de entrada con <i>Convertir a REF…</i> y la de formatos de salida
-    /// con <i>Convertir desde REF…</i>. Cada botón se activa al elegir un formato de su lista.
+    /// «Conversión de Ficheros de Ejes» (spec 062c, RF-5; §80.2): la lista de formatos de entrada con <i>Convertir a .EJE…</i> y la de formatos de salida
+    /// con <i>Convertir desde .EJE…</i>. Cada botón se activa al elegir un formato de su lista.
     /// </summary>
     public class AxisConvertForm : Form
     {
         readonly ListBox _in = new ListBox(), _out = new ListBox();
-        readonly Button _toMdt, _fromMdt;
+        readonly Button _toRefFormat, _fromRefFormat;
 
         /// <summary>true si se pidió convertir a .EJE; false, desde .EJE.</summary>
-        public bool ToMdt { get; private set; }
+        public bool ToRefFormat { get; private set; }
         /// <summary>El formato elegido en la lista del botón pulsado.</summary>
         public AxisFormat Format { get; private set; }
         public int InputIndex { get { return _in.SelectedIndex; } }
@@ -34,33 +34,33 @@ namespace IMTerra.UI
                 foreach (var f in AxisFormats.All) lb.Items.Add(AxisFormats.Name(f));
             }
             gIn.Controls.Add(_in); gOut.Controls.Add(_out);
-            _toMdt = new Button { Text = "Convertir a REF...", Left = 10, Top = 172, Width = 225, Height = 30 };
-            _fromMdt = new Button { Text = "Convertir desde REF...", Left = 10, Top = 172, Width = 225, Height = 30 };
-            gIn.Controls.Add(_toMdt); gOut.Controls.Add(_fromMdt);
-            _toMdt.Click += (s, e) => Done(true, _in.SelectedIndex);
-            _fromMdt.Click += (s, e) => Done(false, _out.SelectedIndex);
-            _in.SelectedIndexChanged += (s, e) => _toMdt.Enabled = _in.SelectedIndex >= 0;
-            _out.SelectedIndexChanged += (s, e) => _fromMdt.Enabled = _out.SelectedIndex >= 0;
+            _toRefFormat = new Button { Text = "Convertir a .EJE...", Left = 10, Top = 172, Width = 225, Height = 30 };
+            _fromRefFormat = new Button { Text = "Convertir desde .EJE...", Left = 10, Top = 172, Width = 225, Height = 30 };
+            gIn.Controls.Add(_toRefFormat); gOut.Controls.Add(_fromRefFormat);
+            _toRefFormat.Click += (s, e) => Done(true, _in.SelectedIndex);
+            _fromRefFormat.Click += (s, e) => Done(false, _out.SelectedIndex);
+            _in.SelectedIndexChanged += (s, e) => _toRefFormat.Enabled = _in.SelectedIndex >= 0;
+            _out.SelectedIndexChanged += (s, e) => _fromRefFormat.Enabled = _out.SelectedIndex >= 0;
             _in.DoubleClick += (s, e) => { if (_in.SelectedIndex >= 0) Done(true, _in.SelectedIndex); };
             _out.DoubleClick += (s, e) => { if (_out.SelectedIndex >= 0) Done(false, _out.SelectedIndex); };
             if (input >= 0 && input < _in.Items.Count) _in.SelectedIndex = input;
             if (output >= 0 && output < _out.Items.Count) _out.SelectedIndex = output;
-            _toMdt.Enabled = _in.SelectedIndex >= 0; _fromMdt.Enabled = _out.SelectedIndex >= 0;
+            _toRefFormat.Enabled = _in.SelectedIndex >= 0; _fromRefFormat.Enabled = _out.SelectedIndex >= 0;
             var cancel = TraceUi.Btn(this, "Anular", 420, 232, 90, () => { DialogResult = DialogResult.Cancel; Close(); });
             CancelButton = cancel;
         }
 
-        void Done(bool toMdt, int index)
+        void Done(bool toRefFormat, int index)
         {
             if (index < 0) return;
-            ToMdt = toMdt; Format = AxisFormats.All[index];
+            ToRefFormat = toRefFormat; Format = AxisFormats.All[index];
             DialogResult = DialogResult.OK; Close();
         }
 
         public Bitmap Snapshot() { return TraceUi.Snapshot(this); }
 
         /// <summary>
-        /// Elige una de las alineaciones de un LandXML (cuadro <c>selxmleje</c> de el programa de referencia); con una sola no pregunta. Devuelve el índice o -1 si se anula.
+        /// Elige una de las alineaciones de un LandXML (cuadro <c>selxmleje</c>); con una sola no pregunta. Devuelve el índice o -1 si se anula.
         /// </summary>
         public static int ChooseAlignment(IWin32Window owner, IList<string> names)
         {

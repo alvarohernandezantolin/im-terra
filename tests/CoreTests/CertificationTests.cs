@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 041: Certificación Rápida. Oráculos de el programa de referencia en _pruebas\cert_041 (§56).
+    // Spec 041: Certificación Rápida. Oráculos de referencia en _pruebas\cert_041 (§56).
     static partial class Program
     {
         static string K041(string file) { return Pruebas25(Path.Combine("cert_041", file)); }
@@ -39,7 +39,7 @@ namespace CoreTests
 
         static PointRecord Pt(double x, double y, double z) { return new PointRecord { X = x, Y = y, Z = z }; }
 
-        /// <summary>T1.1 (RF-1, RF-2): cotas medidas por PK desde puntos sobre el eje (oráculo C de el programa de referencia y casos construidos).</summary>
+        /// <summary>T1.1 (RF-1, RF-2): cotas medidas por PK desde puntos sobre el eje (oráculo C de referencia y casos construidos).</summary>
         static void TestMeasuredLevels()
         {
             if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("ptsC_eje_e50.PUN")))
@@ -57,8 +57,8 @@ namespace CoreTests
                     double d = Math.Abs(lv.At(rows[i].Pk) - rows[i].ZMeas);
                     if (i == 0 || i == rows.Count - 1) maxEnd = Math.Max(maxEnd, d); else max = Math.Max(max, d);
                 }
-                Check(rows.Count == 24 && max < 0.002, "cota medida de las 22 filas intermedias del listado de el programa de referencia a 0,002: " + max.ToString("0.0000", CultureInfo.InvariantCulture));
-                // reserva: el programa de referencia da en el primer y el último PK del intervalo una cota unos 5 mm distinta (como si los extremos estuvieran unos 6 cm más afuera)
+                Check(rows.Count == 24 && max < 0.002, "cota medida de las 22 filas intermedias del listado de referencia a 0,002: " + max.ToString("0.0000", CultureInfo.InvariantCulture));
+                // reserva: la referencia da en el primer y el último PK del intervalo una cota unos 5 mm distinta (como si los extremos estuvieran unos 6 cm más afuera)
                 Check(maxEnd < 0.007, "cota medida de los dos PK extremos a 0,007: " + maxEnd.ToString("0.0000", CultureInfo.InvariantCulture));
             }
             // casos construidos: eje recto de 0 a 100 m
@@ -89,7 +89,7 @@ namespace CoreTests
             return p;
         }
 
-        /// <summary>T1.2 (RF-3, RF-4): certificación rápida frente al listado de el programa de referencia (oráculo C) y casos analíticos.</summary>
+        /// <summary>T1.2 (RF-3, RF-4): certificación rápida frente al listado de referencia (oráculo C) y casos analíticos.</summary>
         static void TestCertificationWork()
         {
             if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("ptsC_eje_e50.PUN")) && File.Exists(O040("mod_tierra.TRA")))
@@ -109,7 +109,7 @@ namespace CoreTests
                     var o = rows[i]; var m = res.Rows[i];
                     maxZ = Math.Max(maxZ, Math.Abs(m.ZTheo - o.ZTheo));
                     maxPct = Math.Max(maxPct, Math.Abs(m.Percent - o.Percent));
-                    if (i == 0) continue; // el primer PK del intervalo difiere en el programa de referencia (reserva)
+                    if (i == 0) continue; // el primer PK del intervalo difiere en la referencia (reserva)
                     double oc = (double.IsNaN(o.CutDone) ? 0 : o.CutDone + o.CutMissing), of = (double.IsNaN(o.FillDone) ? 0 : o.FillDone + o.FillMissing);
                     maxTot = Math.Max(maxTot, Math.Max(Math.Abs(m.Areas.CutTotal - oc), Math.Abs(m.Areas.FillTotal - of)));
                     if (!double.IsNaN(o.CutDone)) maxCut = Math.Max(maxCut, Math.Abs(m.Areas.CutDone - o.CutDone));
@@ -117,7 +117,7 @@ namespace CoreTests
                 }
                 Console.WriteLine("       certificación: cota teórica {0:0.0000}; total {1:0.000}; desmonte ejecutado {2:0.000}; terraplén ejecutado {3:0.0} % por PK y {4:0.00} % en la suma; porcentaje {5:0.00} puntos", maxZ, maxTot, maxCut, maxFill * 100, (sumM / sumO - 1) * 100, maxPct);
                 Check(maxZ < 0.002, "cota teórica a 0,002: " + maxZ.ToString("0.0000", CultureInfo.InvariantCulture));
-                Check(maxTot < 0.25, "ejecutada + falta igual al total de la 040 a 0,25 (en los PK 155-180 y 195-200 el programa de referencia descarta alguna pieza más; salvo el primer PK): " + maxTot.ToString("0.0000", CultureInfo.InvariantCulture));
+                Check(maxTot < 0.25, "ejecutada + falta igual al total de la 040 a 0,25 (en los PK 155-180 y 195-200 la referencia descarta alguna pieza más; salvo el primer PK): " + maxTot.ToString("0.0000", CultureInfo.InvariantCulture));
                 Check(maxCut < 0.25, "desmonte ejecutado a 0,25 (misma causa que el total): " + maxCut.ToString("0.000", CultureInfo.InvariantCulture));
                 Check(maxFill < 0.03 && Math.Abs(sumM / sumO - 1) < 0.01, "terraplén ejecutado a ±3 % por PK y ±1 % en la suma: " + (maxFill * 100).ToString("0.0", CultureInfo.InvariantCulture) + " %");
                 Check(maxPct < 2, "porcentaje por PK a 2 puntos: " + maxPct.ToString("0.00", CultureInfo.InvariantCulture));
@@ -190,7 +190,7 @@ namespace CoreTests
             return d;
         }
 
-        /// <summary>Resultado de la certificación reconstruido con las filas de un listado de el programa de referencia (para probar tablas y textos con independencia del modelo).</summary>
+        /// <summary>Resultado de la certificación reconstruido con las filas de un listado de referencia (para probar tablas y textos con independencia del modelo).</summary>
         static CertificationResult CertResultFromRows(List<CertRow> rows)
         {
             var res = new CertificationResult();
@@ -205,7 +205,7 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>T1.3 (RF-5): tablas de la certificación (superficies y volúmenes por áreas medias) con las filas de el programa de referencia como entrada.</summary>
+        /// <summary>T1.3 (RF-5): tablas de la certificación (superficies y volúmenes por áreas medias) con las filas de referencia como entrada.</summary>
         static void TestCertificationTables()
         {
             if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("cert_sup_A.txt")))
@@ -242,7 +242,7 @@ namespace CoreTests
             Check(ThrowsArgNull(() => CertificationTables.Surfaces(null)) && ThrowsArgNull(() => CertificationTables.Volumes(null)), "entrada nula");
         }
 
-        /// <summary>T1.4 (RF-5, RF-7): texto, CSV y tabla del listado de la certificación; el texto coincide línea a línea con el exportado por el programa de referencia.</summary>
+        /// <summary>T1.4 (RF-5, RF-7): texto, CSV y tabla del listado de la certificación; el texto coincide línea a línea con el exportado de referencia.</summary>
         static void TestCertificationListing()
         {
             if (Pruebas25Dir != null && File.Exists(K041("cert_sup_C.txt")) && File.Exists(K041("cert_sup_A.txt")))

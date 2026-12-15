@@ -13,7 +13,7 @@ namespace IMTerra.UI
     /// parcial). Aquí el menú se crea <b>en memoria por COM</b> (<c>MenuGroups</c> → <c>Menus.Add</c> → <c>InsertInMenuBar</c>), con
     /// enlace tardío para no añadir referencias, en el primer grupo de menús cargado y <b>sin guardar nunca el grupo</b>: no se
     /// toca el <c>acad.cuix</c> del usuario (H-1 del plan, se comprueba en la T4.2). Como la cinta, se vigila en inactividad
-    /// (cada 2 s): si otro complemento vuelve a cargar sus menús (<c>REF7_MENU</c>) o cambia el espacio de trabajo y el menú
+    /// (cada 2 s): si otro complemento vuelve a cargar sus menús o cambia el espacio de trabajo y el menú
     /// desaparece de la barra, se vuelve a poner. Respeta «Mostrar en la barra de menús» de <c>ITMENU</c> (<see cref="MenuOptions"/>).
     /// </summary>
     internal static class MenuHost

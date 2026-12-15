@@ -5,7 +5,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Escribe una malla en el formato binario <c>.MDE</c> de el programa de referencia (cabecera «MLB» de 48 bytes, origen en el centro del nodo
+    /// Escribe una malla en el formato binario <c>.MDE</c> (cabecera «MLB» de 48 bytes, origen en el centro del nodo
     /// inferior izquierdo, cotas <c>float32</c> de sur a norte, sin dato = −9,876543·10⁹). Es el inverso de <see cref="GridDem.ReadMde"/>
     /// (spec 023, RF-7: el «…_roughness.MDE» del mapa de rugosidad).
     /// </summary>

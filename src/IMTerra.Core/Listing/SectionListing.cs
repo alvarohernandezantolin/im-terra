@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Listado de perfiles transversales (spec 009, RF-4): por sección, superficie y punto, <b>PK, Superficie, Desplazamiento,
-    /// X, Y y Z</b> (los campos del CSV que ya escribe <c>ITPERTRANS</c>; el listado de el programa de referencia no se ha observado).
+    /// X, Y y Z</b> (los campos del CSV que ya escribe <c>ITPERTRANS</c>; el listado de referencia no se ha observado).
     /// El PK se escribe como en ese CSV (<c>0+100.00</c>) y la cota fuera de superficie queda vacía.
     /// </summary>
     public static class SectionListing

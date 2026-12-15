@@ -158,7 +158,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Clotoide-clotoide entre curvas (RF-9): como C-R-C con la recta de longitud 0. La razón A1/A2 es la de los radios
-        /// (<paramref name="ratio"/> ≤ 0), como resultó en el programa de referencia (§72: 55,516/74,021 = 30/40), y se busca el factor k = A/R.
+        /// (<paramref name="ratio"/> ≤ 0), como en los datos de referencia (§72: 55,516/74,021 = 30/40), y se busca el factor k = A/R.
         /// </summary>
         public static TraceSolution ClothoidClothoidCurves(TraceRef c1, TraceRef c2, double ratio = 0)
         {
@@ -278,7 +278,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Clotoide tangente a recta y punto final (RF-10): desde el extremo de la recta más próximo al punto de designación, con su
-        /// azimut, hasta el punto exacto; se calculan Rs y A. La recta no cambia ni se agrupa (como el programa de referencia).
+        /// azimut, hasta el punto exacto; se calculan Rs y A. La recta no cambia ni se agrupa.
         /// </summary>
         public static TraceSolution ClothoidLineEndPoint(TraceRef line, double px, double py)
         {

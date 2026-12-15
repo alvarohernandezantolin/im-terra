@@ -15,7 +15,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// *Detalles* de recta, curva y clotoide como los de el programa de referencia (spec 056, RF-2; oráculos de §72):
+    /// *Detalles* de recta, curva y clotoide (spec 056, RF-2; oráculos de §72):
     /// recta I, F, Az, L; curva Te, Ts, O, V, B, M, R, TeV, VB, D, C, C/2, BM, Ac, Av, Atc;
     /// clotoide Ot, Ts, V, R, A, L, X, Y, X0, Y0, TC, TL, Tau, incR (sobre la clotoide de curvatura 0 a R).
     /// </summary>

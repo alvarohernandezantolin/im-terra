@@ -6,7 +6,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas de crear transversales (spec 034c). Oráculos: salidas de el programa de referencia en <c>_pruebas\transversales_034c</c>.</summary>
+    /// <summary>Pruebas de crear transversales (spec 034c). Oráculos: salidas de referencia en <c>_pruebas\transversales_034c</c>.</summary>
     static partial class Program
     {
         static string T034c(string file) { return Pruebas25(Path.Combine("transversales_034c", file)); }

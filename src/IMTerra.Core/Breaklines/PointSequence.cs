@@ -18,7 +18,7 @@ namespace IMTerra.Core
         /// <summary>Tope de nombres que recorre un intervalo.</summary>
         const long MaxSteps = 1000000;
 
-        /// <summary>El punto más cercano en planta, a cualquier distancia (como el programa de referencia, [APP] §66); null si no hay puntos.</summary>
+        /// <summary>El punto más cercano en planta, a cualquier distancia; null si no hay puntos.</summary>
         public static PointRecord Nearest(IEnumerable<PointRecord> points, double x, double y)
         {
             PointRecord best = null;

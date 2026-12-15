@@ -15,7 +15,7 @@ using IMTerra.UI;
 namespace IMTerra.Commands
 {
     /// <summary>
-    /// Plataformas y taludes (spec 007): líneas de la plataforma en planta, secciones transversales, superficie de proyecto y .TRA modificado de el programa de referencia.
+    /// Plataformas y taludes (spec 007): líneas de la plataforma en planta, secciones transversales, superficie de proyecto y .TRA modificado.
     /// El cálculo está en <c>IMTerra.Core</c> (carpeta <c>Section</c>); aquí se piden los datos y se escribe el resultado en una transacción.
     /// </summary>
     public class SectionCommands
@@ -159,7 +159,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 if (Prompts.CurrentSurface(db) == null) return;
                 var o = Cfg.Export;
-                if (!OptionsForm.Edit("Exportar el terreno modificado", ref o, "Escribe un .TRA con las secciones de proyecto (PK, desplazamiento, cota y código de cada punto), como el terreno modificado de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Exportar el terreno modificado", ref o, "Escribe un .TRA con las secciones de proyecto (PK, desplazamiento, cota y código de cada punto).")) return;
                 Cfg.Export = o;
                 if (!Pick(out var ax, out var gr)) return;
                 CadUtil.Msg(RunExport(db, ax, gr, o));

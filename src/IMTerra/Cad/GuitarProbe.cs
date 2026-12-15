@@ -15,8 +15,8 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Prueba sin diálogos de las guitarras definibles (spec 035): dibuja un perfil longitudinal con la guitarra de siempre y con la plantilla <c>REF</c>, define una
-    /// rasante con esa guitarra, dibuja una matriz de transversales con una guitarra elegida y resuelve un <c>.GTR</c> de el programa de referencia; borra lo creado y escribe el informe
+    /// Prueba sin diálogos de las guitarras definibles (spec 035): dibuja un perfil longitudinal con la guitarra de siempre y con la plantilla de solo terreno, define una
+    /// rasante con esa guitarra, dibuja una matriz de transversales con una guitarra elegida y resuelve un <c>.GTR</c> de referencia; borra lo creado y escribe el informe
     /// en <c>ITCP_PRUEBA_SALIDA</c> (<c>guitarra_probe.txt</c>).
     /// </summary>
     public class GuitarProbe
@@ -138,28 +138,28 @@ namespace IMTerra.Cad
                     p1 == null ? "sin datos" : "filas " + p1.Rows + ", textos " + tx1.Count);
                 Check(sb, ref bad, "Las guitarras propias (IMTerra-longitudinal) dan el dibujo de siempre", GuitarFile.Resolve("IMTerra-longitudinal") == null && GuitarFile.Resolve("") == null, "");
 
-                // ---- 2. plantilla REF: solo los elementos de terreno en el perfil
+                // ---- 2. plantilla de terreno: solo los elementos de terreno en el perfil
                 ProfileDrawer.ProfileData p2; ObjectId t2;
-                DrawProfile(db, "PRB-GB", "REF", 4000, out p2, out t2);
+                DrawProfile(db, "PRB-GB", RefProgram.CodeLower, 4000, out p2, out t2);
                 var tx2 = Texts(db, l => l.StartsWith("PRB-GB"));
-                Check(sb, ref bad, "REF: filas de terreno (cotas, distancias a origen y parciales) con los títulos de el programa de referencia", tx2.Contains("Cotas de Terreno") && tx2.Contains("Distancias a Origen") && tx2.Contains("Distancias Parciales"), "textos " + tx2.Count);
-                Check(sb, ref bad, "REF: las filas de rasante (pendientes, rojas) no se dibujan con el perfil", !tx2.Contains("Pendientes") && !tx2.Contains("Cotas de Rasante"), "");
-                Check(sb, ref bad, "REF: capas PRB-GB-GUIT-LINEA y -LINEASEP con rayas y marcas", Count(db, l => l == "PRB-GB-GUIT-LINEA") == 3 && Count(db, l => l == "PRB-GB-GUIT-LINEASEP") > 40,
+                Check(sb, ref bad, "Guitarra de terreno: filas de terreno (cotas, distancias a origen y parciales) con los títulos de referencia", tx2.Contains("Cotas de Terreno") && tx2.Contains("Distancias a Origen") && tx2.Contains("Distancias Parciales"), "textos " + tx2.Count);
+                Check(sb, ref bad, "Guitarra de terreno: las filas de rasante (pendientes, rojas) no se dibujan con el perfil", !tx2.Contains("Pendientes") && !tx2.Contains("Cotas de Rasante"), "");
+                Check(sb, ref bad, "Guitarra de terreno: capas PRB-GB-GUIT-LINEA y -LINEASEP con rayas y marcas", Count(db, l => l == "PRB-GB-GUIT-LINEA") == 3 && Count(db, l => l == "PRB-GB-GUIT-LINEASEP") > 40,
                     "rayas " + Count(db, l => l == "PRB-GB-GUIT-LINEA") + ", en LINEASEP " + Count(db, l => l == "PRB-GB-GUIT-LINEASEP"));
-                Check(sb, ref bad, "REF: el terreno lleva datos PERFIL con las filas necesarias (3 filas de 7 unidades × alto)", p2 != null && p2.Rows >= 3, p2 == null ? "sin datos" : "filas " + p2.Rows);
+                Check(sb, ref bad, "Guitarra de terreno: el terreno lleva datos PERFIL con las filas necesarias (3 filas de 7 unidades × alto)", p2 != null && p2.Rows >= 3, p2 == null ? "sin datos" : "filas " + p2.Rows);
                 if (p2 == null) throw new InvalidOperationException("sin datos de perfil");
 
-                // ---- 3. rasante con la guitarra REF: añade pendientes, rojas y rasante
+                // ---- 3. rasante con la guitarra de terreno: añade pendientes, rojas y rasante
                 var vpk = new[] { 1000.0, 1100, 1200, 1300 }; var vz = new[] { 100.0, 102, 99, 101 };
                 var vx = new double[4]; var vy = new double[4];
                 for (int i = 0; i < 4; i++) p2.Frame.ToDrawing(vpk[i], vz[i], out vx[i], out vy[i]);
                 var vid = DrawPoly(db, vx, vy, VLayer);
                 ObjectId gid;
-                string m = GradeCommands.RunDefine(db, t2, vid, new GradeDefineOptions { Name = "RasanteG", WithCurves = true, Kind = GradeCurveKind.Parabolico, Parameter = 1000, MaxSlope = 12, Layer = GLayer, Labels = false, Guitar = true, GuitarSpec = "REF" }, out gid);
+                string m = GradeCommands.RunDefine(db, t2, vid, new GradeDefineOptions { Name = "RasanteG", WithCurves = true, Kind = GradeCurveKind.Parabolico, Parameter = 1000, MaxSlope = 12, Layer = GLayer, Labels = false, Guitar = true, GuitarSpec = RefProgram.CodeLower }, out gid);
                 var tx3 = Texts(db, l => l.StartsWith("PRB-GB"));
-                Check(sb, ref bad, "Rasante con REF: filas Pendientes, Cotas de Rasante y Cotas Rojas bajo las del perfil", tx3.Contains("Pendientes") && tx3.Contains("Cotas de Rasante") && (tx3.Contains("Cotas Rojas Desmonte") || tx3.Contains("Cotas Rojas Terraplen")), m.Split('\n')[0]);
-                Check(sb, ref bad, "Rasante con REF: texto de pendiente con el formato «i = …%  d = …»", tx3.Any(t => t.StartsWith("i = ") && t.Contains("%  d = ")), string.Join(" | ", tx3.Where(t => t.StartsWith("i = ")).Take(3)));
-                Check(sb, ref bad, "Rasante con REF: no salen las filas de siempre (COTA RASANTE, COTA ROJA, PENDIENTE)", !tx3.Contains("COTA RASANTE") && !tx3.Contains("PENDIENTE"), "");
+                Check(sb, ref bad, "Rasante con guitarra de terreno: filas Pendientes, Cotas de Rasante y Cotas Rojas bajo las del perfil", tx3.Contains("Pendientes") && tx3.Contains("Cotas de Rasante") && (tx3.Contains("Cotas Rojas Desmonte") || tx3.Contains("Cotas Rojas Terraplen")), m.Split('\n')[0]);
+                Check(sb, ref bad, "Rasante con guitarra de terreno: texto de pendiente con el formato «i = …%  d = …»", tx3.Any(t => t.StartsWith("i = ") && t.Contains("%  d = ")), string.Join(" | ", tx3.Where(t => t.StartsWith("i = ")).Take(3)));
+                Check(sb, ref bad, "Rasante con guitarra de terreno: no salen las filas de siempre (COTA RASANTE, COTA ROJA, PENDIENTE)", !tx3.Contains("COTA RASANTE") && !tx3.Contains("PENDIENTE"), "");
 
                 // ---- 4. rasante con la guitarra de siempre en otro perfil
                 ProfileDrawer.ProfileData p4; ObjectId t4;
@@ -186,14 +186,14 @@ namespace IMTerra.Cad
                 var tx5 = Texts(db, l => l == "PERTRAN-GUITARRA");
                 Check(sb, ref bad, "ITTRADIBUJAR con la guitarra simple: filas «Cotas de Terreno» y «Distancias a Origen»; sin las parciales", tx5.Contains("Cotas de Terreno") && tx5.Contains("Distancias a Origen") && !tx5.Contains("Distancias Parciales"), string.Join(", ", tx5.Where(t => t.Length > 6 && !char.IsDigit(t[0])).Distinct()));
 
-                // ---- 6. resolver un .GTR de el programa de referencia
-                string gtr = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\guitarras\REF.GTR";
+                // ---- 6. resolver un .GTR de referencia
+                string gtr = RefProgram.InstallX86 + @"\Config\es\guitarras\" + RefProgram.CodeLower + ".GTR";
                 if (File.Exists(gtr))
                 {
                     var g = GuitarFile.Resolve(gtr);
-                    Check(sb, ref bad, "Resolver el REF.GTR de el programa de referencia: 7 elementos con las filas de rasante y de terreno", g != null && g.Elements.Count == 7 && g.Elements[0].Type == GuitarElementType.Slopes && g.Elements[0].RowHeight == 6, g == null ? "nulo" : g.Elements.Count + " elementos");
+                    Check(sb, ref bad, "Resolver el .GTR de referencia: 7 elementos con las filas de rasante y de terreno", g != null && g.Elements.Count == 7 && g.Elements[0].Type == GuitarElementType.Slopes && g.Elements[0].RowHeight == 6, g == null ? "nulo" : g.Elements.Count + " elementos");
                 }
-                else sb.AppendLine("OMITIDA  Resolver un .GTR: no hay guitarras de el programa de referencia en este equipo");
+                else sb.AppendLine("OMITIDA  Resolver un .GTR: no hay guitarras de referencia en este equipo");
                 bool badSpec = false; try { GuitarFile.Resolve(@"C:\no\existe.ITGTR"); } catch (ArgumentException) { badSpec = true; }
                 Check(sb, ref bad, "Una guitarra que no existe: error con mensaje", badSpec, "");
             }

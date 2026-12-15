@@ -50,8 +50,8 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// <i>Invertir Perfil</i>: recorre el perfil al revés; la distancia nueva es primera + última − d (Lmax − d cuando empieza en 0, como el programa de referencia), en orden creciente.
-        /// Sin los fallos de el programa de referencia: conserva el código entero y la cabecera no se convierte en vértices (D-6).
+        /// <i>Invertir Perfil</i>: recorre el perfil al revés; la distancia nueva es primera + última − d (Lmax − d cuando empieza en 0), en orden creciente.
+        /// Conserva el código entero y la cabecera no se convierte en vértices (D-6).
         /// </summary>
         public static LonDocument Invert(LonDocument doc)
         {
@@ -145,7 +145,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Escribe el documento; si el fichero ya existe y <paramref name="backup"/> es verdadero deja antes una copia <c>.BAK</c> con el mismo nombre, como el programa de referencia.
+        /// Escribe el documento; si el fichero ya existe y <paramref name="backup"/> es verdadero deja antes una copia <c>.BAK</c> con el mismo nombre.
         /// Devuelve la ruta de la copia o null.
         /// </summary>
         public static string Save(LonDocument doc, string path, bool backup)

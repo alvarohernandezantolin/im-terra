@@ -34,10 +34,10 @@ namespace IMTerra.Core
     /// <summary>
     /// Techo de taludes de una explanada (spec 043, RF-1): superficie formada por una faceta plana por lado que sube (desmonte) o baja
     /// (terraplén) hacia fuera con la pendiente 1/talud, con inglete en las esquinas [APP §59: techo de cuatro aguas; 79 de 79 contactos
-    /// de el programa de referencia a ±0,06 m]. La faceta de cada lado se recorta por las bisectrices de sus esquinas (en una esquina convexa gana el plano
+    /// de referencia a ±0,06 m]. La faceta de cada lado se recorta por las bisectrices de sus esquinas (en una esquina convexa gana el plano
     /// más alto del desmonte o más bajo del terraplén; en una cóncava, el contrario) y, donde se solapan las de lados no contiguos, gana
     /// la que llega antes (propagación del frente). En poligonales convexas coincide con «la mayor distancia a las rectas de los lados»;
-    /// las cóncavas no se contrastaron con el programa de referencia.
+    /// las cóncavas no se contrastaron con el resultado de referencia.
     /// </summary>
     public sealed class SlopeRoof
     {

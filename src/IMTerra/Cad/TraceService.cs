@@ -15,20 +15,20 @@ namespace IMTerra.Cad
     {
         public TraceElement Element;
         public string Prev, Next;
-        /// <summary>true si los datos son de IM-Terra (<c>INGEMISUR_TCP</c>/<c>ALIN</c>); false si son de el programa de referencia (XDATA <c>REF</c>).</summary>
+        /// <summary>true si los datos son de IM-Terra (<c>INGEMISUR_TCP</c>/<c>ALIN</c>); false si son de referencia (XDATA de referencia).</summary>
         public bool Own;
     }
 
     /// <summary>
     /// Elementos de alineación en el dibujo (spec 056, RF-13 y RF-18): recta <c>LINE</c>, curva <c>ARC</c> y clotoide <c>LWPOLYLINE</c> en la
     /// capa y con los colores de la configuración, con sus datos en <c>INGEMISUR_TCP</c> (tipo <c>ALIN</c>; P-2): versión, tipo, origen, azimut,
-    /// longitud, radio, Re, Rs, A, PK y los manejadores (1005) del anterior y del siguiente. Lee también los elementos de el programa de referencia (XDATA
-    /// <c>REF</c>) y los <c>LINE</c>/<c>ARC</c>/polilíneas de un tramo sin datos como referencias, y aplica una solución en una transacción.
+    /// longitud, radio, Re, Rs, A, PK y los manejadores (1005) del anterior y del siguiente. Lee también los elementos de referencia (XDATA
+    /// de referencia) y los <c>LINE</c>/<c>ARC</c>/polilíneas de un tramo sin datos como referencias, y aplica una solución en una transacción.
     /// </summary>
     public static class TraceService
     {
         public const string Kind = "ALIN";
-        public const string refApp = "REF";
+        public const string RefApp = RefProgram.Code;
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         static string F(double v) { return v.ToString("0.###", Inv); }
@@ -37,7 +37,7 @@ namespace IMTerra.Cad
 
         static string TypeCode(TraceKind k) { return k == TraceKind.Line ? "R" : k == TraceKind.Arc ? "C" : "K"; }
 
-        /// <summary>Escribe los datos propios (y quita el XDATA <c>REF</c> de el programa de referencia si lo había; P-5). Devuelve true si se quitó.</summary>
+        /// <summary>Escribe los datos propios (y quita el XDATA de referencia si lo había; P-5). Devuelve true si se quitó.</summary>
         public static bool WriteData(Transaction tr, Database db, DBObject o, TraceElement e, string prev, string next)
         {
             CadUtil.EnsureRegApp(tr, db);
@@ -52,12 +52,12 @@ namespace IMTerra.Cad
             v.Add(new TypedValue(1000, "SIG"));
             if (!string.IsNullOrEmpty(next)) v.Add(new TypedValue(1005, next));
             CadUtil.SetXData(o, Kind, v.ToArray());
-            bool hadref = o.GetXDataForApplication(refApp) != null;
-            if (hadref) o.XData = new ResultBuffer(new TypedValue(1001, refApp));
-            return hadref;
+            bool hadRef = o.GetXDataForApplication(RefApp) != null;
+            if (hadRef) o.XData = new ResultBuffer(new TypedValue(1001, RefApp));
+            return hadRef;
         }
 
-        /// <summary>Datos del elemento (propios o de el programa de referencia); null si la entidad no los tiene.</summary>
+        /// <summary>Datos del elemento (propios o de referencia); null si la entidad no los tiene.</summary>
         public static TraceData ReadData(DBObject o)
         {
             if (CadUtil.XKind(o) == Kind)
@@ -83,7 +83,7 @@ namespace IMTerra.Cad
                 }
                 catch { return null; }
             }
-            var rb = o.GetXDataForApplication(refApp);
+            var rb = o.GetXDataForApplication(RefApp);
             if (rb == null) return null;
             var a = rb.AsArray();
             var ints = a.Where(x => x.TypeCode == 1070).Select(x => Convert.ToInt32(x.Value, Inv)).ToList();
@@ -131,7 +131,7 @@ namespace IMTerra.Cad
         // ------------------------------------------------------------- referencias
 
         /// <summary>
-        /// La entidad como referencia (RF-17): elemento propio o de el programa de referencia (recta o curva), <c>LINE</c>, <c>ARC</c> o polilínea ligera de un
+        /// La entidad como referencia (RF-17): elemento propio o de referencia (recta o curva), <c>LINE</c>, <c>ARC</c> o polilínea ligera de un
         /// tramo. null si no vale (clotoide, polilínea de varios tramos, otro tipo, fuera del plano XY).
         /// </summary>
         public static TraceRef ReadRef(Transaction tr, ObjectId id, Point3d pick, out TraceData data)
@@ -327,14 +327,14 @@ namespace IMTerra.Cad
             {
                 var o = (Entity)tr.GetObject(ids[i], OpenMode.ForWrite);
                 bool isRef = ids[i] == ref1 || ids[i] == ref2;
-                if (isRef) { Reshape(o, chain[i]); o.LayerId = layer; o.ColorIndex = ColorFor(chain[i].Kind, c); } // como el programa de referencia: pasan a la capa y el color de los elementos
+                if (isRef) { Reshape(o, chain[i]); o.LayerId = layer; o.ColorIndex = ColorFor(chain[i].Kind, c); } // pasan a la capa y el color de los elementos
                 string prev = i > 0 ? ids[i - 1].Handle.ToString() : (ids[i] == ref1 && d1 != null && d1.Own ? d1.Prev : null);
                 string next = i + 1 < ids.Count ? ids[i + 1].Handle.ToString() : (ids[i] == ref2 && d2 != null && d2.Own ? d2.Next : null);
                 refRemoved |= WriteData(tr, db, o, chain[i], prev, next);
             }
             // PK de lo que sigue a la segunda referencia en su cadena
             if (d2 != null && d2.Own && !string.IsNullOrEmpty(d2.Next)) Renumber(tr, db, ref2, chain[chain.Count - 1].EndPk);
-            if (refRemoved) msg.Append("\nSe han quitado los datos de el programa de referencia (XDATA REF) de las referencias modificadas: su PK y sus enlaces ya no valían.");
+            if (refRemoved) msg.Append("\nSe han quitado los datos de otro programa (XDATA) de las referencias modificadas: su PK y sus enlaces ya no valían.");
             return msg.ToString();
         }
 

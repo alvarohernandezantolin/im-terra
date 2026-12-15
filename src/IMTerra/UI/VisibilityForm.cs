@@ -7,7 +7,7 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Cuadro «Estudio de Visibilidad» (spec 062d, RF-6; <c>oplisvisV8</c> de el programa de referencia, §80.1): eje y velocidad (informativos), tramo, sentido, modo de la
+    /// Cuadro «Estudio de Visibilidad» (spec 062d, RF-6; <c>oplisvisV8</c>, §80.1): eje y velocidad (informativos), tramo, sentido, modo de la
     /// distancia de parada y alturas y desplazamiento del conductor, con una vista previa de la sección: la calzada, el conductor a la derecha del eje, el
     /// ojo y el obstáculo a sus alturas sobre la rasante. Sin <i>Barreras visuales</i> (D-3).
     /// </summary>

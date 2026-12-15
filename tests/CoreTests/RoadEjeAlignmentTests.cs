@@ -4,7 +4,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Alineaciones del .EJE (spec 020: RF-2). Los tipos 10, 20 y 30 están observados en el programa de referencia (Funciones_probadas §15).</summary>
+    /// <summary>Alineaciones del .EJE (spec 020: RF-2). Los tipos 10, 20 y 30 están observados en la referencia (Funciones_probadas §15).</summary>
     static partial class Program
     {
         const string AlnFixed = "10\t418405.354112\t4167131.367038\t418433.664524\t4167135.243751\t-95.000000\t0.000000\t77.892300\t0.000000";

@@ -9,7 +9,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // ------------------------------------------------------------------ datos y volcados de el programa de referencia (Paso 0 de la 051, §67)
+        // ------------------------------------------------------------------ datos y volcados de referencia (Paso 0 de la 051, §67)
 
         static string K051(string file) { return Pruebas25(Path.Combine("roturas_051", file)); }
 
@@ -33,7 +33,7 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>Las capas del dibujo de prueba (color y tipo, como en las cabeceras de <c>exp_ref.ROT</c>).</summary>
+        /// <summary>Las capas del dibujo de prueba (color y tipo, como en las cabeceras del .ROT de referencia).</summary>
         static List<RotLayer> Layers051()
         {
             return new List<RotLayer>
@@ -86,29 +86,29 @@ namespace CoreTests
 
         static void SameLine051(RotLine got, RotLine want, string what, bool z = true)
         {
-            Check(got.Layer == want.Layer, what + ": capa " + got.Layer + " y el programa de referencia " + want.Layer);
-            Check(got.Is3D == want.Is3D, what + ": 3D " + got.Is3D + " y el programa de referencia " + want.Is3D);
-            Check(got.Closed == want.Closed, what + ": cerrada " + got.Closed + " y el programa de referencia " + want.Closed);
-            Check(got.Pts.Count == want.Pts.Count, what + ": " + got.Pts.Count + " vértices y el programa de referencia " + want.Pts.Count);
+            Check(got.Layer == want.Layer, what + ": capa " + got.Layer + " y la referencia " + want.Layer);
+            Check(got.Is3D == want.Is3D, what + ": 3D " + got.Is3D + " y la referencia " + want.Is3D);
+            Check(got.Closed == want.Closed, what + ": cerrada " + got.Closed + " y la referencia " + want.Closed);
+            Check(got.Pts.Count == want.Pts.Count, what + ": " + got.Pts.Count + " vértices y la referencia " + want.Pts.Count);
             for (int i = 0; i < got.Pts.Count; i++)
             {
-                Check(Math.Abs(got.Pts[i].X - want.Pts[i].X) <= 1e-6 && Math.Abs(got.Pts[i].Y - want.Pts[i].Y) <= 1e-6, what + ", vértice " + i + ": " + got.Pts[i] + " y el programa de referencia " + want.Pts[i]);
-                if (z && got.Is3D) Check(Math.Abs(got.Pts[i].Z - want.Pts[i].Z) <= 1e-6, what + ", cota del vértice " + i + ": " + got.Pts[i].Z + " y el programa de referencia " + want.Pts[i].Z);
+                Check(Math.Abs(got.Pts[i].X - want.Pts[i].X) <= 1e-6 && Math.Abs(got.Pts[i].Y - want.Pts[i].Y) <= 1e-6, what + ", vértice " + i + ": " + got.Pts[i] + " y la referencia " + want.Pts[i]);
+                if (z && got.Is3D) Check(Math.Abs(got.Pts[i].Z - want.Pts[i].Z) <= 1e-6, what + ", cota del vértice " + i + ": " + got.Pts[i].Z + " y la referencia " + want.Pts[i].Z);
                 double gb = i < got.Bulges.Count ? got.Bulges[i] : 0, wb = i < want.Bulges.Count ? want.Bulges[i] : 0;
-                Check(Math.Abs(gb - wb) <= 1e-9, what + ", bulge del vértice " + i + ": " + gb + " y el programa de referencia " + wb);
+                Check(Math.Abs(gb - wb) <= 1e-9, what + ", bulge del vértice " + i + ": " + gb + " y la referencia " + wb);
             }
         }
 
-        // ------------------------------------------------------------------ T1: ref
+        // ------------------------------------------------------------------ T1: formato numerado
 
         static void TestRotNumberedWriteOracle()
         {
-            // el dibujo de w8, con la última entidad creada primero (como las recorre el programa de referencia)
+            // el dibujo de w8, con la última entidad creada primero (como las recorre la referencia)
             var lines = ReadDump051("w8_antes_exportar");
             lines.Reverse();
             var w = RotNumbered.Write(Layers051(), lines, Points051(), 0.001);
-            string want = File.ReadAllText(K051("exp_ref.ROT"));
-            Check(w.Text == want, "el texto es el de exp_ref.ROT.\nIM-Terra:\n" + w.Text + "\nel programa de referencia:\n" + want);
+            string want = File.ReadAllText(K051(("exp_" + RefProgram.ShortLower + ".ROT")));
+            Check(w.Text == want, "el texto es el del .ROT de referencia.\nIM-Terra:\n" + w.Text + "\nla referencia:\n" + want);
             Check(w.Written == 10, "polilíneas escritas: " + w.Written);
             Check(w.OmittedLines.Count == 1 && w.OmittedLines[0].Layer == "ROT-MIXTA", "omitida la de ROT-MIXTA (un vértice sin punto)");
         }
@@ -168,7 +168,7 @@ namespace CoreTests
             for (int i = 0; i < 6; i++)
             {
                 var got = file.Lines[i];
-                // el programa de referencia no cerró IMP-I con la «C» suelta (D-5 de la spec: aquí sí) y tampoco dibujó el arco de IMP-K
+                // la referencia no cerró IMP-I con la «C» suelta (D-5 de la spec: aquí sí) y tampoco dibujó el arco de IMP-K
                 if (got.Layer == "IMP-I") { Check(got.Closed, "IMP-I: la C suelta la cierra"); got.Closed = false; }
                 if (got.Layer == "IMP-K") { Check(Math.Abs(got.Bulges[0] - 0.4) < 1e-12, "IMP-K: el arco 12-14 con bulge 0,4"); got.Bulges[0] = 0; }
                 SameLine051(got, want[i], "w10, " + layers[i]);
@@ -242,9 +242,9 @@ namespace CoreTests
             lines.Reverse();
             var text = RotAscii.Write(Layers051(), lines);
             string want = File.ReadAllText(K051("exp_ascii.txt"));
-            // D-4: el programa de referencia pierde la Z de la 3D de cota constante; aquí se escribe
+            // D-4: la referencia pierde la Z de la 3D de cota constante; aquí se escribe
             want = want.Replace("254.000000 280.000000 \r\n", "254.000000 280.000000 47.000000 \r\n").Replace("266.000000 280.000000 \r\n", "266.000000 280.000000 47.000000 \r\n");
-            Check(text == want, "el texto es el de exp_ascii.txt salvo la Z de cota constante.\nIM-Terra:\n" + text + "\nel programa de referencia:\n" + want);
+            Check(text == want, "el texto es el de exp_ascii.txt salvo la Z de cota constante.\nIM-Terra:\n" + text + "\nla referencia:\n" + want);
         }
 
         static void TestRotAsciiReadOracle()

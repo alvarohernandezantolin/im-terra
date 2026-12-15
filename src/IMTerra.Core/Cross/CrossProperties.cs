@@ -7,7 +7,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Transversales ▸ <i>Propiedades</i> (spec 063b, RF-3; §83): de un <c>.TRA</c>, PK inicial y final, número de cortes, cotas mínima y máxima de todos los
-    /// vértices y «cota media» = (mínima + máxima)/2, como el programa de referencia, y el eje y la superficie de su cabecera. el programa de referencia deja fuera el último perfil al buscar la
+    /// vértices y «cota media» = (mínima + máxima)/2, y el eje y la superficie de su cabecera. Se deja fuera el último perfil al buscar la
     /// mínima y la máxima (con Solera8.TRA da 1234,342 en lugar de 1234,372); aquí se usan todos (diferencia declarada).
     /// </summary>
     public sealed class CrossProperties

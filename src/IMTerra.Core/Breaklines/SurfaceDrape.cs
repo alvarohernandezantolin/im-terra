@@ -14,7 +14,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// «Asignar cotas de superficie» (spec 050, RF-16): da cota a los vértices y añade uno en cada cruce con una arista de la superficie (o con un
-    /// borde de celda en una malla). Lo que queda fuera conserva su cota. Da los vértices de el programa de referencia ([APP] §66).
+    /// borde de celda en una malla). Lo que queda fuera conserva su cota. Da los vértices ([APP] §66).
     /// </summary>
     public static class SurfaceDrape
     {

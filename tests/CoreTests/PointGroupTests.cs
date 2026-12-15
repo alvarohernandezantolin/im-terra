@@ -31,7 +31,7 @@ namespace CoreTests
             Check(g.TryRename("Principal", "PRINCIPAL", out err) && g.Items[0].Name == "PRINCIPAL", "cambiar solo mayúsculas");
             Check(g.Remove("vacio") && !g.Remove("vacio") && g.Items.Count == 1, "borrar");
 
-            // Expandir el campo «Puntos» sobre puntos existentes (oráculo p15 de el programa de referencia)
+            // Expandir el campo «Puntos» sobre puntos existentes (oráculo p15 de referencia)
             var p8 = ReadPointDump(P021("p8_renum_5_inc10.txt"));
             var w = new List<string>();
             Check(string.Join(", ", PointGroups.Expand("5-35", p8, w)) == "5, 15, 25, 35" && w.Count == 0, "5-35 → 5, 15, 25, 35 (p15)");
@@ -40,7 +40,7 @@ namespace CoreTests
             Check(PointGroups.Expand("", p8).Count == 0 && PointGroups.Expand("35-5, 15", p8).Count == 4, "vacío y rango invertido con un repetido");
             var gg = new PointGroups();
             gg.TrySet("G1", PointGroups.Expand("5-35", p8), out err);
-            Check(PointGroups.Describe(gg.Find("G1")) == "5, 15, 25, 35", "texto del grupo como el programa de referencia");
+            Check(PointGroups.Describe(gg.Find("G1")) == "5, 15, 25, 35", "texto del grupo como la referencia");
             // Usarlo como criterio de selección
             var sel = new PointQuery { GroupNames = gg.NamesOf("G1") }.Apply(p8);
             Check(Names(sel) == "5,15,25,35", "seleccionar por grupo: " + Names(sel));

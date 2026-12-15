@@ -7,7 +7,7 @@ namespace IMTerra.Core
     /// <summary>Tipo de elemento de trazado suelto (spec 056): recta, curva circular o clotoide.</summary>
     public enum TraceKind { Line, Arc, Clothoid }
 
-    /// <summary>Error de una construcción de alineaciones (spec 056), con el mensaje de el programa de referencia (<c>alin.msg</c>) cuando lo hay.</summary>
+    /// <summary>Error de una construcción de alineaciones (spec 056), con el mensaje (<c>alin.msg</c>) cuando lo hay.</summary>
     public sealed class TraceException : Exception
     {
         public TraceException(string message) : base(message) { }
@@ -142,7 +142,7 @@ namespace IMTerra.Core
         /// <summary>Azimut de la cuerda (del origen al final), en gon.</summary>
         public double ChordAzimuth { get { double x, y; EndPoint(out x, out y); return AxisMath.AzimuthGon(x - X, y - Y); } }
 
-        /// <summary>Inversión (*Invertir* de el programa de referencia): origen = final, azimut + 200 gon y radios con el signo cambiado.</summary>
+        /// <summary>Inversión (*Invertir*): origen = final, azimut + 200 gon y radios con el signo cambiado.</summary>
         public TraceElement Reversed()
         {
             double x, y, az;

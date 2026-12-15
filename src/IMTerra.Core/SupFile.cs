@@ -15,12 +15,12 @@ namespace IMTerra.Core
         public string ContourLayerName;
         /// <summary>Nombre de la capa de islas de la cabecera (puede estar vacío).</summary>
         public string IslandLayerName;
-        /// <summary>Verdadero si el fichero sigue la variante de el programa de referencia (nº de triángulos coherente con las aristas): sus indicadores de arista son fiables.</summary>
+        /// <summary>Verdadero si el fichero sigue la variante moderna (nº de triángulos coherente con las aristas): sus indicadores de arista son fiables.</summary>
         public bool Is25Variant;
     }
 
     /// <summary>
-    /// Lector de superficies binarias de el programa de referencia (.SUP). Descripción del formato: <c>docs/formato-sup.md</c>.
+    /// Lector de superficies binarias (.SUP). Descripción del formato: <c>docs/formato-sup.md</c>.
     ///
     ///   - Cabecera de longitud variable (entero en offset 0, normalmente 208) con firma "SUP".
     ///     En 0xAC: número de capas de líneas de rotura asociadas.
@@ -59,7 +59,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Lee la superficie conservando su topología como <see cref="TriMesh"/>: capas de rotura y, en los ficheros de el programa de referencia, las
+        /// Lee la superficie conservando su topología como <see cref="TriMesh"/>: capas de rotura y, en los ficheros de la variante moderna, las
         /// aristas de rotura marcadas. Lanza <see cref="SurfaceException"/> con el motivo si el fichero no es un .SUP válido, está
         /// truncado, es de una variante no soportada o tiene triángulos solapados o invertidos (no se puede cargar como malla plana).
         /// </summary>
@@ -78,7 +78,7 @@ namespace IMTerra.Core
             try { mesh = TriMesh.FromTriangles(raw.X, raw.Y, raw.Z, tris.ToArray()); }
             catch (SurfaceException) { throw new SurfaceException(notPlanar); }
             if (mesh.Validate(true, true).Count > 0) throw new SurfaceException(notPlanar);
-            bool v25 = raw.HeaderNT == mesh.TriangleCount;   // en los de el programa de referencia el nº de triángulos de la cabecera es el real (también con islas)
+            bool v25 = raw.HeaderNT == mesh.TriangleCount;   // en los de la variante moderna el nº de triángulos de la cabecera es el real (también con islas)
             foreach (var l in raw.Layers) mesh.Layers.Add(l);
             if (v25)
             {
@@ -105,7 +105,7 @@ namespace IMTerra.Core
         {
             var d = File.ReadAllBytes(path);
             if (d.Length < 0xD0 || Encoding.ASCII.GetString(d, 4, 3) != "SUP")
-                throw new InvalidDataException("No es un fichero de superficie de REF (.SUP).");
+                throw new InvalidDataException("No es un fichero de superficie (.SUP).");
 
             var raw = new Raw();
             int hl = BitConverter.ToInt32(d, 0);

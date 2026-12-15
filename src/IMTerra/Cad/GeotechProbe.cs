@@ -19,7 +19,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la spec 048 (<c>ITPRUEBA048</c>): con los datos de <c>ITCP_PRUEBAS25\geotecnia_048</c> ejerce las rutinas de las
     /// cuatro órdenes de geotecnia sin cuadros ni clics, comprueba que las prospecciones sobreviven a copiar, editar y guardar el dibujo, y
-    /// compara las mallas con las de el programa de referencia. Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a
+    /// compara las mallas con las de referencia. Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>pr048_probe.txt</c>), con las mallas creadas para abrirlas en el programa de referencia y las vistas previas.
     /// </summary>
     public class GeotechProbe
@@ -142,7 +142,7 @@ namespace IMTerra.Cad
             Line(msg);
             string[] want = { "1:UG1=2.000", "2:UG1=6.000", "3:UG1=3.000", "4:UG1=8.000", "5:UG1=5.000", "6:UG1=1.000", "7:UG1=4.000" };
             var got = Data(db);
-            Check("Con superficie: las profundidades de el programa de referencia", n == 7 && string.Join(",", got.OrderBy(k => k.Key).Select(k => k.Key + ":" + k.Value)) == string.Join(",", want), string.Join(",", got.OrderBy(k => k.Key).Select(k => k.Key + ":" + k.Value)));
+            Check("Con superficie: las profundidades de referencia", n == 7 && string.Join(",", got.OrderBy(k => k.Key).Select(k => k.Key + ":" + k.Value)) == string.Join(",", want), string.Join(",", got.OrderBy(k => k.Key).Select(k => k.Key + ":" + k.Value)));
             GeotechCommands.RunCreate(new BoreholeCreateOptions { Layer = "UG2", Mode = ModoProfundidad.Codigo, CodePosition = 2 }, ids, out n);
             GeotechCommands.RunCreate(new BoreholeCreateOptions { Layer = "UG3", Mode = ModoProfundidad.CotaZ }, ids, out n);
             Check("Por código (posición 2) y por cota Z", Data(db)["1"] == "UG1=2.000;UG2=7.000;UG3=119.000" && Data(db)["7"] == "UG1=4.000;UG2=12.000;UG3=123.200", Data(db)["1"] + " | " + Data(db)["7"]);
@@ -226,7 +226,7 @@ namespace IMTerra.Cad
         {
             var table = GeotechCommands.RunList(new[] { "UG1", "UG2", "UG3" });
             var rows = table.Format(false).Select(r => string.Join("|", r)).ToList();
-            Check("Listado como el de el programa de referencia", rows.Count == 7 && rows[0] == "1|1010.000|2010.000|119.000|2.000|7.000|0.750" && rows[6] == "7|1075.000|2060.000|123.200|4.000|12.000|0.750", string.Join(" / ", rows));
+            Check("Listado como el de referencia", rows.Count == 7 && rows[0] == "1|1010.000|2010.000|119.000|2.000|7.000|0.750" && rows[6] == "7|1075.000|2060.000|123.200|4.000|12.000|0.750", string.Join(" / ", rows));
             Check("Orden de columnas elegido", string.Join(",", GeotechCommands.RunList(new[] { "UG2", "UG1" }).Columns.Select(c => c.Header)) == "Nombre,X,Y,Z,UG2,UG1");
             int count = GeotechCommands.CountLayer("UG3"), removed = GeotechCommands.RunDelete("UG3");
             Check("Borrar una capa: solo esa, sin tocar los puntos", count == 7 && removed == 7 && Points(db).Count == 7 && Data(db)["1"] == "UG1=2.000;UG2=7.000" && string.Join(",", GeotechService.Layers(db)) == "UG1,UG2", Data(db)["1"]);
@@ -280,7 +280,7 @@ namespace IMTerra.Cad
                 Line(msg);
                 int holes;
                 double d = Diff(path, Path.Combine(src, c.Item1 + ".MDE"), out holes);
-                Check("Malla " + c.Item1 + " como la de el programa de referencia (≤ 1 mm)", holes == 0 && d <= 0.001, r.Nodes + " nodos, diferencia máxima " + d.ToString("0.000000", Inv) + " m, " + holes + " distintos");
+                Check("Malla " + c.Item1 + " como la de referencia (≤ 1 mm)", holes == 0 && d <= 0.001, r.Nodes + " nodos, diferencia máxima " + d.ToString("0.000000", Inv) + " m, " + holes + " distintos");
             }
             var isle = new GeotechSurfaceCadOptions { Layer = "UG1", CellSize = 5, UseIslands = true, IslandLayer = "GEO-ISLA" };
             // sin fichero ni nombre: la superficie actual como referencia; además, al conjunto y como actual
@@ -291,7 +291,7 @@ namespace IMTerra.Cad
             Line(GeotechCommands.RunSurface(isle, null, islePath, false, out ri));
             int gaps;
             double inner = Diff(islePath, Path.Combine(src, "ug1_isla0.MDE"), out gaps, (x, y) => x >= 1040 && x <= 1060 && y >= 2040 && y <= 2060);
-            Check("Con isla, dentro de ella como el programa de referencia", gaps == 0 && inner <= 0.001 && ri.IslandPoints == 16, "diferencia " + inner.ToString("0.000000", Inv) + " m, " + ri.IslandPoints + " puntos en el contorno de la isla");
+            Check("Con isla, dentro de ella como el de referencia", gaps == 0 && inner <= 0.001 && ri.IslandPoints == 16, "diferencia " + inner.ToString("0.000000", Inv) + " m, " + ri.IslandPoints + " puntos en el contorno de la isla");
             var set = SurfaceSetService.Load(db, new List<string>());
             var current = SurfaceManager.Get(db);
             Check("Al conjunto y superficie actual", set.Find("imterra_isla") != null && current is GridDem && string.Equals(current.SourcePath, islePath, StringComparison.OrdinalIgnoreCase), current == null ? "sin actual" : current.SourcePath);

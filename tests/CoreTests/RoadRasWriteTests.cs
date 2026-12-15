@@ -24,7 +24,7 @@ namespace CoreTests
         /// <summary>T3.2 (RF-9, RF-10): escritura canónica del .RAS e ida y vuelta byte a byte.</summary>
         static void TestRoadRasWrite()
         {
-            // Textos sintéticos en formato REF 25: lectura y escritura reproducen exactamente los bytes
+            // Textos sintéticos en formato de referencia: lectura y escritura reproducen exactamente los bytes
             foreach (string text in new[]
             {
                 RasSix,
@@ -77,7 +77,7 @@ namespace CoreTests
             {
                 CheckRasRoundTrip(Pruebas25("Rasante_entrada.RAS"));
                 CheckRasRoundTrip(Pruebas25("Rasante_circular_asimetrica.RAS"));
-                // Rasante_entrada.RAS generado con el programa de referencia es idéntico a Solera.RAS de el editor del programa de referencia
+                // Rasante_entrada.RAS generado con el programa de referencia es idéntico a Solera.RAS de referencia
                 RunRoadData(() => Check(File.ReadAllBytes(Pruebas25("Rasante_entrada.RAS")).SequenceEqual(File.ReadAllBytes(Ex25(@"Ejemplo11\Solera.RAS"))),
                     "Rasante_entrada.RAS debe ser idéntico a Solera.RAS"));
                 var c = RasFile.Read(Pruebas25("Rasante_circular_asimetrica.RAS"));

@@ -17,7 +17,7 @@ namespace IMTerra.Commands
     /// <summary>
     /// Crear transversales (spec 034c): convertir desde un longitudinal, puntos, una sección sencilla, líneas en planta o perfiles dibujados;
     /// interpolar cortes y entrada manual. El cálculo está en <c>IMTerra.Core</c> (<c>Cross</c>); aquí se piden los datos, se lee el dibujo y se
-    /// escribe el <c>.TRA</c> (sin cabecera, como el programa de referencia, y con copia <c>.BAK</c> si se sobrescribe). Ningún comando modifica el dibujo.
+    /// escribe el <c>.TRA</c> (sin cabecera, y con copia <c>.BAK</c> si se sobrescribe). Ningún comando modifica el dibujo.
     /// </summary>
     public class CrossConvertCommands
     {
@@ -77,7 +77,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>
-        /// El núcleo reproduce el orden de «Convertir Puntos» de el programa de referencia (intervalo y después singulares, con el final repetido); el fichero se escribe
+        /// El núcleo reproduce el orden de «Convertir Puntos» (intervalo y después singulares, con el final repetido); el fichero se escribe
         /// ordenado por P.K. y sin cortes repetidos, porque IM-Terra exige P.K. crecientes (spec 020) y un corte repetido se leería como uno solo.
         /// </summary>
         internal static TraDocument SortedForFile(TraDocument doc)

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace IMTerra.Core
 {
-    /// <summary>Listados de obra ejecutada con el formato de los textos que exporta el programa de referencia (§55): texto, CSV y tabla (spec 040, RF-6).</summary>
+    /// <summary>Listados de obra ejecutada con el formato de los textos exportados (§55): texto, CSV y tabla (spec 040, RF-6).</summary>
     public static class ExecutedListing
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -68,7 +68,7 @@ namespace IMTerra.Core
             };
             const int nameW = 30;
             int vw = Math.Max("Volumen".Length, foot.Max(f => N(f.Item2, decimals).Length));
-            string pad = new string(' ', Math.Max(0, t.Levels ? 17 - (vw - 7) : 14 - 2 * (vw - 8))); // sangría deducida de los listados de el programa de referencia (obra ejecutada: 8 y 9 de ancho; certificación: 7)
+            string pad = new string(' ', Math.Max(0, t.Levels ? 17 - (vw - 7) : 14 - 2 * (vw - 8))); // sangría deducida (obra ejecutada: 8 y 9 de ancho; certificación: 7)
             sb.Append(pad).Append("TOTALES".PadRight(nameW)).Append(' ').Append("Volumen".PadLeft(vw)).Append(' ').Append(Eol);
             sb.Append(pad).Append(new string('-', nameW)).Append(' ').Append(new string('-', vw)).Append(' ').Append(Eol);
             foreach (var f in foot) sb.Append(pad).Append(f.Item1.PadRight(nameW)).Append(' ').Append(N(f.Item2, decimals).PadLeft(vw)).Append(' ').Append(Eol);

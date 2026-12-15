@@ -6,7 +6,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Formato ASCII de líneas de rotura (spec 051 RF-15 y RF-19), el de <i>Exportar ▸ ASCII</i> de el programa de referencia: por capa <c>capa color tipo 0 0</c> y una línea en
+    /// Formato ASCII de líneas de rotura (spec 051 RF-15 y RF-19), el de <i>Exportar ▸ ASCII</i>: por capa <c>capa color tipo 0 0</c> y una línea en
     /// blanco; por polilínea <c>capa 256 tipo 0 0</c>, una línea en blanco, los vértices <c>X Y [Z] </c> y una línea en blanco. Lleva coordenadas, no
     /// números de punto.
     /// </summary>
@@ -15,7 +15,7 @@ namespace IMTerra.Core
         // ------------------------------------------------------------------ escribir
 
         /// <summary>
-        /// Escribe las polilíneas por capas en orden alfabético y sin las vacías. Las 3D llevan siempre Z (el programa de referencia la pierde si es constante, D-4) y las 2D
+        /// Escribe las polilíneas por capas en orden alfabético y sin las vacías. Las 3D llevan siempre Z (se pierde si es constante, D-4) y las 2D
         /// nunca; la cerrada repite el primer vértice; un arco pone su «bulge» tras la Z del primer vértice del tramo (en las 2D, con Z 0).
         /// </summary>
         public static string Write(IList<RotLayer> layers, IEnumerable<RotLine> lines)

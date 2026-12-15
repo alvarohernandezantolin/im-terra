@@ -40,13 +40,13 @@ namespace CoreTests
 
         static void TestVolumeFactorsExample()
         {
-            // el programa de referencia, mallas de Ejemplo03: factores 2 y 0,5, volúmenes iniciales 100 y 50 -> 2 424.469 y 7 987.365; áreas sin cambio
+            // la referencia, mallas de Ejemplo03: factores 2 y 0,5, volúmenes iniciales 100 y 50 -> 2 424.469 y 7 987.365; áreas sin cambio
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var r = VolumeEngine.Compute(a, b, new VolumeOptions { CutFactor = 2, FillFactor = 0.5, InitialCut = 100, InitialFill = 50 });
             Console.WriteLine("       desmonte {0:F3} terraplén {1:F3} diferencia {2:F3}", r.Cut, r.Fill, r.Difference);
-            VolNear(r.Cut, 2424.469, 0.002, "desmonte con factor 2 y 100 (el programa de referencia 424.469)");
-            VolNear(r.Fill, 7987.365, 0.002, "terraplén con factor 0,5 y 50 (el programa de referencia 987.365)");
+            VolNear(r.Cut, 2424.469, 0.002, "desmonte con factor 2 y 100 (referencia 2 424.469)");
+            VolNear(r.Fill, 7987.365, 0.002, "terraplén con factor 0,5 y 50 (referencia 7 987.365)");
             VolNear(r.CutArea, 742.750, 1e-6, "área en desmonte sin cambio"); VolNear(r.FillArea, 5018.250, 1e-6, "área en terraplén sin cambio");
         }
     }

@@ -10,7 +10,7 @@ namespace IMTerra.UI
     /// Versión de BricsCAD de lo que la cinta necesita de cada CAD (spec 015). Medido en BricsCAD V25 Pro: la cinta
     /// (<c>ComponentManager.Ribbon</c>) ya existe cuando el complemento se carga, tanto con <c>NETLOAD</c> como al arrancar;
     /// no hay <c>ComponentManager.ItemInitialized</c>; <c>RibbonButton</c> no tiene <c>Orientation</c>; y <b>al cambiar de espacio de
-    /// trabajo BricsCAD reconstruye la cinta y se pierden las pestañas añadidas por API</b> (también las de el programa de referencia), sin que
+    /// trabajo BricsCAD reconstruye la cinta y se pierden las pestañas añadidas por API</b> (también las), sin que
     /// <c>WSCURRENT</c> avise a tiempo. Por eso la cinta se vigila en inactividad y se vuelve a construir si falta.
     /// Si BricsCAD no ofrece cinta (edición o versión), a los 20 s se avisa una vez de que los comandos <c>IT…</c> se escriben
     /// (<c>ITAYUDA</c> los lista). El menú de la barra no sale de la API de la cinta sino de un <c>.cui</c> parcial: lo crea

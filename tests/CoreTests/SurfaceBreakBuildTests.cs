@@ -167,7 +167,7 @@ namespace CoreTests
             }
         }
 
-        /// <summary>prueba_rotura de el programa de referencia: una rotura 2D (elevación 47) cruza una 3D; el programa de referencia no insertó vértice en el cruce (185 triángulos, 103 vértices); IM-Terra sí.</summary>
+        /// <summary>prueba_rotura de referencia: una rotura 2D (elevación 47) cruza una 3D; la referencia no insertó vértice en el cruce (185 triángulos, 103 vértices); IM-Terra sí.</summary>
         static void TestSurfaceBreakPruebaRotura()
         {
             var src = SupFile.Read(Pruebas25("prueba_puntos.SUP"));
@@ -181,12 +181,12 @@ namespace CoreTests
             Check(Math.Abs(r.Crossings[0].Y - 280) < 1e-9 && cx > 259.5 && cx < 260.1, "cruce en (" + cx + ", 280)");
             // cota: 2D = 47; la 3D en y = 280 vale 46,955; media 46,977 (la diferencia es de unos 4 cm)
             Check(Math.Abs(r.Crossings[0].Z - 46.9775) < 0.002, "cota del cruce = media de 47 y 46,955: " + r.Crossings[0].Z);
-            Check(r.Mesh.VertexCount == 101 + 2 + 1, "vértices: 101 puntos, 2 extremos de la rotura 2D y el cruce (" + r.Mesh.VertexCount + "; el programa de referencia: 103)");
+            Check(r.Mesh.VertexCount == 101 + 2 + 1, "vértices: 101 puntos, 2 extremos de la rotura 2D y el cruce (" + r.Mesh.VertexCount + "; la referencia: 103)");
             Check(r.BreakSegments == 6, "seis tramos de rotura (" + r.BreakSegments + ")");
             Check(r.Mesh.Validate().Count == 0 && SurfCrossingPairs(r.Mesh) == 0, "malla válida y consistente: " + string.Join(" | ", r.Mesh.Validate()));
             int v0 = SurfVertexAt(r.Mesh, 254, 280);
-            Check(v0 >= 0 && r.Mesh.Z[v0] == 47, "el extremo de la rotura 2D toma la elevación 47, como en el programa de referencia");
-            Console.WriteLine("       prueba_rotura: " + r.Mesh.TriangleCount + " triángulos y " + r.Mesh.VertexCount + " vértices (el programa de referencia sin vértice en el cruce: 185 y 103)");
+            Check(v0 >= 0 && r.Mesh.Z[v0] == 47, "el extremo de la rotura 2D toma la elevación 47, como en la referencia");
+            Console.WriteLine("       prueba_rotura: " + r.Mesh.TriangleCount + " triángulos y " + r.Mesh.VertexCount + " vértices (la referencia sin vértice en el cruce: 185 y 103)");
         }
     }
 }

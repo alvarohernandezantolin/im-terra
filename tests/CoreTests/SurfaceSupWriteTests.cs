@@ -11,7 +11,7 @@ namespace CoreTests
     {
         static int GetI(byte[] d, int o) { return BitConverter.ToInt32(d, o); }
 
-        /// <summary>Comprueba byte a byte que <paramref name="d"/> sigue el diseño verificado de el programa de referencia para esta malla.</summary>
+        /// <summary>Comprueba byte a byte que <paramref name="d"/> sigue el diseño verificado de referencia para esta malla.</summary>
         static void CheckSupBytes(byte[] d, TriMesh m, string name)
         {
             int nv = m.VertexCount, nt = m.TriangleCount, nl = m.Layers.Count;

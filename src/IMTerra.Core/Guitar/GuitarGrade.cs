@@ -9,8 +9,8 @@ namespace IMTerra.Core
     {
         /// <summary>
         /// Datos para las filas que dependen de la rasante: marcas en los vértices y los puntos de tangencia de las curvas, cota de la rasante en ellas, terreno
-        /// (<paramref name="ground"/> da la cota en un P.K.; NaN = sin dato; puede ser <c>null</c>) y pendientes de los tramos rectos entre vértices, como las rotula
-        /// el programa de referencia (no las de la curva acordada) [APP §46]. Las distancias son relativas a <paramref name="pk0"/>.
+        /// (<paramref name="ground"/> da la cota en un P.K.; NaN = sin dato; puede ser <c>null</c>) y pendientes de los tramos rectos entre vértices, como se rotulan
+        /// en el listado (no las de la curva acordada) [APP §46]. Las distancias son relativas a <paramref name="pk0"/>.
         /// </summary>
         public static GuitarData FromGrade(GradeLine line, Func<double, double> ground, double pk0)
         {

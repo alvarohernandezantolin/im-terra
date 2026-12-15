@@ -179,7 +179,7 @@ namespace IMTerra.Cad
             string sup = Path.Combine(_src, "Terreno.SUP");
             _tin = File.Exists(sup) ? SupFile.Read(sup) : null;
             _triangles = _tin != null ? _tin.TriangleCount : 0;
-            Check("Terreno.SUP de los datos de el programa de referencia", _tin != null && _tin.TriangleCount > 1000, _tin == null ? sup + " no existe" : _tin.TriangleCount + " triángulos");
+            Check("Terreno.SUP de los datos de referencia", _tin != null && _tin.TriangleCount > 1000, _tin == null ? sup + " no existe" : _tin.TriangleCount + " triángulos");
             if (_tin == null) return;
             Clear();
             using (var tr = _db.TransactionManager.StartTransaction()) { SurfaceManager.Set(tr, _db, _tin); tr.Commit(); }
@@ -197,13 +197,13 @@ namespace IMTerra.Cad
             SlopeContactResult res;
             string text = TaludCommands.Run(_db, Opts(), v, true, ContactSide.Outside, out res);
             var c = Count();
-            // los mismos números que CoreTests con los volcados de el programa de referencia (t1)
-            Check("Hacia fuera: un anillo de contacto continuo de 81 vértices (el programa de referencia: 83 en dos polilíneas con 2 puntos comunes)", c.Contact == 1 && c.Chains[0].Count == 81, c.Contact + " polilíneas, " + string.Join("+", c.Chains.Select(x => x.Count)));
-            Check("79 líneas de rotura en SUP-TALUDES, como el programa de referencia", c.Lines == 79, c.Lines.ToString());
-            Check("Peines rojos y cian como el programa de referencia (299 y 331, ±3 %)", Math.Abs(c.CombsCut - 299) <= 9 && Math.Abs(c.CombsFill - 331) <= 10, c.CombsCut + " rojos y " + c.CombsFill + " cian");
+            // los mismos números que CoreTests con los volcados de referencia (t1)
+            Check("Hacia fuera: un anillo de contacto continuo de 81 vértices (referencia: 83 en dos polilíneas con 2 puntos comunes)", c.Contact == 1 && c.Chains[0].Count == 81, c.Contact + " polilíneas, " + string.Join("+", c.Chains.Select(x => x.Count)));
+            Check("79 líneas de rotura en SUP-TALUDES, como el resultado de referencia", c.Lines == 79, c.Lines.ToString());
+            Check("Peines rojos y cian como el resultado de referencia (299 y 331, ±3 %)", Math.Abs(c.CombsCut - 299) <= 9 && Math.Abs(c.CombsFill - 331) <= 10, c.CombsCut + " rojos y " + c.CombsFill + " cian");
             Check("Resumen en la línea de comandos", text.Contains("polilínea de contacto") && text.Contains("líneas de rotura") && text.Contains("peines"), text);
             Check("No cambia la capa actual", CurrentLayer() == layer0, layer0 + " → " + CurrentLayer());
-            Check("Capas con los colores de el programa de referencia", LayerColor("SUP-CONTACTOS") == 6 && LayerColor("SUP-TALUDES") == 5 && LayerColor("SUP-TALUD-PEINES") == 7,
+            Check("Capas con los colores de referencia", LayerColor("SUP-CONTACTOS") == 6 && LayerColor("SUP-TALUDES") == 5 && LayerColor("SUP-TALUD-PEINES") == 7,
                 LayerColor("SUP-CONTACTOS") + "," + LayerColor("SUP-TALUDES") + "," + LayerColor("SUP-TALUD-PEINES"));
             var cur = SurfaceManager.Get(_db) as Tin; double zb, za;
             _tin.TryGetZ(376250, 4085580, out zb);
@@ -254,26 +254,26 @@ namespace IMTerra.Cad
             SlopeContactResult res;
             TaludCommands.Run(_db, Opts(o => o.Cota = 580), v, false, ContactSide.Left, out res);
             var c = Count();
-            Check("Un lado, los dos taludes: una cadena continua con la parte ascendente que el programa de referencia no dibuja", c.Contact == 1 && c.Chains[0].Count >= 16, c.Contact + " polilíneas, " + string.Join("+", c.Chains.Select(x => x.Count)));
-            Check("Líneas de rotura: las 15 de el programa de referencia (más alguna del abanico)", c.Lines >= 15 && c.Lines <= 19, c.Lines.ToString());
-            Check("Peines rojos y cian (el programa de referencia: 68 y 65)", Math.Abs(c.CombsCut - 68) <= 8 && Math.Abs(c.CombsFill - 65) <= 8, c.CombsCut + " y " + c.CombsFill);
+            Check("Un lado, los dos taludes: una cadena continua con la parte ascendente que el resultado de referencia no dibuja", c.Contact == 1 && c.Chains[0].Count >= 16, c.Contact + " polilíneas, " + string.Join("+", c.Chains.Select(x => x.Count)));
+            Check("Líneas de rotura: las 15 de referencia (más alguna del abanico)", c.Lines >= 15 && c.Lines <= 19, c.Lines.ToString());
+            Check("Peines rojos y cian (referencia: 68 y 65)", Math.Abs(c.CombsCut - 68) <= 8 && Math.Abs(c.CombsFill - 65) <= 8, c.CombsCut + " y " + c.CombsFill);
             Clear();
             v = Draw(Open052(0), false);
             TaludCommands.Run(_db, Opts(o => { o.Cota = 580; o.Descending = false; }), v, false, ContactSide.Left, out res);
             c = Count();
-            Check("Solo ascendente: 7 vértices y 6 a 8 líneas (el programa de referencia: 7 y 6)", c.Contact == 1 && c.Chains[0].Count == 7 && c.Lines >= 6 && c.Lines <= 8, c.Contact + ": " + string.Join("+", c.Chains.Select(x => x.Count)) + ", " + c.Lines + " líneas");
+            Check("Solo ascendente: 7 vértices y 6 a 8 líneas (referencia: 7 y 6)", c.Contact == 1 && c.Chains[0].Count == 7 && c.Lines >= 6 && c.Lines <= 8, c.Contact + ": " + string.Join("+", c.Chains.Select(x => x.Count)) + ", " + c.Lines + " líneas");
             Clear();
             v = Draw(Open052(0), false);
             TaludCommands.Run(_db, Opts(o => o.Cota = 580), v, false, ContactSide.Both, out res);
             c = Count();
-            Check("Ambos lados: contacto a los dos lados (el programa de referencia: dos polilíneas; aquí cadenas continuas)", c.Contact >= 1 && c.Chains.Sum(x => x.Count) >= 27, c.Contact + ": " + string.Join("+", c.Chains.Select(x => x.Count)));
+            Check("Ambos lados: contacto a los dos lados (referencia: dos polilíneas; aquí cadenas continuas)", c.Contact >= 1 && c.Chains.Sum(x => x.Count) >= 27, c.Contact + ": " + string.Join("+", c.Chains.Select(x => x.Count)));
             // taludes por tramo: el diagonal a 1,000
             Clear();
             v = Draw(Open052(0), false);
             TaludCommands.Run(_db, Opts(o => { o.Cota = 580; o.PerSegment = "2=1/1.5"; o.Descending = false; }), v, false, ContactSide.Left, out res);
             c = Count();
             var pt = c.Chains.Count == 1 ? c.Chains[0].FirstOrDefault(p => Math.Abs(p.X - 376212.9449) < 0.05 && Math.Abs(p.Y - 4085613.0157) < 0.05) : default(XYZ);
-            Check("Taludes por tramo: el punto de el programa de referencia (376212,945; 4085613,016; 583,649) está en el contacto", c.Chains.Count == 1 && Math.Abs(pt.Z - 583.6492) < 0.02, pt.X + "," + pt.Y + "," + pt.Z);
+            Check("Taludes por tramo: el punto de referencia (376212,945; 4085613,016; 583,649) está en el contacto", c.Chains.Count == 1 && Math.Abs(pt.Z - 583.6492) < 0.02, pt.X + "," + pt.Y + "," + pt.Z);
             // un solo trazo: las entidades salen de una transacción (deshacer de una vez se comprueba en pantalla)
         }
 

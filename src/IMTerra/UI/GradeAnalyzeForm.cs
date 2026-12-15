@@ -10,8 +10,8 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Cuadro «Analizar Puntos» (spec 063, RF-6; <c>analizarpk</c> de el programa de referencia, §82): lista de PK con Designar&lt; (sobre el perfil), Cambiar, Borrar,
-    /// Borrar Todo, Leer…, Grabar… e Intervalo. Intro en el campo PK añade el PK, como en el programa de referencia. Con Designar&lt; el cuadro se cierra con
+    /// Cuadro «Analizar Puntos» (spec 063, RF-6; <c>analizarpk</c>, §82): lista de PK con Designar&lt; (sobre el perfil), Cambiar, Borrar,
+    /// Borrar Todo, Leer…, Grabar… e Intervalo. Intro en el campo PK añade el PK. Con Designar&lt; el cuadro se cierra con
     /// <see cref="PickRequested"/> y la orden lo vuelve a abrir con el PK designado.
     /// </summary>
     public class GradeAnalyzeForm : Form

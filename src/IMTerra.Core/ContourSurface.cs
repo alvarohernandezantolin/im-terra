@@ -5,7 +5,7 @@ using System.Linq;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Superficie a partir de curvas de nivel, para cuando no hay REF (curvas antiguas o de otras empresas).
+    /// Superficie a partir de curvas de nivel, para cuando no hay modelo del terreno (curvas antiguas o de otras empresas).
     /// Sobre una curva la cota es la de la curva; entre dos curvas se interpola según la distancia a la más
     /// próxima de cada cota (lineal a lo largo de cualquier recta que las cruce). Los perfiles incluyen como
     /// cambios de pendiente todos los cruces con las curvas, como el perfil clásico «desde curvas».

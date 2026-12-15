@@ -56,7 +56,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var g = GridService.PickGrid(db, "a suavizar"); if (g == null) return;
                 var opt = AppSettings.Current.Grids.Smooth;
-                if (!OptionsForm.Edit("Suavizar malla", ref opt, "Cada nodo pasa a ser la media de los nodos de su ventana cuadrada (radio/celda a cada lado) de la malla anterior, como Suavizar Malla de el programa de referencia; las iteraciones repiten el filtro. Un nodo sin dato sigue sin dato.")) return;
+                if (!OptionsForm.Edit("Suavizar malla", ref opt, "Cada nodo pasa a ser la media de los nodos de su ventana cuadrada (radio/celda a cada lado) de la malla anterior; las iteraciones repiten el filtro. Un nodo sin dato sigue sin dato.")) return;
                 AppSettings.Current.Grids.Smooth = opt; AppSettings.Save();
                 List<IList<XYZ>> contour = null;
                 if (opt.UseContour && (contour = GridService.PickRings("Designe las polilíneas cerradas del contorno: ")) == null) return;
@@ -226,7 +226,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 string[] files;
-                using (var dlg = new System.Windows.Forms.OpenFileDialog { Filter = "Mallas de el programa de referencia, GeoTIFF y ASC (*.mde;*.tif;*.tiff;*.asc)|*.mde;*.tif;*.tiff;*.asc", Title = "Mallas a fusionar (al menos dos)", Multiselect = true })
+                using (var dlg = new System.Windows.Forms.OpenFileDialog { Filter = "Mallas, GeoTIFF y ASC (*.mde;*.tif;*.tiff;*.asc)|*.mde;*.tif;*.tiff;*.asc", Title = "Mallas a fusionar (al menos dos)", Multiselect = true })
                 {
                     if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
                     files = dlg.FileNames;
@@ -292,7 +292,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var opt = AppSettings.Current.Grids.Create;
-                if (!OptionsForm.Edit("Crear malla", ref opt, "Crea una malla regular con los nodos en múltiplos de la celda: la cota de la superficie actual en cada nodo (como Crear Malla a partir de Superficie de el programa de referencia) o, con puntos o curvas, el modelo triangulado de los datos muestreado en los nodos.")) return;
+                if (!OptionsForm.Edit("Crear malla", ref opt, "Crea una malla regular con los nodos en múltiplos de la celda: la cota de la superficie actual en cada nodo o, con puntos o curvas, el modelo triangulado de los datos muestreado en los nodos.")) return;
                 AppSettings.Current.Grids.Create = opt; AppSettings.Save();
                 ISurface s = null; List<XYZ> pts = null;
                 if (opt.Source == OrigenMalla.Superficie)

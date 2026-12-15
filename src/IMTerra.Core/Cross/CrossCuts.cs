@@ -17,7 +17,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Transversales ▸ Crear Perfiles ▸ <i>Convertir Cortes</i> (spec 063b, RF-1 y RF-2; §83): de los cortes dibujados a un <c>.TRA</c> como el de el programa de referencia.
+    /// Transversales ▸ Crear Perfiles ▸ <i>Convertir Cortes</i> (spec 063b, RF-1 y RF-2; §83): de los cortes dibujados a un <c>.TRA</c>.
     /// El desplazamiento de cada vértice es la distancia en planta, a lo largo del corte, hasta el vértice del eje (negativo antes de él); el código es
     /// <c>P&lt;n&gt;</c> y <c>EJE,P&lt;n&gt;</c> en el del eje. Un corte con menos de dos vértices, sin eje o que vuelve atrás no se convierte.
     /// </summary>

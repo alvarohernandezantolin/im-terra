@@ -10,7 +10,7 @@ namespace IMTerra.UI
     public static partial class Previews
     {
         // Vista previa de ITMASAS (spec 044): tramos de muestra pasados por el mismo núcleo que el comando (MassCurve y MassBlocks) y dibujados como lo hace
-        // el programa de referencia: curva por tramos (desmonte rojo sobre el eje, terraplén azul bajo él) o bloques rectangulares con su texto; y la ficha con los parámetros.
+        // Curva por tramos (desmonte rojo sobre el eje, terraplén azul bajo él) o bloques rectangulares con su texto; y la ficha con los parámetros.
 
         static void MassPreview(Graphics g, Rectangle r, object opt)
         {
@@ -33,7 +33,7 @@ namespace IMTerra.UI
             Func<double, float> X = x => plot.Left + (float)(x / xMax * plot.Width);
             Func<double, float> Y = v => midY - (float)(v / ext * plot.Height / 2 * 0.9);
 
-            // ejes y marcas (el programa de referencia: de 20 en 20 m de P.K. y cada intervalo de volumen)
+            // ejes y marcas (habitual: de 20 en 20 m de P.K. y cada intervalo de volumen)
             using (var axis = new Pen(Color.FromArgb(120, 130, 145), 1f))
             using (var green = new Pen(Color.FromArgb(70, 170, 100), 1.2f))
             using (var font = new Font("Segoe UI", 7f))

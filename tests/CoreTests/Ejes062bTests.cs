@@ -9,14 +9,14 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 062b (Ejes ▸ Comprobar Normativa en planta, norma 3.1-IC) con los listados de el programa de referencia (§78.4 y §79 de
+        // Pruebas de la spec 062b (Ejes ▸ Comprobar Normativa en planta, norma 3.1-IC) con los listados de referencia (§78.4 y §79 de
         // Funciones_probadas.md): ITCP_PRUEBAS25\ejes_062\normativa_eje1_planta.txt y ITCP_PRUEBAS25\normativa_062b\ (ejes N1…N9 y pasadas r01…r16).
 
         static string Pr062b(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "normativa_062b", name); }
         static bool Have062b(params string[] names) { return Pruebas25Dir != null && names.All(n => File.Exists(Pr062b(n))); }
         static readonly CultureInfo Inv062b = CultureInfo.InvariantCulture;
 
-        /// <summary>Filas de un listado del visor de el programa de referencia: «== título», «# cabeceras», filas «a ; b ; …» y «(n filas)».</summary>
+        /// <summary>Filas de un listado del visor de referencia: «== título», «# cabeceras», filas «a ; b ; …» y «(n filas)».</summary>
         static List<string[]> ReadNormListing062b(string path, int fields)
         {
             var res = new List<string[]>();
@@ -30,8 +30,8 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>Las correcciones D-2 / P-2 aplicadas al texto de una fila de el programa de referencia.</summary>
-        static string Correctref062b(string msg)
+        /// <summary>Las correcciones D-2 / P-2 aplicadas al texto de una fila de referencia.</summary>
+        static string CorrectRef062b(string msg)
         {
             msg = msg.Replace("siguente", "siguiente").Replace("(ooordinacion doble sentido)", "(coordinación doble sentido)")
                      .Replace("(coordinacion doble sentido)", "(coordinación doble sentido)").Replace("(coordinacion sentido unico)", "(coordinación sentido único)")
@@ -101,28 +101,28 @@ namespace CoreTests
             Check(Math.Abs(Norm31IC.MinAIII1(250) - 83.333) < 0.001 && Math.Abs(Norm31IC.MinAIII2(60) - 40.124) < 0.001 && Math.Abs(Norm31IC.MinAIII3(60, 37.7997) - 29.240) < 0.001, "criterios III.1-III.3");
         }
 
-        // ------------------------------------------------------------------ T3: comprobaciones frente a el programa de referencia (RF-3, RF-4)
+        // ------------------------------------------------------------------ T3: comprobaciones frente a la referencia (RF-3, RF-4)
 
-        /// <summary>Compara nuestras filas con las de un listado de el programa de referencia corregido (D-2); en grupos 1-2 quita antes las nuestras de 4.4.1.</summary>
+        /// <summary>Compara nuestras filas con las de un listado de referencia corregido (D-2); en grupos 1-2 quita antes las nuestras de 4.4.1.</summary>
         static void CompareNorm062b(string what, PlanAxis axis, NormRequest req, string oracleFile)
         {
             var rep = NormCheck31IC.Check(axis, req);
             var al = NormAlignments.Split(axis);
             var mine = rep.Rows.Where(r => req.Group == 3 || r.Section != "4.4.1").ToList();
             var oracle = ReadNormListing062b(oracleFile, 8);
-            // Ω justo de 20 gon: el programa de referencia avisa o no según el redondeo de su cálculo (r10, curvas de R 2500 con arcos de 20 gon); caso indeterminado
+            // Ω justo de 20 gon: la referencia avisa o no según el redondeo de su cálculo (r10, curvas de R 2500 con arcos de 20 gon); caso indeterminado
             var edge = new HashSet<int>(al.Where(a => a.IsCurve && Math.Abs(a.OmegaGon - 20) < 1e-6).Select(a => a.Index));
             Func<int, string, bool> indet = (alin, sec) => sec == "4.4.5 y 4.4.8" && edge.Contains(alin);
             mine = mine.Where(r => !indet(r.Alignment, r.Section)).ToList();
             oracle = oracle.Where(o => !indet(int.Parse(o[0], Inv062b), o[5])).ToList();
             string dump = Environment.GetEnvironmentVariable("ITCP_DUMP062B");
             if (!string.IsNullOrEmpty(dump)) File.WriteAllLines(Path.Combine(dump, Path.GetFileNameWithoutExtension(oracleFile) + "_imterra.txt"), mine.Select(r => r.ToString()));
-            Check(mine.Count == oracle.Count, what + ": " + mine.Count + " filas frente a " + oracle.Count + " de el programa de referencia");
+            Check(mine.Count == oracle.Count, what + ": " + mine.Count + " filas frente a " + oracle.Count + " de referencia");
             int bad = 0; string first = null;
             for (int i = 0; i < Math.Min(mine.Count, oracle.Count); i++)
             {
                 var m = mine[i]; var o = oracle[i];
-                string msg = Correctref062b(o[4]);
+                string msg = CorrectRef062b(o[4]);
                 double opk = double.Parse(o[1], Inv062b);
                 int alin = int.Parse(o[0], Inv062b);
                 // D-2: el P.K. de «El radio anterior a la recta … es excesivo» es el de la recta, no su longitud
@@ -149,7 +149,7 @@ namespace CoreTests
             var axis = Eje062("Eje1.EJE");
             var req = new NormRequest { StartPk = 0, EndPk = axis.EndPk, Speed = 80, Group = 1 };
             CompareNorm062b("Eje1 (80, grupo 1)", axis, req, Pr062("normativa_eje1_planta.txt"));
-            // las filas de 4.4.1 que el programa de referencia omite en el grupo 1 (paréntesis de más de su XML) y que IM-Terra sí da (D-2)
+            // las filas de 4.4.1 que la referencia omite en el grupo 1 (paréntesis de más de su XML) y que IM-Terra sí da (D-2)
             var e = NormCheck31IC.Check(axis, req).Rows.Where(r => r.Section == "4.4.1").Select(r => r.Alignment + (r.Message.Contains("entrada") ? "E" : "S")).ToList();
             Check(string.Join(",", e) == "1E,3E,5S,6E,6S,7E,7S,8E", "4.4.1 en el grupo 1: " + string.Join(",", e));
         }

@@ -17,7 +17,7 @@ namespace CoreTests
             {
                 var p = new TraProfile { Pk = 10 * (i + 1) };
                 foreach (var q in new[] { new[] { -6.0, 100.0 }, new[] { -2.0, 101 }, new[] { 0.0, 100.5 }, new[] { 3.0, 102 }, new[] { 6.0, 101.5 } })
-                    p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1] + i * 0.1, Layer = "REF" });
+                    p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1] + i * 0.1, Layer = RefProgram.Code });
                 d.Profiles.Add(p);
             }
             return d;
@@ -51,7 +51,7 @@ namespace CoreTests
             // Insertar
             m = new ProfileEditModel(EditDoc());
             r = m.InsertVertex(1.5, 101.0);
-            Check(r.Ok && Offs(m.Current) == "-6 -2 0 1.5 3 6" && r.Index == 3 && m.Current.Points[3].Layer == "REF", "insertar ordenado con el código del vecino anterior: " + Offs(m.Current));
+            Check(r.Ok && Offs(m.Current) == "-6 -2 0 1.5 3 6" && r.Index == 3 && m.Current.Points[3].Layer == RefProgram.Code, "insertar ordenado con el código del vecino anterior: " + Offs(m.Current));
             Check(m.InsertVertex(-7, 99, "ZZ").Ok && m.Current.Points[0].Offset == -7 && m.Current.Points[0].Layer == "ZZ", "insertar al principio con código propio");
             Check(!m.InsertVertex(1.5004, 100).Ok && !m.InsertVertex(0, 100).Ok && !m.InsertVertex(double.PositiveInfinity, 0).Ok, "no se admiten dos cotas a la misma distancia");
 
@@ -80,13 +80,13 @@ namespace CoreTests
             m = new ProfileEditModel(EditDoc());
             var pts = new List<TraPoint> { new TraPoint { Offset = 4, Elevation = 100 }, new TraPoint { Offset = -4, Elevation = 100.2, Layer = "X" }, new TraPoint { Offset = 0, Elevation = 100.1 } };
             r = m.ReplaceProfile(25, pts);
-            Check(r.Ok && m.ProfileCount == 4 && m.Pks.SequenceEqual(new[] { 10.0, 20, 25, 30 }) && m.Pk == 25 && Offs(m.Current) == "-4 0 4" && m.Current.Points[0].Layer == "X" && m.Current.Points[1].Layer == "REF", "crear un corte en un PK nuevo (ordenado; código por defecto REF)");
+            Check(r.Ok && m.ProfileCount == 4 && m.Pks.SequenceEqual(new[] { 10.0, 20, 25, 30 }) && m.Pk == 25 && Offs(m.Current) == "-4 0 4" && m.Current.Points[0].Layer == "X" && m.Current.Points[1].Layer == RefProgram.Code, "crear un corte en un PK nuevo (ordenado; código por defecto)");
             r = m.ReplaceProfile(20, pts);
             Check(r.Ok && m.ProfileCount == 4 && m.Pk == 20 && Offs(m.Current) == "-4 0 4", "sustituir el corte de un PK existente");
             Check(!m.ReplaceProfile(40, new List<TraPoint> { new TraPoint { Offset = 1, Elevation = 1 }, new TraPoint { Offset = 1.0003, Elevation = 2 } }).Ok && m.ProfileCount == 4, "dos vértices a la misma distancia");
             Check(!m.ReplaceProfile(40, new List<TraPoint>()).Ok, "sin vértices");
             r = m.ReplaceProfile(26, new List<TraPoint> { new TraPoint { Offset = -3, Elevation = 100 }, new TraPoint { Offset = 5, Elevation = 102 } });
-            Check(r.Ok && Offs(m.Current) == "-3 0 5" && Math.Abs(m.Current.Points[1].Elevation - 100.75) < 1e-9 && m.Current.Points[1].Layer == "REF" && m.IsAxisVertex(1), "una polilínea que cruza el eje recibe un vértice de eje interpolado: " + Offs(m.Current));
+            Check(r.Ok && Offs(m.Current) == "-3 0 5" && Math.Abs(m.Current.Points[1].Elevation - 100.75) < 1e-9 && m.Current.Points[1].Layer == RefProgram.Code && m.IsAxisVertex(1), "una polilínea que cruza el eje recibe un vértice de eje interpolado: " + Offs(m.Current));
             r = m.ReplaceProfile(27, new List<TraPoint> { new TraPoint { Offset = 2, Elevation = 100 }, new TraPoint { Offset = 5, Elevation = 102 } });
             Check(r.Ok && Offs(m.Current) == "2 5", "una polilínea que no cruza el eje no recibe vértice de eje");
 
@@ -134,7 +134,7 @@ namespace CoreTests
             Check(!new ProfileEditModel(new TraDocument()).GoToIndex(0), "documento vacío");
         }
 
-        /// <summary>T9.3 (RF-15): guardar sin editar deja el fichero idéntico; con una edición solo cambia ese vértice, como el editor de el programa de referencia (editor_a.TRA).</summary>
+        /// <summary>T9.3 (RF-15): guardar sin editar deja el fichero idéntico; con una edición solo cambia ese vértice, como el editor de referencia (editor_a.TRA).</summary>
         static void TestEditorSaveOracle()
         {
             RunRoadData(() =>
@@ -152,7 +152,7 @@ namespace CoreTests
                     Check(bak != null && File.Exists(bak) && File.ReadAllBytes(bak).SequenceEqual(File.ReadAllBytes(orig)), "copia .BAK del original");
                     Check(!m.Modified, "sin cambios no está modificado");
 
-                    // La edición de el programa de referencia: PK 10, vértice 2 (distancia −3,660), cota 1234,114 → 1234,200
+                    // La edición de referencia: PK 10, vértice 2 (distancia −3,660), cota 1234,114 → 1234,200
                     Check(m.GoToPk(10) && m.Current.Points[1].Offset == -3.660, "el vértice del oráculo: " + m.Current.Points[1].Offset);
                     Check(m.MoveVertex(1, -3.660, 1234.200).Ok && m.Modified, "mover la cota");
                     string saved = Path.Combine(dir, "editado.TRA");
@@ -161,7 +161,7 @@ namespace CoreTests
                     var got = TraFile.Read(saved); var want = TraFile.Read(T037("editor_a.TRA"));
                     Check(got.HeaderLines.SequenceEqual(want.HeaderLines), "cabecera conservada");
                     string d = DiffTra(got, want, 0.0006);
-                    Check(d == null, "numéricamente igual al fichero que guardó el editor de el programa de referencia: " + d);
+                    Check(d == null, "numéricamente igual al fichero que guardó el editor de referencia: " + d);
                     var o = TraFile.Read(orig);
                     int diff = 0;
                     for (int i = 0; i < o.Profiles.Count; i++)

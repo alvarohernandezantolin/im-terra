@@ -100,7 +100,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Inroads (<c>.asc</c>; spec 062c, §80.2, oráculo <c>c03</c>): cabecera <c>*Alineación:&lt;fichero&gt;</c>, <c>*</c> y <c>{ TYPE STATION …</c>, y una fila
     /// por nodo LIN/SPI/CIR con la estación «0+000.000», el radio de la curva, X, Y, la dirección (gon) y la longitud de la clotoide. D-4: una curva en el
-    /// PK inicial se escribe CIR (el programa de referencia la escribe LIN) y, al leer, la A de la clotoide se calcula con su longitud y los radios contiguos (el programa de referencia pone la
+    /// PK inicial se escribe CIR (el original la escribe LIN) y, al leer, la A de la clotoide se calcula con su longitud y los radios contiguos (el original pone la
     /// longitud en lugar de la A).
     /// </summary>
     public static class InroadsAxis
@@ -202,7 +202,7 @@ namespace IMTerra.Core
     /// Topograph (<c>.TGH</c>; spec 062c, §80.2, oráculo <c>c04</c>): una fila por elemento «TIPO código PK X Y acimut longitud radio 0 A» y la última
     /// <c>LIN 0</c> en el final. Códigos: 1 recta, 3 curva a derechas, 6 a izquierdas, 4 clotoide de salida a derechas, 5 de entrada a izquierdas, 7 de
     /// salida a izquierdas y 2 de entrada a derechas (visto en el Paso 0 bis con N4). En una clotoide, el radio es el de su extremo más curvo.
-    /// D-4: una curva en el PK inicial se escribe ARC (el programa de referencia la escribe LIN y pierde la clotoide siguiente).
+    /// D-4: una curva en el PK inicial se escribe ARC (el original la escribe LIN y pierde la clotoide siguiente).
     /// </summary>
     public static class TopographAxis
     {

@@ -136,7 +136,7 @@ namespace IMTerra.Cad
                     if (cells[i][0] != o[i][0] || cells[i][1] != o[i][1] || Math.Abs(rows[i].Slope - double.Parse(o[i][4], Inv)) > 1e-6) bad++;
                     else if (i > 0 && (cells[i][2] != o[i][2] || Math.Abs(double.Parse(cells[i][3], Inv) - double.Parse(o[i][3], Inv)) > 0.0011)) bad++;
                 }
-                Check((viaFile ? "terreno del perfil + .RAS" : "rasante dibujada") + ": " + rows.Count + " filas como el programa de referencia (salvo la rasante del PK 0, P-1)", rows.Count == o.Count && bad == 0, bad + " distintas; " + msg);
+                Check((viaFile ? "terreno del perfil + .RAS" : "rasante dibujada") + ": " + rows.Count + " filas como el de referencia (salvo la rasante del PK 0, P-1)", rows.Count == o.Count && bad == 0, bad + " distintas; " + msg);
             }
         }
 
@@ -148,7 +148,7 @@ namespace IMTerra.Cad
             var o = Txt(Path.Combine(_src, "o02_comparar_solera.txt"));
             var cells = GradeCompare.ToTable(rows, a.Name, b.Name).Format(false);
             int bad = Enumerable.Range(0, Math.Min(o.Count, cells.Length)).Count(i => !cells[i].SequenceEqual(o[i]));
-            Check("valores por defecto (vértices e intervalo 10): " + rows.Count + " cortes como el programa de referencia", rows.Count == o.Count && bad == 0, bad + " distintos");
+            Check("valores por defecto (vértices e intervalo 10): " + rows.Count + " cortes como el de referencia", rows.Count == o.Count && bad == 0, bad + " distintos");
             var r2 = GradeToolsCommands.RunCompare(a, b, new GradeCompareCadOptions { Start = 100, End = 200, UseInterval = false, Distances = "150; 160" });
             Check("tramo 100-200 con vértices y distancias", r2.Count == 6, string.Join(", ", r2.Select(r => r.Pk.ToString("0.###", Inv))));
         }
@@ -196,7 +196,7 @@ namespace IMTerra.Cad
             var rep = GradeToolsCommands.RunAuto(pks, zs, o);
             var want = GradeToolsCommands.ReadRas(Path.Combine(_src, "a01_A1_def.RAS"));
             bool same = rep.Line.Vertices.Count == 3 && Enumerable.Range(0, 3).All(i => Math.Abs(rep.Line.Vertices[i].Pk - want.Vertices[i].Pk) < 1e-3 && Math.Abs(rep.Line.Vertices[i].Elevation - want.Vertices[i].Elevation) < 1e-3 && Math.Abs(rep.Line.Vertices[i].Parameter - want.Vertices[i].Parameter) < 0.5);
-            Check("A1 da la rasante de el programa de referencia (Kv 2500 en el PK 200)", same, rep.Summary());
+            Check("A1 da la rasante de referencia (Kv 2500 en el PK 200)", same, rep.Summary());
             var id = GradeToolsCommands.PlaceAuto(db, _terrainA1, rep, o);
             GradeLine back; ProfileFrame frame; string warn;
             using (var tr = db.TransactionManager.StartTransaction()) { back = GradeService.Load(tr, id, out frame, out warn); tr.Commit(); }

@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Sentido de la numeración de las hojas (spec 029a, RF-2; observado en el programa de referencia, Funciones_probadas §36).</summary>
+    /// <summary>Sentido de la numeración de las hojas (spec 029a, RF-2; Funciones_probadas §36).</summary>
     public enum NumberingSense
     {
         /// <summary>Filas de arriba abajo, cada una de izquierda a derecha.</summary>
@@ -46,7 +46,7 @@ namespace IMTerra.Core
             if (!(scale > 0)) throw new ArgumentException("La escala debe ser positiva.");
         }
 
-        /// <summary>Estimación que muestra el cuadro de el programa de referencia («Hojas: 24 (Filas: 6, Columnas: 4)»): ventana / dimensión redondeada al entero más próximo.</summary>
+        /// <summary>Estimación que muestra el cuadro («Hojas: 24 (Filas: 6, Columnas: 4)»): ventana / dimensión redondeada al entero más próximo.</summary>
         public static void Estimate(double xa, double ya, double xb, double yb, double width, double height, double scale, out int rows, out int cols)
         {
             CheckArgs(width, height, scale);
@@ -105,7 +105,7 @@ namespace IMTerra.Core
         }
     }
 
-    /// <summary>Numeración de las hojas existentes en los tres sentidos de el programa de referencia (spec 029a, RF-2).</summary>
+    /// <summary>Numeración de las hojas existentes en los tres sentidos (spec 029a, RF-2).</summary>
     public static class SheetNumbering
     {
         /// <summary>Devuelve <c>Index de la hoja → número</c> (desde 1) contando solo las hojas dadas.</summary>

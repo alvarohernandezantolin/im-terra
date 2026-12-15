@@ -26,7 +26,7 @@ namespace IMTerra.UI
     }
 
     /// <summary>
-    /// Cuadro «Cálculo de Alineaciones» (spec 058, RF-5 y RF-6; §74.1 de el programa de referencia): Velocidad e Instrucción; pestaña «Alineaciones» con la tabla
+    /// Cuadro «Cálculo de Alineaciones» (spec 058, RF-5 y RF-6): Velocidad e Instrucción; pestaña «Alineaciones» con la tabla
     /// (Tipo en desplegable, celdas activas según el tipo, cabecera roja en la fila que no se calcula y su motivo en la línea de estado);
     /// pestaña «Eje» con los elementos calculados; Subir, Bajar, Insertar antes/después (por tipo o designando un elemento), Borrar, Invertir,
     /// Fijar, Designar P1/P2/P3, Abrir, Guardar, Dibujar, A/L, Calcular, Aceptar y Cancelar; y la vista previa con la alineación elegida.
@@ -290,7 +290,7 @@ namespace IMTerra.UI
 
         void Open()
         {
-            using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE, *.ALN)|*.EJE;*.ALN|Todos (*.*)|*.*" })
+            using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE, *.ALN)|*.EJE;*.ALN|Todos (*.*)|*.*" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
@@ -308,7 +308,7 @@ namespace IMTerra.UI
         void Save()
         {
             bool ok = _s.Editor.Last != null && _s.Editor.Last.Ok;
-            using (var dlg = new SaveFileDialog { Title = "Guardar alineaciones", Filter = ok ? "Eje de REF (*.EJE)|*.EJE|Ficheros (*.ALN)|*.ALN" : "Ficheros (*.ALN)|*.ALN", FileName = _s.Name })
+            using (var dlg = new SaveFileDialog { Title = "Guardar alineaciones", Filter = ok ? "Eje (*.EJE)|*.EJE|Ficheros (*.ALN)|*.ALN" : "Ficheros (*.ALN)|*.ALN", FileName = _s.Name })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try { _status.ForeColor = Color.DarkGreen; _status.Text = AlignEditorFiles.Save(dlg.FileName, _s); }

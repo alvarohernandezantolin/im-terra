@@ -8,7 +8,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Terreno + sección tipo sencilla → transversales (spec 034c, RF-3; Funciones_probadas §45.3). Por cada PK del terreno: talud izquierdo,
     /// plataforma (borde izquierdo, eje, borde derecho) y talud derecho; el talud corta el terreno del propio corte (terraplén: baja 1 por
-    /// <c>FillSlope</c> de distancia; desmonte: sube 1 por <c>CutSlope</c>). Más allá de los extremos del terreno, el programa de referencia lo prolonga horizontalmente
+    /// <c>FillSlope</c> de distancia; desmonte: sube 1 por <c>CutSlope</c>). Más allá de los extremos del terreno, se prolonga horizontalmente
     /// con la cota del <b>último</b> vértice del corte (observado en los 7 PK de <c>sec_a</c>); en el extremo derecho se supone la del primero (reserva).
     /// </summary>
     public static class CrossSimpleSection

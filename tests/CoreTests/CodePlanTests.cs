@@ -9,7 +9,7 @@ namespace CoreTests
 {
     static partial class Program
     {
-        static CodeDrawPlan PlanOf(string pun, CodePlanOptions o, string bdc = "es_REF.BDC")
+        static CodeDrawPlan PlanOf(string pun, CodePlanOptions o, string bdc = "es_" + RefProgram.BdcFile)
         {
             string dir = Pruebas25("codigos010");
             var lines = PointFile.ReadLines(Path.Combine(dir, pun));
@@ -20,10 +20,10 @@ namespace CoreTests
 
         static string SymText(CodeSymbol s) => s.Entry.Layer + ":" + s.Entry.Element + "@" + N(s.Point.X) + "," + N(s.Point.Y) + "x" + N(s.Scale);
 
-        /// <summary>Spec 010, RF-11 y RF-12: plan de dibujo (líneas, símbolos con escala e informe) con codigos_prueba.pun frente a el programa de referencia.</summary>
+        /// <summary>Spec 010, RF-11 y RF-12: plan de dibujo (líneas, símbolos con escala e informe) con codigos_prueba.pun frente al resultado de referencia.</summary>
         static void TestCodePlan()
         {
-            // Todo por defecto, con conjuntos alfanuméricos (salida_1/salida_3 de el programa de referencia) y escala 1000
+            // Todo por defecto, con conjuntos alfanuméricos (salida_1/salida_3 de referencia) y escala 1000
             var plan = PlanOf("codigos_prueba.pun", new CodePlanOptions { AlphaSets = true });
             Check(plan.Lines.Count == 13, "13 líneas: " + plan.Lines.Count);
             var syms = plan.Symbols.Select(SymText).OrderBy(x => x, StringComparer.Ordinal).ToList();
@@ -52,7 +52,7 @@ namespace CoreTests
             var rango = PlanOf("codigos_prueba.pun", new CodePlanOptions { From = "40", To = "135" });
             Check(!rango.Layers.Contains("CT") && !rango.Layers.Contains("EXP") && rango.Layers.Contains("ARBOLES"), "con rango solo las capas de los puntos procesados: " + string.Join(",", rango.Layers.OrderBy(x => x)));
 
-            // Escala de bloques 500 y rango 40-135 sin alfanuméricos (salida_11 de el programa de referencia): 8 líneas y bloques a 0,5 y 5
+            // Escala de bloques 500 y rango 40-135 sin alfanuméricos (salida_11 de referencia): 8 líneas y bloques a 0,5 y 5
             plan = PlanOf("codigos_prueba.pun", new CodePlanOptions { From = "40", To = "135", BlockScale = 500 });
             Check(plan.Lines.Count == 8, "rango 40-135: " + plan.Lines.Count + " líneas");
             syms = plan.Symbols.Select(SymText).OrderBy(x => x, StringComparer.Ordinal).ToList();

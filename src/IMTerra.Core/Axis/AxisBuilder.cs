@@ -7,7 +7,7 @@ namespace IMTerra.Core
     /// <summary>Construcción de un eje en planta a partir de los vértices de una polilínea con bulge (spec 006a, RF-1 a RF-3).</summary>
     public static class AxisBuilder
     {
-        /// <summary>Tolerancia de tangencia entre elementos consecutivos (gon), la de el programa de referencia.</summary>
+        /// <summary>Tolerancia de tangencia entre elementos consecutivos (gon).</summary>
         public const double TangentToleranceGon = 0.0001;
         /// <summary>Distancia mínima entre vértices para no tratarlos como coincidentes (m).</summary>
         public const double CoincidentTolerance = 1e-9;

@@ -62,7 +62,7 @@ namespace IMTerra.UI
         [Limits(0, 400)]
         public double Speed { get; set; } = 80;
 
-        [Category("1. Eje"), DisplayName("Categoría"), Description("Texto de la cabecera del .EJE. el programa de referencia escribe «Generica» con «Carretera general»; los espacios se escriben como «_».")]
+        [Category("1. Eje"), DisplayName("Categoría"), Description("Texto de la cabecera del .EJE. Con «Carretera general» se escribe «Generica»; los espacios se escriben como «_».")]
         public string Category { get; set; } = "Generica";
 
         [Category("2. Curvas"), DisplayName("Insertar tramos curvos entre rectas"), Description("Sustituye cada vértice interior entre dos rectas por un arco tangente del radio indicado (T = R·tan(Δ/2)). Si el radio no cabe en un vértice se avisa y no se inserta.")]
@@ -72,13 +72,13 @@ namespace IMTerra.UI
         [EnabledIf(nameof(InsertCurves), true), Limits(0.001, 1000000)]
         public double Radius { get; set; } = 200;
 
-        [Category("3. Resultado"), DisplayName("Conservar la polilínea original"), Description("Por defecto se conserva (el programa de referencia la sustituye por el eje). Desmarcada, se borra y queda solo el eje.")]
+        [Category("3. Resultado"), DisplayName("Conservar la polilínea original"), Description("Por defecto se conserva. Desmarcada, se borra y queda solo el eje.")]
         public bool KeepOriginal { get; set; } = true;
 
         [Category("3. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje (un vértice por recta o curva). Los errores de tangencia van a ERROR_EJE.")]
         public string Layer { get; set; } = "EJE";
 
-        [Category("4. Fichero"), DisplayName("Exportar a .EJE"), Description("Escribe también el eje en un fichero .EJE de el programa de referencia.")]
+        [Category("4. Fichero"), DisplayName("Exportar a .EJE"), Description("Escribe también el eje en un fichero .EJE.")]
         public bool Export { get; set; } = false;
 
         [Category("4. Fichero"), DisplayName("Fichero .EJE"), Description("Fichero de salida; si existe, se sobrescribe.")]
@@ -130,7 +130,7 @@ namespace IMTerra.UI
     /// <summary>Exportar un eje a .EJE (ITEJEEXPORTAR).</summary>
     public class AxisExportOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Fichero de salida con el formato de el programa de referencia: cabecera «* categoría velocidad 0» y un nodo por elemento.")]
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Fichero de salida con cabecera «* categoría velocidad 0» y un nodo por elemento.")]
         [Editor(typeof(EjeSaveEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
 
@@ -141,14 +141,14 @@ namespace IMTerra.UI
     /// <summary>Importar un .EJE como eje (ITEJEIMPORTAR).</summary>
     public class AxisImportOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje en planta de el programa de referencia (rectas, arcos y clotoides). Una clotoide entre dos curvas se rechaza.")]
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje en planta (rectas, arcos y clotoides). Una clotoide entre dos curvas se rechaza.")]
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
 
         [Category("2. Resultado"), DisplayName("Capa del eje"), Description("Capa de la polilínea del eje.")]
         public string Layer { get; set; } = "EJE";
 
-        [Category("2. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides (1 m en el programa de referencia); el eje guarda sus elementos exactos en los datos del dibujo.")]
+        [Category("2. Resultado"), DisplayName("Intervalo de discretización de clotoides (m)"), Description("Distancia entre vértices de la polilínea en las clotoides (valor habitual: 1 m); el eje guarda sus elementos exactos en los datos del dibujo.")]
         [Limits(0.05, 1000)]
         public double ClothoidInterval { get; set; } = 1.0;
     }
@@ -185,7 +185,7 @@ namespace IMTerra.UI
         [Limits(0.05, 1000)]
         public double ClothoidInterval { get; set; } = 1.0;
 
-        [Category("4. Resultado"), DisplayName("Actualizar el .EJE exportado"), Description("Si el eje tiene un .EJE asociado, lo sobrescribe con el eje nuevo (el programa de referencia lo hace siempre).")]
+        [Category("4. Resultado"), DisplayName("Actualizar el .EJE exportado"), Description("Si el eje tiene un .EJE asociado, lo sobrescribe con el eje nuevo.")]
         public bool UpdateFile { get; set; } = false;
     }
 
@@ -219,7 +219,7 @@ namespace IMTerra.UI
         [Category("1. Origen"), DisplayName("Leer de un fichero .EJE"), Description("Recalcula las alineaciones de un .EJE en lugar de las del eje designado en el dibujo.")]
         public bool FromFile { get; set; } = false;
 
-        [Category("1. Origen"), DisplayName("Fichero .EJE"), Description("Fichero de eje de el programa de referencia con su bloque de alineaciones.")]
+        [Category("1. Origen"), DisplayName("Fichero .EJE"), Description("Fichero de eje con su bloque de alineaciones.")]
         [EnabledIf(nameof(FromFile), true), Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
 
@@ -280,7 +280,7 @@ namespace IMTerra.UI
     /// <summary>Importar un .EJE con alineaciones (ITALINIMPORTAR).</summary>
     public class AlignImportOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje de el programa de referencia con su bloque de alineaciones.")]
+        [Category("1. Fichero"), DisplayName("Fichero .EJE"), Description("Eje con su bloque de alineaciones.")]
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
 

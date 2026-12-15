@@ -155,7 +155,7 @@ namespace IMTerra.Commands
         }
     }
 
-    /// <summary>Bases de replanteo (spec 027a, RF-10): bloque BASE de el programa de referencia, insertar, crear desde eje y puntos, importar, exportar, listar, editar, cambiar cotas y borrar.</summary>
+    /// <summary>Bases de replanteo (spec 027a, RF-10): bloque BASE, insertar, crear desde eje y puntos, importar, exportar, listar, editar, cambiar cotas y borrar.</summary>
     public class StakeBaseCommands
     {
         static StakeSettings Cfg { get { return StakeCommon.Cfg; } }
@@ -332,7 +332,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.BaseAxis;
-                if (!OptionsForm.Edit("Crear bases a partir de un eje", ref o, "Crea bases BR<n> sobre un eje a un desplazamiento (negativo a la izquierda), una por pareja de PK y cota. El código de cada base es PK<pk>,<desplazamiento>, como en el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Crear bases a partir de un eje", ref o, "Crea bases BR<n> sobre un eje a un desplazamiento (negativo a la izquierda), una por pareja de PK y cota. El código de cada base es PK<pk>,<desplazamiento>.")) return;
                 Cfg.BaseAxis = o;
                 CadUtil.Msg(CreateFromAxis(o));
                 AppSettings.Save();
@@ -376,7 +376,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.BaseFile;
-                if (!OptionsForm.Edit("Importar bases", ref o, "Dibuja las bases de un fichero .BSE de el programa de referencia que no existan ya (mismo nombre o mismas X, Y).")) return;
+                if (!OptionsForm.Edit("Importar bases", ref o, "Dibuja las bases de un fichero .BSE que no existan ya (mismo nombre o mismas X, Y).")) return;
                 Cfg.BaseFile = o;
                 CadUtil.Msg(Import(o.File));
                 AppSettings.Save();
@@ -390,7 +390,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.BaseFile;
-                if (!OptionsForm.Edit("Exportar bases", ref o, "Escribe las bases del dibujo en un fichero .BSE de el programa de referencia: una línea por base con nombre, X, Y, Z, anamorfosis y código.")) return;
+                if (!OptionsForm.Edit("Exportar bases", ref o, "Escribe las bases del dibujo en un fichero .BSE: una línea por base con nombre, X, Y, Z, anamorfosis y código.")) return;
                 Cfg.BaseFile = o;
                 CadUtil.Msg(Export(o.File));
                 AppSettings.Save();

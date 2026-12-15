@@ -6,8 +6,8 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// El árbol del menú «IM-Terra» de la barra (spec 045): el de REF25 con la orden de cada entrada y, al final, «Propios de IM-Terra» con las órdenes de la
-    /// tabla que no corresponden a ninguna entrada de REF (así ninguna desaparece del menú).
+    /// El árbol del menú «IM-Terra» de la barra (spec 045): el original con la orden de cada entrada y, al final, «Propios de IM-Terra» con las órdenes de la
+    /// tabla que no corresponden a ninguna entrada original (así ninguna desaparece del menú).
     /// </summary>
     public static class BarMenu
     {
@@ -17,7 +17,8 @@ namespace IMTerra.Core
         public const string UnavailableCommand = "ITNODISPONIBLE";
         /// <summary>Orden del resumen de lo que falta; está en «Propios de IM-Terra» pero no en la cinta.</summary>
         public const string PendingCommand = "ITMENUPENDIENTE";
-        const string AboutMdt = "Acerca de el programa de referencia...", AboutOwn = "Acerca de IM-Terra...";
+        static readonly string AboutRef = RefProgram.Expand("Acerca de {TM}...");
+        const string AboutOwn = "Acerca de IM-Terra...";
 
         /// <summary>Interpreta el texto sangrado de <see cref="BarMenuData"/>.</summary>
         public static MenuNode Parse(string text)
@@ -58,15 +59,15 @@ namespace IMTerra.Core
             return root;
         }
 
-        /// <summary>El árbol de REF25 tal cual (con el texto de «Acerca de» de el programa de referencia), para compararlo con su <c>.cui</c>.</summary>
-        public static MenuNode REF() { return Parse(BarMenuData.Text); }
+        /// <summary>El árbol original tal cual (con su texto de «Acerca de»), para compararlo con su <c>.cui</c>.</summary>
+        public static MenuNode RefTree() { return Parse(RefProgram.Expand(BarMenuData.Text)); }
 
-        /// <summary>El menú que se carga: el de REF25 con «Acerca de IM-Terra» y el submenú de órdenes propias.</summary>
+        /// <summary>El menú que se carga: el original con «Acerca de IM-Terra» y el submenú de órdenes propias.</summary>
         public static MenuNode Tree(IReadOnlyList<CommandPanel> panels)
         {
             if (panels == null) throw new ArgumentNullException("panels");
-            var root = REF();
-            foreach (var n in root.All()) if (n.Text == AboutMdt) n.Text = AboutOwn;
+            var root = RefTree();
+            foreach (var n in root.All()) if (n.Text == AboutRef) n.Text = AboutOwn;
             var used = new HashSet<string>(root.All().Where(n => n.Kind == MenuKind.Command || n.Kind == MenuKind.Partial).Select(n => n.Cmd), StringComparer.OrdinalIgnoreCase);
             var own = new MenuNode { Kind = MenuKind.Submenu, Text = OwnTitle };
             foreach (var panel in panels)
@@ -101,7 +102,7 @@ namespace IMTerra.Core
         public static string Explain(MenuNode n)
         {
             if (n == null) return "Esa entrada no está en el menú de esta versión de IM-Terra.";
-            string where = n.Path.Length > 0 ? " (en el programa de referencia: REF25 > " + n.Path + ")" : " (en el programa de referencia: REF25)";
+            string where = n.Path.Length > 0 ? " (en el menú de la barra: " + n.Path + ")" : " (en el menú de la barra)";
             return n.Kind == MenuKind.NotApplicable
                 ? "«" + n.Text + "»" + where + " no aplica a IM-Terra. " + n.Reason
                 : "«" + n.Text + "»" + where + " todavía no está en IM-Terra.";
@@ -115,12 +116,12 @@ namespace IMTerra.Core
             public int Total { get { return Done + Partial + Native + NotApplicable + Pending; } }
         }
 
-        /// <summary>Mapa de cobertura por submenú de primer nivel de REF25 (las entradas sueltas van en «(menú principal)»).</summary>
-        public static List<Coverage> Map(MenuNode REF)
+        /// <summary>Mapa de cobertura por submenú de primer nivel del menú original (las entradas sueltas van en «(menú principal)»).</summary>
+        public static List<Coverage> Map(MenuNode refData)
         {
             var res = new List<Coverage>();
             var loose = new Coverage { Menu = "(menú principal)" };
-            foreach (var top in REF.Children)
+            foreach (var top in refData.Children)
             {
                 if (top.Kind == MenuKind.Separator || top.Text == OwnTitle) continue;
                 var c = top.Kind == MenuKind.Submenu ? new Coverage { Menu = top.Text } : loose;
@@ -142,18 +143,18 @@ namespace IMTerra.Core
         }
 
         /// <summary>El mapa como texto, con las entradas pendientes de cada submenú.</summary>
-        public static string Report(MenuNode REF, bool listPending)
+        public static string Report(MenuNode refData, bool listPending)
         {
-            var map = Map(REF);
+            var map = Map(refData);
             var sb = new StringBuilder();
-            sb.Append("Menú de REF25 en IM-Terra: submenú — hechas / en parte / del CAD / no aplican / pendientes (total)\n");
+            sb.Append("Menú de la barra en IM-Terra: submenú — hechas / en parte / del CAD / no aplican / pendientes (total)\n");
             foreach (var c in map)
                 sb.Append("  ").Append(c.Menu).Append(": ").Append(c.Done).Append(" / ").Append(c.Partial).Append(" / ").Append(c.Native).Append(" / ").Append(c.NotApplicable).Append(" / ").Append(c.Pending)
                   .Append(" (").Append(c.Total).Append(")\n");
             sb.Append("  TOTAL: ").Append(map.Sum(c => c.Done)).Append(" / ").Append(map.Sum(c => c.Partial)).Append(" / ").Append(map.Sum(c => c.Native)).Append(" / ").Append(map.Sum(c => c.NotApplicable))
               .Append(" / ").Append(map.Sum(c => c.Pending)).Append(" (").Append(map.Sum(c => c.Total)).Append(")\n");
             if (listPending)
-                foreach (var g in REF.All().Where(n => n.Kind == MenuKind.Pending).GroupBy(n => n.Path))
+                foreach (var g in refData.All().Where(n => n.Kind == MenuKind.Pending).GroupBy(n => n.Path))
                     sb.Append("\n").Append(g.Key.Length == 0 ? "(menú principal)" : g.Key).Append(": ").Append(string.Join("; ", g.Select(n => n.Text.TrimEnd('.', ' ')))).Append(".\n");
             return sb.ToString();
         }

@@ -74,7 +74,7 @@ namespace IMTerra.UI
         [Category("1. Entidades"), DisplayName("Entidades"), Description("Caras 3D y sólidos 2D salen en verde (color 3); polilíneas y malla policara, con el color de la capa.")]
         public EntidadSuperficie Entity { get; set; } = EntidadSuperficie.Caras3D;
 
-        [Category("2. Capa"), DisplayName("Capa"), Description("Vacío = SUP-<nombre de la superficie>-3D, como el programa de referencia.")]
+        [Category("2. Capa"), DisplayName("Capa"), Description("Vacío = SUP-<nombre de la superficie>-3D.")]
         [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
         public string Layer { get; set; } = "";
 

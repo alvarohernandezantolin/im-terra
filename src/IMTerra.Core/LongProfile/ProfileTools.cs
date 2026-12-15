@@ -47,7 +47,7 @@ namespace IMTerra.Core
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>PK, longitud y cotas inicial, final, mínima, máxima y media = (mín + máx)/2, como el programa de referencia.</summary>
+        /// <summary>PK, longitud y cotas inicial, final, mínima, máxima y media = (mín + máx)/2.</summary>
         public static ProfileProperties Properties(IList<LonPoint> pts)
         {
             if (pts == null || pts.Count == 0) throw new ArgumentException("El perfil no tiene vértices.");
@@ -135,7 +135,7 @@ namespace IMTerra.Core
             return pts.Select(p => { var ap = AxisQuery.PointAt(axis, p.Pk); return new XYZ(ap.X, ap.Y, p.Elevation); }).ToList();
         }
 
-        /// <summary>Textos de <i>Rotular P.K. y Cota</i> del punto designado (x, y del perfil): «PK 265.48» y «Cota 1235.70», con la cota del punto, como el programa de referencia.</summary>
+        /// <summary>Textos de <i>Rotular P.K. y Cota</i> del punto designado (x, y del perfil): «PK 265.48» y «Cota 1235.70», con la cota del punto.</summary>
         public static List<string> LabelTexts(ProfileFrame f, double x, double y, ProfileLabelOptions o)
         {
             double pk, z; f.FromDrawing(x, y, out pk, out z);

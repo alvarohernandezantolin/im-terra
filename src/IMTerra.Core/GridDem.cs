@@ -238,7 +238,7 @@ namespace IMTerra.Core
             }
         }
 
-        /// <summary>Malla binaria de el programa de referencia (.MDE, cabecera "MLB").</summary>
+        /// <summary>Malla binaria (.MDE, cabecera "MLB").</summary>
         public static GridDem ReadMde(string path)
         {
             using (var br = new BinaryReader(File.OpenRead(path)))
@@ -246,8 +246,8 @@ namespace IMTerra.Core
                 int hl = br.ReadInt32();
                 var magic = Encoding.ASCII.GetString(br.ReadBytes(3));
                 br.ReadByte();
-                // "MLB" (REF 7.5) y "MLC" (versiones posteriores) comparten estructura
-                if (magic != "MLB" && magic != "MLC") throw new InvalidDataException("No es una malla binaria de REF (MLB/MLC).");
+                // "MLB" (versión antigua) y "MLC" (versiones posteriores) comparten estructura
+                if (magic != "MLB" && magic != "MLC") throw new InvalidDataException("No es una malla binaria (MLB/MLC).");
                 double x0 = br.ReadDouble(), y0 = br.ReadDouble();
                 double dx = br.ReadDouble(), dy = br.ReadDouble();
                 int nc = br.ReadInt32(), nr = br.ReadInt32();
@@ -255,7 +255,7 @@ namespace IMTerra.Core
                 var raw = new float[nc * nr];
                 var buf = br.ReadBytes(nc * nr * 4);
                 Buffer.BlockCopy(buf, 0, raw, 0, buf.Length);
-                // REF guarda las filas de sur a norte, con origen en la esquina inferior izquierda
+                // El formato guarda las filas de sur a norte, con origen en la esquina inferior izquierda
                 var data = new float[nc * nr];
                 for (int r = 0; r < nr; r++)
                     for (int c = 0; c < nc; c++)
@@ -263,7 +263,7 @@ namespace IMTerra.Core
                         float v = raw[r * nc + c];
                         data[(nr - 1 - r) * nc + c] = (v < -1e9f || v > 1e9f) ? float.NaN : v;
                     }
-                // MLB (REF 7.5): x0,y0 = centro de la celda inferior izquierda (verificado contra la .SUP de origen).
+                // MLB (versión antigua): x0,y0 = centro de la celda inferior izquierda (verificado contra la .SUP de origen).
                 // MLC: origen desplazado media celda; verificado celda a celda contra el GeoTIFF del que procede:
                 //      borde izquierdo = x0, borde superior = y0 + (filas - 1) * dy.
                 if (magic == "MLC")

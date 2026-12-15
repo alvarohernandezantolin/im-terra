@@ -6,7 +6,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas del eje en planta (spec 006a): oráculos de el programa de referencia (_pruebas\eje006) y casos construidos.</summary>
+    /// <summary>Pruebas del eje en planta (spec 006a): oráculos de referencia (_pruebas\eje006) y casos construidos.</summary>
     static partial class Program
     {
         static PlanAxis AxisFrom(double[] x, double[] y, double[] b, double pk0 = 0, bool closed = false)
@@ -28,7 +28,7 @@ namespace CoreTests
             }
         }
 
-        /// <summary>T1 (RF-1 a RF-3): construcción, tangencias y curvas con los oráculos de el programa de referencia.</summary>
+        /// <summary>T1 (RF-1 a RF-3): construcción, tangencias y curvas con los oráculos de referencia.</summary>
         static void TestAxisBuild()
         {
             // recta + arco (bulge 0,41421356, giro a izquierdas, R 50) + recta

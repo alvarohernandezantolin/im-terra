@@ -68,7 +68,7 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Superficies de 100 a 200: filas con cotas, desmonte y terraplén ejecutados y porcentaje intermedio", t.Levels && t.Rows.Count >= 21 && t.CutDone > 0 && t.FillDone > 0 && t.Percent > 20 && t.Percent < 100, m1.Split('\n')[0] + " / " + m1.Split('\n')[3].Trim());
                 string[] lines = File.ReadAllLines(txt);
                 string oracleSup = Path.Combine(src, "cert_sup_C.txt");
-                Check(sb, ref bad, "El texto tiene el título y la cabecera de columnas del listado de el programa de referencia", lines[0].Contains("Cubicación Rápida - Listado de Superficies") && (!File.Exists(oracleSup) || lines[1].Trim().Split(' ').Where(x => x.Length > 0).SequenceEqual(File.ReadAllLines(oracleSup)[1].Trim().Split(' ').Where(x => x.Length > 0))), lines[1].Trim());
+                Check(sb, ref bad, "El texto tiene el título y la cabecera de columnas del listado de referencia", lines[0].Contains("Cubicación Rápida - Listado de Superficies") && (!File.Exists(oracleSup) || lines[1].Trim().Split(' ').Where(x => x.Length > 0).SequenceEqual(File.ReadAllLines(oracleSup)[1].Trim().Split(' ').Where(x => x.Length > 0))), lines[1].Trim());
                 Check(sb, ref bad, "El texto termina con los totales de desmonte, terraplén y total", File.ReadAllText(txt).Contains("Porcentaje total Ejecutado") && File.ReadAllText(txt).Contains("Terraplén. Por Ejecutar"), "");
                 var dd = TraFile.Read(state);
                 Check(sb, ref bad, "Estado estimado: .TRA con un perfil por fila", dd.Profiles.Count == t.Rows.Count, dd.Profiles.Count + " perfiles");

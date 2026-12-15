@@ -16,7 +16,7 @@ namespace IMTerra.Commands
 {
     /// <summary>
     /// Ejes ▸ Utilidades ▸ <i>Convertir Ejes…</i> (spec 062c, RF-5): el cuadro «Conversión de Ficheros de Ejes» con los seis formatos de
-    /// <see cref="AxisFormat"/>. <i>Desde REF</i> escribe un eje del dibujo o un .EJE en el formato; <i>A REF</i> lee el fichero, pide velocidad y
+    /// <see cref="AxisFormat"/>. <i>Desde .EJE</i> escribe un eje del dibujo o un .EJE en el formato; <i>A .EJE</i> lee el fichero, pide velocidad y
     /// categoría (D-6), escribe el .EJE y lo dibuja como <c>ITEJEIMPORTAR</c> (D-7). Cada salida tiene su <c>Run…</c> para la sonda.
     /// </summary>
     public class AxisConvertCommands
@@ -39,8 +39,8 @@ namespace IMTerra.Commands
             return c.Length == 0 ? AxisEje.DefaultCategory : c;
         }
 
-        /// <summary>Desde REF: escribe los nodos en el formato y devuelve el mensaje.</summary>
-        internal static string RunFromMdt(EjeDocument doc, AxisFormat f, string path)
+        /// <summary>Desde .EJE: escribe los nodos en el formato y devuelve el mensaje.</summary>
+        internal static string RunFromRefFormat(EjeDocument doc, AxisFormat f, string path)
         {
             AxisConverter.Write(doc, f, path, true);
             return "Eje escrito en " + path + " (" + AxisFormats.Name(f) + "): " + (doc.Elements.Count - 1) + " tramos, PK " + F4(doc.Elements[0].Pk) + " a "
@@ -48,10 +48,10 @@ namespace IMTerra.Commands
         }
 
         /// <summary>
-        /// A REF: lee la alineación <paramref name="alignment"/> del fichero, escribe el .EJE con la cabecera de velocidad y categoría y, si se pide, lo
+        /// A .EJE: lee la alineación <paramref name="alignment"/> del fichero, escribe el .EJE con la cabecera de velocidad y categoría y, si se pide, lo
         /// dibuja con las opciones de <c>ITEJEIMPORTAR</c>. Devuelve el mensaje.
         /// </summary>
-        internal static string RunToMdt(Database db, string source, AxisFormat f, int alignment, string ejePath, double speed, string category, bool draw, out ObjectId created)
+        internal static string RunToRefFormat(Database db, string source, AxisFormat f, int alignment, string ejePath, double speed, string category, bool draw, out ObjectId created)
         {
             created = ObjectId.Null;
             var doc = AxisConverter.Read(source, f, alignment);
@@ -77,7 +77,7 @@ namespace IMTerra.Commands
             var pr = CadUtil.Ed.GetEntity(po);
             if (pr.Status == PromptStatus.Keyword)
             {
-                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE|Todos (*.*)|*.*" })
+                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE|Todos (*.*)|*.*" })
                 {
                     if (dlg.ShowDialog() != DialogResult.OK) return null;
                     name = Path.GetFileNameWithoutExtension(dlg.FileName);
@@ -96,21 +96,21 @@ namespace IMTerra.Commands
             try
             {
                 var db = CadUtil.Doc.Database;
-                AxisFormat f; bool toMdt;
+                AxisFormat f; bool toRefFormat;
                 using (var form = new AxisConvertForm(Cfg.ConvertInput, Cfg.ConvertOutput))
                 {
                     if (AcApp.ShowModalDialog(null, form, false) != DialogResult.OK) return;
                     if (form.InputIndex >= 0) Cfg.ConvertInput = form.InputIndex;
                     if (form.OutputIndex >= 0) Cfg.ConvertOutput = form.OutputIndex;
                     AppSettings.Save();
-                    f = form.Format; toMdt = form.ToMdt;
+                    f = form.Format; toRefFormat = form.ToRefFormat;
                 }
-                if (toMdt) ToMdt(db, f); else FromMdt(db, f);
+                if (toRefFormat) ToRefFormat(db, f); else FromRefFormat(db, f);
             }
             catch (System.Exception ex) { Fail(ex); }
         }
 
-        static void FromMdt(Database db, AxisFormat f)
+        static void FromRefFormat(Database db, AxisFormat f)
         {
             string name;
             var doc = PickSource(db, out name);
@@ -119,11 +119,11 @@ namespace IMTerra.Commands
             using (var dlg = new SaveFileDialog { Title = "Fichero de salida (" + AxisFormats.Name(f) + ")", Filter = AxisFormats.Filter(f), FileName = name + ext, DefaultExt = ext.TrimStart('.'), OverwritePrompt = true })
             {
                 if (dlg.ShowDialog() != DialogResult.OK) return;
-                CadUtil.Msg(RunFromMdt(doc, f, dlg.FileName));
+                CadUtil.Msg(RunFromRefFormat(doc, f, dlg.FileName));
             }
         }
 
-        static void ToMdt(Database db, AxisFormat f)
+        static void ToRefFormat(Database db, AxisFormat f)
         {
             string source; int alignment = 0;
             using (var dlg = new OpenFileDialog { Title = "Fichero de origen (" + AxisFormats.Name(f) + ")", Filter = AxisFormats.Filter(f) })
@@ -140,7 +140,7 @@ namespace IMTerra.Commands
                 if (!string.IsNullOrWhiteSpace(names[alignment])) name = names[alignment];
             }
             string ejePath;
-            using (var dlg = new SaveFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE", FileName = name + ".EJE", DefaultExt = "EJE", OverwritePrompt = true, InitialDirectory = Path.GetDirectoryName(source) })
+            using (var dlg = new SaveFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE", FileName = name + ".EJE", DefaultExt = "EJE", OverwritePrompt = true, InitialDirectory = Path.GetDirectoryName(source) })
             {
                 if (dlg.ShowDialog() != DialogResult.OK) return;
                 ejePath = dlg.FileName;
@@ -157,7 +157,7 @@ namespace IMTerra.Commands
             Entry.Speed = speed; Entry.Category = HeaderCategory(cat);
             AppSettings.Save();
             ObjectId created;
-            CadUtil.Msg(RunToMdt(db, source, f, alignment, ejePath, speed, cat, true, out created));
+            CadUtil.Msg(RunToRefFormat(db, source, f, alignment, ejePath, speed, cat, true, out created));
         }
     }
 }

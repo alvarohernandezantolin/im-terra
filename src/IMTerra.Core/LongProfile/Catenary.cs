@@ -33,7 +33,7 @@ namespace IMTerra.Core
         public readonly List<string> Warnings = new List<string>();
     }
 
-    /// <summary>Catenaria de una línea eléctrica sobre un perfil longitudinal (spec 064c, RF-2 a RF-5). Como el programa de referencia, cada vano es la
+    /// <summary>Catenaria de una línea eléctrica sobre un perfil longitudinal (spec 064c, RF-2 a RF-5). Cada vano es la
     /// catenaria z = K·cosh((PK − m)/K) + c que pasa por las cabezas de sus dos apoyos (terreno + altura libre); la cadena de aisladores
     /// y el ángulo no intervienen.</summary>
     public static class Catenary
@@ -123,7 +123,7 @@ namespace IMTerra.Core
             return res;
         }
 
-        /// <summary>Lista «Catenaria. Errores de distancia» de el programa de referencia.</summary>
+        /// <summary>Lista «Catenaria. Errores de distancia».</summary>
         public static ListingTable ErrorTable(IList<CatenaryError> errors)
         {
             var t = new ListingTable("Catenaria. Errores de distancia");
@@ -135,7 +135,7 @@ namespace IMTerra.Core
             return t;
         }
 
-        /// <summary>«Catenaria. Listados de Vanos» de el programa de referencia: los parámetros y la tabla de apoyos.</summary>
+        /// <summary>«Catenaria. Listados de Vanos»: los parámetros y la tabla de apoyos.</summary>
         public static List<ListingTable> ListingTables(CatenaryDoc doc)
         {
             var p = new ListingTable("Catenaria. Listados de Vanos");
@@ -154,7 +154,7 @@ namespace IMTerra.Core
             return new List<ListingTable> { p, s };
         }
 
-        /// <summary>Nombre del apoyo siguiente: el mayor número usado + 1 (como el cuadro de el programa de referencia).</summary>
+        /// <summary>Nombre del apoyo siguiente: el mayor número usado + 1 (como en el cuadro).</summary>
         public static string NextName(IEnumerable<CatenarySupport> supports)
         {
             int max = 0;

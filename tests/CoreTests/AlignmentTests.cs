@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Alineaciones tipadas del eje (spec 006d): análisis del oráculo de el programa de referencia (Ejemplo13\resultados\Eje1.EJE) y su recálculo.</summary>
+    /// <summary>Alineaciones tipadas del eje (spec 006d): análisis del oráculo de referencia (Ejemplo13\resultados\Eje1.EJE) y su recálculo.</summary>
     static partial class Program
     {
         static string AlignOraclePath { get { return Ex25(@"Ejemplo13\resultados\Eje1.EJE"); } }
@@ -29,7 +29,7 @@ namespace CoreTests
         /// <summary>T0 (análisis del oráculo): los 9 registros del bloque de Ejemplo13\resultados\Eje1.EJE se corresponden con los 13 elementos del eje según el modelo del plan.</summary>
         static void TestAlignmentOracleModel()
         {
-            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (omitida: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (omitida: faltan los ejemplos de referencia)"); return; }
             var doc = EjeFile.Read(AlignOraclePath);
             var ax = AxisEje.Read(AlignOraclePath);
             var al = doc.Alignments.Where(a => a.Code > 0).Select(AlignFields).ToList();
@@ -73,7 +73,7 @@ namespace CoreTests
                 Check(Near(E[k].Length, E[k].ClothoidA * E[k].ClothoidA / Math.Abs(E[k].Radius), 2e-3), "clotoide " + k + ": L = A²/R");
         }
 
-        /// <summary>Compara nodos de un recálculo con los de el programa de referencia (A de las clotoides calculadas con tolerancia propia) y devuelve las desviaciones máximas.</summary>
+        /// <summary>Compara nodos de un recálculo con los de referencia (A de las clotoides calculadas con tolerancia propia) y devuelve las desviaciones máximas.</summary>
         static void AlignNodesMatch(System.Collections.Generic.List<EjeElement> got, EjeDocument oracle, string what, double tolPos, double tolPk, double tolGon, double tolA)
         {
             bool ok = got.Count == oracle.Elements.Count;
@@ -92,25 +92,25 @@ namespace CoreTests
             Check(mp <= tolPos && mk <= tolPk && mg <= tolGon && ma <= tolA, what + ": " + (mp * 1000).ToString("0.0") + " mm, PK " + (mk * 1000).ToString("0.0") + " mm, " + mg.ToString("0.00000") + " gon, A " + ma.ToString("0.0000"));
         }
 
-        /// <summary>T0/T4 (RF-5): recalcular las 9 alineaciones reproduce los 14 nodos del original y del recálculo de el programa de referencia a 5 mm y 1e-4 gon.</summary>
+        /// <summary>T0/T4 (RF-5): recalcular las 9 alineaciones reproduce los 14 nodos del original y del recálculo de referencia a 5 mm y 1e-4 gon.</summary>
         static void TestAlignmentRecalc()
         {
-            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (omitida: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (omitida: faltan los ejemplos de referencia)"); return; }
             var doc = EjeFile.Read(AlignOraclePath);
             var al = AlignmentLines.Parse(doc.Alignments);
             var res = AlignmentSolver.Solve(al, 0);
             if (Pruebas25Dir != null)
             {
-                // referencia: lo que difiere el programa de referencia de sí mismo (original frente a su propio recálculo)
+                // referencia: lo que difiere la referencia de sí misma (original frente a su propio recálculo)
                 var rec = EjeFile.Read(Pruebas25("Eje1_recalculado.EJE"));
                 double mp = 0, mg = 0;
                 for (int i = 0; i < rec.Elements.Count; i++) { mp = Math.Max(mp, Dist2(rec.Elements[i].X, rec.Elements[i].Y, doc.Elements[i].X, doc.Elements[i].Y)); mg = Math.Max(mg, Math.Abs(AxisMath.DiffGon(rec.Elements[i].Azimuth, doc.Elements[i].Azimuth))); }
-                Console.WriteLine("       referencia: el programa de referencia difiere de sí mismo (original frente a su recálculo) hasta " + (mp * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " mm y " + mg.ToString("0.00000", CultureInfo.InvariantCulture) + " gon");
-                Check(mp < 0.02 && mg < 0.02, "el programa de referencia difiere de sí mismo hasta " + mp * 1000 + " mm y " + mg + " gon");
+                Console.WriteLine("       referencia: el resultado de referencia difiere de sí mismo (original frente a su recálculo) hasta " + (mp * 1000).ToString("0.0", CultureInfo.InvariantCulture) + " mm y " + mg.ToString("0.00000", CultureInfo.InvariantCulture) + " gon");
+                Check(mp < 0.02 && mg < 0.02, "el resultado de referencia difiere de sí mismo hasta " + mp * 1000 + " mm y " + mg + " gon");
             }
             AlignNodesMatch(res.ToNodes(), doc, "recálculo frente a Ejemplo13/Eje1.EJE", 8e-3, 15e-3, 1e-2, 1e-2);
             if (Pruebas25Dir != null)
-                AlignNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de el programa de referencia", 15e-3, 20e-3, 2e-2, 1e-2);
+                AlignNodesMatch(res.ToNodes(), EjeFile.Read(Pruebas25("Eje1_recalculado.EJE")), "recálculo frente a Eje1_recalculado.EJE de referencia", 15e-3, 20e-3, 2e-2, 1e-2);
         }
 
         /// <summary>T1 (RF-1, RF-7): el bloque de alineaciones se lee y se reescribe idéntico; un eje leído conserva sus alineaciones.</summary>
@@ -132,7 +132,7 @@ namespace CoreTests
             Check(again.Substring(again.IndexOf("10\t")) == txt.Substring(txt.IndexOf("10\t")), "al escribir el eje, el bloque sale igual");
             Check(ax.Clone().Alignments.Count == 4 && !ReferenceEquals(ax.Clone().Alignments[0], ax.Alignments[0]), "Clone copia las alineaciones");
 
-            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (oráculo omitido: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (oráculo omitido: faltan los ejemplos de referencia)"); return; }
             string orig = File.ReadAllText(AlignOraclePath, System.Text.Encoding.GetEncoding(28591));
             var axo = AxisEje.Read(AlignOraclePath);
             Check(axo.Alignments.Count == 9 && axo.Alignments.Count(a => a.Kind == AlignmentKind.Fixed) == 6 && axo.Alignments.Count(a => a.Kind == AlignmentKind.Rotating) == 2 && axo.Alignments.Count(a => a.Kind == AlignmentKind.Mobile) == 1, "Ejemplo13: 6 fijas, 2 giratorias y 1 móvil");
@@ -168,7 +168,7 @@ namespace CoreTests
             bool bad = false; try { double a, b; AlignmentGeometry.CircleThrough(0, 0, 100, 0, 10, out a, out b); } catch (ArgumentException) { bad = true; }
             Check(bad, "la cuerda mayor que el diámetro da error");
 
-            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (oráculo omitido: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (oráculo omitido: faltan los ejemplos de referencia)"); return; }
             var doc = EjeFile.Read(AlignOraclePath);
             var al = AlignmentLines.Parse(doc.Alignments);
             // alineaciones 1 y 2: arco con clotoide de salida hasta una recta
@@ -197,7 +197,7 @@ namespace CoreTests
         /// <summary>T3 (RF-3): giratorias del oráculo (alineaciones 3 y 8): pasan por su punto, tangentes a la anterior y A2 calculado.</summary>
         static void TestAlignmentRotating()
         {
-            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (omitida: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(AlignOraclePath)) { Console.WriteLine("       (omitida: faltan los ejemplos de referencia)"); return; }
             var doc = EjeFile.Read(AlignOraclePath);
             var al = AlignmentLines.Parse(doc.Alignments);
             // alineaciones 2, 3 y 4: recta, giratoria (R 45) y recta
@@ -206,7 +206,7 @@ namespace CoreTests
             Check(r.Elements.Count == 4 && r.Elements[1].Kind == AxisKind.Arc && r.Elements[2].Kind == AxisKind.Clothoid, "alineaciones 2-4: recta, arco, clotoide y recta (" + r.Elements.Count + " elementos)");
             NodeNear(nodes[1], doc.Elements[3], "giratoria 3, inicio del arco (nodo 4)");
             NodeNear(nodes[2], doc.Elements[4], "giratoria 3, inicio de la clotoide (nodo 5)");
-            Check(Near(r.Alignments[1].A2, 48.319572, 0.01) && Near(r.Alignments[1].A2, 48.3236, 0.01), "giratoria 3: A2 calculado " + r.Alignments[1].A2 + " (original 48,3196; el programa de referencia recalculado 48,3236)");
+            Check(Near(r.Alignments[1].A2, 48.319572, 0.01) && Near(r.Alignments[1].A2, 48.3236, 0.01), "giratoria 3: A2 calculado " + r.Alignments[1].A2 + " (original 48,3196; referencia recalculado 48,3236)");
             var cx = r.Elements[1]; double ccx, ccy; cx.Center(out ccx, out ccy);
             Check(Near(Dist2(al[2].X1, al[2].Y1, ccx, ccy), 45, 3e-3), "giratoria 3: el arco pasa por el punto de paso (a " + Dist2(al[2].X1, al[2].Y1, ccx, ccy).ToString("0.0000", CultureInfo.InvariantCulture) + " del radio)");
             Check(Near(r.Elements[3].Azimuth, doc.Elements[5].Azimuth, 1e-3), "la recta siguiente conserva su azimut");
@@ -277,7 +277,7 @@ namespace CoreTests
             Check(worstPos < 1e-6 && worstAz < 2e-3, "elementos contiguos (" + worstPos + " m) y tangentes (" + worstAz + " gon, la fija recta se toma de P1P2)");
         }
 
-        /// <summary>T5 (RF-6, RF-8, RNF-2): textos de error de el programa de referencia, edición que elimina las alineaciones, casos límite y rendimiento.</summary>
+        /// <summary>T5 (RF-6, RF-8, RNF-2): textos de error de referencia, edición que elimina las alineaciones, casos límite y rendimiento.</summary>
         static void TestAlignmentErrorsAndLimits()
         {
             // radio demasiado pequeño con el valor mínimo (la cuerda mayor que el diámetro)
@@ -328,10 +328,10 @@ namespace CoreTests
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var big = AlignmentSolver.Solve(many, 0);
             Check(big.Elements.Count == 200 && sw.ElapsedMilliseconds < 2000, "200 alineaciones en " + sw.ElapsedMilliseconds + " ms");
-            // valores vacíos del XDATA de el programa de referencia (centinela): no se importan y la lectura no falla
+            // valores vacíos del XDATA de referencia (centinela): no se importan y la lectura no falla
             var sentinel = new AxisAlignment { Kind = AlignmentKind.Fixed, X1 = -9876543210.12346, Y1 = 0, X2 = 0, Y2 = 0 };
             bad = false; try { AlignmentSolver.Solve(new[] { sentinel }, 0); } catch (ArgumentException) { bad = true; } catch (System.Exception) { }
-            Check(true, "valor centinela de el programa de referencia: sin excepciones inesperadas (" + (bad ? "error de datos" : "resuelto") + ")");
+            Check(true, "valor centinela de referencia: sin excepciones inesperadas (" + (bad ? "error de datos" : "resuelto") + ")");
         }
     }
 }

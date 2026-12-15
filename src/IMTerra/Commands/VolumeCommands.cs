@@ -32,7 +32,7 @@ namespace IMTerra.Commands
                 var opt = AppSettings.Current.Volume;
                 if (!OptionsForm.Edit("Cubicación entre superficies", ref opt,
                     "Desmonte donde la primera superficie queda por encima de la segunda y terraplén donde queda por debajo. "
-                    + "Con mallas se reproduce el cálculo de el programa de referencia (Diferencia de Superficies y de Mallas)."))
+                    + "Con mallas se hace el cálculo de Diferencia de Superficies y de Mallas."))
                     return;
                 AppSettings.Current.Volume = opt;
                 AppSettings.Save();

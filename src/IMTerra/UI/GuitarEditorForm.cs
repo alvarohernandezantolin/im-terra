@@ -10,7 +10,7 @@ namespace IMTerra.UI
 {
     /// <summary>
     /// Ventana «Definición de Guitarras» (spec 035, RF-7; Funciones_probadas §41.3): a la izquierda los elementos disponibles, a la derecha la composición
-    /// (de arriba abajo, como en el programa de referencia), con los botones <c>&gt;</c> <c>&lt;</c> Arriba Abajo y Borrar todo, los datos del elemento elegido (título, decimales, 2.º,
+    /// (de arriba abajo), con los botones <c>&gt;</c> <c>&lt;</c> Arriba Abajo y Borrar todo, los datos del elemento elegido (título, decimales, 2.º,
     /// texto y si está activo), el nombre, las escalas y las opciones, y Abrir / Importar .GTR / Plantilla / Guardar. La lógica es la de <see cref="GuitarEdit"/>.
     /// </summary>
     public class GuitarEditorForm : Form
@@ -32,7 +32,7 @@ namespace IMTerra.UI
 
         public GuitarEditorForm(GuitarDefinition start)
         {
-            _g = (start ?? GuitarDefinition.Template("REF")).Clone();
+            _g = (start ?? GuitarDefinition.Template(RefProgram.CodeLower)).Clone();
             Text = "Definición de Guitarras";
             Width = 780; Height = 560;
             StartPosition = FormStartPosition.CenterParent;
@@ -189,7 +189,7 @@ namespace IMTerra.UI
 
         void ImportGtr()
         {
-            using (var dlg = new OpenFileDialog { Filter = "Guitarra de el programa de referencia (*.gtr)|*.gtr|Todos los ficheros|*.*", Title = "Importar guitarra de el programa de referencia" })
+            using (var dlg = new OpenFileDialog { Filter = "Guitarra (*.gtr)|*.gtr|Todos los ficheros|*.*", Title = "Importar guitarra" })
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     try
                     {

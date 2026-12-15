@@ -12,7 +12,7 @@ namespace IMTerra.Commands
 {
     /// <summary>
     /// Diagrama de masas (spec 044): ITMASAS calcula los volúmenes por tramo (dos <c>.TRA</c> o un segmento) o abre un <c>.DMS</c>, dibuja la curva por tramos o
-    /// los bloques rectangulares con las capas de el programa de referencia y abre el cuadro de movimientos de tierras con vertederos, acopios y costes. El cálculo está en
+    /// los bloques rectangulares con sus capas y abre el cuadro de movimientos de tierras con vertederos, acopios y costes. El cálculo está en
     /// <c>IMTerra.Core/Masas</c>; aquí se piden los datos y se resuelven los clics sobre el dibujo.
     /// </summary>
     public class MassCommands
@@ -89,7 +89,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Options;
-                if (!OptionsForm.Edit("Diagrama de masas", ref o, "Diagrama de masas como el de el programa de referencia: volumen de desmonte y terraplén por tramo entre dos .TRA con los mismos P.K. (o de un segmento), con factores de esponjamiento y compactación. Dibuja la curva por tramos o los bloques rectangulares D1, T1… y abre el cuadro de movimientos de tierras: vertederos, acopios y tabla de costes, con la distancia y el coste de cada movimiento. El estado se guarda en un .DMS.")) return;
+                if (!OptionsForm.Edit("Diagrama de masas", ref o, "Diagrama de masas: volumen de desmonte y terraplén por tramo entre dos .TRA con los mismos P.K. (o de un segmento), con factores de esponjamiento y compactación. Dibuja la curva por tramos o los bloques rectangulares D1, T1… y abre el cuadro de movimientos de tierras: vertederos, acopios y tabla de costes, con la distancia y el coste de cada movimiento. El estado se guarda en un .DMS.")) return;
                 Cfg.Options = o;
                 if (!o.OpenExisting && !string.IsNullOrWhiteSpace(o.DmsFile) && File.Exists(Path.GetFullPath(o.DmsFile.Trim())) && !Prompts.YesNo("El fichero .DMS ya existe y se sobrescribirá con el nuevo cálculo (se pierden sus vertederos y movimientos). ¿Continuar?", false)) return;
                 string title;

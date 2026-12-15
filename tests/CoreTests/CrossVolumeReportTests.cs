@@ -13,7 +13,7 @@ namespace CoreTests
             var a = RectDoc(100, 0, 10, 20); var b = RectDoc(102, 0, 10, 20);
             var r = CrossVolumeCalc.Run(a, b, new CrossVolumeOptions { VegThickness = 0.5, CutFactor = 1, FillFactor = 1 });
             var t = CrossVolumeReport.Table(r);
-            Check(t.Columns.Select(c => c.Header).SequenceEqual(new[] { "P.K.", "Sup.Des.", "Sup.Ter.", "Sup.Veg.", "Vol.Des.", "Vol.Ter.", "Vol.Veg." }) && t.Rows.Count == 3, "columnas del listado de el programa de referencia");
+            Check(t.Columns.Select(c => c.Header).SequenceEqual(new[] { "P.K.", "Sup.Des.", "Sup.Ter.", "Sup.Veg.", "Vol.Des.", "Vol.Ter.", "Vol.Veg." }) && t.Rows.Count == 3, "columnas del listado de referencia");
             var f = t.Format(false);
             Check(f[2][0] == "20.000" && f[2][5] == "500.000" && f[1][3] == "5.000" && f[2][6] == "100.000", "valores del listado: " + string.Join(" | ", f[2]));
             var pi = CrossVolumeReport.Table(r, 3, true);

@@ -10,7 +10,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Dibuja un listado como tabla en el dibujo (spec 009, RF-6): una entidad de tabla nativa del CAD por bloque de
-    /// <see cref="ListingOptions.LinesPerTable"/> filas, con título, cabecera y datos (como la «Tabla de Puntos» de el programa de referencia: una fila
+    /// <see cref="ListingOptions.LinesPerTable"/> filas, con título, cabecera y datos (una fila
     /// de título, una de cabecera y las filas de datos), en la capa elegida y una junto a otra. El contenido sale ya formateado
     /// de <see cref="ListingTable.Format"/>, de modo que coincide con el CSV y el listado de texto.
     /// </summary>

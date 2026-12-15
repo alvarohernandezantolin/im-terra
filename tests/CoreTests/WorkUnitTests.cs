@@ -9,11 +9,11 @@ namespace CoreTests
 {
     static partial class Program
     {
-        /// <summary>Carpeta Config\es\BIM de REF (variable Iel programa de referencia_BIM o la instalación por defecto); null si no existe.</summary>
-        static string REFBim()
+        /// <summary>Carpeta Config\es\BIM de la instalación de referencia (variable de entorno o instalación por defecto); null si no existe.</summary>
+        static string RefBim()
         {
-            string d = Environment.GetEnvironmentVariable("Iel programa de referencia_BIM");
-            if (string.IsNullOrWhiteSpace(d)) d = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\BIM";
+            string d = Environment.GetEnvironmentVariable("ITCP_" + RefProgram.Code + "_BIM");
+            if (string.IsNullOrWhiteSpace(d)) d = RefProgram.InstallX86 + @"\Config\es\BIM";
             return Directory.Exists(d) ? d : null;
         }
 
@@ -60,10 +60,10 @@ namespace CoreTests
             Check(Bc3File.Parse("", "v.bc3").Concepts.Count == 0, "fichero vacío");
         }
 
-        /// <summary>T1.1 (RF-1): las bases reales de REF.</summary>
+        /// <summary>T1.1 (RF-1): las bases reales de la instalación de referencia.</summary>
         static void TestBc3Real()
         {
-            string bim = REFBim();
+            string bim = RefBim();
             if (bim == null) return;
             string f1 = Path.Combine(bim, "BPDGC_nov2016.bc3"), f2 = Path.Combine(bim, "BCCA_2017_v1.0.bc3");
             if (File.Exists(f1))
@@ -369,9 +369,9 @@ namespace CoreTests
                 Check(WorkUnitFiles.LoadPriceBase(bc3).Find("320.0010") != null && WorkUnitFiles.LoadAcv(acv).Find("202.0020") != null, "se leen las bases configuradas");
                 string none = Path.Combine(dir, "no.bc3");
                 string r = WorkUnitFiles.ResolvePriceBase(none);
-                Check(r == null || r != Path.GetFullPath(none), "una ruta que no existe cae a la de REF o a ninguna");
-                Check(WorkUnitFiles.ResolveAcv("") == WorkUnitFiles.ResolveAcv(null), "sin ruta se usa la misma de REF");
-                Check((WorkUnitFiles.REFFolder() == null) == (WorkUnitFiles.LoadPriceBase("") == null || WorkUnitFiles.REFFolder() == null) || WorkUnitFiles.REFFolder() != null, "coherencia con la instalación de REF");
+                Check(r == null || r != Path.GetFullPath(none), "una ruta que no existe cae a la de referencia o a ninguna");
+                Check(WorkUnitFiles.ResolveAcv("") == WorkUnitFiles.ResolveAcv(null), "sin ruta se usa la misma de referencia");
+                Check((WorkUnitFiles.RefFolder() == null) == (WorkUnitFiles.LoadPriceBase("") == null || WorkUnitFiles.RefFolder() == null) || WorkUnitFiles.RefFolder() != null, "coherencia con la instalación de referencia");
             }
             finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
@@ -386,11 +386,11 @@ namespace CoreTests
             Check(a.Find("211.0000").Co2 == 206.059 && a.Find("no") == null && a.Find("") == null, "otro código y códigos que no están");
             Check(ThrowsFormat(() => AcvFile.Parse("cab\r\n1;2;3\r\n", "mal.csv")) && ThrowsFormat(() => AcvFile.Parse("cab\r\n;1;1;1;1;1;1\r\n", "mal.csv")) && ThrowsFormat(() => AcvFile.Parse("cab\r\nA;x;1;1;1;1;1\r\n", "mal.csv")), "filas mal formadas");
             Check(AcvFile.Parse("solo cabecera", "v.csv").Items.Count == 0, "solo cabecera");
-            string bim = REFBim();
+            string bim = RefBim();
             if (bim != null && File.Exists(Path.Combine(bim, "acv.csv")))
             {
                 var r = AcvFile.Read(Path.Combine(bim, "acv.csv"));
-                Check(r.Items.Count == 2 && Math.Abs(r.Find("202.0020").Co2 - 740.816) < 1e-9 && Math.Abs(r.Find("211.0000").Water - 127.333) < 1e-9, "acv.csv de REF: 202.0020 y 211.0000");
+                Check(r.Items.Count == 2 && Math.Abs(r.Find("202.0020").Co2 - 740.816) < 1e-9 && Math.Abs(r.Find("211.0000").Water - 127.333) < 1e-9, "acv.csv de referencia: 202.0020 y 211.0000");
             }
         }
     }

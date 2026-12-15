@@ -6,7 +6,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Segmento a partir de un eje y unos puntos (spec 032a, RF-8): cada vértice de la rasante es la proyección de un punto sobre el eje
-    /// (PK = pie de la perpendicular, cota = cota del punto). Regla propia: el manual de el programa de referencia habla de franjas de regresión a cada lado
+    /// (PK = pie de la perpendicular, cota = cota del punto). Regla propia: el manual de referencia habla de franjas de regresión a cada lado
     /// sin decir el ajuste (§39), así que aquí se toman los puntos con |desplazamiento| ≤ la semianchura de la franja y los que caen a
     /// menos de <c>minSpacing</c> en PK se promedian en uno.
     /// </summary>
@@ -53,7 +53,7 @@ namespace IMTerra.Core
             RasFile.Write(GradeRas.ToDocument(grade), Path.Combine(folder, name + ".RAS"), true);
             var lon = new LonDocument { FileName = name + ".LON" };
             lon.SetEjePath(name + ".EJE");
-            foreach (var v in grade.Vertices) lon.Points.Add(new LonPoint { Pk = v.Pk, Elevation = v.Elevation, Comment = "REF" });
+            foreach (var v in grade.Vertices) lon.Points.Add(new LonPoint { Pk = v.Pk, Elevation = v.Elevation, Comment = RefProgram.Code });
             LonFile.Write(lon, Path.Combine(folder, name + ".LON"), true);
             return SegmentAuto.Build(folder, name);
         }

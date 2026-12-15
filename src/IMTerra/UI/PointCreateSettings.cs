@@ -21,7 +21,7 @@ namespace IMTerra.UI
         [Category("2. Puntos"), DisplayName("Nivel"), Description("Nivel de los puntos creados.")]
         public NivelPunto Level { get; set; } = NivelPunto.PorDefecto;
 
-        [Category("2. Puntos"), DisplayName("Asignar códigos a puntos"), Description("Sí: el código de cada vértice del perfil (p. ej. «REF»). No: «P.K.:» y el PK del perfil, como el programa de referencia.")]
+        [Category("2. Puntos"), DisplayName("Asignar códigos a puntos"), Description("Sí: el código de cada vértice del perfil (p. ej. el del terreno). No: «P.K.:» y el PK del perfil.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool AssignCodes { get; set; } = false;
 

@@ -17,8 +17,8 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para la spec 055 (<c>ITPRUEBA055</c>): con <c>Demo1.pun</c> y la copia de la BDC de el programa de referencia de <c>ITCP_PRUEBAS25\puntos_055</c>
-    /// ejerce las órdenes de Códigos y resto sin cuadros ni clics (sus <c>Run…</c>) y comprueba los niveles y códigos frente a el programa de referencia, que se
+    /// Sonda del CAD para la spec 055 (<c>ITPRUEBA055</c>): con <c>Demo1.pun</c> y la copia de la BDC de referencia de <c>ITCP_PRUEBAS25\puntos_055</c>
+    /// ejerce las órdenes de Códigos y resto sin cuadros ni clics (sus <c>Run…</c>) y comprueba los niveles y códigos frente al de referencia, que se
     /// conservan hipervínculo e incertidumbres, el listado de códigos y la BDC propia (en la carpeta de salida), las tablas de puntos, la
     /// comparación de ficheros, los formatos de nube del CAD, las vistas previas y los cuadros. No inserta la nube (se hace en pantalla).
     /// Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>pr055_probe.txt</c>).
@@ -56,7 +56,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
-            if (ProbeData.Omit("ITPRUEBA055", Line, _src, "Demo1.pun", "Demo1_mod.pun", "REF_es_copia.BDC", "r1_clasificar.txt", "PNOA_2014_AND-NE_414-4082_ORT-CLA-COL.laz")) return;
+            if (ProbeData.Omit("ITPRUEBA055", Line, _src, "Demo1.pun", "Demo1_mod.pun", RefProgram.Code + "_es_copia.BDC", "r1_clasificar.txt", "PNOA_2014_AND-NE_414-4082_ORT-CLA-COL.laz")) return;
             Section("datos", Setup);
             if (All().Count == 101 && _bdc != null)
             {
@@ -96,7 +96,7 @@ namespace IMTerra.Cad
             }
         }
 
-        /// <summary>Volcado de el programa de referencia (<c>pdump.lsp</c>) → nombre, código y nivel.</summary>
+        /// <summary>Volcado de referencia (<c>pdump.lsp</c>) → nombre, código y nivel.</summary>
         Dictionary<string, Tuple<string, int>> Dump(string file)
         {
             var d = new Dictionary<string, Tuple<string, int>>();
@@ -139,7 +139,7 @@ namespace IMTerra.Cad
 
         void Setup()
         {
-            string pun = Path.Combine(_src, "Demo1.pun"), bdc = Path.Combine(_src, "REF_es_copia.BDC");
+            string pun = Path.Combine(_src, "Demo1.pun"), bdc = Path.Combine(_src, RefProgram.Code + "_es_copia.BDC");
             Check("Demo1.pun y la copia de la BDC", File.Exists(pun) && File.Exists(bdc), _src);
             _bdc = BdcFile.Read(bdc).Entries;
             Check("BDC con 19 códigos", _bdc.Count == 19, _bdc.Count.ToString(Inv));
@@ -151,7 +151,7 @@ namespace IMTerra.Cad
                 PointService.Insert(tr, _db, pts, AppSettings.Clone(AppSettings.Current.Points));
                 tr.Commit();
             }
-            // Como el programa de referencia tras importar: todos con nivel 1
+            // Como el de referencia tras importar: todos con nivel 1
             ApplyResult(Levels.SetLevel(All(), 1));
             var all = All();
             Check("101 puntos en nivel 1", all.Count == 101 && all.All(p => p.Level == 1), all.Count + " puntos");
@@ -170,11 +170,11 @@ namespace IMTerra.Cad
         void Classify()
         {
             var r = PointCodeCommands.RunClassify(All(), _bdc, new ClassifyOptions { Unmatched = NivelSinCodigo.Nivel1 });
-            Check("64 puntos clasificados (como el programa de referencia)", r.Modified.Count == 64, string.Join(" ", r.Info));
+            Check("64 puntos clasificados (como el de referencia)", r.Modified.Count == 64, string.Join(" ", r.Info));
             ApplyResult(r);
             var r1 = Dump("r1_clasificar.txt");
             var bad = All().Where(p => p.Level != r1[p.Name].Item2).Select(p => p.Name + ":" + p.Level + "/" + r1[p.Name].Item2).ToList();
-            Check("Los 101 niveles iguales que los de el programa de referencia (r1)", bad.Count == 0, bad.Count == 0 ? "101" : string.Join(", ", bad.Take(10)));
+            Check("Los 101 niveles iguales que los de referencia (r1)", bad.Count == 0, bad.Count == 0 ? "101" : string.Join(", ", bad.Take(10)));
             var again = PointCodeCommands.RunClassify(All(), _bdc, new ClassifyOptions());
             Check("Repetir no cambia nada", again.Modified.Count == 0, string.Join(" ", again.Info));
             // Con «dejarlos»: un punto con un código que no está y nivel 4 sigue en 4
@@ -182,7 +182,7 @@ namespace IMTerra.Cad
             p112.Code = "ZZZ"; p112.Level = 4;
             var keep = PointCodeCommands.RunClassify(new List<EditPoint> { p112 }, _bdc, new ClassifyOptions());
             var to1 = PointCodeCommands.RunClassify(new List<EditPoint> { p112 }, _bdc, new ClassifyOptions { Unmatched = NivelSinCodigo.Nivel1 });
-            Check("Sin fila: «dejarlos» no lo cambia; «nivel 1» como el programa de referencia", keep.Modified.Count == 0 && to1.Modified.Count == 1 && to1.Modified[0].Level == 1);
+            Check("Sin fila: «dejarlos» no lo cambia; «nivel 1» como el de referencia", keep.Modified.Count == 0 && to1.Modified.Count == 1 && to1.Modified[0].Level == 1);
         }
 
         // ------------------------------------------------------------------ códigos por polilíneas
@@ -207,7 +207,7 @@ namespace IMTerra.Cad
             var polys = PointCodeCommands.ReadPolylines(_db, new[] { a, b }, out skipped);
             Check("Dos polilíneas leídas (ligera y 3D)", polys.Count == 2 && skipped == 0 && polys[0].VertexCount == 4 && polys[1].VertexCount == 2);
             var r = PointCodeCommands.RunCodePoly(All(), polys, new CodePolyOptions { Tolerance = 0.1 });
-            Check("Sustituir 0,1: 2 códigos asignados (110 y 111, como el programa de referencia)", r.Modified.Count == 2 && r.Modified.All(p => p.Name == "110" || p.Name == "111"), string.Join(" ", r.Info));
+            Check("Sustituir 0,1: 2 códigos asignados (110 y 111, como el de referencia)", r.Modified.Count == 2 && r.Modified.All(p => p.Name == "110" || p.Name == "111"), string.Join(" ", r.Info));
             ApplyResult(r);
             var m = ByName();
             Check("110 y 111 con PR_VERTICES; 109 sigue LBD; 112 sin código", m["110"].Code == "PR_VERTICES" && m["111"].Code == "PR_VERTICES" && m["109"].Code == "LBD" && m["112"].Code == "",
@@ -216,7 +216,7 @@ namespace IMTerra.Cad
             r = PointCodeCommands.RunCodePoly(All(), polys, new CodePolyOptions { Tolerance = 0.5, Mode = AsignacionCodigo.Anadir });
             Check("Añadir 0,5: solo el 109 (sin repetir en 110 y 111)", r.Modified.Count == 1 && r.Modified[0].Name == "109", string.Join(" ", r.Info));
             ApplyResult(r);
-            Check("109 = «LBD, PR_VERTICES» como el programa de referencia", ByName()["109"].Code == "LBD, PR_VERTICES", ByName()["109"].Code);
+            Check("109 = «LBD, PR_VERTICES» como el de referencia", ByName()["109"].Code == "LBD, PR_VERTICES", ByName()["109"].Code);
         }
 
         void KeepData()
@@ -244,22 +244,22 @@ namespace IMTerra.Cad
             Check("BT está en la BDC", bt != null && bt.InBdc, bt == null ? "no está" : bt.Count.ToString(Inv));
             Check("Ordenado alfabéticamente", list.Select(d => d.Code).SequenceEqual(list.Select(d => d.Code).OrderBy(c => c, StringComparer.Ordinal)));
 
-            // P-2: la BDC en uso es la de el programa de referencia → copia propia + nuevos (en la carpeta de salida; sin tocar la configuración)
-            string ref = Path.Combine(_src, "REF_es_copia.BDC"), own = Path.Combine(_out, "pr055_bdc_propia.BDC");
-            byte[] refBefore = File.ReadAllBytes(ref);
+            // P-2: la BDC en uso es la de referencia → copia propia + nuevos (en la carpeta de salida; sin tocar la configuración)
+            string refData = Path.Combine(_src, RefProgram.Code + "_es_copia.BDC"), own = Path.Combine(_out, "pr055_bdc_propia.BDC");
+            byte[] refBefore = File.ReadAllBytes(refData);
             if (File.Exists(own)) File.Delete(own);
-            string path = ref, configured = null;
+            string path = refData, configured = null;
             var missing = list.Where(d => !d.InBdc).ToList();
-            var table = PointCodeCommands.AddCodes(ref path, BdcSource.el programa de referencia, missing, p => own, dest => configured = dest);
-            Check("BDC propia creada con los 19 de el programa de referencia y los que faltaban", table != null && File.Exists(own) && table.Count == 19 + missing.Count, (table == null ? "nada" : table.Count.ToString(Inv)) + " filas; " + missing.Count + " nuevos");
-            Check("La de el programa de referencia no se toca", File.ReadAllBytes(ref).SequenceEqual(refBefore));
+            var table = PointCodeCommands.AddCodes(ref path, BdcSource.RefInstall, missing, p => own, dest => configured = dest);
+            Check("BDC propia creada con los 19 de referencia y los que faltaban", table != null && File.Exists(own) && table.Count == 19 + missing.Count, (table == null ? "nada" : table.Count.ToString(Inv)) + " filas; " + missing.Count + " nuevos");
+            Check("La de referencia no se toca", File.ReadAllBytes(refData).SequenceEqual(refBefore));
             Check("Se dejaría configurada la propia", configured == own && path == own);
             DistinctCodes.Refresh(list, table);
             Check("Tras añadir, todos están en la BDC", list.All(d => d.InBdc));
             var again = PointCodeCommands.AddCodes(ref path, BdcSource.Configured, missing, p => null, null);
             Check("Añadir otra vez no repite", again != null && again.Count == table.Count);
             bool refused = false;
-            try { string prot = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\Puntos\REF.BDC"; PointCodeCommands.AddCodes(ref prot, BdcSource.Configured, missing, p => p, null); }
+            try { string prot = RefProgram.InstallX86 + @"\Config\es\Puntos\" + RefProgram.BdcFile; PointCodeCommands.AddCodes(ref prot, BdcSource.Configured, missing, p => p, null); }
             catch (InvalidOperationException) { refused = true; }
             Check("Nunca escribe en la carpeta de la instalación", refused);
         }
@@ -279,7 +279,7 @@ namespace IMTerra.Cad
                 if (t == null) Check("Con tabla del CAD (o su respaldo)", Count("TEXT", "TOPO-ROTULOS") > texts, "sin tabla nativa");
                 else
                 {
-                    Check("Tabla del CAD de 103 × 5 con título y cabecera de el programa de referencia", t.Rows.Count == 103 && t.Columns.Count == 5 && t.GetTextString(0, 0, 0) == "LISTADO DE PUNTOS" && t.GetTextString(1, 4, 0) == "Código",
+                    Check("Tabla del CAD de 103 × 5 con título y cabecera de referencia", t.Rows.Count == 103 && t.Columns.Count == 5 && t.GetTextString(0, 0, 0) == "LISTADO DE PUNTOS" && t.GetTextString(1, 4, 0) == "Código",
                         t.Rows.Count + " × " + t.Columns.Count + " «" + t.GetTextString(0, 0, 0) + "» «" + t.GetTextString(1, 4, 0) + "»");
                     Check("Primera fila: el punto 2 con 3 decimales", t.GetTextString(2, 0, 0) == "2" && t.GetTextString(2, 1, 0) == "257.836", t.GetTextString(2, 0, 0) + " " + t.GetTextString(2, 1, 0));
                 }
@@ -296,7 +296,7 @@ namespace IMTerra.Cad
             Check("Ficheros leídos sin errores", errors.Count == 0, string.Join("; ", errors.Take(3)));
             Check("100 emparejados, 1 solo en el primero, 1 solo en el segundo", r.Matched == 100 && r.OnlyFirst == 1 && r.OnlySecond == 1, r.Summary);
             var p5 = r.Rows.First(x => x.Name1 == "5");
-            Check("5: dX 0,100 y azimut 100 g (como el programa de referencia)", Math.Abs(p5.DX - 0.1) < 1e-6 && Math.Abs(p5.Azimuth - 100) < 1e-6);
+            Check("5: dX 0,100 y azimut 100 g (como el de referencia)", Math.Abs(p5.DX - 0.1) < 1e-6 && Math.Abs(p5.Azimuth - 100) < 1e-6);
             var t = PointFileCompare.ToListing(r, 3);
             Check("Listado de 9 columnas con los números rellenos", t.Columns.Count == 9 && t.Rows.Take(100).All(x => (string)x[0] != ""));
         }
@@ -374,7 +374,7 @@ namespace IMTerra.Cad
             });
             Section("ventana de códigos diferentes", () =>
             {
-                using (var bmp = CodesForm.Snapshot(PointCodeCommands.RunDistinct(All(), _bdc), "REF_es_copia.BDC"))
+                using (var bmp = CodesForm.Snapshot(PointCodeCommands.RunDistinct(All(), _bdc), RefProgram.Code + "_es_copia.BDC"))
                 {
                     bmp.Save(Path.Combine(_out, "pr055_dlg_codigos.png"), System.Drawing.Imaging.ImageFormat.Png);
                     Check("Ventana de códigos pintada", Colours(bmp) >= 8, Colours(bmp) + " colores");

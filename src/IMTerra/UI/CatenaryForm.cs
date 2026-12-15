@@ -178,7 +178,7 @@ namespace IMTerra.UI
             _preview.Invalidate();
         }
 
-        /// <summary>Verificar: el aviso de el programa de referencia si se cumple; si no, la lista «Catenaria. Errores de distancia». Devuelve si se cumple.</summary>
+        /// <summary>Verificar: el aviso si se cumple; si no, la lista «Catenaria. Errores de distancia». Devuelve si se cumple.</summary>
         bool Verify(bool okMessage)
         {
             Changed();

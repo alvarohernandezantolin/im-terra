@@ -35,7 +35,7 @@ namespace IMTerra.Core
         public List<RotMark> Marks = new List<RotMark>();
         /// <summary>Polilíneas y tramos revisados.</summary>
         public int Polylines, SegmentsChecked;
-        /// <summary>Un mensaje por clase con errores (o «No se han encontrado errores»), con los textos de el programa de referencia.</summary>
+        /// <summary>Un mensaje por clase con errores (o «No se han encontrado errores»), con los textos.</summary>
         public List<string> Messages = new List<string>();
         public List<string> Warnings = new List<string>();
 
@@ -157,7 +157,7 @@ namespace IMTerra.Core
             public double Ax, Ay, Bx, By;
         }
 
-        /// <summary>Cruces propios de los tramos, en planta y a cota 0 como el programa de referencia. Los extremos que se tocan no cuentan; los tramos paralelos tampoco.</summary>
+        /// <summary>Cruces propios de los tramos, en planta y a cota 0. Los extremos que se tocan no cuentan; los tramos paralelos tampoco.</summary>
         static void Crossings(List<RotLine> lines, RotVerifyOptions o, RotVerifyResult res)
         {
             var segs = new List<Seg>();

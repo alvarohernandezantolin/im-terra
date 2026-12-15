@@ -15,7 +15,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Una fila del resultado (RF-4), con las columnas de el programa de referencia: alineación (−1 para el eje entero), PK, tipo, nivel, mensaje, apartado de la
+    /// Una fila del resultado (RF-4), con las columnas: alineación (−1 para el eje entero), PK, tipo, nivel, mensaje, apartado de la
     /// norma, valor y referencia ya formateados («100.000 m», «Omega gon»).
     /// </summary>
     public sealed class NormRow
@@ -32,7 +32,7 @@ namespace IMTerra.Core
         public override string ToString() { return Alignment + " ; " + Pk.ToString("0.000", CultureInfo.InvariantCulture) + " ; " + Type + " ; " + LevelName + " ; " + Message + " ; " + Section + " ; " + Value + " ; " + Reference; }
     }
 
-    /// <summary>Resultado: incumplimientos y cumplimientos (D-4), cada uno en el orden de el programa de referencia.</summary>
+    /// <summary>Resultado: incumplimientos y cumplimientos (D-4), cada uno en su orden.</summary>
     public sealed class NormReport
     {
         public readonly List<NormRow> Rows = new List<NormRow>();
@@ -40,7 +40,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Comprobación de un eje en planta con la norma 3.1-IC (spec 062b, RF-3): las comprobaciones en el orden de el programa de referencia con sus textos
+    /// Comprobación de un eje en planta con la norma 3.1-IC (spec 062b, RF-3): las comprobaciones en orden y con sus textos
     /// (corregidas las erratas, D-2 / P-2) y las reglas deducidas en Funciones_probadas.md §79. Sin peralte no se comprueban la velocidad
     /// específica ni los criterios I y II de clotoide.
     /// </summary>
@@ -249,7 +249,7 @@ namespace IMTerra.Core
 
         // ---------------------------------------------------------------- clotoides
 
-        /// <summary>4.4.1 existencia de curvas de transición; se evalúa en los tres grupos (D-2: el programa de referencia la omite en los grupos 1 y 2).</summary>
+        /// <summary>4.4.1 existencia de curvas de transición; se evalúa en los tres grupos (D-2: se omite en los grupos 1 y 2).</summary>
         static void Transitions(List<NormAlignment> al, int group, NormReport rep)
         {
             double thr = group == 3 ? 2500 : 5000;
@@ -325,7 +325,7 @@ namespace IMTerra.Core
 
         // ---------------------------------------------------------------- listado
 
-        /// <summary>La tabla de <c>ListingForm</c>: las 8 columnas de el programa de referencia, o 6 en la de cumplimientos.</summary>
+        /// <summary>La tabla de <c>ListingForm</c>: las 8 columnas, o 6 en la de cumplimientos.</summary>
         public static ListingTable ToTable(IList<NormRow> rows, bool passed)
         {
             var t = new ListingTable(passed ? "Cumplimiento de normativa" : "Comprobación de normativa");

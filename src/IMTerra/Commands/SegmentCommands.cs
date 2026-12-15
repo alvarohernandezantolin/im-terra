@@ -113,7 +113,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Define;
-                if (!OptionsForm.Edit("Definir segmento", ref o, "Reúne el eje, la longitudinal, las transversales, la rasante, los peraltes, los sobreanchos y la sección tipo de un vial en un fichero .ITSEG de IM-Terra (con rutas relativas, para poder moverlo). No lee ni escribe el .SEG de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Definir segmento", ref o, "Reúne el eje, la longitudinal, las transversales, la rasante, los peraltes, los sobreanchos y la sección tipo de un vial en un fichero .ITSEG de IM-Terra (con rutas relativas, para poder moverlo). No lee ni escribe el .SEG.")) return;
                 Cfg.Define = o;
                 CadUtil.Msg(RunDefine(o));
                 AppSettings.Save();

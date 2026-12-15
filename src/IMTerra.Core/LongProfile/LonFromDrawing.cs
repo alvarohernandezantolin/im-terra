@@ -6,7 +6,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Longitudinales ▸ Crear Perfil ▸ <i>Convertir Perfil de Dibujo</i> (spec 064a, RF-8; §84): vértices de un perfil dibujado (con su marco) o de una polilínea suelta
-    /// (PK y cota del primer vértice y escalas H y V, como el programa de referencia: PK = PK₀ + Δx·H/1000, cota = cota₀ + Δy·V/1000). Solo los vértices dentro del intervalo,
+    /// (PK y cota del primer vértice y escalas H y V: PK = PK₀ + Δx·H/1000, cota = cota₀ + Δy·V/1000). Solo los vértices dentro del intervalo,
     /// sin interpolar en los cortes, ordenados por PK.
     /// </summary>
     public static class LonFromDrawing

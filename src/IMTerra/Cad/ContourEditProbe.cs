@@ -18,7 +18,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 049 (<c>ITPRUEBA049</c>): con los datos de <c>ITCP_PRUEBAS25\curvado_049</c> ejerce las rutinas de las cinco órdenes de
-    /// edición de curvado sin cuadros ni clics, compara las entidades con los volcados de el programa de referencia y comprueba arcos, polilíneas 3D y antiguas, normal
+    /// edición de curvado sin cuadros ni clics, compara las entidades con los volcados de referencia y comprueba arcos, polilíneas 3D y antiguas, normal
     /// invertida, capas bloqueadas y no visibles, datos extendidos y rótulos. Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>pr049_probe.txt</c>), con las vistas previas y los cuadros.
     /// </summary>
@@ -240,27 +240,27 @@ namespace IMTerra.Cad
                 ContourService.Draw(tr, db, Hole, CurveOptions(), out masters);
                 tr.Commit();
             }
-            var ref = Dump("v1_curvado.txt");
+            var refData = Dump("v1_curvado.txt");
             foreach (string layer in new[] { "CV-NORMALES", "CV-MAESTRAS" })
             {
                 var mine = OfLayer<Polyline>(db, layer).Select(i => Read(db, i)).ToList();
-                var theirs = ref.Where(d => d.Layer == layer).Select(d => d.Line).ToList();
+                var theirs = refData.Where(d => d.Layer == layer).Select(d => d.Line).ToList();
                 int matched = 0;
                 foreach (var m in mine) { var t = theirs.FirstOrDefault(x => Same(m, x)); if (t != null) { theirs.Remove(t); matched++; } }
-                Check("Curvar en " + layer + " como el programa de referencia", mine.Count == matched && theirs.Count == 0 && mine.Count == (layer == "CV-NORMALES" ? 16 : 4), mine.Count + " curvas, " + matched + " iguales");
+                Check("Curvar en " + layer + " como el de referencia", mine.Count == matched && theirs.Count == 0 && mine.Count == (layer == "CV-NORMALES" ? 16 : 4), mine.Count + " curvas, " + matched + " iguales");
             }
         }
 
         void Special(Database db)
         {
-            var ref = Dump("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").Select(d => d.Line).ToList();
+            var refData = Dump("v1_curvado.txt").Where(d => d.Layer == "CV-ESPECIAL").Select(d => d.Line).ToList();
             foreach (var k in new[] { Tuple.Create(102.5, 1), Tuple.Create(106.25, 4) })
             {
                 int n;
                 string msg = ContourEditCommands.RunSpecial(db, Hole, new SpecialContourOptions { Level = k.Item1, Layer = "CV-ESPECIAL" }, out n);
                 var mine = OfLayer<Polyline>(db, "CV-ESPECIAL", p => Math.Abs(p.Elevation - k.Item1) < 1e-6).Select(i => Read(db, i)).ToList();
-                var theirs = ref.Where(c => Math.Abs(c.Pts[0].Z - k.Item1) < 1e-6).ToList();
-                Check("Cota " + k.Item1.ToString(Inv) + ": las curvas de el programa de referencia", n == k.Item2 && mine.Count == k.Item2 && mine.All(m => theirs.Any(t => Same(m, t))), msg);
+                var theirs = refData.Where(c => Math.Abs(c.Pts[0].Z - k.Item1) < 1e-6).ToList();
+                Check("Cota " + k.Item1.ToString(Inv) + ": las curvas de referencia", n == k.Item2 && mine.Count == k.Item2 && mine.All(m => theirs.Any(t => Same(m, t))), msg);
             }
             var color = Open(db, OfLayer<Polyline>(db, "CV-ESPECIAL")[0], (tr, e) => ((LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead)).Color.ColorIndex);
             Check("La capa de cotas especiales se crea en amarillo", color == 2, "color " + color);
@@ -307,8 +307,8 @@ namespace IMTerra.Cad
                 ByLayer(db, ids.Values);
                 var a = P(1068, 2010); var b = P(1088, 2010);
                 string msg = ContourEditCommands.RunCheck(db, k.Item2 ? b : a, k.Item2 ? a : b, 1, out result, out marked);
-                string ref = string.Join(" ", Dump(k.Item1).Where(d => d.Layer == "CV-TEST" && d.Color == "1" && Math.Abs(d.Line.Pts[0].Y - 2000) < 1).Select(d => string.Format(Inv, "{0:0.###}", d.Line.Pts[0].X)).OrderBy(s => s));
-                Check(k.Item1 + ": las mismas en rojo que el programa de referencia", Reds(db, ids) == ref && marked.Count == 4 && result.CurvesCut == 9, Reds(db, ids) + " | " + msg);
+                string refData = string.Join(" ", Dump(k.Item1).Where(d => d.Layer == "CV-TEST" && d.Color == "1" && Math.Abs(d.Line.Pts[0].Y - 2000) < 1).Select(d => string.Format(Inv, "{0:0.###}", d.Line.Pts[0].X)).OrderBy(s => s));
+                Check(k.Item1 + ": las mismas en rojo que las de referencia", Reds(db, ids) == refData && marked.Count == 4 && result.CurvesCut == 9, Reds(db, ids) + " | " + msg);
             }
             var third = Series(db, new double[] { 101, 100, 101, 102, 103 }.Select((z, i) => new CurveLine(new[] { new XYZ(1070 + 2 * i, 2064, z), new XYZ(1070 + 2 * i, 2076, z) })), "CV-TEST");
             ContourEditCommands.RunCheck(db, P(1068, 2070), P(1080, 2070), 1, out result, out marked);
@@ -343,7 +343,7 @@ namespace IMTerra.Cad
         void Modify(Database db)
         {
             EraseAll(db);
-            // con referencia: los dos ensayos de el programa de referencia, conservando la entidad, su color y sus datos extendidos
+            // con referencia: los dos ensayos de referencia, conservando la entidad, su color y sus datos extendidos
             var id = AddEntity(db, Light(Dumped049("v2_errores.txt", "19A")), "CV-TEST");
             using (var tr = db.TransactionManager.StartTransaction())
             {
@@ -357,13 +357,13 @@ namespace IMTerra.Cad
             string handle = Open(db, id, (tr, e) => e.Handle.ToString());
             string msg = ContourEditCommands.RunModifyByReference(db, id, reference);
             var got = Read(db, id);
-            Check("Referencia, ensayo 1: los vértices de el programa de referencia", Same(got, Dumped049("v5_modif_ref.txt", "1AE")), Text(got));
+            Check("Referencia, ensayo 1: los vértices de referencia", Same(got, Dumped049("v5_modif_ref.txt", "1AE")), Text(got));
             Check("Misma entidad, con capa, cota, color y datos extendidos; la referencia, borrada",
                 Open(db, id, (tr, e) => e.Handle.ToString() == handle && e.Layer == "CV-TEST" && e.ColorIndex == 3 && CadUtil.XKind(e) == "PRUEBA049" && Math.Abs(((Polyline)e).Elevation - 50) < 1e-9) && reference.IsErased, msg);
             var second = AddEntity(db, Light(Zig(1100, 65)), "CV-TEST");
             var ref2 = AddEntity(db, Light(new CurveLine(new[] { new XYZ(1105.5, 2033, 0), new XYZ(1110, 2038, 0), new XYZ(1118.5, 2033, 0) })), "CV-REF");
             ContourEditCommands.RunModifyByReference(db, second, ref2);
-            Check("Referencia, ensayo 2: los vértices de el programa de referencia", Same(Read(db, second), Dumped049("v6_modif_ref2.txt", "1B1")), Text(Read(db, second)));
+            Check("Referencia, ensayo 2: los vértices de referencia", Same(Read(db, second), Dumped049("v6_modif_ref2.txt", "1B1")), Text(Read(db, second)));
             Check("La referencia no puede ser la propia curva", ErrorOf(() => ContourEditCommands.RunModifyByReference(db, second, second)).Contains("propia curva"));
             var asLine = AddEntity(db, new Line(P(1110, 2040), P(1112, 2041)), "CV-REF");
             ContourEditCommands.RunModifyByReference(db, second, asLine);
@@ -372,7 +372,7 @@ namespace IMTerra.Cad
             // por dos puntos
             var third = AddEntity(db, Light(Zig(1130, 66)), "CV-TEST");
             msg = ContourEditCommands.RunModifyByPoints(db, third, P(1138, 2030), P(1146, 2030), 0.05);
-            Check("Dos puntos, vértices 3 y 5: como el programa de referencia", Same(Read(db, third), Dumped049("v8_modif_puntos2.txt", "1B4")), Text(Read(db, third)));
+            Check("Dos puntos, vértices 3 y 5: como el de referencia", Same(Read(db, third), Dumped049("v8_modif_puntos2.txt", "1B4")), Text(Read(db, third)));
             var fourth = AddEntity(db, Light(Zig(1160, 67)), "CV-TEST");
             ContourEditCommands.RunModifyByPoints(db, fourth, P(1164, 2034), P(1176, 2030), 0.05);
             Check("Dos puntos, vértices 2 y 5: quedan 1, 2, 5, 6 y 7 (D-1)", Same(Read(db, fourth), new CurveLine(new[] { 0, 1, 4, 5, 6 }.Select(i => Zig(1160, 67).Pts[i]))), Text(Read(db, fourth)));
@@ -501,7 +501,7 @@ namespace IMTerra.Cad
             var id = AddEntity(db, Light(Dumped049("v2_errores.txt", "19D")), "CV-TEST");
             int segment = Open(db, id, (tr, e) => ContourEditService.SegmentAt(tr, ContourEditService.ReadEditable(tr, id), P(1085, 2056)));
             string msg = ContourEditCommands.RunAddVertex(db, id, segment, P(1085, 2060));
-            Check("Añadir vértice: los vértices de el programa de referencia", segment == 1 && Same(Read(db, id), Dumped049("v10_anadir.txt", "1C3")), Text(Read(db, id)) + " | " + msg);
+            Check("Añadir vértice: los vértices de referencia", segment == 1 && Same(Read(db, id), Dumped049("v10_anadir.txt", "1C3")), Text(Read(db, id)) + " | " + msg);
             var path = Open(db, id, (tr, e) => ContourEditService.SegmentPath(tr, ContourEditService.ReadEditable(tr, id), 1));
             double width = ContourEditService.HighlightWidth(), drawn;
             using (var marks = new TempGraphics()) drawn = marks.AddPolyline(path, 6, false, path[0].Z, width).ConstantWidth;
@@ -533,7 +533,7 @@ namespace IMTerra.Cad
                 SpotService.Place(tr, db, P(1030.3, 2030.7), 100.42, new SpotOptions { Layer = "CV-COTAS" });
                 tr.Commit();
             }
-            // un texto «de el programa de referencia» sobre una curva de su cota, y cosas que no son curvado
+            // un texto «de referencia» sobre una curva de su cota, y cosas que no son curvado
             var on = Open(db, OfLayer<Polyline>(db, "CV-MAESTRAS")[0], (tr, e) => ((Curve)e).GetPointAtParameter(0.5));
             AddEntity(db, new DBText { Position = new Point3d(on.X, on.Y, 0), Height = 1.2, TextString = "105" }, "CV-COTAS");
             var other = AddEntity(db, Light(Zig(1100, 33)), "OTRA-CAPA");

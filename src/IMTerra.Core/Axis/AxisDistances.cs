@@ -87,7 +87,7 @@ namespace IMTerra.Core
                     ? (qx - px) * nx + (qy - py) * ny
                     : (px - qx) * Math.Cos(asr) + (py - qy) * (-Math.Sin(asr));
                 rows.Add(new DistanceRow { IsMain = true, Pk = pk, Offset = r.MainOffset, X = px, Y = py, Azimuth = r.Mode == DistanceMode.Principal ? AxisMath.NormGon(azM - 100) : azM });
-                // con desplazamiento del secundario, el programa de referencia da el acimut de la dirección del punto desplazado al eje: +100 g con desplazamiento negativo (§78.1);
+                // con desplazamiento del secundario, se da el acimut de la dirección del punto desplazado al eje: +100 g con desplazamiento negativo (§78.1);
                 // el caso positivo (−100 g) es una hipótesis por simetría
                 double azRow = AxisMath.NormGon(azS - 100 * Math.Sign(r.SecondaryOffset));
                 rows.Add(new DistanceRow { IsMain = false, Pk = secondary.Elements[qi].Pk + qs, Offset = r.SecondaryOffset, Distance = dist, X = qx, Y = qy, Azimuth = azRow });

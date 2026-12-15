@@ -9,13 +9,13 @@ namespace CoreTests
     static partial class Program
     {
         const string TraText =
-            "*C:\\REF25_Ejemplos\\Ejemplo08\\Solera.EJE\r\n" +
-            "*C:\\REF25_Ejemplos\\Ejemplo08\\Solera.SUP\r\n" +
-            "   0.000   -3.758 1233.718 REF\r\n" +
-            "   0.000   -2.216 1233.993 REF\r\n" +
-            "   0.000   -0.000 1234.047 REF\r\n" +
-            "   0.000    1.777 1234.013 REF\r\n" +
-            "   5.000   -3.345 1233.985 REF\r\n";
+            ("*C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.EJE\r\n") +
+            ("*C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.SUP\r\n") +
+            ("   0.000   -3.758 1233.718 " + RefProgram.Code + "\r\n") +
+            ("   0.000   -2.216 1233.993 " + RefProgram.Code + "\r\n") +
+            ("   0.000   -0.000 1234.047 " + RefProgram.Code + "\r\n") +
+            ("   0.000    1.777 1234.013 " + RefProgram.Code + "\r\n") +
+            ("   5.000   -3.345 1233.985 " + RefProgram.Code + "\r\n");
 
         static bool IsNegZero(double v) { return v == 0 && BitConverter.DoubleToInt64Bits(v) < 0; }
 
@@ -23,34 +23,34 @@ namespace CoreTests
         static void TestRoadTraRead()
         {
             var d = TraFile.Parse(TraText, "Solera.TRA");
-            Check(d.HeaderLines.Count == 2 && d.EjePath == "C:\\REF25_Ejemplos\\Ejemplo08\\Solera.EJE" && d.SurfacePath == "C:\\REF25_Ejemplos\\Ejemplo08\\Solera.SUP", "cabecera");
+            Check(d.HeaderLines.Count == 2 && d.EjePath == ("C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.EJE") && d.SurfacePath == ("C:\\" + RefProgram.Product25 + "_Ejemplos\\Ejemplo08\\Solera.SUP"), "cabecera");
             Check(d.Profiles.Count == 2 && d.Issues.Count == 0 && d.RawLines.Count == 0, "dos perfiles sin avisos");
             Check(d.Profiles[0].Pk == 0 && d.Profiles[0].Points.Count == 4 && d.Profiles[1].Pk == 5 && d.Profiles[1].Points.Count == 1, "agrupación por PK");
             var p = d.Profiles[0].Points;
-            Check(p[0].Offset == -3.758 && p[0].Elevation == 1233.718 && p[0].Layer == "REF" && p[0].Line == 3, "primer punto");
+            Check(p[0].Offset == -3.758 && p[0].Elevation == 1233.718 && p[0].Layer == RefProgram.Code && p[0].Line == 3, "primer punto");
             Check(IsNegZero(p[2].Offset) && p[2].Elevation == 1234.047 && p[3].Offset == 1.777, "-0.000 conserva el signo");
 
-            // Cabeceras de 0 y de 1 línea; capas distintas de REF (también con espacios) y sin capa
+            // Cabeceras de 0 y de 1 línea; capas distintas de la del terreno (también con espacios) y sin capa
             var h0 = TraFile.Parse("   0.000   -1.000   10.000 Eje\r\n   0.000    1.000   11.000 Capa uno\r\n   0.000    2.000   12.000\r\n", "h0.TRA");
             Check(h0.HeaderLines.Count == 0 && h0.EjePath == null && h0.Profiles.Count == 1, "sin cabecera");
             var pts = h0.Profiles[0].Points;
             Check(pts[0].Layer == "Eje" && pts[1].Layer == "Capa uno" && pts[2].Layer == null, "capas");
-            var h1 = TraFile.Parse("*C:\\x\\s.SUP\r\n   0.000   -1.000   10.000 REF\r\n", "h1.TRA");
+            var h1 = TraFile.Parse(("*C:\\x\\s.SUP\r\n   0.000   -1.000   10.000 " + RefProgram.Code + "\r\n"), "h1.TRA");
             Check(h1.EjePath == null && h1.SurfacePath == "C:\\x\\s.SUP", "solo superficie");
 
             // PK no consecutivos con el mismo valor: perfiles distintos (se respeta el orden del fichero)
-            var rep = TraFile.Parse("   0.000   -1.000   10.000 REF\r\n   5.000   -1.000   10.000 REF\r\n   0.000   -1.000   10.000 REF\r\n", "rep.TRA");
+            var rep = TraFile.Parse(("   0.000   -1.000   10.000 " + RefProgram.Code + "\r\n   5.000   -1.000   10.000 " + RefProgram.Code + "\r\n   0.000   -1.000   10.000 " + RefProgram.Code + "\r\n"), "rep.TRA");
             Check(rep.Profiles.Count == 3, "PK repetido no consecutivo");
 
             // Una línea marcada con * tras los datos (perfil incompleto según el manual, sin ejemplo real): aviso y se conserva
-            var inc = TraFile.Parse("   0.000   -1.000   10.000 REF\r\n*  5.000   -1.000   10.000 REF\r\n   5.000    1.000   11.000 REF\r\nsuelta\r\n", "inc.TRA");
+            var inc = TraFile.Parse(("   0.000   -1.000   10.000 " + RefProgram.Code + "\r\n*  5.000   -1.000   10.000 " + RefProgram.Code + "\r\n   5.000    1.000   11.000 " + RefProgram.Code + "\r\nsuelta\r\n"), "inc.TRA");
             Check(inc.Profiles.Count == 2 && inc.RawLines.Count == 2 && inc.RawLines[0].Text.StartsWith("*  5.000") && inc.RawLines[0].Position == 1
                   && inc.RawLines[1].Text == "suelta" && inc.RawLines[1].Position == 2 && inc.Issues.Count == 2 && inc.Issues[0].Line == 2, "líneas no reconocidas");
 
             // Errores de estructura
-            AssertRoadError(() => TraFile.Parse("   abc   -1.000   10.000 REF\r\n", "e.TRA"), 1, "PK");
-            AssertRoadError(() => TraFile.Parse("   0.000   --1   10.000 REF\r\n", "e.TRA"), 1, "desplazamiento");
-            AssertRoadError(() => TraFile.Parse("   0.000   -1.000   NaN REF\r\n", "e.TRA"), 1, "cota");
+            AssertRoadError(() => TraFile.Parse(("   abc   -1.000   10.000 " + RefProgram.Code + "\r\n"), "e.TRA"), 1, "PK");
+            AssertRoadError(() => TraFile.Parse(("   0.000   --1   10.000 " + RefProgram.Code + "\r\n"), "e.TRA"), 1, "desplazamiento");
+            AssertRoadError(() => TraFile.Parse(("   0.000   -1.000   NaN " + RefProgram.Code + "\r\n"), "e.TRA"), 1, "cota");
             AssertRoadError(() => TraFile.Parse("", "v.TRA"), 0, "vacío");
             AssertRoadError(() => TraFile.Parse("*C:\\x\\e.EJE\r\n", "c.TRA"), 0, "puntos");
 

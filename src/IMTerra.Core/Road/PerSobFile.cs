@@ -16,7 +16,7 @@ namespace IMTerra.Core
         public int Line;
     }
 
-    /// <summary>Contenido de un fichero de peraltes de el programa de referencia (.PER). Solo lectura (spec 020).</summary>
+    /// <summary>Contenido de un fichero de peraltes (.PER). Solo lectura (spec 020).</summary>
     public sealed class PerDocument
     {
         public string FileName;
@@ -36,7 +36,7 @@ namespace IMTerra.Core
         public int Line;
     }
 
-    /// <summary>Contenido de un fichero de sobreanchos de el programa de referencia (.SOB). Solo lectura (spec 020).</summary>
+    /// <summary>Contenido de un fichero de sobreanchos (.SOB). Solo lectura (spec 020).</summary>
     public sealed class SobDocument
     {
         public string FileName;

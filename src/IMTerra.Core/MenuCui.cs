@@ -7,8 +7,8 @@ using System.Xml;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Generador del <c>.cui</c> parcial del menú de la barra de BricsCAD (specs 033 y 045). Texto puro, sin CAD: sale del árbol de <see cref="BarMenu"/> (el de
-    /// REF25, con las órdenes de <see cref="CommandTable"/>). Estructura medida en BricsCAD V25 (la que usa el programa de referencia): grupo de menú con las macros y un menú raíz
+    /// Generador del <c>.cui</c> parcial del menú de la barra de BricsCAD (specs 033 y 045). Texto puro, sin CAD: sale del árbol de <see cref="BarMenu"/> (el del
+    /// menú original, con las órdenes de <see cref="CommandTable"/>). Estructura medida en BricsCAD V25 (la del menú original): grupo de menú con las macros y un menú raíz
     /// con submenús anidados y separadores. No lleva espacios de trabajo: BricsCAD añade el menú a todos al cargar el parcial. Los nombres no pueden llevar
     /// «&amp;» (en el menú es la tecla de acceso y se pierde).
     /// </summary>

@@ -16,7 +16,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para las unidades de obra de la spec 032c (<c>ITPRUEBAUO</c>): con la base BC3 y la de ACV de REF asigna unidades de obra a una línea y a una polilínea
+    /// Sonda del CAD para las unidades de obra de la spec 032c (<c>ITPRUEBAUO</c>): con la base BC3 y la de ACV de la instalación de referencia asigna unidades de obra a una línea y a una polilínea
     /// del dibujo (datos extendidos <c>IMTERRA_UO</c>), genera los tres informes con las mismas rutinas que los comandos (también con las capas de un segmento de Ejemplo10
     /// si está <c>ITCP_PRUEBAS25</c>), exporta el presupuesto a BC3 y lo vuelve a leer, comprueba los ajustes y dibuja los cuadros y las vistas previas a PNG.
     /// El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>uo_probe.txt</c>).
@@ -56,9 +56,9 @@ namespace IMTerra.Cad
                 Directory.CreateDirectory(tmp);
                 var prices = WorkUnitFiles.LoadPriceBase("");
                 var acv = WorkUnitFiles.LoadAcv("");
-                if (prices == null || acv == null) { sb.AppendLine("OMITIDO No están la base BC3 y la de ACV de REF (Config\\es\\BIM)."); return; }
+                if (prices == null || acv == null) { sb.AppendLine("OMITIDO No están la base BC3 y la de ACV de la instalación de referencia."); return; }
                 var cem = prices.Find("202.0020");
-                Check(sb, ref bad, "Bases de REF: 202.0020 en la BC3 y sus factores de ACV", cem != null && Math.Abs(cem.Price - 67.15) < 1e-9 && acv.Find("202.0020") != null, prices.Concepts.Count + " conceptos");
+                Check(sb, ref bad, "Bases de referencia: 202.0020 en la BC3 y sus factores de ACV", cem != null && Math.Abs(cem.Price - 67.15) < 1e-9 && acv.Find("202.0020") != null, prices.Concepts.Count + " conceptos");
 
                 // Entidades con datos extendidos
                 EraseAll(db);

@@ -87,7 +87,7 @@ namespace CoreTests
             return l;
         }
 
-        /// <summary>Verde = visible en los mapas de el programa de referencia (el .tif de Ejemplo04 está en JPEG).</summary>
+        /// <summary>Verde = visible en los mapas de referencia (el .tif de Ejemplo04 está en JPEG).</summary>
         static bool[] ReadViewshedImage(string path, int cols, int rows)
         {
             using (var bmp = new Bitmap(path))
@@ -100,27 +100,27 @@ namespace CoreTests
             }
         }
 
-        /// <summary>T4.1 / T4.2 (RF-8): frente a los mapas de visibilidad de el programa de referencia.</summary>
+        /// <summary>T4.1 / T4.2 (RF-8): frente a los mapas de visibilidad de referencia.</summary>
         static void TestViewshedOracle()
         {
-            // prueba_puntos: el ráster de cotas de 1 m que crea el programa de referencia, dos observadores de la capa OBS, altura 2, distancia 500
+            // prueba_puntos: el ráster de cotas de 1 m que crea la referencia, dos observadores de la capa OBS, altura 2, distancia 500
             var dem = GeoTiff.ReadDem(M023("prueba_puntos_1m.tif"));
             var o = new ViewshedOptions { MaxDistance = 500 };
             o.Observers.Add(new ViewshedObserver(297.162, 295.292, 2));
             o.Observers.Add(new ViewshedObserver(287.889, 323.33, 2));
             var v = Viewshed.Compute(dem, o);
-            var ref = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), dem.Cols, dem.Rows);
+            var refData = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), dem.Cols, dem.Rows);
             int valid = 0, bad = 0;
-            for (int i = 0; i < ref.Length; i++)
+            for (int i = 0; i < refData.Length; i++)
             {
-                if (float.IsNaN(dem.Data[i])) { Check(!ref[i] && !v.Visible[i], "el sin dato es oculto"); continue; }
+                if (float.IsNaN(dem.Data[i])) { Check(!refData[i] && !v.Visible[i], "el sin dato es oculto"); continue; }
                 valid++;
-                if (ref[i] != v.Visible[i]) bad++;
+                if (refData[i] != v.Visible[i]) bad++;
             }
             Console.WriteLine("       visibilidad de prueba_puntos: {0} píxeles válidos, {1} distintos, visible {2:F2} %", valid, bad, v.VisiblePercent);
-            Check(valid == 5650 && bad == 0, "visibilidad de prueba_puntos: " + bad + " de " + valid + " píxeles distintos de el programa de referencia");
+            Check(valid == 5650 && bad == 0, "visibilidad de prueba_puntos: " + bad + " de " + valid + " píxeles distintos de referencia");
 
-            // Ejemplo04: tres observadores, altura 20, distancia 10 000; el .tif de el programa de referencia está en JPEG
+            // Ejemplo04: tres observadores, altura 20, distancia 10 000; el .tif de referencia está en JPEG
             string e4 = Ex25("Ejemplo04");
             if (!Directory.Exists(e4)) return;
             var d4 = GeoTiff.ReadDem(Path.Combine(e4, "Resultados", "1066_LID_X8.tif"));
@@ -162,13 +162,13 @@ namespace CoreTests
             Check(rr.Cols == 5 && v.VisibleCount > 0, "la visibilidad de un TIN pasa por el ráster");
         }
 
-        /// <summary>T4.3 (RF-8): el ráster de prueba_puntos.SUP es el que crea el programa de referencia y la visibilidad desde el TIN coincide.</summary>
+        /// <summary>T4.3 (RF-8): el ráster de prueba_puntos.SUP es el que crea la referencia y la visibilidad desde el TIN coincide.</summary>
         static void TestTinRasterOracle()
         {
             var tin = SupFile.Read(Path.Combine(Pruebas25Dir, "prueba_puntos.SUP"));
             var g = TinRaster.Build(tin, 1, TinRaster.DefaultMaxPixels, out double used);
             var refDem = GeoTiff.ReadDem(M023("prueba_puntos_1m.tif"));
-            Check(used == 1 && g.Cols == refDem.Cols && g.Rows == refDem.Rows && Math.Abs(g.X0 - refDem.X0) < 1e-9 && Math.Abs(g.Y0 - refDem.Y0) < 1e-9, "mismas dimensiones y origen que el ráster de el programa de referencia (" + g.Cols + "×" + g.Rows + ")");
+            Check(used == 1 && g.Cols == refDem.Cols && g.Rows == refDem.Rows && Math.Abs(g.X0 - refDem.X0) < 1e-9 && Math.Abs(g.Y0 - refDem.Y0) < 1e-9, "mismas dimensiones y origen que el ráster de referencia (" + g.Cols + "×" + g.Rows + ")");
             int nodataDiff = 0, valid = 0; double max = 0;
             for (int i = 0; i < g.Data.Length; i++)
             {
@@ -177,15 +177,15 @@ namespace CoreTests
                 if (!a) { valid++; max = Math.Max(max, Math.Abs(g.Data[i] - refDem.Data[i])); }
             }
             Console.WriteLine("       ráster de prueba_puntos: {0} píxeles con dato, dif. máx {1:E2} m, sin dato distinto en {2}", valid, max, nodataDiff);
-            Check(nodataDiff <= 1 && valid >= 5648 && max < 1e-3, "ráster igual al de el programa de referencia: sin dato distinto " + nodataDiff + ", válidos " + valid + ", dif. máx " + max);
+            Check(nodataDiff <= 1 && valid >= 5648 && max < 1e-3, "ráster igual al de referencia: sin dato distinto " + nodataDiff + ", válidos " + valid + ", dif. máx " + max);
             // y la visibilidad calculada directamente desde el TIN
             var o = new ViewshedOptions { MaxDistance = 500 };
             o.Observers.Add(new ViewshedObserver(297.162, 295.292, 2)); o.Observers.Add(new ViewshedObserver(287.889, 323.33, 2));
             var v = Viewshed.Compute(tin, o, 1, out _);
-            var ref = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), g.Cols, g.Rows);
+            var refData = ReadViewshedImage(M023("prueba_puntos_viewshed.tif"), g.Cols, g.Rows);
             int bad = 0;
-            for (int i = 0; i < ref.Length; i++) if (!float.IsNaN(g.Data[i]) && ref[i] != v.Visible[i]) bad++;
-            Check(bad == 0, "visibilidad desde el TIN: " + bad + " píxeles distintos de el programa de referencia");
+            for (int i = 0; i < refData.Length; i++) if (!float.IsNaN(g.Data[i]) && refData[i] != v.Visible[i]) bad++;
+            Check(bad == 0, "visibilidad desde el TIN: " + bad + " píxeles distintos de referencia");
         }
 
         /// <summary>T4.4 (RF-9): línea de visibilidad (diseño propio, D-C).</summary>

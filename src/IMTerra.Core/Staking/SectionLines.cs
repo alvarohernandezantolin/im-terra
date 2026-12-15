@@ -21,7 +21,7 @@ namespace IMTerra.Core
         /// <summary>Pendiente en % del tramo hacia el eje, positiva si cae hacia fuera; 0 en el eje.</summary>
         public double Slope;
 
-        /// <summary>Código de salida de Líneas, como el programa de referencia (D-3): «Eje», «Carril 1», «PF», «Cun», «CPT».</summary>
+        /// <summary>Código de salida de Líneas (D-3): «Eje», «Carril 1», «PF», «Cun», «CPT».</summary>
         public string Code
         {
             get
@@ -46,7 +46,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Nombra los vértices de un <see cref="ProjectProfile"/> a partir del <b>tipo de cada tramo</b> (spec 027b, RF-2 y RF-6; plan T-1 y T-2), así sirve igual para
-    /// el segmento propio y para la geometría de el programa de referencia. Los vértices de muro no se nombran; la cabeza o el pie de talud solo se informa si el extremo toca el terreno.
+    /// el segmento propio y para la geometría de otros orígenes. Los vértices de muro no se nombran; la cabeza o el pie de talud solo se informa si el extremo toca el terreno.
     /// </summary>
     public static class SectionLines
     {

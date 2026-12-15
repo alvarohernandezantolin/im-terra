@@ -10,8 +10,8 @@ namespace IMTerra.UI
     /// Esta es la versión de AutoCAD (<c>Autodesk.Windows</c>); BricsCAD tiene la suya en <c>Platform\Completa\RibbonHost.cs</c>.
     /// <para>
     /// Spec 065, RF-9: AutoCAD rehace la cinta, y se pierden las pestañas añadidas por API, no solo al cambiar de espacio de
-    /// trabajo: también cuando otro complemento vuelve a cargar sus menús (observado el 14/12/2026 con <c>REF7_MENU</c> de
-    /// el programa de referencia). Por eso, como en BricsCAD, la cinta se vigila en inactividad y <c>build</c> (idempotente) vuelve a poner las
+    /// trabajo: también cuando otro complemento vuelve a cargar sus menús (observado el 14/12/2026 con otro complemento de
+    /// topografía). Por eso, como en BricsCAD, la cinta se vigila en inactividad y <c>build</c> (idempotente) vuelve a poner las
     /// pestañas si faltan.
     /// </para>
     /// </summary>

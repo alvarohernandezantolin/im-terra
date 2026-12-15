@@ -7,7 +7,7 @@ namespace IMTerra.Core
     public sealed class ElevatedLine
     {
         public List<XYZ> Points = new List<XYZ>();
-        /// <summary>Puntos fuera de la superficie: conservan la cota que traían (el programa de referencia hace lo mismo y no avisa) [APP §37].</summary>
+        /// <summary>Puntos fuera de la superficie: conservan la cota que traían (no se avisa) [APP §37].</summary>
         public int Outside;
         public int Total;
     }

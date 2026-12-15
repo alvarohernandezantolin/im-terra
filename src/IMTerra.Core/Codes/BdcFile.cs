@@ -5,7 +5,7 @@ using System.IO;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Lector de la base de datos de códigos (BDC) de el programa de referencia (spec 010, RF-1): texto con tabuladores, una fila por código.
+    /// Lector de la base de datos de códigos (BDC) (spec 010, RF-1): texto con tabuladores, una fila por código.
     /// Tolera las variantes de las seis BDC de la instalación (T0.4): UTF-8 o ANSI (Windows-1252) detectado por fichero, CRLF o LF,
     /// 13 columnas, 12 (sin descripción) y 10 (BDC antigua, sin escalas), números con espacios y coma o punto decimal. Solo lectura.
     /// </summary>

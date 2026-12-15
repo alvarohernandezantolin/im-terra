@@ -48,7 +48,7 @@ namespace IMTerra.Commands
 
         // ------------------------------------------------------------------ Ejes y superficies
 
-        /// <summary>Lee un eje de el programa de referencia y le da el nombre del fichero (los .TRA lo llevan en la cabecera y en el nombre).</summary>
+        /// <summary>Lee un eje y le da el nombre del fichero (los .TRA lo llevan en la cabecera y en el nombre).</summary>
         internal static PlanAxis LoadAxisFile(string path)
         {
             path = Path.GetFullPath(RequireFile(path, "fichero de eje (.EJE)"));
@@ -101,7 +101,7 @@ namespace IMTerra.Commands
             };
         }
 
-        /// <summary>Escribe el .TRA y, si se pide, el .tgn con los parámetros (formato de el programa de referencia, §43).</summary>
+        /// <summary>Escribe el .TRA y, si se pide, el .tgn con los parámetros (§43).</summary>
         static void WriteTra(TraDocument doc, string path, CrossBaseOptions o, string axisPath, string surfacePath, CrossGenOptions g)
         {
             TraFile.Write(doc, path, o.Overwrite);
@@ -142,7 +142,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Obtain;
-                if (!OptionsForm.Edit("Obtener transversales a un .TRA", ref o, "Corta la superficie con perpendiculares al eje en cada PK (malla desde el PK inicial; intervalo propio en curvas; límites de cada elemento) y guarda el resultado en un .TRA de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Obtener transversales a un .TRA", ref o, "Corta la superficie con perpendiculares al eje en cada PK (malla desde el PK inicial; intervalo propio en curvas; límites de cada elemento) y guarda el resultado en un .TRA.")) return;
                 Cfg.Obtain = o;
                 string axisPath = "";
                 PlanAxis axis;
@@ -180,7 +180,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.MultiSurface;
-                if (!OptionsForm.Edit("Transversales de varias superficies", ref o, "Obtiene los transversales de cada superficie con el mismo muestreo y escribe un .TRA por superficie junto al eje, con el nombre «<superficie>_<eje>.TRA» y la cabecera de una línea, como el programa de referencia. Avisa si dos superficies dan el mismo nombre.")) return;
+                if (!OptionsForm.Edit("Transversales de varias superficies", ref o, "Obtiene los transversales de cada superficie con el mismo muestreo y escribe un .TRA por superficie junto al eje, con el nombre «<superficie>_<eje>.TRA» y la cabecera de una línea. Avisa si dos superficies dan el mismo nombre.")) return;
                 Cfg.MultiSurface = o;
                 if (string.IsNullOrWhiteSpace(o.AxisFile)) throw new FormatException("Indique el fichero de eje (.EJE).");
                 var axis = LoadAxisFile(o.AxisFile);

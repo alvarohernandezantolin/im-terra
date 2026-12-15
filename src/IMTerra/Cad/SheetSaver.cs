@@ -9,7 +9,7 @@ using IMTerra.Core;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Partir el dibujo por los bordes de las hojas y guardar cada hoja en un .dwg (spec 029a, RF-4 y RF-8). A diferencia de el programa de referencia (que solo parte líneas y
+    /// Partir el dibujo por los bordes de las hojas y guardar cada hoja en un .dwg (spec 029a, RF-4 y RF-8). Se parten no solo líneas y
     /// polilíneas), aquí se parten también arcos y círculos (D-E); los textos, bloques y demás entidades van a la hoja de su centro.
     /// </summary>
     internal static class SheetSaver

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Secciones de proyecto ⇄ fichero .TRA modificado de el programa de referencia (spec 007, RF-8).</summary>
+    /// <summary>Secciones de proyecto ⇄ fichero .TRA modificado (spec 007, RF-8).</summary>
     public static class SectionTra
     {
         public static TraDocument ToDocument(IList<ProjectSection> sections, string axisPath, string surfacePath)

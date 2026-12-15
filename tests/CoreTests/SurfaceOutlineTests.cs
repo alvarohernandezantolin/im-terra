@@ -51,7 +51,7 @@ namespace CoreTests
         }
 
         /// <summary>
-        /// «Hallar Contorno» de el programa de referencia sobre la superficie de prueba_rotura dio una polilínea 3D cerrada de 19 vértices (incluye el
+        /// «Hallar Contorno» de referencia sobre la superficie de prueba_rotura dio una polilínea 3D cerrada de 19 vértices (incluye el
         /// extremo de la rotura (254, 280, 47)); la superficie de prueba_puntos sola tiene 22 en el borde. Y el contorno de los .SUP de
         /// ejemplo cierra el área de la malla.
         /// </summary>
@@ -61,11 +61,11 @@ namespace CoreTests
             var m = TriMesh.FromTin(src);
             var o = ContourFinder.Find(m);
             Check(o.Outer.Count == 1 && o.Holes.Count == 0, "prueba_rotura: un contorno");
-            Check(o.Outer[0].Count == 19, "prueba_rotura: 19 vértices, como el programa de referencia (" + o.Outer[0].Count + ")");
+            Check(o.Outer[0].Count == 19, "prueba_rotura: 19 vértices, como la referencia (" + o.Outer[0].Count + ")");
             Check(o.Outer[0].Any(p => p.X == 254 && p.Y == 280 && p.Z == 47), "el contorno incluye el extremo de la rotura (254, 280, 47)");
             Check(Math.Abs(SurfPolyArea(o.Outer[0]) - SurfArea(m)) < 1e-6, "el área del contorno es la de la malla");
 
-            // La superficie de IM-Terra con los mismos puntos y roturas tiene el mismo contorno que la de el programa de referencia
+            // La superficie de IM-Terra con los mismos puntos y roturas tiene el mismo contorno que la de referencia
             var pts = new List<XYZ>();
             var p101 = SupFile.Read(Pruebas25("prueba_puntos.SUP"));
             for (int i = 0; i < p101.VertexCount; i++) pts.Add(new XYZ(p101.X[i], p101.Y[i], p101.Z[i]));
@@ -75,7 +75,7 @@ namespace CoreTests
             var mo = ContourFinder.Find(mine);
             var a1 = new HashSet<string>(o.Outer[0].Select(p => p.X.ToString("0.000") + "," + p.Y.ToString("0.000") + "," + p.Z.ToString("0.000")));
             var a2 = new HashSet<string>(mo.Outer[0].Select(p => p.X.ToString("0.000") + "," + p.Y.ToString("0.000") + "," + p.Z.ToString("0.000")));
-            Check(a1.SetEquals(a2), "el contorno de IM-Terra coincide con el de el programa de referencia (" + a2.Count + " frente a " + a1.Count + " vértices)");
+            Check(a1.SetEquals(a2), "el contorno de IM-Terra coincide con el de referencia (" + a2.Count + " frente a " + a1.Count + " vértices)");
             var plain = TriMesh.FromTin(p101);
             Check(ContourFinder.Find(plain).Outer[0].Count == 22, "prueba_puntos sola: 22 vértices en el borde");
             Console.WriteLine("       contorno de prueba_rotura: " + o.Outer[0].Count + " vértices, área " + SurfArea(m).ToString("0.000"));

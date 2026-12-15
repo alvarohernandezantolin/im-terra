@@ -9,7 +9,7 @@ namespace IMTerra.Core
         public EditPoint Point;
         public bool NameExists, CoordinateExists;
 
-        /// <summary>Razón como la muestra el programa de referencia en «Puntos No Importados» («Coordenada existente en el dibujo») y, además, el nombre repetido.</summary>
+        /// <summary>Razón que se muestra en «Puntos No Importados» («Coordenada existente en el dibujo») y, además, el nombre repetido.</summary>
         public string Reason
         {
             get
@@ -24,14 +24,14 @@ namespace IMTerra.Core
     {
         public List<MergeSkip> Skipped = new List<MergeSkip>();
         public int Read;
-        /// <summary>Como el resumen de el programa de referencia («4 puntos leídos, 107 puntos definidos»).</summary>
+        /// <summary>Resumen como «4 puntos leídos, 107 puntos definidos»).</summary>
         public int Defined;
     }
 
     /// <summary>
     /// Mezclar puntos al importar (spec 021, RF-9). Solo se añaden los puntos cuyo <b>nombre</b> y cuyas <b>coordenadas X, Y</b>
-    /// no existen ya (en el dibujo ni antes en el mismo fichero); los existentes no se modifican. el programa de referencia descarta en silencio los
-    /// nombres repetidos e informa de las coordenadas repetidas (§25.8); aquí se informan los dos motivos.
+    /// no existen ya (en el dibujo ni antes en el mismo fichero); los existentes no se modifican. Se descartan en silencio los
+    /// nombres repetidos y se informa de las coordenadas repetidas (§25.8); aquí se informan los dos motivos.
     /// </summary>
     public static class MergeOps
     {

@@ -9,13 +9,13 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 063b (Transversales ▸ lo que falta del menú) con los oráculos de el programa de referencia de ITCP_PRUEBAS25\transversales_063b\ (§83):
+        // Pruebas de la spec 063b (Transversales ▸ lo que falta del menú) con los oráculos de referencia de ITCP_PRUEBAS25\transversales_063b\ (§83):
         // t03 Convertir Cortes (vértices de los cortes tomados del DXF t03_cortes.dxf), t02 Proyectar Puntos en Planta, t01 Añadir Perfiles y Solera8.TRA.
 
         static string Pr063b(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "transversales_063b", name); }
         static bool Have063b(params string[] names) { return Pruebas25Dir != null && names.All(n => File.Exists(Pr063b(n))); }
 
-        /// <summary>Los cortes que dibujó el programa de referencia (DXF t03_cortes.dxf): PK, índice del eje y vértices; los números de punto son los de puntos_cortes.txt.</summary>
+        /// <summary>Los cortes que dibujó la referencia (DXF t03_cortes.dxf): PK, índice del eje y vértices; los números de punto son los de puntos_cortes.txt.</summary>
         static List<CrossCut> Cuts063b()
         {
             return new List<CrossCut>
@@ -48,7 +48,7 @@ namespace CoreTests
 
         static void TestCutsReject063b()
         {
-            // El corte del PK 40 de t03: empieza en el punto del eje (3), va al 2, vuelve al 3 y sigue al 4 y al 5 (el programa de referencia no lo convirtió)
+            // El corte del PK 40 de t03: empieza en el punto del eje (3), va al 2, vuelve al 3 y sigue al 4 y al 5 (la referencia no lo convirtió)
             var bad = new CrossCut { Pk = 40, AxisIndex = 0, Vertices = new List<XYZ> {
                 new XYZ(468423.681, 4169276.746, 1230.7), new XYZ(468419.755, 4169277.511, 1230.0), new XYZ(468423.681, 4169276.746, 1230.7),
                 new XYZ(468427.608, 4169275.982, 1230.8), new XYZ(468431.534, 4169275.218, 1231.2) } };
@@ -73,16 +73,16 @@ namespace CoreTests
             if (!Have063b("Solera8.TRA")) { Console.WriteLine("       (omitida: falta Solera8.TRA)"); return; }
             var p = CrossProperties.Of(TraFile.Read(Pr063b("Solera8.TRA")));
             Check(p.PkStart == 0 && p.PkEnd == 25 && p.Count == 7, "PK y cortes: " + p.PkStart + " " + p.PkEnd + " " + p.Count);
-            // el programa de referencia da 1233,023 / 1234,342 / 1233,682: la media es (mín + máx)/2, pero deja fuera el último perfil (PK 25, máxima 1234,372); aquí se usan todos
+            // La referencia da 1233,023 / 1234,342 / 1233,682: la media es (mín + máx)/2, pero deja fuera el último perfil (PK 25, máxima 1234,372); aquí se usan todos
             Check(Near(p.ZMin, 1233.023, 1e-9) && Near(p.ZMax, 1234.372, 1e-9) && Near(p.ZMean, (1233.023 + 1234.372) / 2, 1e-9), "cotas " + p.ZMin + " " + p.ZMax + " " + p.ZMean);
             var doc = TraFile.Read(Pr063b("Solera8.TRA")); doc.Profiles.RemoveAt(doc.Profiles.Count - 1);
             var q = CrossProperties.Of(doc);
-            Check(q.ZMin.ToString("0.000", Inv063) == "1233.023" && q.ZMax.ToString("0.000", Inv063) == "1234.342" && Near(q.ZMean, 1233.6825, 1e-9), "sin el último perfil, los valores de el programa de referencia (su 1233,682 es 1233,6825 redondeado a la baja): " + q.ZMax + " " + q.ZMean);
+            Check(q.ZMin.ToString("0.000", Inv063) == "1233.023" && q.ZMax.ToString("0.000", Inv063) == "1234.342" && Near(q.ZMean, 1233.6825, 1e-9), "sin el último perfil, los valores de referencia (su 1233,682 es 1233,6825 redondeado a la baja): " + q.ZMax + " " + q.ZMean);
             Check(p.EjePath.EndsWith("Solera.EJE") && p.SurfacePath.EndsWith("Solera.SUP"), "cabecera: " + p.EjePath + " · " + p.SurfacePath);
             Check(p.Rows().Count >= 8, "filas del cuadro");
         }
 
-        /// <summary>El perfil del PK 5 de la matriz que dibujó el programa de referencia (t01/t02): eje en X 468318,0356, Y 4169596,5552, cota 1234,088, escala 1.</summary>
+        /// <summary>El perfil del PK 5 de la matriz que dibujó la referencia (t01/t02): eje en X 468318,0356, Y 4169596,5552, cota 1234,088, escala 1.</summary>
         static DrawnProfile Pk5063b() { return new DrawnProfile { Number = 2, Pk = 5, AxisX = 468318.0356024159, AxisY = 4169596.555190038, AxisZ = 1234.088, Scale = 1 }; }
 
         static void TestCrossAdd063b()
@@ -94,10 +94,10 @@ namespace CoreTests
             Check(lines.Count == 1 && lines[0].Points.Count == 16, "una polilínea de 16 vértices: " + lines.Count + " " + (lines.Count > 0 ? lines[0].Points.Count : 0));
             if (lines.Count == 1)
             {
-                // Tres vértices de la polilínea que dibujó el programa de referencia en ese perfil (t01_anadir.dxf, capa PERTRAN-TRANS)
+                // Tres vértices de la polilínea que dibujó la referencia en ese perfil (t01_anadir.dxf, capa PERTRAN-TRANS)
                 var want = new[] { new XYZ(468314.6906, 4169595.9522, 0), new XYZ(468318.0356, 4169596.0552, 0), new XYZ(468323.6836, 4169595.4812, 0) };
                 var got = new[] { lines[0].Points[0], lines[0].Points[8], lines[0].Points[15] };
-                Check(want.Zip(got, (w, g) => Math.Abs(w.X - g.X) < 2e-4 && Math.Abs(w.Y - g.Y) < 2e-4).All(b => b), "vértices como el programa de referencia: " + string.Join(" ", got.Select(g => g.ToString())));
+                Check(want.Zip(got, (w, g) => Math.Abs(w.X - g.X) < 2e-4 && Math.Abs(w.Y - g.Y) < 2e-4).All(b => b), "vértices como la referencia: " + string.Join(" ", got.Select(g => g.ToString())));
             }
             Check(warn.Count == 1 && warn[0].Contains("6"), "los 6 PK que no están en la matriz, avisados: " + string.Join("; ", warn));
         }

@@ -24,7 +24,7 @@ namespace IMTerra.UI
         [Description("Sumar un desplazamiento a todas las cotas")] DesplazarCotas,
         [Description("Prolongar los cortes hasta una distancia al eje")] Prolongar,
         [Description("Invertir el sentido de avance y/o el de las distancias")] Invertir,
-        [Description("Quitar los vértices a menos de una franja del anterior (filtro de el programa de referencia)")] FiltrarDistancia,
+        [Description("Quitar los vértices a menos de una franja del anterior")] FiltrarDistancia,
         [Description("Simplificar cada perfil con una franja vertical (Douglas-Peucker)")] FiltrarRegresion,
         [Description("Quedarse solo con los PK indicados o a un intervalo")] FiltrarPk
     }
@@ -35,7 +35,7 @@ namespace IMTerra.UI
     /// <summary>Datos comunes de la obtención de transversales: eje, rango, longitud, extremos y muestreo.</summary>
     public class CrossBaseOptions
     {
-        [Category("1. Eje"), DisplayName("Fichero de eje (.EJE)"), Description("Eje de el programa de referencia. Vacío: se designa una polilínea de eje de IM-Terra en el dibujo.")]
+        [Category("1. Eje"), DisplayName("Fichero de eje (.EJE)"), Description("Fichero .EJE. Vacío: se designa una polilínea de eje de IM-Terra en el dibujo.")]
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string AxisFile { get; set; } = "";
 
@@ -67,7 +67,7 @@ namespace IMTerra.UI
         [Category("3. Muestreo"), DisplayName("Puntos singulares"), Description("Añade un corte en el límite de cada elemento del eje.")]
         public bool Singular { get; set; } = true;
 
-        [Category("4. Resultado"), DisplayName("Escribir .tgn"), Description("Escribe junto a cada .TRA el fichero auxiliar .tgn con los parámetros de la generación (como el programa de referencia).")]
+        [Category("4. Resultado"), DisplayName("Escribir .tgn"), Description("Escribe junto a cada .TRA el fichero auxiliar .tgn con los parámetros de la generación.")]
         public bool WriteTgn { get; set; } = true;
 
         [Category("4. Resultado"), DisplayName("Sobrescribir si existe"), Description("Si no se marca y el fichero existe, no se escribe.")]

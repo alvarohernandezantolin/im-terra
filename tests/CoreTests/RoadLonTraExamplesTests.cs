@@ -6,7 +6,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>.LON y .TRA de los ejemplos de el editor del programa de referencia y de los generados con el programa de referencia (spec 020: RF-3, RF-4, RF-10).</summary>
+    /// <summary>.LON y .TRA de los ejemplos de referencia y de los generados con el programa de referencia (spec 020: RF-3, RF-4, RF-10).</summary>
     static partial class Program
     {
         /// <summary>T4.5 (RF-3, RF-4, RF-10): los 12 .LON y los 12 .TRA de los ejemplos, y rendimiento con el mayor.</summary>
@@ -14,7 +14,7 @@ namespace CoreTests
         {
             RunRoadData(() =>
             {
-                // .LON: 12 ficheros; 5 en formato REF 25 (idénticos byte a byte) y 7 de otras versiones (PK de 9 o 10 caracteres)
+                // .LON: 12 ficheros; 5 en formato de referencia (idénticos byte a byte) y 7 de otras versiones (PK de 9 o 10 caracteres)
                 string[] lons = FilesWithExt(Examples25Dir, ".LON", true);
                 Check(lons.Length == 12, "se esperaban 12 .LON y hay " + lons.Length);
                 int identical = 0, valuesOnly = 0;
@@ -36,7 +36,7 @@ namespace CoreTests
                 }
                 Check(identical == 5 && valuesOnly == 7, ".LON: " + identical + " idénticos y " + valuesOnly + " solo por valores (se esperaban 5 y 7)");
 
-                // .TRA: 12 ficheros, todos en formato REF 25
+                // .TRA: 12 ficheros, todos en formato de referencia
                 string[] tras = FilesWithExt(Examples25Dir, ".TRA", true);
                 Check(tras.Length == 12, "se esperaban 12 .TRA y hay " + tras.Length);
                 long lines = 0;

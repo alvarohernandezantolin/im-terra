@@ -173,7 +173,7 @@ namespace IMTerra.Core
                 if (row.Count == 3) f.Fields.Add(PointField.Z);
                 return f;
             }
-            // Formato por defecto de REF: N X Y Z [Código]
+            // Formato por defecto: N X Y Z [Código]
             var order = new[] { PointField.Nombre, PointField.X, PointField.Y, PointField.Z };
             bool codeDone = false;
             for (int i = 0; i < row.Count; i++)

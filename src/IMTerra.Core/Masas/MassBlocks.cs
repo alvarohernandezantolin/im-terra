@@ -21,11 +21,11 @@ namespace IMTerra.Core
         /// <summary>Texto del bloque: «D1-1174 m3».</summary>
         public string Label { get { return LabelOf(Volume); } }
 
-        /// <summary>Texto del bloque con un volumen dado: el entero **truncado** (el programa de referencia escribe 4 950,8 como «T1-4950 m3» y 1 174,7 como «D1-1174 m3»).</summary>
+        /// <summary>Texto del bloque con un volumen dado: el entero **truncado** (4 950,8 se escribe como «T1-4950 m3» y 1 174,7 como «D1-1174 m3»).</summary>
         public string LabelOf(double volume) { return Name + "-" + Math.Truncate(volume + 1e-9).ToString(System.Globalization.CultureInfo.InvariantCulture) + " m3"; }
     }
 
-    /// <summary>Agrupa los tramos en bloques de signo constante como el diagrama de el programa de referencia (spec 044, RF-2) [APP §60, Ejemplo03].</summary>
+    /// <summary>Agrupa los tramos en bloques de signo constante como en el diagrama (spec 044, RF-2) [APP §60, Ejemplo03].</summary>
     public static class MassBlocks
     {
         /// <summary>

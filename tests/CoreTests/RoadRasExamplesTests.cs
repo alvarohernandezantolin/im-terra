@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>.RAS de los ejemplos de el editor del programa de referencia y de los generados con el programa de referencia (spec 020: RF-5, RF-10).</summary>
+    /// <summary>.RAS de los ejemplos de referencia y de los generados con el programa de referencia (spec 020: RF-5, RF-10).</summary>
     static partial class Program
     {
         /// <summary>Todos los ficheros con la extensión (sin distinguir mayúsculas) bajo una carpeta, ordenados.</summary>
@@ -30,10 +30,10 @@ namespace CoreTests
                     string rel = f.Substring(Examples25Dir.Length).TrimStart('\\');
                     Check(d.Issues.Count == 0 && d.RawLines.Count == 0, "avisos inesperados en " + rel + ": " + string.Join("; ", d.Issues));
                     Check(d.Vertices.Count >= 2, "pocos vértices en " + rel);
-                    Check(d.Vertices.All(v => v.Kind == "P" || v.Kind == ""), "solo letra P en los ejemplos de el editor del programa de referencia: " + rel);
+                    Check(d.Vertices.All(v => v.Kind == "P" || v.Kind == ""), "solo letra P en los ejemplos de referencia: " + rel);
                     if (d.Layout == RasLayout.TwoColumns) two++; else six++;
                     parabolic += d.Vertices.Count(v => v.Parameter != 0);
-                    CheckRasRoundTrip(f);   // todos están en formato REF 25 (encuesta T1.3): idénticos byte a byte
+                    CheckRasRoundTrip(f);   // todos están en formato de referencia (encuesta T1.3): idénticos byte a byte
                 }
                 Check(six == 10 && two == 2, "variantes: " + six + " de seis columnas y " + two + " de dos");
                 Check(parabolic > 0, "debe haber acuerdos parabólicos en los ejemplos");

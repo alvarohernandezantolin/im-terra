@@ -7,7 +7,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Rasante del enlace (spec 032d, RF-4): por defecto una recta con la cota de cada vial en su tangencia en los extremos y un vértice en el P.K. intermedio (como
-    /// «Calcular Rasante del Enlace» de el programa de referencia), con vértices insertados donde el eje de la bocina cruza los ejes de los viales (con la cota del vial en el cruce); después se
+    /// «Calcular Rasante del Enlace»), con vértices insertados donde el eje de la bocina cruza los ejes de los viales (con la cota del vial en el cruce); después se
     /// puede editar con las rutinas de rasantes (<see cref="GradeEdit"/>), por ejemplo añadiendo un acuerdo vertical.
     /// </summary>
     public static class JunctionGrade

@@ -20,7 +20,7 @@ namespace IMTerra.Commands
     /// Alineaciones ▸ Dibujo de elementos (spec 056): recta, curva y clotoide aisladas (cuadros), curva por origen y centro y por tres
     /// puntos, curva tangente a dos rectas o curvas, recta entre curvas, las clotoides entre rectas y entre curvas, las clotoides tangentes y
     /// la paleta. La geometría está en el núcleo (<see cref="TraceBuild"/>, <see cref="TraceCurves"/>, <see cref="TraceClothoids"/>); aquí
-    /// se designan las referencias, se piden los datos como el programa de referencia (P-6) y se dibuja en una transacción (<see cref="TraceService"/>).
+    /// se designan las referencias, se piden los datos (P-6) y se dibuja en una transacción (<see cref="TraceService"/>).
     /// Cada orden tiene un <c>Run…</c> sin preguntas que usa también la sonda <c>ITPRUEBA056</c>.
     /// </summary>
     public class TraceCommands
@@ -442,7 +442,7 @@ namespace IMTerra.Commands
         internal static void EditConfig()
         {
             var o = Cfg.Config;
-            if (!OptionsForm.Edit("Configuración de alineaciones", ref o, "Capa y colores de las rectas, curvas y clotoides, intervalo de dibujo de la clotoide y si los procedimientos «entre» modifican las rectas y curvas designadas (como Modificar Elementos de el programa de referencia).")) return;
+            if (!OptionsForm.Edit("Configuración de alineaciones", ref o, "Capa y colores de las rectas, curvas y clotoides, intervalo de dibujo de la clotoide y si los procedimientos «entre» modifican las rectas y curvas designadas.")) return;
             Cfg.Config = o;
             AppSettings.Save();
         }

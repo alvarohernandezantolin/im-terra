@@ -35,7 +35,7 @@ namespace CoreTests
             CheckBulge(new double[] { 10, 0, 15, 5, 10, 10 }, 0.4142, 0.4142, "semicircunferencia antihoraria");
             // Horaria: signo negativo
             CheckBulge(new double[] { 5, 65, 10, 65, 10, 60 }, -0.4142, -0.4142, "semicircunferencia horaria");
-            // Barridos de el programa de referencia (punto medio en el centro del arco): bulge = tan(barrido/8)
+            // Barridos de referencia (punto medio en el centro del arco): bulge = tan(barrido/8)
             foreach (var par in new[] { new[] { 30.0, 0.0655 }, new[] { 45.0, 0.0985 }, new[] { 90.0, 0.1989 }, new[] { 120.0, 0.2679 }, new[] { 270.0, 0.6682 } })
             {
                 double r = 10, sw = par[0] * Math.PI / 180;
@@ -51,7 +51,7 @@ namespace CoreTests
             Check(!ArcBuilder.TryBulges(0, 0, 5, 5, 5, 5, out a, out b) && a == 0 && b == 0, "segundo y tercer punto iguales");
         }
 
-        /// <summary>Spec 010, RF-10: arcos CI/CC/CF y cierre CP frente a los volcados de el programa de referencia (arcos_prueba, arcos2, arcos3 y huecos).</summary>
+        /// <summary>Spec 010, RF-10: arcos CI/CC/CF y cierre CP frente a los volcados de referencia (arcos_prueba, arcos2, arcos3 y huecos).</summary>
         static void TestArcsOracle()
         {
             // arcos2_prueba.pun (salida_7): LBD cerrada con CP (repite el primer vértice), CT cerrada con C, EXP abierta; LBI, AT y CAMINO sin arco
@@ -84,8 +84,8 @@ namespace CoreTests
             CheckDetail(LineOf(g, "BAJO_TALUD"), new[] { new[] { 0.0, 160, 0 }, new[] { 10.0, 160, -.4078 }, new[] { 15.0, 165, -.357 }, new[] { 20.0, 161, 0 }, new[] { 30.0, 160, 0 } }, false, "huecos BT: horario", 2e-4);
             CheckDetail(LineOf(g, "CT"), new[] { new[] { 0.0, 180, 0 }, new[] { 5.0, 180, 0 }, new[] { 10.0, 180, -.4078 }, new[] { 15.0, 185, -.357 }, new[] { 20.0, 181, 0 }, new[] { 30.0, 180, 0 } }, false, "huecos CT: punto normal antes de CI", 2e-4);
 
-            // DIFERENCIA CONOCIDA con el programa de referencia: con la cuerda CI–CF horizontal el programa de referencia no dibuja el arco y IM-Terra sí (semicircunferencia horaria)
-            CheckDetail(LineOf(g, "LBI"), new[] { new[] { 0.0, 140, 0 }, new[] { 10.0, 140, -.4142 }, new[] { 15.0, 145, -.4142 }, new[] { 20.0, 140, 0 }, new[] { 30.0, 140, 0 } }, false, "huecos LBI: cuerda horizontal (el programa de referencia no la dibuja; IM-Terra sí)");
+            // DIFERENCIA CONOCIDA con la referencia: con la cuerda CI–CF horizontal la referencia no dibuja el arco y IM-Terra sí (semicircunferencia horaria)
+            CheckDetail(LineOf(g, "LBI"), new[] { new[] { 0.0, 140, 0 }, new[] { 10.0, 140, -.4142 }, new[] { 15.0, 145, -.4142 }, new[] { 20.0, 140, 0 }, new[] { 30.0, 140, 0 } }, false, "huecos LBI: cuerda horizontal (la referencia no la dibuja; IM-Terra sí)");
         }
 
         /// <summary>Reglas de los arcos con casos sintéticos.</summary>

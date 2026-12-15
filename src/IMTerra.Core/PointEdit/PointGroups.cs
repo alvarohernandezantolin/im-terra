@@ -12,7 +12,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Grupos de puntos de un dibujo (spec 021, RF-6). Como en el programa de referencia (§25.1), un grupo guarda los <b>nombres</b> de sus puntos y no
+    /// Grupos de puntos de un dibujo (spec 021, RF-6). Según §25.1, un grupo guarda los <b>nombres</b> de sus puntos y no
     /// marca los puntos. Este modelo no depende del CAD: el CAD lo guarda como registros de texto (<see cref="ToRecords"/>).
     /// </summary>
     public class PointGroups
@@ -78,7 +78,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Expande el texto de «Puntos» del grupo (lista y rangos: <c>5-35, 40</c>) a los nombres de los puntos que existen
-        /// (los rangos solo dan los puntos existentes, como «Comprobar» de el programa de referencia).
+        /// (los rangos solo dan los puntos existentes, como «Comprobar»).
         /// </summary>
         public static List<string> Expand(string spec, IEnumerable<EditPoint> existing, List<string> warnings = null)
         {
@@ -86,7 +86,7 @@ namespace IMTerra.Core
             return new PointQuery { Numbers = spec }.Apply(existing, warnings).Select(p => p.Name).Distinct(Cmp).ToList();
         }
 
-        /// <summary>Texto de los puntos de un grupo como lo muestra el programa de referencia: <c>5, 15, 25, 35</c>.</summary>
+        /// <summary>Texto de los puntos de un grupo como se muestra: <c>5, 15, 25, 35</c>.</summary>
         public static string Describe(PointGroup g)
         {
             return string.Join(", ", PointNames.Sort(g.Points.Select(n => new EditPoint { Name = n })).Select(p => p.Name));

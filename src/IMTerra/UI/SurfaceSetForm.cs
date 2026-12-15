@@ -60,7 +60,7 @@ namespace IMTerra.UI
             var cancel = new Button { Text = "Cancelar", Width = 90, DialogResult = DialogResult.Cancel };
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
             bottom.Controls.Add(cancel); bottom.Controls.Add(ok);
-            _msg.Text = "La primera superficie visible es la de referencia: las demás se comparan con ella. Los colores son los del CAD (3 verde y 13 granate, como el programa de referencia).";
+            _msg.Text = "La primera superficie visible es la de referencia: las demás se comparan con ella. Los colores son los del CAD (3 verde y 13 granate).";
             Controls.Add(_grid); Controls.Add(_msg); Controls.Add(bottom); Controls.Add(bar);
             AcceptButton = ok; CancelButton = cancel;
         }

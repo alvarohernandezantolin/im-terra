@@ -61,7 +61,7 @@ namespace IMTerra.Commands
                     ta = TrackService.Analyzer(tr, db, surf, o, new XYZ(first.X, first.Y, 0), out imageName);
                     tr.Commit();
                 }
-                CadUtil.Msg(imageName != null ? "Bordes con el REF y la ortofoto " + imageName + "." : "Bordes con el REF (no hay ortofoto bajo el punto).");
+                CadUtil.Msg(imageName != null ? "Bordes con el modelo del terreno y la ortofoto " + imageName + "." : "Bordes con el modelo del terreno (no hay ortofoto bajo el punto).");
 
                 var clicks = new List<XYZ> { new XYZ(first.X, first.Y, 0) };
                 var segs = new List<List<XYZ>>();

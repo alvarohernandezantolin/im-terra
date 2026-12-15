@@ -16,7 +16,7 @@ namespace IMTerra.UI
         {
             var p = new TraProfile { Pk = 100 };
             double[][] v = { new[] { -14.0, 101.2 }, new[] { -13.9, 101.25 }, new[] { -9.0, 100.4 }, new[] { -8.95, 100.38 }, new[] { -3.0, 99.6 }, new[] { 0.0, 99.5 }, new[] { 0.04, 99.51 }, new[] { 4.0, 99.9 }, new[] { 9.0, 100.7 }, new[] { 12.0, 101.5 } };
-            foreach (var q in v) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" });
+            foreach (var q in v) p.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = RefProgram.Code });
             return p;
         }
 
@@ -58,7 +58,7 @@ namespace IMTerra.UI
             {
                 var second = new TraDocument();
                 var sp = new TraProfile { Pk = 100 };
-                foreach (var q in new[] { new[] { -4.0, 98.9 }, new[] { 0.0, 98.8 }, new[] { 4.0, 98.9 } }) sp.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" });
+                foreach (var q in new[] { new[] { -4.0, 98.9 }, new[] { 0.0, 98.8 }, new[] { 4.0, 98.9 } }) sp.Points.Add(new TraPoint { Offset = q[0], Elevation = q[1], Layer = RefProgram.Code });
                 second.Profiles.Add(sp);
                 shown = CrossMerge.Join(doc, second, oj.VerticalSlopes);
                 note = oj.VerticalSlopes ? "Unir con taludes verticales: vértices del primero a la distancia de cada extremo del segundo." : "Unir: el segundo sustituye al primero en su anchura y el primero completa los lados.";
@@ -90,11 +90,11 @@ namespace IMTerra.UI
                 foreach (var t in pts)
                 {
                     var q = map(t.Offset, t.Elevation);
-                    bool add = t.Layer != null && t.Layer != "REF";
+                    bool add = t.Layer != null && t.Layer != RefProgram.Code;
                     g.FillEllipse(add ? added : dot, q.X - 3, q.Y - 3, 6, 6);
                 }
             }
-            info.Insert(0, pts.Count + " vértices" + (pts.Any(t => t.Layer != null && t.Layer != "REF") ? " (en naranja los añadidos)" : ""));
+            info.Insert(0, pts.Count + " vértices" + (pts.Any(t => t.Layer != null && t.Layer != RefProgram.Code) ? " (en naranja los añadidos)" : ""));
             Info(g, r, false, info.ToArray());
             Note(g, r, note);
         }

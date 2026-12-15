@@ -17,7 +17,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 047 (<c>ITPRUEBA047</c>): con los datos de <c>ITCP_PRUEBAS25\movtierras_047</c> ejerce las rutinas de
-    /// <c>ITTALUDSUP</c> e <c>ITRELLENOCOTA</c> sin cuadros ni clics y compara con las superficies de el programa de referencia. Borra el dibujo abierto: se
+    /// <c>ITTALUDSUP</c> e <c>ITRELLENOCOTA</c> sin cuadros ni clics y compara con las superficies de referencia. Borra el dibujo abierto: se
     /// lanza en uno de pruebas. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>pr047_probe.txt</c>), con las superficies creadas para abrirlas
     /// en el programa de referencia y las vistas previas.
     /// </summary>
@@ -150,7 +150,7 @@ namespace IMTerra.Cad
                 r.Area.ToString("0.000", Inv) + " m2, " + r.Volume.ToString("0.000", Inv) + " m3, " + r.Shore.Count + " vértices, profundidad " + r.MaxDepth.ToString("0.000", Inv));
             int n;
             double d = Difference(file, Path.Combine(src, "hoyo2.SUP"), out n);
-            Check("El .SUP escrito coincide con el de el programa de referencia (≤ 1 mm)", Path.GetFileName(file) == "hoyo_REL.SUP" && n > 5000 && d <= 0.001, n + " puntos, diferencia máxima " + d.ToString("0.0000", Inv) + " m");
+            Check("El .SUP escrito coincide con el de referencia (≤ 1 mm)", Path.GetFileName(file) == "hoyo_REL.SUP" && n > 5000 && d <= 0.001, n + " puntos, diferencia máxima " + d.ToString("0.0000", Inv) + " m");
             Check("Orilla dibujada", Drawn(db, "SUP-EXPLANADA") == (1 + r.Islands.Count) + " en SUP-EXPLANADA, " + (1 + r.Islands.Count) + " cerrada(s)", Drawn(db, "SUP-EXPLANADA"));
             var set = SurfaceSetService.Load(db, new List<string>());
             var ws = set.Find("hoyo_REL");
@@ -178,7 +178,7 @@ namespace IMTerra.Cad
             string msg = PondSlopeCommands.RunSlope(new SlopeToSurfaceCadOptions { LimitFile = Path.Combine(tmp, "limite.SUP") }, square, out r, out file);
             Line(msg);
             double d = Difference(file, Path.Combine(src, "terreno2.SUP"), out n);
-            Check("Interior frente a terreno2.SUP de el programa de referencia (≤ 0,05 m)", Path.GetFileName(file) == "terreno_TAL.SUP" && n > 5000 && d <= 0.05, n + " puntos, diferencia máxima " + d.ToString("0.0000", Inv) + " m");
+            Check("Interior frente a terreno2.SUP de referencia (≤ 0,05 m)", Path.GetFileName(file) == "terreno_TAL.SUP" && n > 5000 && d <= 0.05, n + " puntos, diferencia máxima " + d.ToString("0.0000", Inv) + " m");
             Check("Desmonte por mallas ≤ 0,5 % de 13 703,971", Math.Abs(Cut(db, tmp, file) - 13703.971) / 13703.971 <= 0.005, Cut(db, tmp, file).ToString("0.000", Inv));
             string contacts = Drawn(db, "SUP-CONTACTOS");
             Check("Contacto y encuentro dibujados", contacts == (1 + r.Meetings.Count) + " en SUP-CONTACTOS, " + (1 + r.MeetingClosed.Count(c => c)) + " cerrada(s)" && r.Meetings.Count >= 1, contacts);

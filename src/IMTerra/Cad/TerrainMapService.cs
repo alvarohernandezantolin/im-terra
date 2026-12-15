@@ -163,7 +163,7 @@ namespace IMTerra.Cad
             var btr = new BlockTableRecord { Name = ArrowBlock, Origin = Point3d.Origin };
             var id = bt.Add(btr);
             tr.AddNewlyCreatedDBObject(btr, true);
-            // flecha de tamaño unidad que apunta hacia +Y (giro 0): el giro de el programa de referencia es el ángulo del descenso menos 90°
+            // flecha de tamaño unidad que apunta hacia +Y (giro 0): el giro es el ángulo del descenso menos 90°
             Action<Point3d, Point3d> line = (a, b) => { var l = new Line(a, b) { Layer = "0", ColorIndex = 0 }; btr.AppendEntity(l); tr.AddNewlyCreatedDBObject(l, true); };
             line(new Point3d(0, 0, 0), new Point3d(0, 1, 0));
             line(new Point3d(0, 1, 0), new Point3d(-0.18, 0.72, 0));
