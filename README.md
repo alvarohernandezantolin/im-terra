@@ -15,7 +15,8 @@ En BricsCAD el menú de la barra superior tiene **25 submenús** (spec 045) con 
 
 **Puestos de trabajo (gabinete):**
 
-1. Obtener el paquete `IMTerra-x.y.z.zip` (carpeta de red de IM-Terra o la release de GitHub) y extraer todo su contenido.
+1. Descargar el paquete `IMTerra-x.y.z.zip` de la última release, <https://github.com/alvarohernandezantolin/im-terra/releases/latest>
+   (o tomarlo de la carpeta de red de IM-Terra), y extraer todo su contenido.
 2. Doble clic en `Instalar IM-Terra.cmd` (no necesita administrador; con AutoCAD abierto también funciona, se carga al reiniciarlo).
 3. Abrir AutoCAD: aparece la pestaña **IM-Terra** en la cinta. `ITAYUDA` lista los comandos.
 

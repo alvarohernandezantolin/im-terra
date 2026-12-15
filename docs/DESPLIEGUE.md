@@ -14,8 +14,8 @@ No hace falta ser administrador: se instala en `%APPDATA%\Autodesk\ApplicationPl
 
 ## Elegir el origen (una sola vez)
 
-**Origen en uso (spec 011, D-1):** `github:alvarohernandezantolin/im-terra-versiones`, un repositorio **público que solo contiene los paquetes**
-(<https://github.com/alvarohernandezantolin/im-terra-versiones>). El código sigue en el repositorio privado; nunca se sube código ni specs al de versiones.
+**Origen en uso:** `github:alvarohernandezantolin/im-terra`, las releases de este mismo repositorio, que es público
+(<https://github.com/alvarohernandezantolin/im-terra/releases>). Los puestos descargan los paquetes sin cuenta ni token.
 
 Se escribe en `deploy/actualizacion.json` y viaja dentro de todos los paquetes, así que los puestos no tienen que configurar nada:
 
@@ -42,19 +42,21 @@ o bien `{ "source": "github:ORG/im-terra" }`. Cada usuario puede cambiarlo en `I
 
    Crea `dist/IMTerra-0.3.0.zip` y `dist/latest.json` (con la huella SHA-256), copia el `.zip` y por último `latest.json` a la carpeta de red
    (así nadie ve la versión antes de que exista el paquete). Se niega a publicar si ya hay allí una versión más nueva.
-4. Para GitHub (el origen en uso): etiquetar el código en el repositorio privado y crear la release, con el zip, en el **de versiones**.
+4. Para GitHub (el origen en uso): subir la etiqueta y crear la release, con el zip, en este repositorio.
 
    ```bash
    git tag v0.3.0
    git push origin v0.3.0
-   gh release create v0.3.0 dist/IMTerra-0.3.0.zip --repo alvarohernandezantolin/im-terra-versiones --title "IM-Terra 0.3.0" --notes "Qué trae esta versión"
+   gh release create v0.3.0 dist/IMTerra-0.3.0.zip --title "IM-Terra 0.3.0" --notes "Qué trae esta versión"
    ```
 
-   GitHub calcula la huella SHA-256 del zip y el actualizador la comprueba antes de instalar.
+   GitHub calcula la huella SHA-256 del zip y el actualizador la comprueba antes de instalar. El repositorio y sus releases son
+   públicos: las notas, como el código, no nombran a otros programas, fabricantes ni clientes.
 
    (Sin GitHub CLI: en la web, *Releases > Draft a new release*, etiqueta `v0.3.0`, adjuntar el `.zip` y publicar.) El nombre del fichero debe
    ser `IMTerra-x.y.z.zip`.
-5. Un compañero nuevo: que descargue el `.zip` de la última release de <https://github.com/alvarohernandezantolin/im-terra-versiones/releases/latest> (o se lo dé usted) y ejecute `Instalar IM-Terra.cmd`.
+5. Un compañero nuevo: que descargue `IMTerra-x.y.z.zip` de la última release, <https://github.com/alvarohernandezantolin/im-terra/releases/latest>
+   (o se lo dé usted), lo descomprima y ejecute `Instalar IM-Terra.cmd`.
 
 ## Seguridad
 
