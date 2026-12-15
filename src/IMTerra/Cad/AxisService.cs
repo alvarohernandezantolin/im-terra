@@ -78,7 +78,7 @@ namespace IMTerra.Cad
         /// <summary>Vértices (con bulge) del eje: un vértice por elemento y el final del último.</summary>
         public static AxisVertices VerticesOf(PlanAxis axis, double elevation, double clothoidInterval = 1.0)
         {
-            // los mismos vértices que la paralela (spec 060): un vértice cada intervalo exacto en las clotoides, como el programa de referencia (§76.5)
+            // los mismos vértices que la paralela (spec 060): un vértice cada intervalo exacto en las clotoides (§76.5)
             var p = AxisPolyline.Of(axis, clothoidInterval);
             var v = new AxisVertices { Elevation = elevation };
             v.X.AddRange(p.X); v.Y.AddRange(p.Y); v.Bulge.AddRange(p.Bulge);

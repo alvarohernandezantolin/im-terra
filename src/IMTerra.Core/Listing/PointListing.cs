@@ -7,7 +7,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Listado de puntos (spec 009, RF-1): los campos pedidos, en su orden, con las cabeceras y la alineación del listado de
-    /// el programa de referencia (Nombre y Código a la izquierda; Coord. X, Y y Z a la derecha con 3 decimales por defecto) y ordenado por
+    /// puntos (Nombre y Código a la izquierda; Coord. X, Y y Z a la derecha con 3 decimales por defecto) y ordenado por
     /// nombre: primero los nombres numéricos de menor a mayor y después el resto (sin distinguir mayúsculas), con orden estable.
     /// </summary>
     public static class PointListing

@@ -8,7 +8,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Sección y peralte de la bocina (spec 032d, RF-7; [REF cap.13 p.9; USU cap.14]): la sección por defecto del ejemplo (un carril de 2,5 m y un arcén exterior de 1,5 m, ambos
     /// peraltables, sin firme y con taludes solo en el lado exterior) y el peralte a lo largo del eje a partir de la polilínea 3D de referencia del vial principal: la plataforma toma la
-    /// inclinación del plano que une el eje con la polilínea (regla propia, «Sólo en DX» de el programa de referencia sin observar).
+    /// inclinación del plano que une el eje con la polilínea (regla propia, «Sólo en DX» sin observar).
     /// </summary>
     public static class JunctionSection
     {

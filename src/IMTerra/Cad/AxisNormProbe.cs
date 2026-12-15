@@ -57,7 +57,7 @@ namespace IMTerra.Cad
 
             if (ProbeData.Omit("ITPRUEBA062B", Line, _src, "Eje1.EJE")
                 || ProbeData.Omit("ITPRUEBA062B", Line, _src2, "N1_coord.EJE", "N3_clotmax.EJE", "N6_rmin.EJE", "N9_rectalarga.EJE")) return;
-            Section("Eje1.EJE frente a el programa de referencia", FileAxis);
+            Section("Eje1.EJE frente al de referencia", FileAxis);
             Section("Eje del dibujo", DrawingAxis);
             Section("Ejes de prueba N1…N9", TestAxes);
             Section("Ajustes en config.xml", Settings);
@@ -75,8 +75,8 @@ namespace IMTerra.Cad
             NormReport rep;
             string msg = AxisNormCommands.RunCheck(axis, Req(axis, 80, 1), out rep);
             Line(msg);
-            // 16 filas de el programa de referencia (§78.4) + 8 de 4.4.1 que el programa de referencia omite en el grupo 1 (D-2)
-            Check("24 filas: las 16 de el programa de referencia y 8 de 4.4.1", rep.Rows.Count == 24 && rep.Rows.Count(r => r.Section == "4.4.1") == 8, rep.Rows.Count + " filas");
+            // 16 filas de referencia (§78.4) + 8 de 4.4.1 que el resultado de referencia omite en el grupo 1 (D-2)
+            Check("24 filas: las 16 de referencia y 8 de 4.4.1", rep.Rows.Count == 24 && rep.Rows.Count(r => r.Section == "4.4.1") == 8, rep.Rows.Count + " filas");
             Check("el mensaje resume errores y advertencias", msg.StartsWith("Comprobación de normativa (3.1-IC, 80.0000 km/h, grupo 1, doble sentido): ") && msg.Contains("errores") && msg.Contains("advertencias"), msg);
             Check("primera fila: advertencia de recta final (alineación 9, PK 736.729)", rep.Rows[0].Alignment == 9 && Math.Abs(rep.Rows[0].Pk - 736.729) < 0.0015 && rep.Rows[0].Warning);
             Check("textos corregidos (sin «siguente» ni «ooordinacion»)", rep.Rows.All(r => !r.Message.Contains("siguente") && !r.Message.Contains("ooordinacion")));
@@ -114,7 +114,7 @@ namespace IMTerra.Cad
                 NormReport rep;
                 AxisNormCommands.RunCheck(axis, Req(axis, e.Item2, e.Item3, e.Item4), out rep);
                 int n = rep.Rows.Count(r => e.Item3 == 3 || r.Section != "4.4.1");
-                Check(e.Item1 + " a " + e.Item2 + " km/h, grupo " + e.Item3 + ": " + e.Item5 + " filas como el programa de referencia (sin 4.4.1 en grupos 1-2)", n == e.Item5, n + " filas");
+                Check(e.Item1 + " a " + e.Item2 + " km/h, grupo " + e.Item3 + ": " + e.Item5 + " filas como el de referencia (sin 4.4.1 en grupos 1-2)", n == e.Item5, n + " filas");
             }
             var n1 = CrossCommands.LoadAxisFile(Path.Combine(_src2, "N1_coord.EJE"));
             NormReport su;
@@ -130,7 +130,7 @@ namespace IMTerra.Cad
             AxisUtilSettings back; using (var r = new StringReader(xml)) back = (AxisUtilSettings)ser.Deserialize(r);
             Check("las opciones de normativa se guardan y se leen en XML", back.NormSpeed == 100 && back.NormGroup == 3 && back.NormOneWay && back.NormShowPassed);
             var def = new AxisUtilSettings();
-            Check("valores por defecto de el programa de referencia (80 km/h, grupo 1, doble sentido)", def.NormSpeed == 80 && def.NormGroup == 1 && !def.NormOneWay && !def.NormShowPassed);
+            Check("valores por defecto de referencia (80 km/h, grupo 1, doble sentido)", def.NormSpeed == 80 && def.NormGroup == 1 && !def.NormOneWay && !def.NormShowPassed);
             using (var r = new StringReader("<AxisUtilSettings><PolyInterval>2</PolyInterval></AxisUtilSettings>")) back = (AxisUtilSettings)ser.Deserialize(r);
             Check("un config.xml antiguo sin las opciones de normativa se lee con los valores por defecto", back.PolyInterval == 2 && back.NormSpeed == 80 && back.NormGroup == 1);
         }
@@ -141,7 +141,7 @@ namespace IMTerra.Cad
             NormReport rep;
             AxisNormCommands.RunCheck(axis, Req(axis, 80, 1), out rep);
             var t = NormCheck31IC.ToTable(rep.Rows, false);
-            Check("listado con las 8 columnas de el programa de referencia", string.Join("|", t.Columns.Select(c => c.Header)) == "Alin.|P.K|Tipo Aviso|Nivel|Mensaje|Apartado|Valor|ValorRef" && t.Rows.Count == rep.Rows.Count);
+            Check("listado con las 8 columnas de referencia", string.Join("|", t.Columns.Select(c => c.Header)) == "Alin.|P.K|Tipo Aviso|Nivel|Mensaje|Apartado|Valor|ValorRef" && t.Rows.Count == rep.Rows.Count);
             using (var f = new ListingForm(t, AppSettings.Current.Listing)) using (var bmp = TraceUi.Snapshot(f)) Shot(bmp, "lst_comprobacion_de_normativa");
             var tp = NormCheck31IC.ToTable(rep.Passed, true);
             Check("cumplimientos con 6 columnas", tp.Columns.Count == 6 && tp.Rows.Count == rep.Passed.Count && rep.Passed.Count > 0, rep.Passed.Count + " filas");

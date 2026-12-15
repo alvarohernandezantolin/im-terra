@@ -37,7 +37,7 @@ namespace IMTerra.Core
         public int Line;
     }
 
-    /// <summary>Contenido de un fichero de rasante de el programa de referencia (.RAS).</summary>
+    /// <summary>Contenido de un fichero de rasante (.RAS).</summary>
     public sealed class RasDocument
     {
         public string FileName;
@@ -48,7 +48,7 @@ namespace IMTerra.Core
         public readonly List<RoadIssue> Issues = new List<RoadIssue>();
     }
 
-    /// <summary>Lectura (y escritura) de ficheros de rasante .RAS de el programa de referencia (spec 020).</summary>
+    /// <summary>Lectura (y escritura) de ficheros de rasante .RAS (spec 020).</summary>
     public static class RasFile
     {
         /// <summary>Lee un fichero .RAS. Errores de estructura: <see cref="RoadFormatException"/>; el resto, avisos en <see cref="RasDocument.Issues"/>.</summary>
@@ -113,7 +113,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Texto del fichero con el formato que escribe el programa de referencia: campos de ancho fijo pegados (<c>%13.6f%12.6f%10.3f%9.3f%9.3f</c>,
+        /// Texto del fichero con el formato del .RAS: campos de ancho fijo pegados (<c>%13.6f%12.6f%10.3f%9.3f%9.3f</c>,
         /// un espacio y la letra de tipo; <c>%9.3f%9.3f</c> más si el acuerdo es asimétrico; o <c>%10.3f%9.3f</c> y un espacio en la
         /// variante de dos columnas), con CRLF y salto de línea final. Un vértice sin letra de tipo se escribe como «P».
         /// </summary>

@@ -12,7 +12,7 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum MasasOrigen
     {
-        [Description("Volúmenes entre dos .TRA con los mismos P.K. (terreno inicial y final), como «Diagrama de Masas» por Transversales de el programa de referencia")] DosTra,
+        [Description("Volúmenes entre dos .TRA con los mismos P.K. (terreno inicial y final), como el «Diagrama de Masas» por Transversales")] DosTra,
         [Description("Volúmenes del segmento con los ajustes de ITSEGCUBICAR (sin desglose por capas geológicas)")] Segmento
     }
 
@@ -52,22 +52,22 @@ namespace IMTerra.UI
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string AxisFile { get; set; } = "";
 
-        [Category("1. Datos"), DisplayName("Factor de desmonte"), Description("Esponjamiento: multiplica el volumen de desmonte de cada tramo. el programa de referencia usa 1,1 (no está en su cuadro); 1,0 por defecto.")]
+        [Category("1. Datos"), DisplayName("Factor de desmonte"), Description("Esponjamiento: multiplica el volumen de desmonte de cada tramo. Habitual: 1,1; por defecto 1,0.")]
         [Limits(0, 1000)]
         public double CutFactor { get; set; } = 1;
 
-        [Category("1. Datos"), DisplayName("Factor de terraplén"), Description("Compactación: multiplica el volumen de terraplén de cada tramo. el programa de referencia usa 0,9 (no está en su cuadro); 1,0 por defecto.")]
+        [Category("1. Datos"), DisplayName("Factor de terraplén"), Description("Compactación: multiplica el volumen de terraplén de cada tramo. Habitual: 0,9; por defecto 1,0.")]
         [Limits(0, 1000)]
         public double FillFactor { get; set; } = 1;
 
-        [Category("2. Fichero .DMS"), DisplayName("Fichero .DMS"), Description("Donde se guarda el diagrama (tramos, vertederos, acopios, costes y movimientos). Es de texto, propio de IM-Terra; de un .DMS de el programa de referencia se leen los perfiles y los vertederos (mejor esfuerzo). Vacío = no se guarda.")]
+        [Category("2. Fichero .DMS"), DisplayName("Fichero .DMS"), Description("Donde se guarda el diagrama (tramos, vertederos, acopios, costes y movimientos). Es de texto, propio de IM-Terra; de un .DMS externo se leen los perfiles y los vertederos (mejor esfuerzo). Vacío = no se guarda.")]
         [Editor(typeof(DmsFileEditor), typeof(UITypeEditor))]
         public string DmsFile { get; set; } = "";
 
         [Category("2. Fichero .DMS"), DisplayName("Abrir el .DMS existente"), Description("Marcado: no se calcula; se abre el .DMS indicado (con sus vertederos, acopios, costes y movimientos). Desmarcado: se calcula y se sobrescribe.")]
         public bool OpenExisting { get; set; } = false;
 
-        [Category("3. Dibujo"), DisplayName("Tipo de diagrama"), Description("Lineal (curva de volumen por tramo) o Acumulado (bloques rectangulares D1, T1…), como el cuadro «Dibujar» de el programa de referencia.")]
+        [Category("3. Dibujo"), DisplayName("Tipo de diagrama"), Description("Lineal (curva de volumen por tramo) o Acumulado (bloques rectangulares D1, T1…).")]
         public MasasTipo Diagram { get; set; } = MasasTipo.Lineal;
 
         [Category("3. Dibujo"), DisplayName("P.K. inicial"), Description("Origen de los ejes. 0 = el primero del diagrama.")]
@@ -76,19 +76,19 @@ namespace IMTerra.UI
         [Category("3. Dibujo"), DisplayName("P.K. final"), Description("Fin de los ejes. 0 = el último del diagrama.")]
         public double PkEnd { get; set; } = 0;
 
-        [Category("3. Dibujo"), DisplayName("Intervalo horizontal"), Description("Distancia entre marcas de P.K. (m); 20 como el programa de referencia.")]
+        [Category("3. Dibujo"), DisplayName("Intervalo horizontal"), Description("Distancia entre marcas de P.K. (m); 20.")]
         [Limits(0.001, 1000000)]
         public double HInterval { get; set; } = 20;
 
-        [Category("3. Dibujo"), DisplayName("Intervalo vertical"), Description("Distancia entre marcas de volumen (m³); 500 como el programa de referencia.")]
+        [Category("3. Dibujo"), DisplayName("Intervalo vertical"), Description("Distancia entre marcas de volumen (m³); 500.")]
         [Limits(0.001, 100000000)]
         public double VInterval { get; set; } = 500;
 
-        [Category("3. Dibujo"), DisplayName("Escala horizontal"), Description("1000 = una unidad de dibujo por metro de P.K. Otra escala multiplica por 1000 ÷ escala (no observado en el programa de referencia).")]
+        [Category("3. Dibujo"), DisplayName("Escala horizontal"), Description("1000 = una unidad de dibujo por metro de P.K. Otra escala multiplica por 1000 ÷ escala (no observado).")]
         [Limits(0.001, 100000000)]
         public double HScale { get; set; } = 1000;
 
-        [Category("3. Dibujo"), DisplayName("Escala vertical"), Description("1000 = una unidad de dibujo por m³. Otra escala multiplica por 1000 ÷ escala (no observado en el programa de referencia).")]
+        [Category("3. Dibujo"), DisplayName("Escala vertical"), Description("1000 = una unidad de dibujo por m³. Otra escala multiplica por 1000 ÷ escala (no observado).")]
         [Limits(0.001, 100000000)]
         public double VScale { get; set; } = 1000;
 

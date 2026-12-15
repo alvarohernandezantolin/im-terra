@@ -67,11 +67,11 @@ namespace IMTerra.UI
         [Category("1. Rótulo"), DisplayName("Rotular nombre"), Description("Añade «Pol n» (el número de orden de selección) como primera línea del texto.")]
         public bool ShowName { get; set; } = true;
 
-        [Category("1. Rótulo"), DisplayName("Altura del texto"), Description("Altura del texto del rótulo, en unidades del dibujo (1,5 por defecto, como el programa de referencia).")]
+        [Category("1. Rótulo"), DisplayName("Altura del texto"), Description("Altura del texto del rótulo, en unidades del dibujo (1,5 por defecto).")]
         [Limits(0.001, 100000)]
         public double TextHeight { get; set; } = 1.5;
 
-        [Category("2. Dibujo"), DisplayName("Capa del rótulo"), Description("Capa de los textos. Vacío = la capa de cada polilínea (el programa de referencia usa la capa actual).")]
+        [Category("2. Dibujo"), DisplayName("Capa del rótulo"), Description("Capa de los textos. Vacío = la capa de cada polilínea (se puede usar la capa actual).")]
         [Editor(typeof(LayerNameEditor), typeof(UITypeEditor))]
         public string Layer { get; set; } = "";
 
@@ -86,7 +86,7 @@ namespace IMTerra.UI
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
         public string Layers { get; set; } = "";
 
-        [Category("1. Capas"), DisplayName("Cargar lista (.CAP)"), Description("Añade a las capas elegidas las de un fichero .CAP de el programa de referencia (una capa por línea).")]
+        [Category("1. Capas"), DisplayName("Cargar lista (.CAP)"), Description("Añade a las capas elegidas las de un fichero .CAP (una capa por línea).")]
         [Editor(typeof(CapOpenEditor), typeof(UITypeEditor))]
         public string LoadFile { get; set; } = "";
 

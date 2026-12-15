@@ -21,7 +21,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Librería de Alineaciones (spec 058, RF-4) con el formato de <c>libAlin.ini</c> de el programa de referencia (§74.2): una sección <c>[categoría]</c>, cada
+    /// Librería de Alineaciones (spec 058, RF-4) con el formato de <c>libAlin.ini</c> (§74.2): una sección <c>[categoría]</c>, cada
     /// elemento con <c>* nombre</c> y una línea por pieza tras un tabulador: recta <c>0, L</c>; curva <c>1, R, L</c> con R + a izquierdas (al revés
     /// que IM-Terra); clotoide <c>2, Re, Rs, A</c> con los signos de IM-Terra (+ a derechas). Seis decimales y «, » como separador; los elementos
     /// van ordenados por nombre y cada categoría acaba con una línea en blanco.
@@ -95,7 +95,7 @@ namespace IMTerra.Core
             c.Items.RemoveAll(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>Texto del fichero (CRLF), como lo escribe el programa de referencia.</summary>
+        /// <summary>Texto del fichero (CRLF).</summary>
         public string ToText()
         {
             var sb = new StringBuilder();
@@ -155,10 +155,10 @@ namespace IMTerra.Core
             return lib;
         }
 
-        /// <summary>Lee el fichero (Latin-1, como los de el programa de referencia).</summary>
+        /// <summary>Lee el fichero (Latin-1).</summary>
         public static TraceLibrary Read(string path) { return Parse(RoadText.Latin1.GetString(System.IO.File.ReadAllBytes(path))); }
 
-        /// <summary>Escribe el fichero (Latin-1, CRLF) y deja antes una copia <c>.BAK</c> del anterior, como el programa de referencia.</summary>
+        /// <summary>Escribe el fichero (Latin-1, CRLF) y deja antes una copia <c>.BAK</c> del anterior.</summary>
         public void Write(string path)
         {
             if (System.IO.File.Exists(path)) System.IO.File.Copy(path, System.IO.Path.ChangeExtension(path, ".BAK"), true);
@@ -167,7 +167,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Las piezas de un grupo para la librería: la cadena desde su inicio hasta el primer corte de continuidad (056-057), con las uniones que no
-        /// cumplen en <paramref name="joints"/> (para el informe y la pregunta de el programa de referencia).
+        /// cumplen en <paramref name="joints"/> (para el informe y la pregunta).
         /// </summary>
         public static List<TraceElement> PiecesOf(IList<TraceElement> group, out List<TraceJoint> joints)
         {

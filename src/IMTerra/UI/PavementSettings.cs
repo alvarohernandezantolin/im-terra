@@ -10,13 +10,13 @@ namespace IMTerra.UI
     // Capas de firme (spec 032b1): opciones de ITFIRMECAPAS e ITFIRMEMEDIR. Cada comando tiene su clase de opciones, que se muestra en un diálogo con vista previa
     // (Previews.For) y se guarda en %APPDATA%\IMTerra\config.xml dentro de AppSettings.Firmes (sección opcional; los config.xml anteriores no la tienen).
 
-    /// <summary>Selector de la carpeta de REF con el catálogo de firmes (firmes.cat) y los materiales (REF.mtr).</summary>
+    /// <summary>Selector de la carpeta con el catálogo de firmes (firmes.cat) y los materiales.</summary>
     public class FirmFolderEditor : UITypeEditor
     {
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new FolderBrowserDialog { Description = "Carpeta con firmes.cat y REF.mtr (en REF: Config\\es\\Secciones)", ShowNewFolderButton = false })
+            using (var dlg = new FolderBrowserDialog { Description = "Carpeta con el catálogo firmes.cat y el fichero de materiales (en la instalación de referencia: Config\\es\\Secciones)", ShowNewFolderButton = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.SelectedPath : value;
         }
     }
@@ -34,7 +34,7 @@ namespace IMTerra.UI
 
     public enum ReglaVolumenFirme
     {
-        [Description("Superficie del P.K. × distancia al siguiente (como el programa de referencia)")] SuperficieYDistancia,
+        [Description("Superficie del P.K. × distancia al siguiente")] SuperficieYDistancia,
         [Description("Media de las superficies de dos P.K. × distancia")] AreasMedias,
         [Description("Prismatoide con la sección del punto medio")] Prismatoide
     }
@@ -48,7 +48,7 @@ namespace IMTerra.UI
         [Editor(typeof(ItsecOpenEditor), typeof(UITypeEditor))]
         public string SectionFile { get; set; } = "";
 
-        [Category("2. Catálogo"), DisplayName("Carpeta del catálogo y los materiales"), Description("Carpeta con firmes.cat y REF.mtr de REF (Config\\es\\Secciones). Vacía: se busca en la instalación de REF 25; sin ellos las capas se definen a mano.")]
+        [Category("2. Catálogo"), DisplayName("Carpeta del catálogo y los materiales"), Description("Carpeta con firmes.cat y el fichero de materiales (en la instalación de referencia: Config\\es\\Secciones). Vacía: se busca en esa instalación; sin ellos las capas se definen a mano.")]
         [Editor(typeof(FirmFolderEditor), typeof(UITypeEditor))]
         public string CatalogFolder { get; set; } = "";
     }
@@ -79,7 +79,7 @@ namespace IMTerra.UI
         [Category("3. Medición"), DisplayName("Incluir bermas"), Description("Si no se marca, solo se miden las capas de carriles y arcenes.")]
         public bool IncludeVerges { get; set; } = true;
 
-        [Category("3. Medición"), DisplayName("Carpeta de los materiales"), Description("Carpeta con REF.mtr (factor de esponjamiento de cada material). Vacía: se busca en la instalación de REF 25; sin él el factor es 1.")]
+        [Category("3. Medición"), DisplayName("Carpeta de los materiales"), Description("Carpeta con el fichero de materiales (factor de esponjamiento de cada material). Vacía: se busca en la instalación de referencia; sin él el factor es 1.")]
         [Editor(typeof(FirmFolderEditor), typeof(UITypeEditor))]
         public string CatalogFolder { get; set; } = "";
 
@@ -111,11 +111,11 @@ namespace IMTerra.UI
         [Category("2. P.K."), DisplayName("Puntos singulares"), Description("Añade los P.K. donde cambia el eje (cada elemento) y las filas del peralte y del sobreancho.")]
         public bool Singular { get; set; } = true;
 
-        [Category("3. Cálculo"), DisplayName("Factor de volumen"), Description("Multiplica el volumen de firme del listado. 1: sin factor. El listado de Ejemplo10 de el programa de referencia cuadra con 0,9 (parece el factor de terraplén de su configuración de volúmenes).")]
+        [Category("3. Cálculo"), DisplayName("Factor de volumen"), Description("Multiplica el volumen de firme del listado. 1: sin factor. Con el ejemplo de referencia cuadra 0,9 (parece el factor de terraplén de la configuración de volúmenes).")]
         [Limits(0, 1000)]
         public double VolumeFactor { get; set; } = 1;
 
-        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato del listado de el programa de referencia) o CSV (.csv). Vacío: solo el resumen y los totales en la línea de comandos.")]
+        [Category("4. Resultado"), DisplayName("Fichero de salida"), Description("Texto (.txt, con el formato del listado de referencia) o CSV (.csv). Vacío: solo el resumen y los totales en la línea de comandos.")]
         [Editor(typeof(FirmListingSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
     }

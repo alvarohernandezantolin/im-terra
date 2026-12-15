@@ -6,7 +6,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Eje y puntos → transversales (spec 034c, RF-2; Funciones_probadas §45.2). PK: los del intervalo desde el PK inicial, el final del eje y, con
-    /// puntos singulares, el final de cada elemento del eje (en ese orden, sin ordenar ni quitar repetidos, como el programa de referencia), más los PK exactos.
+    /// puntos singulares, el final de cada elemento del eje (en ese orden, sin ordenar ni quitar repetidos), más los PK exactos.
     /// En cada PK, un vértice por cada punto con cota cuya distancia a la perpendicular del corte es como mucho la franja y cuya distancia al eje no supera la anchura (a cada lado);
     /// código <c>&lt;código&gt;,&lt;número&gt;</c> o solo el número; ordenado por distancia (negativa a la izquierda). No hay vértice de eje.
     /// </summary>
@@ -49,7 +49,7 @@ namespace IMTerra.Core
             return doc;
         }
 
-        /// <summary>Lista de PK en el orden de el programa de referencia (§45.2).</summary>
+        /// <summary>Lista de PK en su orden (§45.2).</summary>
         public static List<double> Stations(PlanAxis axis, PointsConvOptions o, double a, double b)
         {
             var res = new List<double>();

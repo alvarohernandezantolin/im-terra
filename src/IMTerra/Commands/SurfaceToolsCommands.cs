@@ -68,7 +68,7 @@ namespace IMTerra.Commands
                 var mesh = GridTriangulation.Create(grid, options);
 
                 string target;
-                using (var dlg = new SaveFileDialog { Filter = "Superficie de REF (*.SUP)|*.SUP", Title = "Guardar superficie", FileName = Path.GetFileNameWithoutExtension(path) + ".SUP" })
+                using (var dlg = new SaveFileDialog { Filter = "Superficie (*.SUP)|*.SUP", Title = "Guardar superficie", FileName = Path.GetFileNameWithoutExtension(path) + ".SUP" })
                 {
                     try { dlg.InitialDirectory = Path.GetDirectoryName(path); } catch { }
                     target = dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : null;

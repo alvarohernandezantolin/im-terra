@@ -7,8 +7,8 @@ namespace IMTerra.Core
     {
         public const string OpenFilter =
             "Superficies y mallas|*.sup;*.xml;*.mde;*.tif;*.tiff;*.asc|" +
-            "Superficie REF (*.sup)|*.sup|LandXML (*.xml)|*.xml|" +
-            "Malla REF (*.mde)|*.mde|GeoTIFF (*.tif;*.tiff)|*.tif;*.tiff|ESRI ASCII Grid (*.asc)|*.asc|Todos (*.*)|*.*";
+            "Superficie (*.sup)|*.sup|LandXML (*.xml)|*.xml|" +
+            "Malla (*.mde)|*.mde|GeoTIFF (*.tif;*.tiff)|*.tif;*.tiff|ESRI ASCII Grid (*.asc)|*.asc|Todos (*.*)|*.*";
 
         public static ISurface Load(string path)
         {

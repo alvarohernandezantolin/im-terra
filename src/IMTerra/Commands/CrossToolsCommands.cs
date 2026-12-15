@@ -90,7 +90,7 @@ namespace IMTerra.Commands
                 var link = CrossDrawCommands.PickProfileLink(out key, out n);
                 if (link == null) return;
                 string tra;
-                using (var dlg = new OpenFileDialog { Title = "Fichero de Transversales", Filter = "Perfil transversal de REF (*.TRA;*.TRE)|*.TRA;*.TRE|Todos los ficheros|*.*" })
+                using (var dlg = new OpenFileDialog { Title = "Fichero de Transversales", Filter = "Perfil transversal (*.TRA;*.TRE)|*.TRA;*.TRE|Todos los ficheros|*.*" })
                 {
                     if (dlg.ShowDialog() != DialogResult.OK) return;
                     tra = dlg.FileName;
@@ -340,7 +340,7 @@ namespace IMTerra.Commands
                 if (k == null) return;
                 if (k == "Eje") { string p; axis = CrossCommands.PickAxis(out p); }
                 string tra;
-                using (var dlg = new SaveFileDialog { Title = "Fichero de Perfiles Transversales", Filter = "Perfil transversal de REF (*.TRA)|*.TRA", DefaultExt = "TRA" })
+                using (var dlg = new SaveFileDialog { Title = "Fichero de Perfiles Transversales", Filter = "Perfil transversal (*.TRA)|*.TRA", DefaultExt = "TRA" })
                 {
                     if (dlg.ShowDialog() != DialogResult.OK) return;
                     tra = dlg.FileName;

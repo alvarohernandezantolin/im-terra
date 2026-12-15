@@ -207,7 +207,7 @@ namespace IMTerra.Commands
                 var pts = ChoosePoints(db, out all, out groups);
                 if (pts == null) return;
                 var o = s.PointEdit.Level;
-                if (!OptionsForm.Edit("Cambiar nivel de puntos", ref o, "Asigna a los puntos uno de los niveles de el programa de referencia (por defecto, relleno, rotura, información o replanteo).")) return;
+                if (!OptionsForm.Edit("Cambiar nivel de puntos", ref o, "Asigna a los puntos uno de los niveles (por defecto, relleno, rotura, información o replanteo).")) return;
                 s.PointEdit.Level = o; AppSettings.Save();
                 Apply(db, Levels.SetLevel(pts, (int)o.Level), "Nivel");
             }
@@ -514,7 +514,7 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
 
-        /// <summary>Ventana «Diferencia de Cotas»: la tabla de el programa de referencia (Núm., X, Y, Z, Cota Sup., Z − CS) con el resumen y la opción de guardarla en CSV.</summary>
+        /// <summary>Ventana «Diferencia de Cotas»: la tabla (Núm., X, Y, Z, Cota Sup., Z − CS) con el resumen y la opción de guardarla en CSV.</summary>
         sealed class CompareForm : Form
         {
             readonly CompareResult _res;

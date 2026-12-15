@@ -124,17 +124,17 @@ namespace IMTerra.UI
 
     /// <summary>
     /// Listados de puntos y perfiles (spec 009): qué columnas, con qué formato y adónde van (ventana, tabla en el dibujo, CSV
-    /// o texto). Los valores por defecto son los del listado de el programa de referencia (3 decimales con punto; tabla de 100 líneas).
+    /// o texto). Los valores por defecto son los habituales (3 decimales con punto; tabla de 100 líneas).
     /// </summary>
     public class ListingOptions
     {
-        [Category("1. Destino"), DisplayName("Destino del listado"), Description("Dónde se pone el listado: una ventana, una tabla en el dibujo, un fichero CSV para Excel o un listado de texto de ancho fijo como el de el programa de referencia.")]
+        [Category("1. Destino"), DisplayName("Destino del listado"), Description("Dónde se pone el listado: una ventana, una tabla en el dibujo, un fichero CSV para Excel o un listado de texto de ancho fijo.")]
         public ListingDestination Destination { get; set; } = ListingDestination.Ventana;
 
-        [Category("2. Puntos"), DisplayName("Campos y orden"), Description("Letras de las columnas, en orden: N nombre, X, Y, Z coordenadas, C código. Por ejemplo NXYZC (como el programa de referencia) o NZC. Los puntos se ordenan por nombre.")]
+        [Category("2. Puntos"), DisplayName("Campos y orden"), Description("Letras de las columnas, en orden: N nombre, X, Y, Z coordenadas, C código. Por ejemplo NXYZC o NZC. Los puntos se ordenan por nombre.")]
         public string PointFields { get; set; } = "NXYZC";
 
-        [Category("3. Perfiles"), DisplayName("Distancia acumulada"), Description("Añade al perfil longitudinal la columna Distancia (desde el primer punto). Por defecto sólo salen las columnas de el programa de referencia: P.K., Cota, Parcial, Pendiente y Código.")]
+        [Category("3. Perfiles"), DisplayName("Distancia acumulada"), Description("Añade al perfil longitudinal la columna Distancia (desde el primer punto). Por defecto sólo salen las columnas habituales: P.K., Cota, Parcial, Pendiente y Código.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool ProfileDistance { get; set; } = false;
 
@@ -142,7 +142,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool ProfileDrop { get; set; } = false;
 
-        [Category("3. Perfiles"), DisplayName("Pendiente en %"), Description("Sí: porcentaje (4 decimales). No: tanto por uno con 6 decimales, como el programa de referencia.")]
+        [Category("3. Perfiles"), DisplayName("Pendiente en %"), Description("Sí: porcentaje (4 decimales). No: tanto por uno con 6 decimales.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool SlopePercent { get; set; } = false;
 
@@ -185,14 +185,14 @@ namespace IMTerra.UI
 
     /// <summary>
     /// Dibujo a partir de códigos de punto (spec 010): BDC, sufijos, prefijos, rango, escala de bloques y qué hacer al repetir. Los valores
-    /// por defecto son los del diálogo «Dibujar a partir de Códigos» de el programa de referencia (sufijos y prefijos activados, borrar capas, escala 1000).
+    /// por defecto son los habituales del diálogo «Dibujar a partir de Códigos» (sufijos y prefijos activados, borrar capas, escala 1000).
     /// </summary>
     public class CodeOptions
     {
-        [Category("1. Ficheros"), DisplayName("Fichero BDC"), Description("Base de datos de códigos en el formato de el programa de referencia (.BDC). Vacío: se usa la de el programa de referencia (Config\\idioma\\Puntos\\REF.BDC) y, si no hay, una BDC de ejemplo de IM-Terra que se crea en la carpeta de datos y se puede editar a mano.")]
+        [Category("1. Ficheros"), DisplayName("Fichero BDC"), Description("Base de datos de códigos en formato .BDC. Vacío: se usa la de la instalación de referencia y, si no hay, una BDC de ejemplo de IM-Terra que se crea en la carpeta de datos y se puede editar a mano.")]
         public string BdcPath { get; set; } = "";
 
-        [Category("1. Ficheros"), DisplayName("Carpeta de bloques"), Description("Carpeta con los dibujos .dwg de los bloques de la BDC (se buscan también en sus subcarpetas, p. ej. Planta\\Vegetacion). Vacío: la de el programa de referencia si está instalado.")]
+        [Category("1. Ficheros"), DisplayName("Carpeta de bloques"), Description("Carpeta con los dibujos .dwg de los bloques de la BDC (se buscan también en sus subcarpetas, p. ej. Planta\\Vegetacion). Vacío: la de la instalación de referencia, si está.")]
         public string BlocksFolder { get; set; } = "";
 
         [Category("2. Puntos"), DisplayName("Punto inicial"), Description("Primer número de punto que se procesa; vacío = desde el primero. Solo dígitos.")]
@@ -221,7 +221,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool BuildArcs { get; set; } = true;
 
-        [Category("4. Sufijos"), DisplayName("Inicio de línea"), Description("Sufijo que abre una línea (por defecto I, como el programa de referencia). No distingue mayúsculas.")]
+        [Category("4. Sufijos"), DisplayName("Inicio de línea"), Description("Sufijo que abre una línea (por defecto I). No distingue mayúsculas.")]
         public string SuffixStart { get; set; } = "I";
 
         [Category("4. Sufijos"), DisplayName("Final de línea"), Description("Sufijo que termina una línea (por defecto F).")]
@@ -290,7 +290,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool RemoveFlat { get; set; } = false;
 
-        [Category("1. Triangulación"), DisplayName("Longitud máxima solo en el borde"), Description("Sí: la longitud máxima solo descarta triángulos exteriores (los del borde y los que van quedando al descubierto), como el programa de referencia. No: descarta también los interiores.")]
+        [Category("1. Triangulación"), DisplayName("Longitud máxima solo en el borde"), Description("Sí: la longitud máxima solo descarta triángulos exteriores (los del borde y los que van quedando al descubierto). No: descarta también los interiores.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool MaxEdgeExteriorOnly { get; set; } = true;
 
@@ -423,7 +423,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Mask), true), Limits(0, 2)]
         public double MaskGap { get; set; } = 0.05;
 
-        [Category("1. Texto"), DisplayName("Partir curva"), Description("Corta la curva en el hueco de la etiqueta (como el programa de referencia con polilíneas).")]
+        [Category("1. Texto"), DisplayName("Partir curva"), Description("Corta la curva en el hueco de la etiqueta .")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool BreakCurve { get; set; } = false;
 
@@ -590,14 +590,14 @@ namespace IMTerra.UI
 
     public class LongProfileOptions
     {
-        [Category("0. Terreno"), DisplayName("Terreno"), Description("Superficie actual (REF) o, si no hay REF, las curvas de nivel dibujadas (antiguas o de otras empresas): el perfil pasa por todos los cruces del eje con las curvas y entre ellas se interpola.")]
+        [Category("0. Terreno"), DisplayName("Terreno"), Description("Superficie actual o, si no la hay, las curvas de nivel dibujadas (antiguas o de otras empresas): el perfil pasa por todos los cruces del eje con las curvas y entre ellas se interpola.")]
         public OrigenTerreno Source { get; set; } = OrigenTerreno.Superficie;
 
         [Category("0. Terreno"), DisplayName("Capas de curvas de nivel"), Description("Capas con las curvas de nivel (con su cota como elevación o en 3D).")]
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor)), EnabledIf(nameof(Source), OrigenTerreno.Curvas)]
         public string ContourLayers { get; set; } = "Cv_1m,Cv_5m";
 
-        [Category("0. Terreno"), DisplayName("Perfil longitudinal (.LON)"), Description("Si se indica, el perfil es el de este fichero, como Dibujar Perfil Simple de el programa de referencia (spec 064b): no se usa la superficie ni se designa eje, y el PK inicial es el del primer vértice. Vacío: el terreno elegido arriba.")]
+        [Category("0. Terreno"), DisplayName("Perfil longitudinal (.LON)"), Description("Si se indica, el perfil es el de este fichero, como en Dibujar Perfil Simple (spec 064b): no se usa la superficie ni se designa eje, y el PK inicial es el del primer vértice. Vacío: el terreno elegido arriba.")]
         [Editor(typeof(LonOpenEditor), typeof(UITypeEditor))]
         public string LonFile { get; set; } = "";
 
@@ -668,7 +668,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool PkFormat { get; set; } = false;
 
-        [Category("3. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: la guitarra de siempre (cotas, distancias y parciales). Para usar otra, el nombre de una plantilla (simple, REF, Doster, Dosras, colombia, chile) o un fichero .ITGTR (o .GTR de el programa de referencia); se crea y edita con ITGUITARRA. Las filas que dependen de la rasante se rellenan al dibujarla con ITRASANTE.")]
+        [Category("3. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: la guitarra de siempre (cotas, distancias y parciales). Para usar otra, el nombre de una plantilla (simple, " + RefProgram.CodeLower + ", Doster, Dosras, colombia, chile) o un fichero .ITGTR (o un .GTR); se crea y edita con ITGUITARRA. Las filas que dependen de la rasante se rellenan al dibujarla con ITRASANTE.")]
         [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
         public string GuitarSpec { get; set; } = "";
 
@@ -698,7 +698,7 @@ namespace IMTerra.UI
 
     public class CrossOptions
     {
-        [Category("0. Terreno"), DisplayName("Terreno"), Description("Superficie actual (REF) o, si no hay REF, las curvas de nivel dibujadas: cada transversal pasa por sus cruces con las curvas y entre ellas se interpola.")]
+        [Category("0. Terreno"), DisplayName("Terreno"), Description("Superficie actual o, si no la hay, las curvas de nivel dibujadas: cada transversal pasa por sus cruces con las curvas y entre ellas se interpola.")]
         public OrigenTerreno Source { get; set; } = OrigenTerreno.Superficie;
 
         [Category("0. Terreno"), DisplayName("Capas de curvas de nivel"), Description("Capas con las curvas de nivel (con su cota como elevación o en 3D).")]
@@ -832,7 +832,7 @@ namespace IMTerra.UI
         [Category("1. Pista"), DisplayName("Ancho máximo (m)"), Description("Los bordes se buscan hasta la mitad de este ancho a cada lado del eje.")]
         public double MaxWidth { get; set; } = 25;
 
-        [Category("1. Pista"), DisplayName("Resolución del análisis (m)"), Description("Tamaño de celda con que se analiza el REF. Menor = más detalle y más lento.")]
+        [Category("1. Pista"), DisplayName("Resolución del análisis (m)"), Description("Tamaño de celda con que se analiza el modelo. Menor = más detalle y más lento.")]
         public double Resolution { get; set; } = 0.5;
 
         [Category("2. Bordes"), DisplayName("Pendiente de talud (%)"), Description("Pendiente transversal a partir de la cual empieza el talud o la cuneta.")]
@@ -1109,7 +1109,7 @@ namespace IMTerra.UI
 
     public class ScaleBarOptions
     {
-        [Category("1. Cajetín"), DisplayName("Bloque de escala"), Description("Bloque con los atributos ESC_NUM y M1...M6. Nunca ESCALAS: ese nombre lo usa el programa de referencia para la escala de perfiles.")]
+        [Category("1. Cajetín"), DisplayName("Bloque de escala"), Description("Bloque con los atributos ESC_NUM y M1...M6. Nunca ESCALAS: ese nombre lo usa otro programa para la escala de perfiles.")]
         public string BlockName { get; set; } = "AE_ESCALAS";
 
         [Category("1. Cajetín"), DisplayName("Capa"), Description("La inserción y sus atributos se pasan a esta capa en cada ejecución (se crea si no existe).")]
@@ -1134,7 +1134,7 @@ namespace IMTerra.UI
     }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
-    public enum MetodoCubicacion { [Description("Mallas (como el programa de referencia)")] Mallas, [Description("Triangulación exacta")] Exacta }
+    public enum MetodoCubicacion { [Description("Mallas")] Mallas, [Description("Triangulación exacta")] Exacta }
 
     /// <summary>
     /// Opciones de la cubicación entre dos superficies (ITVOLUMEN). El cálculo está en <c>IMTerra.Core</c> (VolumeEngine);
@@ -1142,7 +1142,7 @@ namespace IMTerra.UI
     /// </summary>
     public class VolumeCadOptions
     {
-        [Category("1. Método"), DisplayName("Método"), Description("Mallas: cuadrículas de nodos con la cota media de cada celda, como Diferencia de Superficies y de Mallas de el programa de referencia (admite contorno, filtro de cotas, tierra vegetal, capas y zonas). Triangulación exacta: integral exacta entre dos triangulaciones (.SUP, LandXML), sin esas opciones.")]
+        [Category("1. Método"), DisplayName("Método"), Description("Mallas: cuadrículas de nodos con la cota media de cada celda, como en Diferencia de Superficies y de Mallas (admite contorno, filtro de cotas, tierra vegetal, capas y zonas). Triangulación exacta: integral exacta entre dos triangulaciones (.SUP, LandXML), sin esas opciones.")]
         public MetodoCubicacion Method { get; set; } = MetodoCubicacion.Mallas;
 
         [Category("1. Método"), DisplayName("Dimensión de celda (m)"), Description("Tamaño de las celdas cuando las superficies no son mallas con los mismos nodos (por ejemplo dos .SUP). 0 = la de las mallas si las dos coinciden; en otro caso hay que indicarla. Los nodos se sitúan en múltiplos de la celda.")]
@@ -1153,7 +1153,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Method), MetodoCubicacion.Mallas), Limits(0, 1000)]
         public double MinDifference { get; set; } = 0.01;
 
-        [Category("1. Método"), DisplayName("Celdas parciales del borde"), Description("Entre dos triangulaciones, las celdas del borde con solo algunos nodos dentro de la zona común cuentan con su área recortada a ella (como «Usar celdas parciales en contorno» de el programa de referencia).")]
+        [Category("1. Método"), DisplayName("Celdas parciales del borde"), Description("Entre dos triangulaciones, las celdas del borde con solo algunos nodos dentro de la zona común cuentan con su área recortada a ella (como «Usar celdas parciales en contorno»).")]
         [TypeConverter(typeof(SiNoConverter)), EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
         public bool PartialBorderCells { get; set; } = true;
 
@@ -1193,7 +1193,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(UseZFilter)), Limits(-100000, 100000)]
         public double ZMax { get; set; } = 1000;
 
-        [Category("4. Capas de volúmenes"), DisplayName("Capas del desmonte"), Description("Reparto del desmonte por profundidad bajo la primera superficie: nombre=profundidad acumulada, separadas por «;» (por ejemplo Vegetal=0.3;Roca=2). Lo que pasa de la última va a «Resto». Sin comprobar con el programa de referencia: su reparto solo sale por su listado externo.")]
+        [Category("4. Capas de volúmenes"), DisplayName("Capas del desmonte"), Description("Reparto del desmonte por profundidad bajo la primera superficie: nombre=profundidad acumulada, separadas por «;» (por ejemplo Vegetal=0.3;Roca=2). Lo que pasa de la última va a «Resto». Sin comprobar con el programa de referencia.")]
         [EnabledIf(nameof(Method), MetodoCubicacion.Mallas)]
         public string CutLayers { get; set; } = "";
 
@@ -1356,7 +1356,7 @@ namespace IMTerra.UI
                 if (_current != null) return _current;
                 try
                 {
-                    // Configuración guardada con los nombres anteriores (INGEMISUR Terra, INGEMISUR ref): se sigue leyendo
+                    // Configuración guardada con los nombres anteriores (INGEMISUR Terra y el nombre anterior): se sigue leyendo
                     string path = FilePath;
                     string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
                     foreach (var old in new[] { "IngemisurTerra", "IngemisurTcp" })

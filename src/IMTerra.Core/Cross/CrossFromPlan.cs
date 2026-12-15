@@ -7,7 +7,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Perfiles dibujados en planta → transversales (spec 034c, RF-5; Funciones_probadas §45.7). Cada línea es un corte: el PK es el de su cruce con el
     /// eje (redondeado a <c>RoundStep</c>), las distancias se miden a lo largo de la línea desde ese cruce (negativas a la izquierda del eje) y los
-    /// vértices son los de la superficie sobre la línea (código <c>REF</c>), sin vértice de eje añadido (opcional). El resultado va ordenado por PK; una segunda
+    /// vértices son los de la superficie sobre la línea (código <see cref="RefProgram.Code"/>), sin vértice de eje añadido (opcional). El resultado va ordenado por PK; una segunda
     /// línea en un PK ya usado se ignora.
     /// </summary>
     public static class CrossFromPlan

@@ -19,7 +19,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 050 (<c>ITPRUEBA050</c>): con los datos de <c>ITCP_PRUEBAS25\roturas_050</c> ejerce las rutinas de las órdenes de
-    /// líneas de rotura sin cuadros ni clics, compara las entidades con los volcados de el programa de referencia y comprueba capas, arcos, polilíneas antiguas y
+    /// líneas de rotura sin cuadros ni clics, compara las entidades con los volcados de referencia y comprueba capas, arcos, polilíneas antiguas y
     /// reflejadas, capas bloqueadas y apagadas, propiedades, puntos creados, cuadros y vistas previas. Borra el dibujo abierto: se lanza en uno de
     /// pruebas. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>pr050_probe.txt</c>).
     /// </summary>
@@ -266,13 +266,13 @@ namespace IMTerra.Cad
             var o = new BreakLineOptions { Layer = "ROT-PRUEBA", Color = 5, Linetype = "NO-EXISTE-050" };
             string msg = BreaklineCommands.RunDraw(_db, line.Points.Select(PointSequence.Vertex).ToList(), line.Closed, o.Layer, o.Color, o.Linetype);
             var id = OnLayer("ROT-PRUEBA").Single();
-            Check("Los vértices de el programa de referencia (v2), cerrada y 3D", Same(Vertices(id), Dump("v2_numeros")[0].Pts) && IsClosed(id) && TypeOf(id) == "Polyline3d", Text(Vertices(id)));
+            Check("Los vértices de referencia (v2), cerrada y 3D", Same(Vertices(id), Dump("v2_numeros")[0].Pts) && IsClosed(id) && TypeOf(id) == "Polyline3d", Text(Vertices(id)));
             int color = Open(id, (tr, e) => (int)((LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead)).Color.ColorIndex);
             Check("Capa creada en azul; el tipo de línea que no existe se avisa", color == 5 && msg.Contains("NO-EXISTE-050"), "color " + color + "; " + msg);
 
             EraseCurves();
             msg = BreaklineCommands.RunInterval(_db, "12", "8", -2, new BreakLineOptions { Layer = "ROT-PRUEBA" });
-            Check("Intervalo (12, 8, −2) como el programa de referencia (v3)", Same(Vertices(OnLayer("ROT-PRUEBA").Single()), Dump("v3_intervalo")[2].Pts), msg);
+            Check("Intervalo (12, 8, −2) como el de referencia (v3)", Same(Vertices(OnLayer("ROT-PRUEBA").Single()), Dump("v3_intervalo")[2].Pts), msg);
             string error = ErrorOf(() => BreaklineCommands.RunInterval(_db, "2", "9", -1, new BreakLineOptions { Layer = "ROT-PRUEBA" }));
             Check("Signo al revés: lo dice y no dibuja", error.Contains("signo") && OnLayer("ROT-PRUEBA").Count == 1, error);
         }
@@ -298,7 +298,7 @@ namespace IMTerra.Cad
             var line = new BreaklineCommands.DrawnLine();
             line.Add(PointSequence.Nearest(_points, 266, 301));
             line.Add(PointSequence.Nearest(_points, 270, 311));
-            Check("Punto más cercano como el programa de referencia (v8), sin repetir el último", !line.Add(PointSequence.Nearest(_points, 270.1, 311)) && Same(line.Pts, Dump("v8_cercano_recto")[1].Pts), Text(line.Pts));
+            Check("Punto más cercano como el de referencia (v8), sin repetir el último", !line.Add(PointSequence.Nearest(_points, 270.1, 311)) && Same(line.Pts, Dump("v8_cercano_recto")[1].Pts), Text(line.Pts));
             int before = line.Pts.Count;
             line.AddArc(Point("10"), Point("11"), 0.05);
             int withArc = line.Pts.Count;
@@ -321,7 +321,7 @@ namespace IMTerra.Cad
             int countBefore = BreaklineService.ReadPoints(_db, false).Count;
             string msg = BreaklineCommands.RunParallel(_db, baseLine, new XYZ(290, 285, 0), 5, 5, o, null);
             var made = OnLayer("ROT-PARALELA");
-            Check("Repetir, 5 a la derecha, como el programa de referencia (v12); la base en capa bloqueada vale", made.Count == 1 && Same(Vertices(made[0]), Dump("v12_paralela_repetir")[1].Pts), msg);
+            Check("Repetir, 5 a la derecha, como el de referencia (v12); la base en capa bloqueada vale", made.Count == 1 && Same(Vertices(made[0]), Dump("v12_paralela_repetir")[1].Pts), msg);
             var created = Open(made[0], (tr, e) => BreaklineService.ReadPoints(tr, _db, false).Skip(countBefore).ToList());
             Check("Cuatro puntos del 113 al 116 con código MURO", created.Count == 4 && created.Select(p => p.Name).SequenceEqual(new[] { "113", "114", "115", "116" }) && created.All(p => p.Code == "MURO"), string.Join(",", created.Select(p => p.Name)));
             int level;
@@ -338,7 +338,7 @@ namespace IMTerra.Cad
             source = Add3d(Base, "BASE-050");
             o = new BreakParallelOptions { Heights = CotasParalela.Desplazar, Increment = 0.5 };
             BreaklineCommands.RunParallel(_db, BreaklineCommands.ReadBase(_db, source, 0.05), new XYZ(260, 285, 0), 3, 3, o, null);
-            Check("Desplazar 0,5, 3 a la izquierda, como el programa de referencia (v13)", Same(Vertices(OnLayer("ROT-PARALELA").Single()), Dump("v13_paralela_desplazar")[1].Pts));
+            Check("Desplazar 0,5, 3 a la izquierda, como el de referencia (v13)", Same(Vertices(OnLayer("ROT-PARALELA").Single()), Dump("v13_paralela_desplazar")[1].Pts));
 
             EraseCurves();
             // una base 2D con un arco: se divide antes de desplazar
@@ -371,15 +371,15 @@ namespace IMTerra.Cad
             string handle = HandleOf(id);
             BreaklineCommands.RunMove(_db, id, 3, Point("8"));
             BreaklineCommands.RunInsert(_db, id, 2, Point("6"));
-            Check("Mover e insertar como el programa de referencia (v26)", Same(Vertices(id), Dump("v26_despues_mod")[0].Pts), Text(Vertices(id)));
+            Check("Mover e insertar como el de referencia (v26)", Same(Vertices(id), Dump("v26_despues_mod")[0].Pts), Text(Vertices(id)));
             BreaklineCommands.RunRemove(_db, id, 1);
-            Check("Borrar como el programa de referencia (v27)", Same(Vertices(id), Dump("v27_despues_borrar")[0].Pts), Text(Vertices(id)));
+            Check("Borrar como el de referencia (v27)", Same(Vertices(id), Dump("v27_despues_borrar")[0].Pts), Text(Vertices(id)));
             var second = Add3d(new[] { At("8"), At("9") }, "ROT-LINEAS");
             var apart = Add3d(new[] { At("10"), At("11") }, "BASE-050");
             string error = ErrorOf(() => BreaklineCommands.RunJoin(_db, id, apart));
             Check("Sin tocarse: «No se han unido las polilíneas» y no cambia nada", error.StartsWith("No se han unido las polilíneas") && Vertices(id).Count == 4 && !apart.IsErased, error);
             string msg = BreaklineCommands.RunJoin(_db, id, second);
-            Check("Unir como el programa de referencia (v29) y borrar la segunda", Same(Vertices(id), Dump("v29_despues_unir").First(d => d.Layer == "ROT-LINEAS").Pts) && second.IsErased, msg);
+            Check("Unir como el de referencia (v29) y borrar la segunda", Same(Vertices(id), Dump("v29_despues_unir").First(d => d.Layer == "ROT-LINEAS").Pts) && second.IsErased, msg);
             Check("Misma entidad, con su color y sus datos extendidos", HandleOf(id) == handle && Open(id, (tr, e) => e.ColorIndex == 30 && (CadUtil.XKind(e) ?? "") == "PRUEBA050"));
         }
 
@@ -459,7 +459,7 @@ namespace IMTerra.Cad
             string msg = BreaklineCommands.RunTo3D(_db, ids, all, _surface);
             var made = OnLayer("ROT-LINEAS");
             var want = Dump("v22_despues_3d");
-            Check("Puntos, superficie e interpolación como el programa de referencia (v22)", made.Count == 2 && want.All(w => made.Any(i => Same(Vertices(i), w.Pts))), msg);
+            Check("Puntos, superficie e interpolación como el de referencia (v22)", made.Count == 2 && want.All(w => made.Any(i => Same(Vertices(i), w.Pts))), msg);
             Check("Las que ya son 3D no se tocan", BreaklineCommands.RunTo3D(_db, made, all, _surface).Contains("ya eran 3D"));
 
             EraseCurves();
@@ -467,7 +467,7 @@ namespace IMTerra.Cad
             msg = BreaklineCommands.RunTo3D(_db, new[] { id }, new BreakTo3DOptions { UsePoints = true }, null);
             Check("Con un vértice sin cota no se convierte, y se dice", !id.IsErased && TypeOf(id) == "Polyline" && msg.Contains("sin cota"), msg);
             msg = BreaklineCommands.RunTo3D(_db, new[] { id }, new BreakTo3DOptions { UsePoints = true, Interpolate = true }, null);
-            Check("Puntos e interpolar como el programa de referencia (v24)", Same(Vertices(OnLayer("ROT-LINEAS").Single()), Dump("v24_despues_3d_interp")[0].Pts), msg);
+            Check("Puntos e interpolar como el de referencia (v24)", Same(Vertices(OnLayer("ROT-LINEAS").Single()), Dump("v24_despues_3d_interp")[0].Pts), msg);
             Check("Sin métodos: «Elija algún método para asignar la cota»", ErrorOf(() => BreaklineCommands.RunTo3D(_db, new ObjectId[0], new BreakTo3DOptions { UsePoints = false }, null)) == "Elija algún método para asignar la cota.");
             Check("Sin superficie: «No hay superficie»", ErrorOf(() => BreaklineCommands.RunTo3D(_db, new ObjectId[0], new BreakTo3DOptions { UseSurface = true }, null)) == "No hay superficie.");
 
@@ -488,7 +488,7 @@ namespace IMTerra.Cad
             string msg = BreaklineCommands.RunDrape(_db, new[] { solid, light, outside }, _surface);
             var want = Dump("v18_cotas_superficie");
             var made = OnLayer("ROT-LINEAS");
-            Check("Los mismos vértices que el programa de referencia en las dos (v18)", made.Count == 2 && want.All(w => made.Any(i => Same(Vertices(i), w.Pts))), msg);
+            Check("Los mismos vértices que los de referencia en las dos (v18)", made.Count == 2 && want.All(w => made.Any(i => Same(Vertices(i), w.Pts))), msg);
             Check("La 3D es la misma entidad; la 2D pasa a 3D", HandleOf(solid) == handle && light.IsErased && made.All(i => TypeOf(i) == "Polyline3d"));
             Check("La que queda fuera no se toca y se avisa", Vertices(outside).Count == 2 && Math.Abs(Vertices(outside)[0].Z - 7) < 1e-9 && msg.Contains("fuera de la superficie"), msg);
             Check("Sin superficie: «No hay superficie»", ErrorOf(() => BreaklineCommands.RunDrape(_db, new ObjectId[0], null)) == "No hay superficie.");

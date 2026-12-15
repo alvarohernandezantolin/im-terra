@@ -16,7 +16,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para los listados de replanteo por segmento de la spec 027b (<c>ITPRUEBAREPSEG</c>): crea un segmento propio de prueba con el eje y la rasante
     /// de Ejemplo10 (<c>ITCP_PRUEBAS25\replanteo_027b</c>), una sección tipo con cuneta y capas y su <c>.TRA</c>, y ejerce las rutinas de <c>ITREPSEGMENTO</c> (los
-    /// seis listados con sus salidas) e <c>ITREPTRANSVERSALES</c> (frente a el programa de referencia), con bases del dibujo, errores, vistas previas (PNG) y botones. El informe va a
+    /// seis listados con sus salidas) e <c>ITREPTRANSVERSALES</c> (frente al resultado de referencia), con bases del dibujo, errores, vistas previas (PNG) y botones. El informe va a
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>repseg_probe.txt</c>).
     /// </summary>
     public class SegmentStakeProbe
@@ -42,7 +42,7 @@ namespace IMTerra.Cad
             int bad = 0;
             try
             {
-                string[] need = { "firme.EJE", "firme.RAS", "firme.TRA", "transversales_REF.txt" };
+                string[] need = { "firme.EJE", "firme.RAS", "firme.TRA", "transversales_" + RefProgram.CodeLower + ".txt" };
                 if (src == null || need.Any(f => !File.Exists(Path.Combine(src, f)))) { sb.AppendLine("OMITIDO No están los ficheros de Ejemplo10 en ITCP_PRUEBAS25\\replanteo_027b."); return; }
                 Directory.CreateDirectory(tmp);
                 foreach (string f in new[] { "firme.EJE", "firme.RAS", "firme.TRA" }) File.Copy(Path.Combine(src, f), Path.Combine(tmp, f));
@@ -91,14 +91,14 @@ namespace IMTerra.Cad
                 bool depth = a.Rows.Rows.Count == b.Rows.Rows.Count && a.Rows.Rows.Zip(b.Rows.Rows, (x, y) => new { x, y }).All(p => Math.Abs((p.x.Z - p.y.Z) - (p.x.Code == "Eje" || p.x.Code.StartsWith("Carril") ? 0.15 : 0)) < 1e-9);
                 Check(sb, ref bad, "CSV y .PUN; la capa «Base» más 0,10 baja 0,15 solo la plataforma", File.ReadAllText(csv.OutputFile).StartsWith("P.K.;") && Lines(low.OutputFile) == b.Rows.Rows.Count && depth, "");
 
-                // 3. Transversales frente a el programa de referencia
-                var tro = new TraStakeCadOptions { AxisFile = Path.Combine(tmp, "firme.EJE"), TraFile = Path.Combine(tmp, "firme.TRA"), Codes = "REF", OutputFile = Path.Combine(tmp, "tra.txt") };
+                // 3. Transversales frente al resultado de referencia
+                var tro = new TraStakeCadOptions { AxisFile = Path.Combine(tmp, "firme.EJE"), TraFile = Path.Combine(tmp, "firme.TRA"), Codes = RefProgram.Code, OutputFile = Path.Combine(tmp, "tra.txt") };
                 SegmentStakeCommands.Result tr;
                 sb.AppendLine(SegmentStakeCommands.RunTra(tro, out tr));
-                var oracle = File.ReadAllLines(Path.Combine(src, "transversales_REF.txt")).Select(l => l.TrimEnd()).Distinct().ToList();
+                var oracle = File.ReadAllLines(Path.Combine(src, "transversales_" + RefProgram.CodeLower + ".txt")).Select(l => l.TrimEnd()).Distinct().ToList();
                 var mine = File.ReadAllLines(tro.OutputFile).Select(l => l.TrimEnd()).ToList();
                 int equal = oracle.Intersect(mine).Count();
-                Check(sb, ref bad, "Transversales: 1 339 filas como las distintas de el programa de referencia", tr.Rows.Rows.Count == 1339 && mine.Count == 1339 && equal >= 1200, mine.Count + " filas, " + equal + " idénticas carácter a carácter (el resto difiere en una milésima de X o Y)");
+                Check(sb, ref bad, "Transversales: 1 339 filas como las distintas de referencia", tr.Rows.Rows.Count == 1339 && mine.Count == 1339 && equal >= 1200, mine.Count + " filas, " + equal + " idénticas carácter a carácter (el resto difiere en una milésima de X o Y)");
 
                 // 4. Con bases del dibujo (bisección) en Líneas
                 StakeBaseCommands.InsertBases(new[] { new StakeBase { Name = "E1", X = 335000, Y = 4084500, Z = 370 }, new StakeBase { Name = "E2", X = 335450, Y = 4084700, Z = 372 } }, "bases de la sonda");

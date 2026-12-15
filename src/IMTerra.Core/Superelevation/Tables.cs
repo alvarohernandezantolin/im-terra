@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace IMTerra.Core
 {
-    /// <summary>Parámetros del algoritmo de peraltes (cabecera <c>@…</c> de las tablas de el programa de referencia y configuración).</summary>
+    /// <summary>Parámetros del algoritmo de peraltes (cabecera <c>@…</c> de las tablas y de la configuración).</summary>
     public sealed class PeralParameters
     {
         /// <summary>Bombeo (%, positivo).</summary>
@@ -17,7 +17,7 @@ namespace IMTerra.Core
         public double LongMinMaxPer = 16;
     }
 
-    /// <summary>Tabla de peraltes de el programa de referencia (<c>Config\es\peraltes\*.dat</c>): filas velocidad · radio · peralte (%) y parámetros <c>@…</c>.</summary>
+    /// <summary>Tabla de peraltes (<c>peraltes\*.dat</c>): filas velocidad · radio · peralte (%) y parámetros <c>@…</c>.</summary>
     public sealed class PeralTable
     {
         public string Name = "";
@@ -120,7 +120,7 @@ namespace IMTerra.Core
             return t;
         }
 
-        /// <summary>Radio máximo de aplicación del sobreancho (m), de la configuración de el programa de referencia.</summary>
+        /// <summary>Radio máximo de aplicación del sobreancho (m), de la configuración.</summary>
         public const double MaxRadius = 250;
 
         /// <summary>Sobreancho pleno (m) para una velocidad y un radio; 0 si el radio pasa de 250 m.</summary>

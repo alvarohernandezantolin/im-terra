@@ -369,7 +369,7 @@ namespace IMTerra.UI
                 "Capa " + o.Layer + (o.CleanLayer ? " (se limpia antes)" : ""),
                 "Mallas: 1 de cada " + Math.Max(1, o.GridStep) + " celdas",
                 "Aviso a partir de " + o.MaxFaces.ToString("N0") + " caras");
-            Note(g, r, o.GridStep > 1 ? "Con paso de malla las celdas se agrupan: menos entidades en REF grandes." : "Malla completa (una cara por celda).");
+            Note(g, r, o.GridStep > 1 ? "Con paso de malla las celdas se agrupan: menos entidades en modelos grandes." : "Malla completa (una cara por celda).");
         }
 
         /// <summary>Perfil longitudinal de muestra con exageración, plano de comparación, escala y guitarra.</summary>

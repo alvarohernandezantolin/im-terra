@@ -16,7 +16,7 @@ namespace IMTerra.Commands
 {
     /// <summary>
     /// Ejes ▸ Utilidades ▸ <i>Listado de Visibilidad…</i> (spec 062d): sobre un segmento <c>.ITSEG</c>, la distancia de parada y la disponible por PK con la
-    /// regla de el programa de referencia (§81), en la ventana de listados con las pestañas General, D.Parada y Visibilidad. Los datos del cuadro se recuerdan en
+    /// regla de visibilidad (§81), en la ventana de listados con las pestañas General, D.Parada y Visibilidad. Los datos del cuadro se recuerdan en
     /// <c>config.xml</c>.
     /// </summary>
     public class AxisVisibilityCommands

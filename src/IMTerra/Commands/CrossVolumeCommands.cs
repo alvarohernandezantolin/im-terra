@@ -14,7 +14,7 @@ using IMTerra.UI;
 namespace IMTerra.Commands
 {
     /// <summary>
-    /// Cubicación por perfiles (spec 036): volumen entre dos <c>.TRA</c> con los mismos P.K., como «Diferencia de Perfiles» de el programa de referencia. El cálculo está en
+    /// Cubicación por perfiles (spec 036): volumen entre dos <c>.TRA</c> con los mismos P.K. El cálculo está en
     /// <c>IMTerra.Core</c> (<c>Volume/CrossVolume*</c>); aquí se piden los datos, se leen las fronteras del dibujo y se entrega el listado (ventana, tabla o CSV) y el dibujo.
     /// </summary>
     public class CrossVolumeCommands
@@ -96,7 +96,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Volume;
-                if (!OptionsForm.Edit("Cubicación por perfiles", ref o, "Volumen entre dos .TRA con los mismos P.K. (Diferencia de Perfiles de el programa de referencia): superficies de desmonte y terraplén por P.K. y volúmenes acumulados por áreas medias o prismatoides, con tierra vegetal, factores, taludes, fronteras y corrección por curvatura aproximada. Entrega el listado en ventana, tabla o CSV y, si se pide, dibuja los perfiles.")) return;
+                if (!OptionsForm.Edit("Cubicación por perfiles", ref o, "Volumen entre dos .TRA con los mismos P.K.: superficies de desmonte y terraplén por P.K. y volúmenes acumulados por áreas medias o prismatoides, con tierra vegetal, factores, taludes, fronteras y corrección por curvatura aproximada. Entrega el listado en ventana, tabla o CSV y, si se pide, dibuja los perfiles.")) return;
                 Cfg.Volume = o;
                 List<IList<double[]>> boundaries = null;
                 if (!string.IsNullOrWhiteSpace(o.BoundaryLayers))

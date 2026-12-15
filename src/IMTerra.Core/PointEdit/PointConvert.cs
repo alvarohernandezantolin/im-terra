@@ -67,7 +67,7 @@ namespace IMTerra.Core
             return max + 1;
         }
 
-        /// <summary>Código de los puntos de una superficie: «SUP-» y su nombre en mayúsculas (el programa de referencia: <c>SUP-SOLERA</c>).</summary>
+        /// <summary>Código de los puntos de una superficie: «SUP-» y su nombre en mayúsculas (p. ej. <c>SUP-SOLERA</c>).</summary>
         public static string SurfaceCode(string surfaceName)
         {
             return "SUP-" + (surfaceName ?? "").Trim().ToUpperInvariant();

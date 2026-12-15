@@ -6,7 +6,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Rellenar huecos (spec 022a, RF-6): solo los huecos <b>cerrados</b> (un nodo sin dato con dato en las cuatro direcciones) y la cota es la media ponderada
-    /// por 1/d² de los nodos con dato más cercanos en esas cuatro direcciones ([APP] §28: 10 nodos rellenados y el hueco abierto intacto; la ponderación de el programa de referencia
+    /// por 1/d² de los nodos con dato más cercanos en esas cuatro direcciones ([APP] §28: 10 nodos rellenados y el hueco abierto intacto; la ponderación de referencia
     /// no es exacta: ±0,15 m con este diseño, D-D).
     /// </summary>
     public static class GridFillHoles
@@ -44,7 +44,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Eliminar picos (spec 022a, RF-5; diseño propio D-A a partir de [APP] §28): un nodo es pico si es el único máximo (o mínimo) estricto de su ventana de
     /// radio y difiere de la media del anillo de radio en más que la tolerancia; se sustituye por esa media. Con radio 1 o 2 quita el pico de un nodo y no toca
-    /// un grupo de 2 × 2, como el programa de referencia. La tolerancia por defecto es el 5 % del rango de cotas.
+    /// un grupo de 2 × 2. La tolerancia por defecto es el 5 % del rango de cotas.
     /// </summary>
     public static class GridDespike
     {

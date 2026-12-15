@@ -6,7 +6,7 @@ using System.Linq;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Primitivas de la matriz de perfiles de un <c>.TRA</c> (spec 034b, RF-2 a RF-5). Las constantes de posición salen de los volcados de el programa de referencia
+    /// Primitivas de la matriz de perfiles de un <c>.TRA</c> (spec 034b, RF-2 a RF-5). Las constantes de posición salen de los volcados de referencia
     /// (<c>Funciones_probadas.md</c> §44) con altura de texto 1,5, celda de 70 y escalas 1:1000; los desplazamientos que dependen de la altura de texto se
     /// expresan en múltiplos de ella.
     /// </summary>
@@ -20,7 +20,7 @@ namespace IMTerra.Core
         public const double AxisHalf = 8.75;
         /// <summary>Del borde superior de la celda a la primera fila de la guitarra [APP §44.1].</summary>
         public const double GuitarTop = 43.819;
-        /// <summary>Disposición del dibujo de perfiles esviados (.TRE), observada en el programa de referencia (§48.2): la guitarra empieza 0,818 más abajo, «Zt=» va en otro sitio y el rótulo «Esv=» queda 3 por debajo de él.</summary>
+        /// <summary>Disposición del dibujo de perfiles esviados (.TRE), de referencia (§48.2): la guitarra empieza 0,818 más abajo, «Zt=» va en otro sitio y el rótulo «Esv=» queda 3 por debajo de él.</summary>
         public const double GuitarTopSkew = 44.637, ZtSkewDx = -8.4627, ZtSkewBelowTop = 28.363, EsvSkewBelowTop = 31.363, PkTextSkewBelowTop = 26.863;
         /// <summary>Del borde superior al texto «P.K.= … - Perfil nº …» [APP §44.1].</summary>
         public const double PkTextBelowTop = 27.681;
@@ -28,7 +28,7 @@ namespace IMTerra.Core
         public const double RefPlaneBelowTop = 31.069;
 
         /// <summary>
-        /// Formato de el programa de referencia [APP §44.1, §44.2]: como «%.nf» de C (los empates exactos van al par: 1234.125 → «1234.12»), sin signo si un valor negativo
+        /// Formato de las cifras [APP §44.1, §44.2]: como «%.nf» de C (los empates exactos van al par: 1234.125 → «1234.12»), sin signo si un valor negativo
         /// redondea a cero («0.00»), pero con él si es el cero negativo del fichero («-0.000»).
         /// </summary>
         public static string F(double v, int d)
@@ -188,7 +188,7 @@ namespace IMTerra.Core
         /// <summary>
         /// Rejilla o regla vertical (RF-5) [APP §44.3]: una inserción del bloque por perfil en la cota entera inferior (Zt redondeada hacia abajo), con la capa
         /// <c>CAJETIN</c>, y dos textos <c>CAJETIN_TEXTO</c> con las cotas enteras de los extremos; el bloque se define una vez en el plan. Geometría propia
-        /// (el programa de referencia no la expone en el volcado): marco de la longitud de la celda y de <c>DivisionsV</c> unidades de alto, con rayas horizontales cada unidad de
+        /// (el volcado de referencia no la recoge): marco de la longitud de la celda y de <c>DivisionsV</c> unidades de alto, con rayas horizontales cada unidad de
         /// cota (<c>CAJETIN_ORDENADAS</c>) y verticales en <c>DivisionsH</c> partes (<c>CAJETIN_ABSCISAS</c>).
         /// </summary>
         static void AddGrid(DrawPlan plan, CrossDrawOptions o, CrossLayoutInfo L, CrossCell c, List<TraPoint> pts, double zE, double yE, double k, string style, double h)

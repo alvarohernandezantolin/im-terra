@@ -105,7 +105,7 @@ namespace IMTerra.Commands
             var r = CadUtil.Ed.GetEntity(pe);
             if (r.Status == PromptStatus.Keyword)
             {
-                string p = AskFile("Fichero de eje", "Ejes de el programa de referencia (*.EJE)|*.EJE|Todos los ficheros|*.*", axisDir);
+                string p = AskFile("Fichero de eje", "Ejes (*.EJE)|*.EJE|Todos los ficheros|*.*", axisDir);
                 if (p == null) return null;
                 axisDir = Path.GetDirectoryName(p);
                 return CrossCommands.LoadAxisFile(p);
@@ -146,7 +146,7 @@ namespace IMTerra.Commands
                 string dir;
                 var axis = PickAxis(db, out dir);
                 if (axis == null) return;
-                string p = AskFile("Perfiles transversales", "Perfiles transversales de el programa de referencia (*.TRA)|*.TRA|Todos los ficheros|*.*", dir);
+                string p = AskFile("Perfiles transversales", "Perfiles transversales (*.TRA)|*.TRA|Todos los ficheros|*.*", dir);
                 if (p == null) return;
                 var tra = TraFile.Read(p);
                 var o = Cfg.CrossPoints;
@@ -176,7 +176,7 @@ namespace IMTerra.Commands
                 string dir;
                 var axis = PickAxis(db, out dir);
                 if (axis == null) return;
-                string p = AskFile("Perfil longitudinal", "Perfiles longitudinales de el programa de referencia (*.LON)|*.LON|Todos los ficheros|*.*", dir);
+                string p = AskFile("Perfil longitudinal", "Perfiles longitudinales (*.LON)|*.LON|Todos los ficheros|*.*", dir);
                 if (p == null) return;
                 var lon = LonFile.Read(p);
                 var o = Cfg.ProfilePoints;

@@ -26,6 +26,8 @@ namespace IMTerra.Core
         public const string ProjectRoot = "Proyecto" + Code + "5";
         /// <summary>Valor con que se guarda en la configuración el formato .ROT con números de punto.</summary>
         public const string RotFormat = "T" + "cp";
+        /// <summary>Prefijo del nombre del programa en minúsculas, como aparece en algunos ficheros de datos de prueba.</summary>
+        public const string ShortLower = "t" + "cp";
         /// <summary>Instalación de la versión 25 (32 bits).</summary>
         public const string InstallX86 = @"C:\Program Files (x86)\" + Vendor + @"\" + Product25;
         /// <summary>Instalación de la versión 25 (64 bits).</summary>

@@ -170,7 +170,7 @@ namespace IMTerra.UI
 
         void Browse()
         {
-            using (var dlg = new SaveFileDialog { Filter = "Texto (*.txt)|*.txt|CSV (*.csv)|*.csv|Puntos REF (*.pun)|*.pun|Todos (*.*)|*.*", Title = "Exportar puntos" })
+            using (var dlg = new SaveFileDialog { Filter = "Texto (*.txt)|*.txt|CSV (*.csv)|*.csv|Puntos (*.pun)|*.pun|Todos (*.*)|*.*", Title = "Exportar puntos" })
             {
                 if (!string.IsNullOrEmpty(_file.Text))
                 {

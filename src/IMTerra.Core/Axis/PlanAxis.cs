@@ -7,7 +7,7 @@ namespace IMTerra.Core
     public sealed class PlanAxis
     {
         public string Name = "Eje1";
-        /// <summary>Texto de la categoría que va a la cabecera del .EJE (el programa de referencia escribe «Generica»).</summary>
+        /// <summary>Texto de la categoría que va a la cabecera del .EJE (se escribe «Generica»).</summary>
         public string Category = "Generica";
         /// <summary>Velocidad de proyecto (km/h).</summary>
         public double Speed = 80;
@@ -29,13 +29,13 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Nodos del .EJE: uno por elemento (su inicio, con el radio del elemento) y uno final con el azimut final repetido y radio 0
-        /// (observado en el programa de referencia, Funciones_probadas §31).
+        /// (observado, Funciones_probadas §31).
         /// </summary>
         public List<EjeElement> ToNodes()
         {
             var nodes = new List<EjeElement>();
             // un eje que empieza en una clotoide con curvatura finita (recortado dentro de ella) lleva antes un arco de 1 m con el radio de ese
-            // punto, que da el radio inicial a la clotoide (el programa de referencia, §76.7)
+            // punto, que da el radio inicial a la clotoide
             if (Elements.Count > 0 && Elements[0].Kind == AxisKind.Clothoid)
             {
                 var c0 = Elements[0]; double r0 = c0.RadiusAt(0);
@@ -52,11 +52,11 @@ namespace IMTerra.Core
                 {
                     Pk = e.Pk, X = e.X, Y = e.Y, Azimuth = e.Azimuth,
                     ClothoidParameter = e.Kind == AxisKind.Clothoid ? e.ClothoidA : 0,
-                    // la clotoide lleva el radio de su final (el programa de referencia, §31 y §73): la de entrada, el de la curva; la de salida, 0; la de
+                    // la clotoide lleva el radio de su final (§31 y §73): la de entrada, el de la curva; la de salida, 0; la de
                     // entre dos radios, el del final (su radio inicial es el del elemento anterior)
                     Radius = e.Kind != AxisKind.Clothoid ? e.Radius : e.Entering ? e.Radius : e.Radius2
                 });
-                // un arco de más de 200 gon va en dos nodos iguales, como lo escribe el programa de referencia (spec 059, §75.3)
+                // un arco de más de 200 gon va en dos nodos iguales, como se escribe en el .EJE (spec 059, §75.3)
                 if (e.Kind == AxisKind.Arc && e.Radius != 0 && e.Length / Math.Abs(e.Radius) > Math.PI)
                 {
                     double x, y, az; e.PointAt(e.Length / 2, out x, out y, out az);
@@ -67,7 +67,7 @@ namespace IMTerra.Core
             {
                 var last = Elements[Elements.Count - 1];
                 double x, y; last.EndPoint(out x, out y);
-                // una clotoide cortada por el final: el nodo final copia la A y el radio de la original (el programa de referencia, §76.7)
+                // una clotoide cortada por el final: el nodo final copia la A y el radio de la original
                 nodes.Add(new EjeElement { Pk = last.EndPk, X = x, Y = y, Azimuth = last.EndAzimuth, ClothoidParameter = last.EndNodeA, Radius = last.EndNodeRadius });
             }
             return nodes;

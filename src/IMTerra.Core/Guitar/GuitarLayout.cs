@@ -28,7 +28,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Disposición de una guitarra como primitivas independientes del CAD, con la geometría observada en el programa de referencia con la guitarra <c>REF</c> [APP §46]:
+    /// Disposición de una guitarra como primitivas independientes del CAD, con la geometría observada con la guitarra de referencia [APP §46]:
     /// las filas bajan desde <c>yTop</c> en el orden de la lista, con una raya a la altura de la parte inferior de cada una y una marca de 0,24 en cada
     /// distancia; los textos son verticales (giro 90°), de altura 2, justificados a la derecha con su extremo 1 por debajo de la raya superior de la fila;
     /// los títulos, de altura 3, a 63 a la izquierda del origen. Las pendientes van en una fila de 6, horizontales si caben y verticales si no.
@@ -65,7 +65,7 @@ namespace IMTerra.Core
                     if (cells.Count > 0) xs.Add(cells[0].D);
                     foreach (var c in cells) xs.Add(c.D2);
                     foreach (double d in xs) res.Plan.Add(DrawPrim.Line(lSep, new XYZ(xl + d, yBot - 0.24, 0), new XYZ(xl + d, yBot + 0.24, 0)));
-                    if (cells.Count > 0) res.Plan.Add(DrawPrim.Line(lSep, new XYZ(xl + cells[0].D, yBot - 0.24, 0), new XYZ(xl + cells[0].D, yBot + 0.24, 0)));   // el primero se repite, como en el programa de referencia
+                    if (cells.Count > 0) res.Plan.Add(DrawPrim.Line(lSep, new XYZ(xl + cells[0].D, yBot - 0.24, 0), new XYZ(xl + cells[0].D, yBot + 0.24, 0)));   // el primero se repite
                 }
                 else
                     foreach (double d in marks) res.Plan.Add(DrawPrim.Line(lSep, new XYZ(xl + d, yBot - 0.12, 0), new XYZ(xl + d, yBot + 0.12, 0)));

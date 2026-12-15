@@ -6,7 +6,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Segmento a partir de un eje y unos puntos (spec 032a, RF-8): cada vértice de la rasante es la proyección de un punto sobre el eje
-    /// (PK = pie de la perpendicular, cota = cota del punto). Regla propia: el manual de el programa de referencia habla de franjas de regresión a cada lado
+    /// (PK = pie de la perpendicular, cota = cota del punto). Regla propia: el manual de referencia habla de franjas de regresión a cada lado
     /// sin decir el ajuste (§39), así que aquí se toman los puntos con |desplazamiento| ≤ la semianchura de la franja y los que caen a
     /// menos de <c>minSpacing</c> en PK se promedian en uno.
     /// </summary>

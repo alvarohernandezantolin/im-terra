@@ -61,7 +61,7 @@ namespace IMTerra.UI
         [Limits(0.1, 10000)]
         public double Right { get; set; } = 50;
 
-        [Category("2. Muestreo"), DisplayName("Solo P.K. comunes"), Description("Solo se dibujan los perfiles que tienen todas las superficies (como «Solo PKs comunes» de el programa de referencia); si no, también los parciales.")]
+        [Category("2. Muestreo"), DisplayName("Solo P.K. comunes"), Description("Solo se dibujan los perfiles que tienen todas las superficies; si no, también los parciales.")]
         public bool CommonOnly { get; set; } = true;
 
         [Category("3. Dibujo"), DisplayName("Qué dibujar"), Description("Transversales, perfil longitudinal o ambos con el mismo cuadro.")]
@@ -114,11 +114,11 @@ namespace IMTerra.UI
         [Limits(0, 1000)]
         public double FillFactor { get; set; } = 1;
 
-        [Category("4. Volúmenes"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0, como en el programa de referencia.")]
+        [Category("4. Volúmenes"), DisplayName("Superficie mínima (m²)"), Description("Cada tramo elemental de menos de esta superficie vale 0.")]
         [Limits(0, 100000)]
         public double MinArea { get; set; } = 0.2;
 
-        [Category("5. Ficheros"), DisplayName("Escribir .TRA de cada superficie"), Description("Escribe un .TRA por superficie con el nombre <superficie>_<eje>.TRA, como el programa de referencia (marcado por defecto). Si dos dan el mismo nombre se avisa y la segunda lleva un sufijo.")]
+        [Category("5. Ficheros"), DisplayName("Escribir .TRA de cada superficie"), Description("Escribe un .TRA por superficie con el nombre <superficie>_<eje>.TRA (marcado por defecto). Si dos dan el mismo nombre se avisa y la segunda lleva un sufijo.")]
         public bool WriteFiles { get; set; } = true;
 
         [Category("5. Ficheros"), DisplayName("Carpeta de los ficheros"), Description("Dónde se escriben los .TRA. Vacío: la carpeta del eje o, en un perfil rápido, la del dibujo.")]

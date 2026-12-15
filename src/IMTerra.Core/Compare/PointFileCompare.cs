@@ -44,9 +44,9 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// *Comparación de puntos* de el programa de referencia (spec 055, RF-5; Funciones_probadas §71): dos ficheros de puntos emparejados por nombre (sin
+    /// *Comparación de puntos* (spec 055, RF-5; Funciones_probadas §71): dos ficheros de puntos emparejados por nombre (sin
     /// espacios alrededor ni mayúsculas), una fila por punto del primero en su orden y, al final, los que solo están en el segundo
-    /// (el programa de referencia no los saca y compara los sin pareja con el primer punto del otro fichero: no se copia, D-6). Sin referencias de CAD.
+    /// (no se sacan y se comparan los sin pareja con el primer punto del otro fichero: no se copia, D-6). Sin referencias de CAD.
     /// </summary>
     public static class PointFileCompare
     {

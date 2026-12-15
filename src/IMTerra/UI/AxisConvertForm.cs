@@ -7,8 +7,8 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// «Conversión de Ficheros de Ejes» (spec 062c, RF-5; §80.2): la lista de formatos de entrada con <i>Convertir a REF…</i> y la de formatos de salida
-    /// con <i>Convertir desde REF…</i>. Cada botón se activa al elegir un formato de su lista.
+    /// «Conversión de Ficheros de Ejes» (spec 062c, RF-5; §80.2): la lista de formatos de entrada con <i>Convertir a .EJE…</i> y la de formatos de salida
+    /// con <i>Convertir desde .EJE…</i>. Cada botón se activa al elegir un formato de su lista.
     /// </summary>
     public class AxisConvertForm : Form
     {
@@ -34,8 +34,8 @@ namespace IMTerra.UI
                 foreach (var f in AxisFormats.All) lb.Items.Add(AxisFormats.Name(f));
             }
             gIn.Controls.Add(_in); gOut.Controls.Add(_out);
-            _toRefFormat = new Button { Text = "Convertir a REF...", Left = 10, Top = 172, Width = 225, Height = 30 };
-            _fromRefFormat = new Button { Text = "Convertir desde REF...", Left = 10, Top = 172, Width = 225, Height = 30 };
+            _toRefFormat = new Button { Text = "Convertir a .EJE...", Left = 10, Top = 172, Width = 225, Height = 30 };
+            _fromRefFormat = new Button { Text = "Convertir desde .EJE...", Left = 10, Top = 172, Width = 225, Height = 30 };
             gIn.Controls.Add(_toRefFormat); gOut.Controls.Add(_fromRefFormat);
             _toRefFormat.Click += (s, e) => Done(true, _in.SelectedIndex);
             _fromRefFormat.Click += (s, e) => Done(false, _out.SelectedIndex);
@@ -60,7 +60,7 @@ namespace IMTerra.UI
         public Bitmap Snapshot() { return TraceUi.Snapshot(this); }
 
         /// <summary>
-        /// Elige una de las alineaciones de un LandXML (cuadro <c>selxmleje</c> de el programa de referencia); con una sola no pregunta. Devuelve el índice o -1 si se anula.
+        /// Elige una de las alineaciones de un LandXML (cuadro <c>selxmleje</c>); con una sola no pregunta. Devuelve el índice o -1 si se anula.
         /// </summary>
         public static int ChooseAlignment(IWin32Window owner, IList<string> names)
         {

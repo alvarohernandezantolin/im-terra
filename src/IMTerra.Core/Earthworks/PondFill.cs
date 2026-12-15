@@ -23,7 +23,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Relleno a cota (spec 047): el recinto es la parte del terreno por debajo de la cota conectada con el punto señalado; dentro, la superficie
-    /// queda plana, como en el programa de referencia (§63). Si el recinto llega al borde de la superficie el relleno rebosa y no se crea nada: se dice hasta qué
+    /// queda plana (§63). Si el recinto llega al borde de la superficie el relleno rebosa y no se crea nada: se dice hasta qué
     /// cota se podría rellenar (decisión D-2).
     /// </summary>
     public static class PondFill

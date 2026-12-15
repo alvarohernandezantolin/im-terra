@@ -16,7 +16,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 060 (<c>ITPRUEBA060</c>): las órdenes de <i>Ejes ▸ Crear y editar</i> sobre el eje de prueba <c>Eje1.EJE</c> con los
-    /// oráculos de el programa de referencia de §76 (<c>ITCP_PRUEBAS25\ejes_060</c>): Desplazar PK, Invertir, Recortar (dos recortes), Paralela (195 vértices), Eje Circular,
+    /// resultados de referencia de §76 (<c>ITCP_PRUEBAS25\ejes_060</c>): Desplazar PK, Invertir, Recortar (dos recortes), Paralela (195 vértices), Eje Circular,
     /// Entrada de Eje, Buscar Eje (zoom al PK), Adaptar a Curva y Editar Vértice. Borra el dibujo abierto: se lanza en uno de pruebas. Informe en
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>pr060_probe.txt</c>).
     /// </summary>
@@ -56,10 +56,10 @@ namespace IMTerra.Cad
 
             if (ProbeData.Omit("ITPRUEBA060", Line, _src, "Eje1.EJE", "t13_desplazar_pk_1000.EJE", "t14_recortar_1030_1700.EJE", "t14b_recortar_1100_1300.EJE", "t15_invertir.EJE",
                 "paralela_mas20_vertices.txt")) return;
-            Section("Desplazar PK frente a el programa de referencia", ShiftPk);
-            Section("Invertir frente a el programa de referencia", Reverse);
-            Section("Recortar frente a el programa de referencia", Trim);
-            Section("Paralela frente a el programa de referencia", Parallel);
+            Section("Desplazar PK frente al de referencia", ShiftPk);
+            Section("Invertir frente al de referencia", Reverse);
+            Section("Recortar frente al de referencia", Trim);
+            Section("Paralela frente al de referencia", Parallel);
             Section("Eje Circular", Circular);
             Section("Entrada de Eje", Entry);
             Section("Buscar Eje", Find);
@@ -84,7 +84,7 @@ namespace IMTerra.Cad
             return AxisCreateCommands.RunNewAxis(_db, AxisEje.Read(Path.Combine(_src, "Eje1.EJE")), null);
         }
 
-        /// <summary>Eje1 con el PK inicial en 1000 e invertido: la base de los oráculos de Invertir y Recortar de el programa de referencia (§76).</summary>
+        /// <summary>Eje1 con el PK inicial en 1000 e invertido: la base de los oráculos de Invertir y Recortar de referencia (§76).</summary>
         ObjectId FreshInverted()
         {
             var id = Fresh(); ObjectId c, c2;
@@ -110,7 +110,7 @@ namespace IMTerra.Cad
             if (!File.Exists(path)) { Check("Existe " + path + " (variable ITCP_PRUEBAS25)", false); return; }
             var mine = NodesOf(id); var refData = EjeFile.Read(path).Elements;
             double d = MaxDiff(mine, refData);
-            Check(what + ": nodos de el programa de referencia a ≤ 3 cm", !double.IsNaN(d) && d <= 0.03, double.IsNaN(d) ? mine.Count + " nodos frente a " + refData.Count : Mm(d));
+            Check(what + ": nodos de referencia a ≤ 3 cm", !double.IsNaN(d) && d <= 0.03, double.IsNaN(d) ? mine.Count + " nodos frente a " + refData.Count : Mm(d));
         }
 
         void ShiftPk()
@@ -129,7 +129,7 @@ namespace IMTerra.Cad
             CompareNodes("Eje invertido", c, "t15_invertir.EJE");
             var ax = AxisCreateCommands.LoadAxis(_db, c, null);
             var refData = EjeFile.Read(Path.Combine(_src, "t15_invertir.EJE"));
-            Check("Invertir conserva las alineaciones (mismo número que el programa de referencia)", ax.Alignments.Count == refData.Alignments.Count, ax.Alignments.Count + " frente a " + refData.Alignments.Count);
+            Check("Invertir conserva las alineaciones (mismo número que el resultado de referencia)", ax.Alignments.Count == refData.Alignments.Count, ax.Alignments.Count + " frente a " + refData.Alignments.Count);
             Line(m);
         }
 
@@ -160,7 +160,7 @@ namespace IMTerra.Cad
             using (var tr = _db.TransactionManager.StartOpenCloseTransaction())
             {
                 var pl = (Polyline)tr.GetObject(pid, OpenMode.ForRead);
-                Check("Paralela: " + refData.Count + " vértices como el programa de referencia", pl.NumberOfVertices == refData.Count, pl.NumberOfVertices + " vértices");
+                Check("Paralela: " + refData.Count + " vértices como el de referencia", pl.NumberOfVertices == refData.Count, pl.NumberOfVertices + " vértices");
                 double md = 0, mb = 0;
                 for (int i = 0; i < Math.Min(pl.NumberOfVertices, refData.Count); i++)
                 {
@@ -189,7 +189,7 @@ namespace IMTerra.Cad
             {
                 var refData = EjeFile.Read(path).Elements;
                 var mine = AxisEje.ToDocument(AxisCreate.Circular(refData[0].X + 30 * Math.Cos(AxisMath.GonToRad(refData[0].Azimuth)), refData[0].Y - 30 * Math.Sin(AxisMath.GonToRad(refData[0].Azimuth)), 30, refData[0].X, refData[0].Y, refData[0].Pk, true)).Elements;
-                Check("Circular: mismo número de nodos que Circ1.EJE de el programa de referencia", mine.Count == refData.Count, mine.Count + " frente a " + refData.Count);
+                Check("Circular: mismo número de nodos que Circ1.EJE de referencia", mine.Count == refData.Count, mine.Count + " frente a " + refData.Count);
             }
         }
 
@@ -244,7 +244,7 @@ namespace IMTerra.Cad
             var ax2 = AxisCreateCommands.LoadAxis(_db, c2, null);
             var arc2 = ax2.Elements.FirstOrDefault(e => e.Kind == AxisKind.Arc);
             Check("Editar Vértice: el radio pasa a 80", arc2 != null && Math.Abs(Math.Abs(arc2.Radius) - 80) < 1e-6, m);
-            Line("Sin oráculo de el programa de referencia para estas dos órdenes (no se pudieron observar, §76).");
+            Line("Sin resultado de referencia para estas dos órdenes (no se pudieron observar, §76).");
         }
     }
 }

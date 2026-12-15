@@ -6,14 +6,14 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Utilidades de texto comunes a los ficheros del vial de el programa de referencia (.EJE, .LON, .TRA, .RAS, .PER, .SOB...).
+    /// Utilidades de texto comunes a los ficheros del vial (.EJE, .LON, .TRA, .RAS, .PER, .SOB...).
     /// Sin referencias de CAD. Todo es independiente de la cultura del equipo: punto decimal siempre.
     /// </summary>
     public static class RoadText
     {
         /// <summary>
         /// Codificación con la que se leen y escriben estos ficheros: ISO-8859-1, que asigna un carácter a cada byte, de modo que
-        /// el texto (incluidas rutas con ANSI y UTF-8 mezclados dentro de un mismo fichero, como hace el programa de referencia) vuelve a escribirse
+        /// el texto (incluidas rutas con ANSI y UTF-8 mezclados dentro de un mismo fichero) vuelve a escribirse
         /// con exactamente los mismos bytes. No requiere registrar páginas de código en .NET 8.
         /// </summary>
         public static readonly Encoding Latin1 = Encoding.GetEncoding(28591);
@@ -120,7 +120,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Ruta de una línea de cabecera <c>*ruta</c> de .LON/.TRA (con o sin el asterisco): los espacios se guardan como «|» y los
-        /// caracteres no ASCII pueden venir en ANSI (Windows-1252) o en UTF-8 (el programa de referencia escribe la ruta del eje en ANSI y la de la
+        /// caracteres no ASCII pueden venir en ANSI (Windows-1252) o en UTF-8 (el fichero puede llevar la ruta del eje en ANSI y la de la
         /// superficie en UTF-8 dentro del mismo fichero). Se decodifica como UTF-8 si los bytes lo son y, si no, como Windows-1252.
         /// </summary>
         public static string DecodePath(string headerLine)
@@ -244,7 +244,7 @@ namespace IMTerra.Core
         /// <summary>
         /// Da formato a un número como <c>printf("%{width}.{decimals}f")</c>: ancho mínimo con relleno de espacios a la izquierda
         /// (el ancho no trunca), redondeo de la mitad hacia fuera y <b>signo del cero</b> (<c>-0.000</c> se conserva, como en los
-        /// ficheros de el programa de referencia). El resultado es idéntico en .NET Framework y en .NET 8, que formatean <c>F3</c> de forma distinta
+        /// ficheros existentes). El resultado es idéntico en .NET Framework y en .NET 8, que formatean <c>F3</c> de forma distinta
         /// (en el primero <c>-0.0</c> sale <c>0.000</c> y en el segundo <c>-0.000</c>; y los empates binarios se redondean distinto).
         /// </summary>
         /// <exception cref="ArgumentOutOfRangeException">Si el valor no es finito o <paramref name="decimals"/> es negativo.</exception>

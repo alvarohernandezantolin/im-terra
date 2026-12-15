@@ -15,8 +15,8 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para las capas de firme de la spec 032b1 (<c>ITPRUEBAFIRME</c>): con el eje y la rasante de Ejemplo10 (<c>ITCP_PRUEBAS25\firmes_032b\ej10</c>) define las
-    /// capas de la sección «firme» con el catálogo (si está REF) o a mano, mide el segmento con las mismas rutinas que <c>ITFIRMEMEDIR</c> y compara con la medición de
-    /// el programa de referencia (<c>med_capas_ej10_porPK_defecto.fir</c>); comprueba los listados, los ajustes, construye los dos cuadros y dibuja las vistas previas a PNG.
+    /// capas de la sección «firme» con el catálogo (si está instalado) o a mano, mide el segmento con las mismas rutinas que <c>ITFIRMEMEDIR</c> y compara con la medición de
+    /// referencia (<c>med_capas_ej10_porPK_defecto.fir</c>); comprueba los listados, los ajustes, construye los dos cuadros y dibuja las vistas previas a PNG.
     /// El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>firme_probe.txt</c>).
     /// </summary>
     public class PavementProbe
@@ -29,7 +29,7 @@ namespace IMTerra.Cad
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        /// <summary>(P.K., capa, volumen) de un .fir de el programa de referencia.</summary>
+        /// <summary>(P.K., capa, volumen) de un .fir de referencia.</summary>
         static List<Tuple<double, string, double>> ReadFir(string path)
         {
             var list = new List<Tuple<double, string, double>>();
@@ -85,7 +85,7 @@ namespace IMTerra.Cad
                 Directory.CreateDirectory(tmp);
                 foreach (string e in new[] { "EJE", "RAS" }) File.Copy(Path.Combine(ej, "firme." + e), Path.Combine(tmp, "firme." + e));
 
-                // Sección con la plataforma de Ejemplo10 y las capas por el modelo del cuadro (catálogo de REF si está)
+                // Sección con la plataforma de Ejemplo10 y las capas por el modelo del cuadro (catálogo de firmes si está)
                 var sec = new TypicalSection { FirmThickness = 0.67, FirmRatio = 1.5 };
                 sec.Left.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 12.0227, SlopePercent = 0, Superelevated = false });
                 sec.Right.Add(new PlatformVector { Kind = PlatformKind.Lane, Dx = 8.9492, SlopePercent = 0, Superelevated = false });
@@ -102,7 +102,7 @@ namespace IMTerra.Cad
                 }
                 else
                 {
-                    sb.AppendLine("OMITIDO Catálogo de REF no instalado: capas a mano");
+                    sb.AppendLine("OMITIDO Catálogo de firmes no instalado: capas a mano");
                     foreach (int s in new[] { -1, 1 })
                     {
                         model.Add(s, 0, new PavementLayer("Mezcla B.", "MB", 0.20));
@@ -129,10 +129,10 @@ namespace IMTerra.Cad
                     var r = m.Rows.FirstOrDefault(q => Math.Abs(q.Pk - w.Item1) < 0.0015 && q.Layer == w.Item2);
                     if (r == null || Math.Abs(r.Volume - w.Item3) > 0.01) wrong++;
                 }
-                Check(sb, ref bad, "Medir: 116 P.K. y los volúmenes de Gravacemento y Suelocemento coinciden con el programa de referencia (±0,01 m³)", m.Rows.Select(r => r.Pk).Distinct().Count() == 116 && wrong == 0, wrong + " diferencias; " + msg.Split('\n')[0]);
+                Check(sb, ref bad, "Medir: 116 P.K. y los volúmenes de Gravacemento y Suelocemento coinciden con los de referencia (±0,01 m³)", m.Rows.Select(r => r.Pk).Distinct().Count() == 116 && wrong == 0, wrong + " diferencias; " + msg.Split('\n')[0]);
                 var mb = m.Rows.Where(r => r.Layer == "Mezcla B.").Sum(r => r.Volume);
                 var mbWant = want.Where(x => x.Item2 == "Mezcla B.").Sum(x => x.Item3);
-                Check(sb, ref bad, "Medir: Mezcla B. es el doble que la de el programa de referencia (reserva documentada)", Math.Abs(mb - 2 * mbWant) < 0.5, mb.ToString("0.000", Inv) + " frente a " + mbWant.ToString("0.000", Inv));
+                Check(sb, ref bad, "Medir: Mezcla B. es el doble que la de referencia (reserva documentada)", Math.Abs(mb - 2 * mbWant) < 0.5, mb.ToString("0.000", Inv) + " frente a " + mbWant.ToString("0.000", Inv));
                 Check(sb, ref bad, "Salida CSV por P.K.: cabecera y 348 filas", File.ReadAllLines(csv).Length == 349 && File.ReadAllLines(csv)[0].StartsWith("PK;Capa"), csv);
                 PavementCommands.RunMeasure(new PavementMeasureCadOptions { SegmentFile = itseg, Interval = 5, Listing = ListadoFirme.PorMaterial, OutputFile = txt }, out m);
                 Check(sb, ref bad, "Salida de texto por material: tres capas y «Volumen Total»", File.ReadAllText(txt).Contains("Volumen Total:") && File.ReadAllLines(txt).Length == 4, "");
@@ -142,18 +142,18 @@ namespace IMTerra.Cad
                 try { SectionFile.Write(itsec, sec); PavementCommands.RunMeasure(new PavementMeasureCadOptions { SegmentFile = itseg }, out m); } catch (InvalidOperationException ex) { noLayers = ex.Message == PavementSegment.NoLayers; }
                 Check(sb, ref bad, "Una sección sin capas da el mensaje de ITFIRMECAPAS", noLayers, "");
 
-                // Mediciones de Firmes (spec 032b2): mismo código que ITFIRMEMEDICIONES, frente al listado exportado de el programa de referencia
+                // Mediciones de Firmes (spec 032b2): mismo código que ITFIRMEMEDICIONES, frente al listado exportado de referencia
                 SectionFile.Write(itsec, model.Section); // la sección con capas (la prueba anterior la dejó sin ellas)
                 string medOracle = Path.Combine(oracleDir, "med_firmes_ej10.txt");
                 string medTxt = Path.Combine(tmp, "mediciones.txt"), medCsv = Path.Combine(tmp, "mediciones.csv");
                 MedicionesResult med;
                 string mm = PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, OutputFile = medTxt }, out med);
-                Check(sb, ref bad, "Mediciones de Firmes: 115 tramos entre 0 y 507,067 y la calzada total del listado de el programa de referencia (±0,08)", med.Rows.Count == 115 && Math.Abs(med.Totals[4] - 10634.136) < 0.08, mm.Split('\n')[0]);
+                Check(sb, ref bad, "Mediciones de Firmes: 115 tramos entre 0 y 507,067 y la calzada total del listado de referencia (±0,08)", med.Rows.Count == 115 && Math.Abs(med.Totals[4] - 10634.136) < 0.08, mm.Split('\n')[0]);
                 bool oracleHeader = !File.Exists(medOracle) || File.ReadAllLines(medOracle, new UTF8Encoding(false)).Take(3).SequenceEqual(File.ReadAllLines(medTxt, new UTF8Encoding(false)).Take(3));
-                Check(sb, ref bad, "Mediciones de Firmes: la cabecera del texto es la del listado exportado por el programa de referencia", oracleHeader, "");
+                Check(sb, ref bad, "Mediciones de Firmes: la cabecera del texto es la del listado exportado por referencia", oracleHeader, "");
                 MedicionesResult med9;
                 PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, VolumeFactor = 0.9 }, out med9);
-                Check(sb, ref bad, "Mediciones de Firmes con factor de volumen 0,9: el volumen total cuadra con el de el programa de referencia (6718,818 ±1)", Math.Abs(med9.Totals[7] - 6718.818) < 1.0 && Math.Abs(med9.Totals[7] - med.Totals[7] * 0.9) < 1e-6, med9.Totals[7].ToString("0.000", Inv));
+                Check(sb, ref bad, "Mediciones de Firmes con factor de volumen 0,9: el volumen total cuadra con el de referencia (6718,818 ±1)", Math.Abs(med9.Totals[7] - 6718.818) < 1.0 && Math.Abs(med9.Totals[7] - med.Totals[7] * 0.9) < 1e-6, med9.Totals[7].ToString("0.000", Inv));
                 PavementCommands.RunMediciones(new PavementMedicionesOptions { SegmentFile = itseg, Interval = 5, OutputFile = medCsv }, out med);
                 Check(sb, ref bad, "Mediciones de Firmes: CSV con cabecera, 115 tramos y totales", File.ReadAllLines(medCsv).Length == 117, "");
 

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Opciones de los peines de <see cref="SlopeCombs.Build"/> (cuadro «Peines» de el programa de referencia, §68).</summary>
+    /// <summary>Opciones de los peines de <see cref="SlopeCombs.Build"/> (cuadro «Peines», §68).</summary>
     public sealed class CombOptions
     {
         /// <summary>Trazos cortos entre dos largos.</summary>
@@ -28,7 +28,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Peines de los taludes (spec 052, RF-4 [APP §68]): a lo largo de cada tramo y lado, cada «separación» sale un trazo por la normal hacia el
     /// contacto; el largo llega a él y los cortos (entre dos largos) miden <c>corta/larga</c> de la distancia. Con un talud desactivado no se
-    /// dibuja nada de ese lado (D-3). La posición del primer trazo no se dedujo de el programa de referencia (D-6): empieza a media separación del inicio.
+    /// dibuja nada de ese lado (D-3). La posición del primer trazo no se dedujo (D-6): empieza a media separación del inicio.
     /// </summary>
     public static class SlopeCombs
     {

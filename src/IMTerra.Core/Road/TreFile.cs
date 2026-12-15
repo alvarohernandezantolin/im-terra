@@ -6,7 +6,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Lectura y escritura de ficheros de perfiles transversales esviados .TRE de el programa de referencia (spec 037a, RF-1; <c>Funciones_probadas.md</c> §48.1).
+    /// Lectura y escritura de ficheros de perfiles transversales esviados .TRE (spec 037a, RF-1; <c>Funciones_probadas.md</c> §48.1).
     /// Formato: por cada corte una línea <c>n,esviaje</c> (n vértices; esviaje en grados centesimales con tres decimales) y n líneas de
     /// vértice como las del .TRA (<c>%8.3f%9.3f%9.3f</c> y el código); ASCII Latin-1, CRLF y, a diferencia del .TRA, sin cabecera <c>*ruta</c>.
     /// Cada cabecera abre un corte propio: puede haber varios cortes con el mismo PK y distinto esviaje, y los PK no tienen que crecer.
@@ -82,7 +82,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Texto con el formato de el programa de referencia: por cada corte <c>n,esviaje</c> (tres decimales) y sus vértices; las líneas de cabecera <c>*</c> del
+        /// Texto con el formato del .TRE: por cada corte <c>n,esviaje</c> (tres decimales) y sus vértices; las líneas de cabecera <c>*</c> del
         /// modelo, si las hay, van delante.
         /// </summary>
         /// <exception cref="ArgumentException">Modelo incoherente: sin cortes, cortes sin vértices, esviaje no finito o fuera de −100 a 100,

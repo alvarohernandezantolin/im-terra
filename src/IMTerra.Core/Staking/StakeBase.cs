@@ -53,7 +53,7 @@ namespace IMTerra.Core
         }
     }
 
-    /// <summary>Código que el programa de referencia da a las bases y a los puntos calculados por PK: <c>PK&lt;pk&gt;,&lt;desplazamiento&gt;</c> [APP §57].</summary>
+    /// <summary>Código que se da a las bases y a los puntos calculados por PK: <c>PK&lt;pk&gt;,&lt;desplazamiento&gt;</c> [APP §57].</summary>
     public static class StakeCode
     {
         /// <summary>Redondeo de <c>%.0f</c> (medio entero al par: 110,5 → 110; −2,5 → −2); el −0 se escribe 0. Máximo 14 caracteres.</summary>

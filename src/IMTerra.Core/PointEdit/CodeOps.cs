@@ -11,7 +11,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Añade <paramref name="code"/> al <b>primer</b> o <b>último</b> lugar del código de cada punto. Un código vacío queda solo
-        /// con el nuevo; sin separador se concatena tal cual (<c>useSeparator = false</c>). Observado en el programa de referencia (§25.4).
+        /// con el nuevo; sin separador se concatena tal cual (<c>useSeparator = false</c>). Regla observada (§25.4).
         /// </summary>
         public static EditResult AddCode(IEnumerable<EditPoint> points, string code, bool first, bool useSeparator = true, string separator = DefaultSeparator)
         {

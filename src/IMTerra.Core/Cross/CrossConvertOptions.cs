@@ -47,7 +47,7 @@ namespace IMTerra.Core
         public double LeftPlatform = 4, RightPlatform = 4;
         /// <summary>Plataforma designada: pares (distancia, cota relativa al eje) de la polilínea; null = por anchuras.</summary>
         public List<KeyValuePair<double, double>> PlatformShape;
-        /// <summary>Talud de desmonte y de terraplén (horizontal por vertical; en el programa de referencia y 1,5).</summary>
+        /// <summary>Talud de desmonte y de terraplén (horizontal por vertical; habituales 0,667 y 1,5).</summary>
         public double CutSlope = 0.667, FillSlope = 1.5;
         public string AxisCode = "0", EdgeCode = "80", FillCode = "119", CutCode = "139";
     }
@@ -66,14 +66,14 @@ namespace IMTerra.Core
     public sealed class PlanConvOptions
     {
         public bool RoundPk = true;
-        /// <summary>Añade un vértice en el cruce con el eje si la triangulación no lo da (el programa de referencia no lo añade).</summary>
+        /// <summary>Añade un vértice en el cruce con el eje si la triangulación no lo da (por defecto no se añade).</summary>
         public bool AxisVertex;
         public double RoundStep = 0.5;
         /// <summary>Marca con el código <see cref="SkewCode"/> los cortes cuyo ángulo con la normal supera <see cref="SkewTolerance"/>.</summary>
         public bool Skewed;
         public double SkewTolerance = 1.0;
         public string Code = RefProgram.Code;
-        /// <summary>Código de los vértices de un corte esviado; vacío = no se marca (el programa de referencia no lo escribió en planta_a, aunque «Considerar esviados» estaba marcado).</summary>
+        /// <summary>Código de los vértices de un corte esviado; vacío = no se marca (no se escribió en planta_a, aunque «Considerar esviados» estaba marcado).</summary>
         public string SkewCode = "";
     }
 

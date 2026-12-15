@@ -359,7 +359,7 @@ namespace IMTerra.UI
         public Bitmap Snapshot() { return TraceUi.Snapshot(this); }
     }
 
-    /// <summary>Cuadro «Convertir a Eje» (spec 057, RF-19; <c>conv_alin</c> de el programa de referencia sin *Acotar Eje*).</summary>
+    /// <summary>Cuadro «Convertir a Eje» (spec 057, RF-19; <c>conv_alin</c> sin *Acotar Eje*).</summary>
     public class TraceAxisForm : Form
     {
         readonly TextBox _name = new TextBox(), _pk = new TextBox(), _len = new TextBox(), _speed = new TextBox(), _cat = new TextBox();
@@ -409,7 +409,7 @@ namespace IMTerra.UI
     }
 
     /// <summary>
-    /// Informe de continuidad al convertir a eje (spec 057, RF-19; cuadros <c>comptan</c>/<c>compdis</c> de el programa de referencia): una fila por unión que no
+    /// Informe de continuidad al convertir a eje (spec 057, RF-19; cuadros <c>comptan</c>/<c>compdis</c>): una fila por unión que no
     /// cumple, *Dibujar* (marca en ERROR_EJE) y la pregunta de si se continúa.
     /// </summary>
     public class TraceJointsForm : Form

@@ -1,7 +1,7 @@
 namespace IMTerra.Core
 {
     /// <summary>
-    /// El menú «REF25» de la barra de BricsCAD (spec 045): mismos submenús, textos, orden y separadores que <c>Support\es\REFV250-BC.cui</c> de el programa de referencia, con la
+    /// El menú de la barra de BricsCAD (spec 045): mismos submenús, textos, orden y separadores que el menú original, con la
     /// orden de IM-Terra que cubre cada entrada. Cada línea, sangrada dos espacios por nivel: <c>&gt;Submenú</c>, <c>~</c> (separador) o
     /// <c>Texto|asignación</c>, donde la asignación es <c>ITXXX</c> (cubierta), <c>~ITXXX</c> (en parte), <c>_ORDEN</c> (la hace el CAD),
     /// <c>!motivo</c> (no aplica) o nada (pendiente). Cuando una spec cubra una entrada, basta con cambiar su línea.
@@ -878,24 +878,24 @@ Perfil Rápido|~ITCOMPARAR
   Limpiar Capas...|ITCAPASLIMPIAR
   Renombrar Capas...|_RENAME
   ~
-  Personalizar Menús...|!IM-Terra no usa los menús de el programa de referencia.
+  Personalizar Menús...|!IM-Terra no usa estos menús.
   Menú Tipo Cinta|!La cinta de IM-Terra está en su pestaña.
   Configuración...|!Los ajustes de IM-Terra están en el cuadro de cada orden.
   Transferir Licencia...|!IM-Terra no usa llave ni licencia.
   ~
   >Soporte
-    Registro Usuario|!Es el soporte de el programa de referencia.
+    Registro Usuario|!Es el soporte de otro programa.
     Actualizaciones disponibles|ITACTUALIZAR
     ~
-    Ayuda en Línea|!Es el soporte de el programa de referencia.
-    Vídeos de Formación|!Es el soporte de el programa de referencia.
-    Preguntas Frecuentes|!Es el soporte de el programa de referencia.
+    Ayuda en Línea|!Es el soporte de otro programa.
+    Vídeos de Formación|!Es el soporte de otro programa.
+    Preguntas Frecuentes|!Es el soporte de otro programa.
     ~
-    Enviar Sugerencia|!Es el soporte de el programa de referencia.
-    Informar de Error|!Es el soporte de el programa de referencia.
-    Asistencia Remota...|!Es el soporte de el programa de referencia.
+    Enviar Sugerencia|!Es el soporte de otro programa.
+    Informar de Error|!Es el soporte de otro programa.
+    Asistencia Remota...|!Es el soporte de otro programa.
     ~
-    Página Web|!Es el soporte de el programa de referencia.
+    Página Web|!Es el soporte de otro programa.
 >GIS
   Importar Datos GIS...
   ~

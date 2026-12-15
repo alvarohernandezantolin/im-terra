@@ -9,7 +9,7 @@ namespace IMTerra.UI
     /// <summary>Calcular Talud de una polilínea contra la superficie actual (ITROTTALUD).</summary>
     public class TaludSettings
     {
-        [Category("1. Cota de partida"), DisplayName("Cota de la polilínea"), Description("Sí: la cota de la polilínea (la de cada vértice si son distintas: el programa de referencia dice «Variable»). No: la cota de abajo para toda la polilínea.")]
+        [Category("1. Cota de partida"), DisplayName("Cota de la polilínea"), Description("Sí: la cota de la polilínea (la de cada vértice si son distintas: se muestra «Variable»). No: la cota de abajo para toda la polilínea.")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool OwnCota { get; set; } = true;
 
@@ -23,7 +23,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool Ascending { get; set; } = true;
 
-        [Category("2. Taludes"), DisplayName("Talud ascendente"), Description("Relación horizontal/vertical del talud ascendente (0,667 por defecto en el programa de referencia)."), EnabledIf("Ascending")]
+        [Category("2. Taludes"), DisplayName("Talud ascendente"), Description("Relación horizontal/vertical del talud ascendente (0,667 por defecto)."), EnabledIf("Ascending")]
         [Limits(0, 1000)]
         public double CutSlope { get; set; } = 0.667;
 
@@ -31,7 +31,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool Descending { get; set; } = true;
 
-        [Category("2. Taludes"), DisplayName("Talud descendente"), Description("Relación horizontal/vertical del talud descendente (1,5 por defecto en el programa de referencia)."), EnabledIf("Descending")]
+        [Category("2. Taludes"), DisplayName("Talud descendente"), Description("Relación horizontal/vertical del talud descendente (1,5 por defecto)."), EnabledIf("Descending")]
         [Limits(0, 1000)]
         public double FillSlope { get; set; } = 1.5;
 
@@ -53,26 +53,26 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool DrawCombs { get; set; } = false;
 
-        [Category("5. Peines"), DisplayName("Capa de peines"), Description("Capa donde se dibujan los peines (se crea si falta). el programa de referencia usa la misma para desmonte y terraplén."), EnabledIf("DrawCombs")]
+        [Category("5. Peines"), DisplayName("Capa de peines"), Description("Capa donde se dibujan los peines (se crea si falta). Se usa la misma para desmonte y terraplén."), EnabledIf("DrawCombs")]
         public string CombLayer { get; set; } = "SUP-TALUD-PEINES";
 
-        [Category("5. Peines"), DisplayName("Color del desmonte"), Description("Color (1 a 255) de los peines del talud ascendente (rojo, 1, en el programa de referencia)."), EnabledIf("DrawCombs")]
+        [Category("5. Peines"), DisplayName("Color del desmonte"), Description("Color (1 a 255) de los peines del talud ascendente (habitual: rojo, 1)."), EnabledIf("DrawCombs")]
         [Limits(1, 255)]
         public int CutColor { get; set; } = 1;
 
-        [Category("5. Peines"), DisplayName("Color del terraplén"), Description("Color (1 a 255) de los peines del talud descendente (cian, 4, en el programa de referencia)."), EnabledIf("DrawCombs")]
+        [Category("5. Peines"), DisplayName("Color del terraplén"), Description("Color (1 a 255) de los peines del talud descendente (habitual: cian, 4)."), EnabledIf("DrawCombs")]
         [Limits(1, 255)]
         public int FillColor { get; set; } = 4;
 
-        [Category("5. Peines"), DisplayName("Líneas cortas entre largas"), Description("Trazos cortos que van entre dos largos (3 en el programa de referencia)."), EnabledIf("DrawCombs")]
+        [Category("5. Peines"), DisplayName("Líneas cortas entre largas"), Description("Trazos cortos que van entre dos largos (habitual: 3)."), EnabledIf("DrawCombs")]
         [Limits(0, 20)]
         public int ShortCount { get; set; } = 3;
 
-        [Category("5. Peines"), DisplayName("Separación entre líneas"), Description("Distancia (m) entre trazos a lo largo de la polilínea (1 en el programa de referencia)."), EnabledIf("DrawCombs")]
+        [Category("5. Peines"), DisplayName("Separación entre líneas"), Description("Distancia (m) entre trazos a lo largo de la polilínea (habitual: 1)."), EnabledIf("DrawCombs")]
         [Limits(0.01, 1000), DecimalPlaces(3, 0.1)]
         public double Spacing { get; set; } = 1;
 
-        [Category("5. Peines"), DisplayName("Longitud corta"), Description("Solo cuenta su relación con la larga: el largo llega al contacto y el corto mide esta fracción de él (1/3 con 1 y 3, como el programa de referencia)."), EnabledIf("DrawCombs")]
+        [Category("5. Peines"), DisplayName("Longitud corta"), Description("Solo cuenta su relación con la larga: el largo llega al contacto y el corto mide esta fracción de él (1/3 con 1 y 3)."), EnabledIf("DrawCombs")]
         [Limits(0.001, 1000), DecimalPlaces(3, 0.1)]
         public double ShortLength { get; set; } = 1;
 

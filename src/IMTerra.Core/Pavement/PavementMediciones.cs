@@ -18,7 +18,7 @@ namespace IMTerra.Core
         public double FirmArea;
     }
 
-    /// <summary>Una fila de tramo (P.K. → P.K. siguiente) del listado y su acumulado. Las celdas vacías de el programa de referencia valen NaN en <see cref="Tramo"/>.</summary>
+    /// <summary>Una fila de tramo (P.K. → P.K. siguiente) del listado y su acumulado. Las celdas vacías valen NaN en <see cref="Tramo"/>.</summary>
     public sealed class MedicionesRow
     {
         public double Pk, Distance;
@@ -38,7 +38,7 @@ namespace IMTerra.Core
     /// <summary>
     /// «Mediciones de Firmes» (spec 032b2, RF-1 a RF-5; <c>Funciones_probadas.md</c> §50): por tramo, longitud de bandas, superficies de calzada y arcén y volumen de firme.
     /// Calzada = ancho horizontal de los carriles × distancia al P.K. siguiente; el último P.K. no tiene tramo y el último tramo deja vacías las celdas de superficie
-    /// (el acumulado sí las cuenta), como el programa de referencia. El volumen de firme es la suma de las superficies de las capas × distancia (diferencia declarada con el programa de referencia, D-2).
+    /// (el acumulado sí las cuenta). El volumen de firme es la suma de las superficies de las capas × distancia (diferencia declarada, D-2).
     /// </summary>
     public static class PavementMediciones
     {
@@ -84,7 +84,7 @@ namespace IMTerra.Core
             var acc = new double[8];
             for (int i = 0; i + 1 < pks.Count; i++)
             {
-                double d = Math.Round(pks[i + 1], 3) - Math.Round(pks[i], 3); // el programa de referencia calcula con los P.K. redondeados al milímetro (§50)
+                double d = Math.Round(pks[i + 1], 3) - Math.Round(pks[i], 3); // Se calcula con los P.K. redondeados al milímetro (§50)
                 var s = sectionAt(pks[i]);
                 var t = new[]
                 {

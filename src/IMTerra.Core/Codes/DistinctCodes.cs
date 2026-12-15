@@ -8,7 +8,7 @@ namespace IMTerra.Core
     public sealed class DistinctCode
     {
         public string Code = "";
-        /// <summary>Apariciones (un punto con el código dos veces cuenta dos, como el programa de referencia).</summary>
+        /// <summary>Apariciones (un punto con el código dos veces cuenta dos).</summary>
         public int Count;
         public bool InBdc;
         public string Description = "";

@@ -72,7 +72,7 @@ namespace IMTerra.Commands
                     CadUtil.Msg("Importados: " + string.Join(", ", report) + ".");
                     CadUtil.Msg("Fuentes: Dirección General del Catastro; © Instituto Geográfico Nacional (CC BY 4.0).");
                     if (roadIds.Count > 0)
-                        CadUtil.Msg("Los ejes del IGN están generalizados (desfases de 5 a 15 m): use «Bordes de eje» (ITPISTABORDES) para delinear sus bordes sobre el REF y la ortofoto.");
+                        CadUtil.Msg("Los ejes del IGN están generalizados (desfases de 5 a 15 m): use «Bordes de eje» (ITPISTABORDES) para delinear sus bordes sobre el modelo del terreno y la ortofoto.");
                 }
             }
             catch (System.Exception ex) { Prompts.Exception(ex); }

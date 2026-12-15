@@ -13,7 +13,7 @@ namespace IMTerra.UI
     public enum GradeCurveKind
     {
         [Description("Parabólico: Kv (m por unidad de pendiente)")] Parabolico,
-        [Description("Circular: radio (m); se evalúa como una parábola de parámetro R, como el programa de referencia")] Circular
+        [Description("Circular: radio (m); se evalúa como una parábola de parámetro R")] Circular
     }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
@@ -23,7 +23,7 @@ namespace IMTerra.UI
         [Description("Borrar el vértice interior más cercano al PK")] Borrar,
         [Description("Mover el vértice más cercano al PK")] Mover,
         [Description("Cambiar el acuerdo del vértice por Kv, radio, tangente o flecha")] Acuerdo,
-        [Description("Acuerdo por punto de paso (derivado; no observado en el programa de referencia)")] PuntoDePaso,
+        [Description("Acuerdo por punto de paso (derivado)")] PuntoDePaso,
         [Description("Desplazar el PK inicial")] DesplazarPk,
         [Description("Desplazar todas las cotas")] DesplazarCotas,
         [Description("Invertir el sentido de la rasante")] Invertir
@@ -43,7 +43,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Rasante de REF (*.ras)|*.ras|Todos los ficheros|*.*", Title = "Fichero de rasante" })
+            using (var dlg = new OpenFileDialog { Filter = "Rasante (*.ras)|*.ras|Todos los ficheros|*.*", Title = "Fichero de rasante" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -54,7 +54,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new SaveFileDialog { Filter = "Rasante de REF (*.ras)|*.ras", Title = "Guardar la rasante", DefaultExt = "ras", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Filter = "Rasante (*.ras)|*.ras", Title = "Guardar la rasante", DefaultExt = "ras", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -93,11 +93,11 @@ namespace IMTerra.UI
         [Category("4. Dibujo"), DisplayName("Añadir filas a la guitarra"), Description("Añade COTA RASANTE, COTA ROJA y PENDIENTE bajo la guitarra del perfil.")]
         public bool Guitar { get; set; } = true;
 
-        [Category("4. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (REF, Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
+        [Category("4. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (" + RefProgram.CodeLower + ", Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
         [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
         public string GuitarSpec { get; set; } = "";
 
-        [Category("5. Fichero"), DisplayName("Exportar a .RAS"), Description("Escribe también la rasante en un fichero .RAS de el programa de referencia.")]
+        [Category("5. Fichero"), DisplayName("Exportar a .RAS"), Description("Escribe también la rasante en un fichero .RAS.")]
         public bool Export { get; set; } = false;
 
         [Category("5. Fichero"), DisplayName("Fichero .RAS"), Description("Fichero de salida; si existe, se sobrescribe.")]
@@ -151,7 +151,7 @@ namespace IMTerra.UI
         [Limits(0, 100000)]
         public double Interval { get; set; } = 20;
 
-        [Category("2. Terreno"), DisplayName("Cota roja con el terreno del perfil"), Description("Añade la cota del terreno y la cota roja (terreno − rasante, como el programa de referencia: desmonte +, terraplén −) con los máximos.")]
+        [Category("2. Terreno"), DisplayName("Cota roja con el terreno del perfil"), Description("Añade la cota del terreno y la cota roja (terreno − rasante: desmonte +, terraplén −) con los máximos.")]
         public bool WithTerrain { get; set; } = true;
 
         [Category("3. Salida"), DisplayName("Guardar en fichero"), Description("Escribe también el listado en un fichero de texto.")]
@@ -165,7 +165,7 @@ namespace IMTerra.UI
     /// <summary>Importar una rasante de un .RAS y dibujarla sobre un perfil (ITRASIMPORTAR).</summary>
     public class GradeImportOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .RAS"), Description("Fichero de rasante de el programa de referencia.")]
+        [Category("1. Fichero"), DisplayName("Fichero .RAS"), Description("Fichero de rasante.")]
         [Editor(typeof(RasOpenEditor), typeof(UITypeEditor))]
         public string File { get; set; } = "";
 
@@ -178,7 +178,7 @@ namespace IMTerra.UI
         [Category("2. Dibujo"), DisplayName("Añadir filas a la guitarra"), Description("Añade COTA RASANTE, COTA ROJA y PENDIENTE bajo la guitarra del perfil.")]
         public bool Guitar { get; set; } = true;
 
-        [Category("2. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (REF, Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
+        [Category("2. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (" + RefProgram.CodeLower + ", Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
         [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
         public string GuitarSpec { get; set; } = "";
     }
@@ -209,7 +209,7 @@ namespace IMTerra.UI
         [Category("2. Dibujo"), DisplayName("Añadir filas a la guitarra"), Description("Añade COTA RASANTE, COTA ROJA y PENDIENTE bajo la guitarra del perfil.")]
         public bool Guitar { get; set; } = true;
 
-        [Category("2. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (REF, Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
+        [Category("2. Dibujo"), DisplayName("Guitarra definida"), Description("Vacío: las filas de siempre (cota de rasante, cota roja y pendiente). Para usar los elementos de una guitarra, el nombre de una plantilla (" + RefProgram.CodeLower + ", Doster, Dosras, colombia, chile…) o un fichero .ITGTR o .GTR: se añaden sus filas de rasante, rojas y pendientes bajo las que ya tiene el perfil (las de terreno las dibuja ITPERLON con la misma guitarra).")]
         [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
         public string GuitarSpec { get; set; } = "";
     }

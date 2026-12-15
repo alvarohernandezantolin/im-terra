@@ -31,7 +31,7 @@ namespace IMTerra.Core
         public bool Superelevated;
         /// <summary>Capas de firme del vector, de arriba abajo (vacía = sin capas; la suma no supera el espesor del firme).</summary>
         public readonly List<PavementLayer> Layers = new List<PavementLayer>();
-        /// <summary>Código de punto en el .TRA de el programa de referencia.</summary>
+        /// <summary>Código de punto en el .TRA.</summary>
         public string Code { get { return Kind == PlatformKind.Lane ? "30" : Kind == PlatformKind.Shoulder ? "45" : "48"; } }
     }
 
@@ -130,7 +130,7 @@ namespace IMTerra.Core
         public DitchPoint(double dx, double dz) { Dx = dx; Dz = dz; }
     }
 
-    /// <summary>Punto de una sección de proyecto: desplazamiento al eje (negativo a la izquierda), cota y código de el programa de referencia.</summary>
+    /// <summary>Punto de una sección de proyecto: desplazamiento al eje (negativo a la izquierda), cota y código.</summary>
     public sealed class SectionPoint
     {
         public double Offset, Elevation;

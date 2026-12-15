@@ -7,7 +7,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Fichero de bases `.BSE` de el programa de referencia (spec 027a, RF-2): una línea por base, <c>nombre X Y Z anamorfosis código</c>, separados por espacios,
+    /// Fichero de bases `.BSE` (spec 027a, RF-2): una línea por base, <c>nombre X Y Z anamorfosis código</c>, separados por espacios,
     /// con X, Y y Z a tres decimales, la anamorfosis a ocho, fin de línea CRLF y sin cabecera [APP §57].
     /// </summary>
     public static class BaseFile

@@ -30,7 +30,7 @@ namespace IMTerra.Commands
 
         static PavementSettings Cfg { get { return AppSettings.Current.Firmes; } }
 
-        /// <summary>Catálogo y materiales de la carpeta dada o de la instalación de REF; null si no existen (las capas se definen a mano).</summary>
+        /// <summary>Catálogo y materiales de la carpeta dada o de la instalación de referencia; null si no existen (las capas se definen a mano).</summary>
         internal static void LoadCatalog(string configured, out FirmCatalog catalog, out MaterialLibrary library)
         {
             catalog = null; library = null;
@@ -57,7 +57,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Layers;
-                if (!OptionsForm.Edit("Capas de firme de la sección tipo", ref o, "Define las capas del firme (nombre, material y espesor) de cada vector de la plataforma en un .ITSEC, a mano o con una sección del catálogo de firmes de REF. La suma de espesores no puede superar el espesor del firme.")) return;
+                if (!OptionsForm.Edit("Capas de firme de la sección tipo", ref o, "Define las capas del firme (nombre, material y espesor) de cada vector de la plataforma en un .ITSEC, a mano o con una sección del catálogo de firmes de la instalación de referencia. La suma de espesores no puede superar el espesor del firme.")) return;
                 Cfg.Layers = o;
                 FirmCatalog cat; MaterialLibrary lib;
                 var model = OpenLayers(o, out cat, out lib);
@@ -135,7 +135,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Mediciones;
-                if (!OptionsForm.Edit("Mediciones de Firmes", ref o, "Listado de mediciones de un segmento por tramos entre P.K.: longitud de bandas exteriores, superficies de calzada y de arcén y volumen de firme, con el acumulado y los totales, como «Mediciones de Firmes» de el programa de referencia. Usa el eje, la rasante, el peralte y el sobreancho del segmento y su sección tipo con capas.")) return;
+                if (!OptionsForm.Edit("Mediciones de Firmes", ref o, "Listado de mediciones de un segmento por tramos entre P.K.: longitud de bandas exteriores, superficies de calzada y de arcén y volumen de firme, con el acumulado y los totales. Usa el eje, la rasante, el peralte y el sobreancho del segmento y su sección tipo con capas.")) return;
                 Cfg.Mediciones = o;
                 MedicionesResult m;
                 CadUtil.Msg(RunMediciones(o, out m));

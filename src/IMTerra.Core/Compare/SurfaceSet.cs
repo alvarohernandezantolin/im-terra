@@ -36,7 +36,7 @@ namespace IMTerra.Core
         public const string Header = "ITSUPCONJUNTO 1";
         public const int MaxName = 60;
         static readonly char[] BadChars = "<>/\\\":;?*|=`,".ToCharArray();
-        // 3 y 13 son los de el programa de referencia; el resto, colores bien distintos del CAD
+        // 3 y 13 son los de referencia; el resto, colores bien distintos del CAD
         static readonly int[] Palette = { 3, 13, 5, 2, 6, 4, 1, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240 };
 
         public readonly List<WorkSurface> Items = new List<WorkSurface>();

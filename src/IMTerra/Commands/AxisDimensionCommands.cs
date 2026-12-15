@@ -130,7 +130,7 @@ namespace IMTerra.Commands
                 if (pr.Status != PromptStatus.OK) return;
                 if (!IsAxis(db, pr.ObjectId))
                 {
-                    // como el programa de referencia, con una polilínea que no es un eje se ofrece convertirla
+                    // con una polilínea que no es un eje se ofrece convertirla
                     if (Prompts.YesNo("La polilínea designada no es un eje. ¿Desea convertirla?", true)) CadUtil.Msg("Convierta la polilínea con «Convertir Polilínea a Eje» (ITEJE) y vuelva a ejecutar el comando.");
                     return;
                 }
@@ -153,7 +153,7 @@ namespace IMTerra.Commands
                 using (var f = new AxisTableStyleForm())
                 {
                     if (AcApp.ShowModalDialog(null, f, false) != DialogResult.OK) return;
-                    if (f.MopChile) { CadUtil.Msg("El estilo «MOP Chile» queda pendiente en IM-Terra (spec 061, D-6): use el estilo REF."); return; }
+                    if (f.MopChile) { CadUtil.Msg("El estilo «MOP Chile» queda pendiente en IM-Terra (spec 061, D-6): use el otro estilo de la lista."); return; }
                 }
                 double scale = 1;
                 Point3d p;

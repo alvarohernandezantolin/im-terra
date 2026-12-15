@@ -18,7 +18,7 @@ namespace IMTerra.Commands
 {
     /// <summary>
     /// Alineaciones ▸ Librería de Alineaciones… (spec 058, RF-7 y RF-8): grupos de elementos de trazado guardados por categorías en
-    /// <c>%APPDATA%\IMTerra\libAlin.ini</c> con el formato de el programa de referencia (D-7), con la opción de importar el de el programa de referencia, que nunca se escribe (P-6).
+    /// <c>%APPDATA%\IMTerra\libAlin.ini</c> con el formato habitual (D-7), con la opción de importar el de la instalación de referencia, que nunca se escribe (P-6).
     /// </summary>
     public class TraceLibraryCommands
     {
@@ -33,7 +33,7 @@ namespace IMTerra.Commands
             }
         }
 
-        /// <summary>El <c>libAlin.ini</c> de el programa de referencia si existe (carpeta de instalación, <c>Config\es</c>), o null.</summary>
+        /// <summary>La librería de alineaciones de la instalación de referencia (<c>Config\es</c>) si existe, o null.</summary>
         internal static string RefLibraryPath()
         {
             foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) })
@@ -45,7 +45,7 @@ namespace IMTerra.Commands
             return null;
         }
 
-        /// <summary>Importa el fichero de el programa de referencia (solo lectura) como librería propia.</summary>
+        /// <summary>Importa la librería de la instalación de referencia (solo lectura) como librería propia.</summary>
         internal static TraceLibrary RunImport(string refPath, string ownPath)
         {
             var lib = TraceLibrary.Read(refPath);
@@ -89,7 +89,7 @@ namespace IMTerra.Commands
                 {
                     lib = new TraceLibrary();
                     string refData = RefLibraryPath();
-                    if (refData != null && MessageBox.Show("Hay una librería de alineaciones de el programa de referencia:\n" + refData + "\n¿Quiere copiarla como librería de IM-Terra? (la de el programa de referencia no se modifica)",
+                    if (refData != null && MessageBox.Show("Hay una librería de alineaciones de la instalación de referencia:\n" + refData + "\n¿Quiere copiarla como librería de IM-Terra? (la original no se modifica)",
                         "Librería de Alineaciones", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         lib = RunImport(refData, path);
                 }
@@ -152,7 +152,7 @@ namespace IMTerra.Commands
                         }
                         var ids = RunDraw(db, it, x, y, az, pk);
                         CadUtil.Msg("«" + it.Name + "» dibujado: " + ids.Count + " elementos agrupados desde el PK " + pk.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
-                        return; // el programa de referencia cierra la librería al dibujar
+                        return; // se cierra la librería al dibujar
                     }
                 }
             }

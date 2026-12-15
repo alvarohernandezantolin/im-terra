@@ -30,6 +30,7 @@ namespace CoreTests
                 Tuple.Create("MaterialsFile", RefProgram.MaterialsFile, "9116b830f7c59d528ce1ca27b34927fd8145fc62ef12ce08c96bee0b87cf7802"),
                 Tuple.Create("ProjectRoot", RefProgram.ProjectRoot, "9d74575cf232002c2244f707991fd1000ef35069457cee24a57cd70a6e870ae7"),
                 Tuple.Create("RotFormat", RefProgram.RotFormat, "22c70b0bc137f8a85fbd3141c1eca08e8885d019bf14497cd89ef7303d7192f7"),
+                Tuple.Create("ShortLower", RefProgram.ShortLower, "00645195b93272275b50a6c935a23fb62e3e793e8476e83414fed0fcdfee8b41"),
                 Tuple.Create("InstallX86", RefProgram.InstallX86, "4f69b453ff3ed472a2195045b2a1bc0121b1cd2a1a513eccdee32a4550a0f87b"),
                 Tuple.Create("Install", RefProgram.Install, "5c8c2cdaa19f437fc8355ccba872ed5e7f72329a614942253d559419fc421fc1"),
                 Tuple.Create("Expand", RefProgram.Expand("a {T} b {M} c {TM} d"), "97453dfdf183423acd89aeb64e406becd9a62fd491f37d993fd7c5eae92b650d"),

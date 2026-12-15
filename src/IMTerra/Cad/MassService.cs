@@ -64,7 +64,7 @@ namespace IMTerra.Cad
         }
 
         /// <summary>
-        /// Guarda el <c>.DMS</c> del proyecto. Si se leyó de uno de el programa de referencia (binario) no se sobrescribe: se escribe «&lt;nombre&gt;_IMTerra.DMS» a su lado.
+        /// Guarda el <c>.DMS</c> del proyecto. Si se leyó de uno de referencia (binario) no se sobrescribe: se escribe «&lt;nombre&gt;_IMTerra.DMS» a su lado.
         /// Devuelve la ruta escrita o nulo si no hay fichero indicado.
         /// </summary>
         public static string Save(MassProject p, MassCadOptions o)
@@ -90,7 +90,7 @@ namespace IMTerra.Cad
             return sb.ToString();
         }
 
-        /// <summary>Inicio de los ejes cuando no se indica: el múltiplo del intervalo horizontal que queda por debajo del primer P.K. (0 con un primer P.K. de 5 y marcas cada 20, como el cuadro de el programa de referencia).</summary>
+        /// <summary>Inicio de los ejes cuando no se indica: el múltiplo del intervalo horizontal que queda por debajo del primer P.K. (0 con un primer P.K. de 5 y marcas cada 20).</summary>
         public static double AutoStart(MassProject p, double hInterval)
         {
             double first = p.Stretches.Count > 0 ? p.Stretches[0].PkStart : p.PkMin;

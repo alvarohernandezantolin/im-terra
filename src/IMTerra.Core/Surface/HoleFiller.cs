@@ -26,7 +26,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Rellenar huecos como el programa de referencia (§62): un hueco es un contorno interior sin triángulos (el borde exterior y sus muescas no lo son) y se
+    /// Rellenar huecos (§62): un hueco es un contorno interior sin triángulos (el borde exterior y sus muescas no lo son) y se
     /// triangula solo con los vértices de su contorno, sin tocar los triángulos que había.
     /// </summary>
     public static class HoleFiller

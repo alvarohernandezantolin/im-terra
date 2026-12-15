@@ -317,7 +317,7 @@ namespace IMTerra.Commands
                 if (path.Length == 0)
                 {
                     string proposed = ProposedFile(db, src, label, o.Layer.Trim());
-                    using (var dlg = new SaveFileDialog { Filter = "Malla binaria de REF (*.MDE)|*.MDE", Title = "Fichero de malla", FileName = Path.GetFileName(proposed), InitialDirectory = Path.GetDirectoryName(proposed), OverwritePrompt = true })
+                    using (var dlg = new SaveFileDialog { Filter = "Malla binaria (*.MDE)|*.MDE", Title = "Fichero de malla", FileName = Path.GetFileName(proposed), InitialDirectory = Path.GetDirectoryName(proposed), OverwritePrompt = true })
                     {
                         if (dlg.ShowDialog() != DialogResult.OK) return;
                         path = dlg.FileName;

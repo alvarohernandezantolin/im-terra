@@ -12,7 +12,7 @@ namespace IMTerra.Core
         public double MaxEdgeLength = 0;
         /// <summary>
         /// La longitud máxima solo descarta triángulos <b>exteriores</b> (los del borde de la malla, y de forma repetida los que quedan al
-        /// descubierto), como indica el programa de referencia; si es falso se descartan todos los triángulos con una arista larga, también los interiores.
+        /// descubierto); si es falso se descartan todos los triángulos con una arista larga, también los interiores.
         /// </summary>
         public bool MaxEdgeExteriorOnly = true;
         /// <summary>Longitud mínima: de dos puntos a menos de esta distancia se descarta el posterior (0 = sin filtro).</summary>

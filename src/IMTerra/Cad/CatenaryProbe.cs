@@ -18,7 +18,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para la spec 064c (<c>ITPRUEBA064C</c>): dibuja <c>Solera.LON</c> con la rutina de <c>ITPERLON</c> en el marco de el programa de referencia
+    /// Sonda del CAD para la spec 064c (<c>ITPRUEBA064C</c>): dibuja <c>Solera.LON</c> con la rutina de <c>ITPERLON</c> en el marco de referencia
     /// (origen 468962,697; 4169442,89; plano 1232,50; exageración 10), dibuja la catenaria de <c>Solera.CTN</c> y la compara con
     /// <c>paso0_064c.dxf</c>; luego la vuelve a dibujar, la borra con <c>ITPERCATBORRAR</c> y comprueba que <c>ITPERBORRAR</c> también la quita.
     /// Oráculos en <c>ITCP_PRUEBAS25\longitudinales_064c</c>; informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr064c_probe.txt</c>).
@@ -26,7 +26,7 @@ namespace IMTerra.Cad
     public class CatenaryProbe
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        // Origen x exacto de el programa de referencia (el apoyo del PK 0 en paso0_064c.dxf); y del marco
+        // Origen x exacto de referencia (el apoyo del PK 0 en paso0_064c.dxf); y del marco
         const double X0 = 468962.6971566784, Y0 = 4169442.89, Datum = 1232.5, Ex = 10;
         int _bad;
         string _report, _src, _out, _key;
@@ -60,7 +60,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             if (ProbeData.Omit("ITPRUEBA064C", Line, _src, "Solera.LON", "Solera.CTN")) return;
             Section("ITPERLON con Solera.LON y Solera.CTN", Draw);
-            Section("Dibujar catenaria frente a el programa de referencia", Catenary1);
+            Section("Dibujar catenaria frente al de referencia", Catenary1);
             Section("Volver a dibujar (sustituye) y verificar con K 50", Redraw);
             Section("Borrar Catenaria", EraseCat);
             Section("Borrar Perfil quita la catenaria", EraseProfile);
@@ -121,7 +121,7 @@ namespace IMTerra.Cad
             Line("   " + msg);
             var posts = Of<Autodesk.AutoCAD.DatabaseServices.Line, double[]>(l => l.Layer == _opt.SupportLayer, l => new[] { Pk(l.StartPoint.X), Z(l.StartPoint.Y), Z(l.EndPoint.Y), l.ColorIndex });
             double[][] want = { new[] { 0.0, 1234.0470, 1254.0470 }, new[] { 150.0, 1233.9570, 1251.9570 }, new[] { 300.0, 1234.8991, 1256.8991 } };
-            Check("3 apoyos como los de el programa de referencia (PK, base y cabeza; color 2)", posts.Count == 3 && posts.OrderBy(q => q[0]).Zip(want, (g, w) => Math.Abs(g[0] - w[0]) < 1e-3 && Math.Abs(g[1] - w[1]) < 2e-3 && Math.Abs(g[2] - w[2]) < 2e-3 && g[3] == 2).All(b => b),
+            Check("3 apoyos como los de referencia (PK, base y cabeza; color 2)", posts.Count == 3 && posts.OrderBy(q => q[0]).Zip(want, (g, w) => Math.Abs(g[0] - w[0]) < 1e-3 && Math.Abs(g[1] - w[1]) < 2e-3 && Math.Abs(g[2] - w[2]) < 2e-3 && g[3] == 2).All(b => b),
                 string.Join("; ", posts.Select(q => string.Join(" ", q.Select(v => v.ToString("0.0000", Inv))))));
             var pl = Of<Polyline, List<Point2d>>(q => q.Layer == _opt.Layer, q => Enumerable.Range(0, q.NumberOfVertices).Select(i => q.GetPoint2dAt(i)).ToList()).FirstOrDefault();
             Check("la catenaria tiene 601 vértices", pl != null && pl.Count == 601, pl == null ? "sin polilínea" : pl.Count.ToString(Inv));
@@ -149,7 +149,7 @@ namespace IMTerra.Cad
             Check("volver a dibujar sustituye la anterior (3 apoyos y 1 curva)", Count(e => e.Layer == _opt.SupportLayer) == 3 && Count(e => e.Layer == _opt.Layer) == 1 && Picked().Link.Extras.Count(e => e.Kind == "CATENARIA") == 1);
             var err = Catenary.Verify(line, _terrain, d.MinClearance);
             var e8 = err.FirstOrDefault(e => Math.Abs(e.Pk - 8) < 1e-9);
-            Check("con K 50 no cumple: PK 8,000 1238,276 1234,113 −0,837 (como el programa de referencia)", e8 != null && Math.Abs(e8.ZCatenary - 1238.276) < 2e-3 && Math.Abs(e8.ZGround - 1234.113) < 2e-3 && Math.Abs(e8.Difference + 0.837) < 2e-3,
+            Check("con K 50 no cumple: PK 8,000 1238,276 1234,113 −0,837 (como el de referencia)", e8 != null && Math.Abs(e8.ZCatenary - 1238.276) < 2e-3 && Math.Abs(e8.ZGround - 1234.113) < 2e-3 && Math.Abs(e8.Difference + 0.837) < 2e-3,
                 err.Count + " errores" + (e8 == null ? "" : "; " + e8.ZCatenary.ToString("0.000", Inv) + " " + e8.ZGround.ToString("0.000", Inv) + " " + e8.Difference.ToString("0.000", Inv)));
             Check("el mensaje avisa de los puntos que no cumplen", msg.Contains("por debajo de la distancia mínima"), msg);
         }

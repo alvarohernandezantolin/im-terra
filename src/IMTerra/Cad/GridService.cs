@@ -27,7 +27,7 @@ namespace IMTerra.Cad
                 : Prompts.Keyword("Malla " + which + " [Fichero] <Fichero>: ", def, "Fichero");
             if (k == null) return null;
             if (k == "Actual") return (GridDem)current;
-            using (var dlg = new OpenFileDialog { Filter = "Mallas de el programa de referencia, GeoTIFF y ASC (*.mde;*.tif;*.tiff;*.asc)|*.mde;*.tif;*.tiff;*.asc|Todos los ficheros|*.*", Title = "Malla " + which })
+            using (var dlg = new OpenFileDialog { Filter = "Mallas, GeoTIFF y ASC (*.mde;*.tif;*.tiff;*.asc)|*.mde;*.tif;*.tiff;*.asc|Todos los ficheros|*.*", Title = "Malla " + which })
             {
                 if (dlg.ShowDialog() != DialogResult.OK) return null;
                 CadUtil.Msg("Leyendo " + dlg.FileName + " ...");
@@ -46,7 +46,7 @@ namespace IMTerra.Cad
         /// <summary>Ruta del .MDE de salida (cuadro de guardar con aviso de sobrescritura).</summary>
         public static string AskOutput(string suggestion)
         {
-            using (var dlg = new SaveFileDialog { Title = "Malla resultado", Filter = "Malla binaria de el programa de referencia (*.MDE)|*.MDE", FileName = suggestion, OverwritePrompt = true, DefaultExt = "MDE" })
+            using (var dlg = new SaveFileDialog { Title = "Malla resultado", Filter = "Malla binaria (*.MDE)|*.MDE", FileName = suggestion, OverwritePrompt = true, DefaultExt = "MDE" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : null;
         }
 

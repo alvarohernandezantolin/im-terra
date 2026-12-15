@@ -26,11 +26,11 @@ namespace IMTerra.UI
         [Category("2. Taludes"), DisplayName("Sentido"), Description("Hacia dónde salen los taludes desde la polilínea, que es el contacto con el terreno.")]
         public TaludHacia Direction { get; set; } = TaludHacia.Interior;
 
-        [Category("2. Taludes"), DisplayName("Talud descendente"), Description("Relación horizontal/vertical del talud donde hay que bajar hasta la límite (0,667 en el programa de referencia; 0 = vertical).")]
+        [Category("2. Taludes"), DisplayName("Talud descendente"), Description("Relación horizontal/vertical del talud donde hay que bajar hasta la límite (habitual: 0,667; 0 = vertical).")]
         [Limits(0, 1000)]
         public double DownSlope { get; set; } = 0.667;
 
-        [Category("2. Taludes"), DisplayName("Talud ascendente"), Description("Relación horizontal/vertical del talud donde hay que subir hasta la límite (1,5 en el programa de referencia).")]
+        [Category("2. Taludes"), DisplayName("Talud ascendente"), Description("Relación horizontal/vertical del talud donde hay que subir hasta la límite (habitual: 1,5).")]
         [Limits(0, 1000)]
         public double UpSlope { get; set; } = 1.5;
 
@@ -53,10 +53,10 @@ namespace IMTerra.UI
         [Category("4. Dibujo"), DisplayName("Dibujar los contornos"), Description("Dibuja en la capa SUP-CONTACTOS la polilínea con la cota del terreno y las líneas donde los taludes encuentran la superficie límite.")]
         public bool Draw { get; set; } = true;
 
-        [Category("5. Volúmenes"), DisplayName("Método"), Description("Por mallas (como el programa de referencia) o por la integral exacta entre triangulaciones.")]
+        [Category("5. Volúmenes"), DisplayName("Método"), Description("Por mallas o por la integral exacta entre triangulaciones.")]
         public MetodoCubicacion Method { get; set; } = MetodoCubicacion.Mallas;
 
-        [Category("5. Volúmenes"), DisplayName("Celda (m)"), Description("Lado de la celda del método por mallas (1 m en el programa de referencia)."), EnabledIf("MethodIsGrid")]
+        [Category("5. Volúmenes"), DisplayName("Celda (m)"), Description("Lado de la celda del método por mallas (1 m)."), EnabledIf("MethodIsGrid")]
         [Limits(0.01, 1000)]
         public double CellSize { get; set; } = 1;
 
@@ -90,7 +90,7 @@ namespace IMTerra.UI
         [Category("2. Dibujo"), DisplayName("Dibujar la orilla"), Description("Dibuja en la capa SUP-EXPLANADA la orilla del relleno y el contorno de las islas, como polilíneas 3D a la cota.")]
         public bool Draw { get; set; } = true;
 
-        [Category("3. Volúmenes"), DisplayName("Celda (m)"), Description("Además del volumen exacto se da el calculado por mallas dentro de la orilla con esta celda (1 m en el programa de referencia).")]
+        [Category("3. Volúmenes"), DisplayName("Celda (m)"), Description("Además del volumen exacto se da el calculado por mallas dentro de la orilla con esta celda (1 m).")]
         [Limits(0.01, 1000)]
         public double CellSize { get; set; } = 1;
     }

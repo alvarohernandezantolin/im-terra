@@ -24,9 +24,9 @@ namespace IMTerra.Cad
     }
 
     /// <summary>
-    /// Bases de replanteo en el dibujo como las de el programa de referencia (spec 027a, RF-10, D-2): bloque <c>BASE</c> en la capa <c>TOPO-BASES</c>, insertado en X, Y, Z de la base,
+    /// Bases de replanteo en el dibujo (spec 027a, RF-10, D-2): bloque <c>BASE</c> en la capa <c>TOPO-BASES</c>, insertado en X, Y, Z de la base,
     /// con los atributos <c>NOMBRE</c>, <c>COTA</c>, <c>ANAMORF</c> (anamorfosis) y <c>COMENT</c> (código) de 1,5 de alto [APP §57].
-    /// Si el dibujo ya trae el bloque <c>BASE</c> de el programa de referencia se usa tal cual.
+    /// Si el dibujo ya trae el bloque <c>BASE</c> de otro origen se usa tal cual.
     /// </summary>
     public static class StakeBaseService
     {

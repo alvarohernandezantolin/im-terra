@@ -7,7 +7,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Listas de capas <c>.CAP</c> de el programa de referencia (spec 029b, RF-3): texto con una capa por línea, CRLF y salto final, sin cabecera [APP §37].
+    /// Listas de capas <c>.CAP</c> (spec 029b, RF-3): texto con una capa por línea, CRLF y salto final, sin cabecera [APP §37].
     /// </summary>
     public static class LayerList
     {

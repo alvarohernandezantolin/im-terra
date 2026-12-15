@@ -15,7 +15,7 @@ namespace IMTerra.Core
     {
         /// <summary>
         /// Rectas y curvas del eje en orden. Los arcos y las clotoides contiguos del mismo signo forman una sola curva, con el radio del primer arco
-        /// (el reparto del peralte con clotoides no está observado en el programa de referencia: se avisa).
+        /// (el reparto del peralte con clotoides no está observado: se avisa).
         /// </summary>
         public static List<AxisSegment> Build(PlanAxis axis, IList<string> warnings)
         {
@@ -28,7 +28,7 @@ namespace IMTerra.Core
                 if (e.Kind == AxisKind.Clothoid && !warnedClothoid)
                 {
                     warnedClothoid = true;
-                    if (warnings != null) warnings.Add("El eje tiene clotoides: el peralte y el sobreancho se calculan sobre la curva completa (clotoides y arco), un caso que no se ha observado en el programa de referencia.");
+                    if (warnings != null) warnings.Add("El eje tiene clotoides: el peralte y el sobreancho se calculan sobre la curva completa (clotoides y arco), un caso que no se ha observado.");
                 }
                 double r = e.Kind == AxisKind.Line ? 0 : e.Radius;
                 var last = res.Count > 0 ? res[res.Count - 1] : null;

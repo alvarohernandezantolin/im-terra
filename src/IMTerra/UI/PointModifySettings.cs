@@ -11,7 +11,7 @@ namespace IMTerra.UI
     /// <summary>Buscar Punto (ITPUNBUSCAR): solo el margen, que se pide en la línea de comandos.</summary>
     public class LocateOptions
     {
-        [Category("1. Buscar"), DisplayName("Margen"), Description("La vista queda centrada en el punto con una altura de 2 × margen (20 por defecto, como el programa de referencia).")]
+        [Category("1. Buscar"), DisplayName("Margen"), Description("La vista queda centrada en el punto con una altura de 2 × margen (20 por defecto).")]
         [Limits(0.001, 1000000), DecimalPlaces(3, 1)]
         public double Margin { get; set; } = PointLocate.DefaultMargin;
     }
@@ -21,7 +21,7 @@ namespace IMTerra.UI
     {
         double _scale = 1000;
 
-        [Category("1. Textos"), DisplayName("Altura de texto"), Description("Altura de los textos del punto en unidades del dibujo (también escala el símbolo). Al cambiar la escala se recalcula × nueva / vieja, como el programa de referencia: el tamaño en el papel no cambia.")]
+        [Category("1. Textos"), DisplayName("Altura de texto"), Description("Altura de los textos del punto en unidades del dibujo (también escala el símbolo). Al cambiar la escala se recalcula × nueva / vieja: el tamaño en el papel no cambia.")]
         [Limits(0.001, 100000), DecimalPlaces(3, 0.1)]
         public double Height { get; set; } = 0.5;
 
@@ -77,7 +77,7 @@ namespace IMTerra.UI
         [Limits(0, 1000), DecimalPlaces(3, 0.005), EnabledIf("Action", AccionIncertidumbre.Asignar)]
         public double Z { get; set; } = Uncertainty.DefaultValue;
 
-        [Category("2. Incertidumbres (m)"), DisplayName("Sobrescribir existentes"), Description("Sí: también cambian los puntos que ya tienen incertidumbres. No: esos se quedan como están (como el programa de referencia).")]
+        [Category("2. Incertidumbres (m)"), DisplayName("Sobrescribir existentes"), Description("Sí: también cambian los puntos que ya tienen incertidumbres. No: esos se quedan como están.")]
         [TypeConverter(typeof(SiNoConverter)), EnabledIf("Action", AccionIncertidumbre.Asignar)]
         public bool Overwrite { get; set; } = false;
     }
@@ -130,7 +130,7 @@ namespace IMTerra.UI
         [Limits(0, 8), DecimalPlaces(0, 1)]
         public int Decimals { get; set; } = 2;
 
-        [Category("2. Símbolo (todo el dibujo)"), DisplayName("Símbolo"), Description("Los 20 símbolos de el programa de referencia. Cambia en TODOS los puntos del dibujo: el símbolo es parte del bloque ITCP_PUNTO.")]
+        [Category("2. Símbolo (todo el dibujo)"), DisplayName("Símbolo"), Description("Uno de los 20 símbolos disponibles. Cambia en TODOS los puntos del dibujo: el símbolo es parte del bloque ITCP_PUNTO.")]
         public SimboloPunto Symbol { get; set; } = SimboloPunto.Aspa;
 
         [Category("2. Símbolo (todo el dibujo)"), DisplayName("Tamaño del símbolo"), Description("Tamaño del símbolo en alturas de texto (0,6 = el de siempre). Cambia en todos los puntos del dibujo.")]
@@ -275,7 +275,7 @@ namespace IMTerra.UI
         [Category("1. Entrada"), DisplayName("Separador")]
         public FieldSeparator InputSeparator { get; set; } = FieldSeparator.Espacios;
 
-        [Category("3. Salida"), DisplayName("Formato"), Description("Orden de los campos del fichero de salida. Se escriben con su nombre, su código y los decimales indicados (el programa de referencia los pierde).")]
+        [Category("3. Salida"), DisplayName("Formato"), Description("Orden de los campos del fichero de salida. Se escriben con su nombre, su código y los decimales indicados.")]
         public FormatoEjes OutputFormat { get; set; } = FormatoEjes.NXYZ;
 
         [Category("3. Salida"), DisplayName("Separador")]

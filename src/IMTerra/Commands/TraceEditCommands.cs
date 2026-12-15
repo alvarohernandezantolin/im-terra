@@ -20,7 +20,7 @@ namespace IMTerra.Commands
     /// <summary>
     /// Alineaciones ▸ Edición y agrupación (spec 057): Editar, Borrar, Partir, Unir, Copiar, Desplazar, Girar, Sustituir, Adaptar a Rectas,
     /// Conectar, Agrupar, Desagrupar y Convertir a Eje. La geometría está en el núcleo (<see cref="TraceGroupOps"/>, <see cref="TraceAxis"/>);
-    /// aquí se designa, se pregunta como el programa de referencia (<c>alin.msg</c> 9-19) y se aplica en una transacción (<see cref="TraceGroupService"/>), así
+    /// aquí se designa, se pregunta (<c>alin.msg</c> 9-19) y se aplica en una transacción (<see cref="TraceGroupService"/>), así
     /// que un solo <c>U</c> deshace cada orden. Cada orden tiene un <c>Run…</c> sin preguntas que usa también la sonda <c>ITPRUEBA057</c>.
     /// </summary>
     public class TraceEditCommands
@@ -56,7 +56,7 @@ namespace IMTerra.Commands
             var parts = new List<string>();
             if (warnings != null) parts.AddRange(warnings.Select(w => "** " + w));
             if (!string.IsNullOrEmpty(msg)) parts.Add(msg);
-            if (refData) parts.Add("Se han quitado los datos de el programa de referencia (XDATA REF) de los elementos modificados: ahora llevan los de IM-Terra.");
+            if (refData) parts.Add("Se han quitado los datos de otro programa (XDATA) de los elementos modificados: ahora llevan los de IM-Terra.");
             return string.Join("\n", parts);
         }
 
@@ -773,7 +773,7 @@ namespace IMTerra.Commands
                 if (export)
                 {
                     string dwg = db.Filename;
-                    using (var dlg = new SaveFileDialog { Title = "Fichero de eje", Filter = "Eje de REF (*.EJE)|*.EJE", DefaultExt = "EJE",
+                    using (var dlg = new SaveFileDialog { Title = "Fichero de eje", Filter = "Eje (*.EJE)|*.EJE", DefaultExt = "EJE",
                         FileName = string.IsNullOrEmpty(dwg) ? name : Path.GetFileNameWithoutExtension(dwg),
                         InitialDirectory = string.IsNullOrEmpty(dwg) ? "" : Path.GetDirectoryName(dwg) })
                     {

@@ -33,7 +33,7 @@ namespace IMTerra.Core
         public int Line;
     }
 
-    /// <summary>Contenido de un fichero de eje en planta de el programa de referencia (.EJE).</summary>
+    /// <summary>Contenido de un fichero de eje en planta (.EJE).</summary>
     public sealed class EjeDocument
     {
         public string FileName;
@@ -55,7 +55,7 @@ namespace IMTerra.Core
         public readonly List<RoadIssue> Issues = new List<RoadIssue>();
     }
 
-    /// <summary>Lectura y escritura de ficheros de eje en planta .EJE de el programa de referencia (spec 020).</summary>
+    /// <summary>Lectura y escritura de ficheros de eje en planta .EJE (spec 020).</summary>
     public static class EjeFile
     {
         public static EjeDocument Read(string path)
@@ -110,7 +110,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Texto con el formato que escribe el programa de referencia: cabecera opcional <c>* norma %8.3f entero</c> y una línea en blanco, los elementos
+        /// Texto con el formato del .EJE: cabecera opcional <c>* norma %8.3f entero</c> y una línea en blanco, los elementos
         /// con <c>%15.8f%21.8f%21.8f%16.8f%16.8f%16.8f</c>, y, si hay alineaciones, dos líneas en blanco y una línea por alineación;
         /// CRLF y salto de línea final.
         /// </summary>

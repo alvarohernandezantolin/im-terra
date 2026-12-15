@@ -6,7 +6,7 @@ namespace IMTerra.Core
     /// <summary>Informe de una operación de edición de mallas (spec 022a): nodos tocados y desplazamiento de cota.</summary>
     public sealed class GridReport
     {
-        /// <summary>Nodos procesados o modificados (en el suavizado, los nodos con dato por iteración, como el informe de el programa de referencia).</summary>
+        /// <summary>Nodos procesados o modificados (en el suavizado, los nodos con dato por iteración, como en el informe).</summary>
         public int Modified;
         public double MaxChange, MeanChange;
         /// <summary>Posición (X, Y) del mayor desplazamiento.</summary>
@@ -75,7 +75,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Suavizado de mallas (spec 022a, RF-4): cada nodo pasa a ser la <b>media de los nodos con dato de la ventana (2r+1)²</b> de la malla anterior,
     /// con r = radio / celda (mínimo 1), y las iteraciones repiten el filtro; los bordes usan la ventana recortada y un nodo sin dato sigue sin dato
-    /// ([APP] el programa de referencia, §28; reproducido a 4·10⁻⁶).
+    /// ([APP] §28; reproducido a 4·10⁻⁶).
     /// </summary>
     public static class GridSmooth
     {

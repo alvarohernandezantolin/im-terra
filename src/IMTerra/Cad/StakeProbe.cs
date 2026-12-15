@@ -15,7 +15,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para las bases y el replanteo de la spec 027a (<c>ITPRUEBAREP</c>): con el eje de Ejemplo10 y las bases de el programa de referencia (<c>ITCP_PRUEBAS25\replanteo_027</c>) ejerce las mismas rutinas
+    /// Sonda del CAD para las bases y el replanteo de la spec 027a (<c>ITPRUEBAREP</c>): con el eje de Ejemplo10 y las bases de referencia (<c>ITCP_PRUEBAS25\replanteo_027</c>) ejerce las mismas rutinas
     /// que los comandos: bases (importar, exportar, listar, editar, cota, borrar, desde eje, desde puntos y puntos desde bases) con el bloque BASE y sus atributos, y los cuatro replanteos con sus
     /// salidas; comprueba los mensajes de error y la vista previa (PNG). El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>rep_probe.txt</c>).
     /// </summary>
@@ -59,7 +59,7 @@ namespace IMTerra.Cad
                 // dibujo limpio de bases y puntos de otras pruebas
                 if (StakeCommon.ReadBases().Count > 0) StakeBaseCommands.Delete(null);
 
-                // 1. Importar el .BSE de el programa de referencia
+                // 1. Importar el .BSE de referencia
                 string m = StakeBaseCommands.Import(bse);
                 var all = StakeCommon.ReadBases();
                 Check(sb, ref bad, "Importar bases1.BSE: 4 bases BR1…BR4", all.Count == 4 && StakeOut.OrderByName(all.Select(r => r.Base)).Select(b => b.Name).SequenceEqual(new[] { "BR1", "BR2", "BR3", "BR4" }), m.Replace("\n", " "));
@@ -73,15 +73,15 @@ namespace IMTerra.Cad
                     nom = Attr(tr, br1, "NOMBRE"); cota = Attr(tr, br1, "COTA"); ana = Attr(tr, br1, "ANAMORF"); com = Attr(tr, br1, "COMENT");
                     tr.Commit();
                 }
-                Check(sb, ref bad, "El bloque es BASE en la capa TOPO-BASES con los atributos de el programa de referencia", blk == "BASE" && layer == "TOPO-BASES" && nom == "BR1" && cota == "50.00" && ana == "1.00000000" && com == "PK100,-5", blk + " " + layer + " " + nom + " " + cota + " " + ana + " " + com);
+                Check(sb, ref bad, "El bloque es BASE en la capa TOPO-BASES con los atributos de referencia", blk == "BASE" && layer == "TOPO-BASES" && nom == "BR1" && cota == "50.00" && ana == "1.00000000" && com == "PK100,-5", blk + " " + layer + " " + nom + " " + cota + " " + ana + " " + com);
                 Check(sb, ref bad, "La base se dibuja a su cota (3D)", Math.Abs(br1.Base.Z - 50) < 1e-9 && Math.Abs(br1.Base.X - 335139.421) < 1e-6 && Math.Abs(br1.Base.Y - 4084662.823) < 1e-6, br1.Base.X.ToString(Inv) + " " + br1.Base.Y.ToString(Inv) + " " + br1.Base.Z.ToString(Inv));
                 string m2 = StakeBaseCommands.Import(bse);
                 Check(sb, ref bad, "Importar otra vez no repite ninguna", StakeCommon.ReadBases().Count == 4 && m2.Contains("No se ha importado ninguna"), m2.Replace("\n", " "));
 
-                // 2. Exportar: idéntico al de el programa de referencia
+                // 2. Exportar: idéntico al de referencia
                 string outBse = Path.Combine(tmp, "salida.BSE");
                 StakeBaseCommands.Export(outBse);
-                Check(sb, ref bad, "Exportar da un .BSE idéntico al de el programa de referencia", File.ReadAllBytes(outBse).SequenceEqual(File.ReadAllBytes(bse)), "");
+                Check(sb, ref bad, "Exportar da un .BSE idéntico al de referencia", File.ReadAllBytes(outBse).SequenceEqual(File.ReadAllBytes(bse)), "");
 
                 // 3. Listar
                 var lt = StakeBaseCommands.BasesTable();
@@ -116,7 +116,7 @@ namespace IMTerra.Cad
                 string m3 = StakeBaseCommands.CreateFromAxis(new BaseAxisCadOptions { AxisFile = eje, FirstNumber = 1, Offset = -5, PkZ = "100 50; 8 250.5; 60 0; 495.2 70; 900 1" });
                 string fromAxis = Path.Combine(tmp, "desde_eje.BSE");
                 StakeBaseCommands.Export(fromAxis);
-                Check(sb, ref bad, "Crear desde el eje: 4 bases idénticas a las de el programa de referencia y aviso del PK 900", StakeCommon.ReadBases().Count == 4 && File.ReadAllBytes(fromAxis).SequenceEqual(File.ReadAllBytes(bse)) && m3.Contains("no pertenece al eje"), m3.Replace("\n", " "));
+                Check(sb, ref bad, "Crear desde el eje: 4 bases idénticas a las de referencia y aviso del PK 900", StakeCommon.ReadBases().Count == 4 && File.ReadAllBytes(fromAxis).SequenceEqual(File.ReadAllBytes(bse)) && m3.Contains("no pertenece al eje"), m3.Replace("\n", " "));
 
                 // 6. Puntos desde bases y bases desde puntos
                 string m4 = StakeBaseCommands.CreatePointsFromBases();
@@ -143,7 +143,7 @@ namespace IMTerra.Cad
                         for (int k = 0; k < 7 && same; k++) same = Math.Abs(double.Parse(a[k], Inv) - double.Parse(b[k], Inv)) < (k == 5 ? 0.005 : 0.0011);
                     }
                 }
-                Check(sb, ref bad, "Puntos del eje (polar, BR1 y BR2, ambos lados): 6 filas como las de el programa de referencia", same && r1.Contains("Estación BR1"), r1.Replace("\n", " ").Substring(0, Math.Min(160, r1.Replace("\n", " ").Length)));
+                Check(sb, ref bad, "Puntos del eje (polar, BR1 y BR2, ambos lados): 6 filas como las de referencia", same && r1.Contains("Estación BR1"), r1.Replace("\n", " ").Substring(0, Math.Min(160, r1.Replace("\n", " ").Length)));
                 StakeoutCommands.RunAxis(new StakeAxisCadOptions { AxisFile = eje, StationName = "BR1", ReferenceName = "BR2", Method = MetodoReplanteo.CeroReciproco, PkStart = 100, PkEnd = 110, Interval = 10, Offset = 5, Side = LadoReplanteo.Ambos, OutputFile = csv }, out t);
                 Check(sb, ref bad, "Cero recíproco: cabecera C.H en el CSV", File.ReadAllText(csv).Contains("C.H 160.80") && File.ReadAllText(csv).Contains("C.H 1 (g)"), "");
                 StakeoutCommands.RunAxis(new StakeAxisCadOptions { AxisFile = eje, Singular = true, Interval = 10, OutputFile = pun }, out t);

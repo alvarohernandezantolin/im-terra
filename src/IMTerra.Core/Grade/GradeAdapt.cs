@@ -8,7 +8,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Rasantes ▸ Modificar ▸ <i>Adaptar a Longitudinal</i> (spec 063, RF-4; §82): entre PK1 y PK2 la rasante pasa a ser el terreno (sus puntos, más los
     /// dos extremos con la cota del terreno, sin acuerdos); fuera se conservan los vértices y sus acuerdos, con la tangente recalculada.
-    /// A diferencia de el programa de referencia, no deja vértices repetidos (D-6).
+    /// No deja vértices repetidos (D-6).
     /// </summary>
     public static class GradeAdapt
     {

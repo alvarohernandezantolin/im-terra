@@ -159,7 +159,7 @@ namespace IMTerra.Cad
             return id;
         }
 
-        /// <summary>Inserta los cuadros de las unidades de curva del eje (estilo REF) en la capa actual; el primero en el punto dado. Devuelve cuántos.</summary>
+        /// <summary>Inserta los cuadros de las unidades de curva del eje (estilo habitual) en la capa actual; el primero en el punto dado. Devuelve cuántos.</summary>
         public static int DrawTables(Transaction tr, Database db, PlanAxis axis, double x, double y, double scale)
         {
             if (!(scale > 0)) scale = 1;

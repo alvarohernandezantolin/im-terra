@@ -7,7 +7,7 @@ using System.Xml;
 
 namespace IMTerra.Core
 {
-    /// <summary>Lectura/escritura de superficies TIN en LandXML 1.2 (compatible con Civil 3D, el programa de referencia, etc.).</summary>
+    /// <summary>Lectura/escritura de superficies TIN en LandXML 1.2 (compatible con Civil 3D, etc.).</summary>
     public static class LandXml
     {
         const string Ns = "http://www.landxml.org/schema/LandXML-1.2";

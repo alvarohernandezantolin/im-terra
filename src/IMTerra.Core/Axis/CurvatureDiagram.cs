@@ -5,7 +5,7 @@ using System.Globalization;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// «Dibujar Diagrama Curvatura» de el programa de referencia (spec 061, RF-4; §77.4): línea base, polilínea de curvatura (ordenada = Factor / R con el signo del radio) y
+    /// «Dibujar Diagrama Curvatura» (spec 061, RF-4; §77.4): línea base, polilínea de curvatura (ordenada = Factor / R con el signo del radio) y
     /// textos con los PK y los elementos.
     /// </summary>
     public sealed class CurvatureDiagram
@@ -21,7 +21,7 @@ namespace IMTerra.Core
         public readonly List<DimText> Texts = new List<DimText>();
         public DimText Name;
 
-        /// <summary>PK final propuesto por el programa de referencia: el del eje truncado a milésimas (762,798 → 762,797).</summary>
+        /// <summary>PK final propuesto: el del eje truncado a milésimas (762,798 → 762,797).</summary>
         public static double DefaultPkEnd(PlanAxis axis) { return Math.Floor(axis.EndPk * 1000 - 0.5) / 1000.0; }
 
         static string F3(double v) { return Math.Round(v, 3).ToString("0.000", Inv).Replace("-0.000", "0.000"); }

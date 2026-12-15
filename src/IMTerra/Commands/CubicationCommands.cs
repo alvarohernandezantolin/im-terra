@@ -97,7 +97,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Cubication;
-                if (!OptionsForm.Edit("Cubicación de un segmento", ref o, "Listado de cubicación de un segmento por P.K., como «Listado de Cubicación» de el programa de referencia: superficies de desmonte, terraplén y tierra vegetal y volúmenes acumulados, por áreas medias o prismatoides, normal, acumulado o por lados, con los volúmenes de partida y los factores. Necesita las transversales del terreno del segmento.")) return;
+                if (!OptionsForm.Edit("Cubicación de un segmento", ref o, "Listado de cubicación de un segmento por P.K.: superficies de desmonte, terraplén y tierra vegetal y volúmenes acumulados, por áreas medias o prismatoides, normal, acumulado o por lados, con los volúmenes de partida y los factores. Necesita las transversales del terreno del segmento.")) return;
                 Cfg.Cubication = o;
                 CubicationResult r;
                 CadUtil.Msg(RunCubicate(o, out r));
@@ -130,7 +130,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Volumes;
-                if (!OptionsForm.Edit("Volúmenes de un segmento", ref o, "Volumen de cada tramo de un segmento entre P.K. consecutivos (terraplén, desmonte, tierra vegetal bajo desmonte y bajo terraplén) con los totales, como «Listado de Volúmenes» de el programa de referencia. Necesita las transversales del terreno del segmento.")) return;
+                if (!OptionsForm.Edit("Volúmenes de un segmento", ref o, "Volumen de cada tramo de un segmento entre P.K. consecutivos (terraplén, desmonte, tierra vegetal bajo desmonte y bajo terraplén) con los totales. Necesita las transversales del terreno del segmento.")) return;
                 Cfg.Volumes = o;
                 VolumesTable t;
                 CadUtil.Msg(RunVolumes(o, out t));

@@ -5,7 +5,7 @@ using System.Linq;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Unir, concatenar, recortar, comparar, ajustar a un longitudinal e insertar polilíneas (spec 034a, RF-8 y RF-9). Sin oráculo de el programa de referencia: reglas del
+    /// Unir, concatenar, recortar, comparar, ajustar a un longitudinal e insertar polilíneas (spec 034a, RF-8 y RF-9). Sin oráculo: reglas del
     /// manual ([REF Perfiles_transversales §3.34-§3.39]) probadas con ejemplos numéricos; los puntos que el manual no fija están marcados en cada método.
     /// </summary>
     public static class CrossMerge

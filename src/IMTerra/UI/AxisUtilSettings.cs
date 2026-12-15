@@ -61,7 +61,7 @@ namespace IMTerra.UI
         public double VisibInterval { get; set; } = 5;
         [Category("6. Listado de visibilidad"), DisplayName("Sentido inverso"), Description("Hacia los PK menores.")]
         public bool VisibReverse { get; set; } = false;
-        [Category("6. Listado de visibilidad"), DisplayName("Velocidad de operación"), Description("Distancia de parada con la velocidad de operación (como el programa de referencia, da la de proyecto mientras el segmento no tenga velocidades de operación).")]
+        [Category("6. Listado de visibilidad"), DisplayName("Velocidad de operación"), Description("Distancia de parada con la velocidad de operación (da la de proyecto mientras el segmento no tenga velocidades de operación).")]
         public bool VisibOperating { get; set; } = false;
         [Category("6. Listado de visibilidad"), DisplayName("Altura de vista del conductor (m)"), Description("Sobre la rasante (norma 3.1-IC: 1,10).")]
         [Limits(0, 100)]
@@ -69,7 +69,7 @@ namespace IMTerra.UI
         [Category("6. Listado de visibilidad"), DisplayName("Altura del obstáculo (m)"), Description("Sobre la rasante (norma 3.1-IC: 0,50).")]
         [Limits(0, 100)]
         public double VisibTargetHeight { get; set; } = 0.5;
-        [Category("6. Listado de visibilidad"), DisplayName("Desplazamiento del conductor (m)"), Description("A la derecha del eje, en los dos sentidos; se usa como mínimo 0,5, como el programa de referencia.")]
+        [Category("6. Listado de visibilidad"), DisplayName("Desplazamiento del conductor (m)"), Description("A la derecha del eje, en los dos sentidos; se usa como mínimo 0,5.")]
         [Limits(0, 100)]
         public double VisibOffset { get; set; } = 1.5;
     }

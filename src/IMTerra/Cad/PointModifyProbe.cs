@@ -19,7 +19,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la spec 054 (<c>ITPRUEBA054</c>): con <c>Demo1.pun</c> de <c>ITCP_PRUEBAS25\puntos_054</c> ejerce las siete órdenes de
     /// Modificar y localizar sin cuadros ni clics (sus <c>Run…</c>) y comprueba la vista, los hipervínculos, las incertidumbres, que las órdenes de
-    /// edición los conservan (RNF-2), la escala, el formato y el símbolo, el giro 3D frente a el programa de referencia, el intercambio de ejes, las vistas previas y
+    /// edición los conservan (RNF-2), la escala, el formato y el símbolo, el giro 3D frente al de referencia, el intercambio de ejes, las vistas previas y
     /// los cuadros. Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>pr054_probe.txt</c>).
     /// </summary>
     public class PointModifyProbe
@@ -200,7 +200,7 @@ namespace IMTerra.Cad
             int n = PointModifyCommands.RunUncertainty(_db, first16, new UncertaintyOptions { X = 0.01, Y = 0.01, Z = 0.01 });
             Check("Asignar 0,01 a 16 puntos", n == 16 && PointModifyCommands.CountUncertainties(_db, out total) == 16, n.ToString());
             n = PointModifyCommands.RunUncertainty(_db, all, new UncertaintyOptions { X = 0.05, Y = 0.02, Z = 0.03, Overwrite = false });
-            Check("Asignar 0,05 a todos sin sobrescribir: cambian 85 (como el programa de referencia)", n == 85 && PointModifyCommands.CountUncertainties(_db, out total) == 101, n.ToString());
+            Check("Asignar 0,05 a todos sin sobrescribir: cambian 85 (como el de referencia)", n == 85 && PointModifyCommands.CountUncertainties(_db, out total) == 101, n.ToString());
             var u1 = With((ObjectId)first16[0].Tag, (tr, br) => PointModifyService.ReadUncertainty(br));
             var u2 = With((ObjectId)all[50].Tag, (tr, br) => PointModifyService.ReadUncertainty(br));
             Check("Los 16 conservan 0,01 y los demás 0,05 / 0,02 / 0,03", u1 != null && u1.X == 0.01 && u2 != null && u2.X == 0.05 && u2.Y == 0.02 && u2.Z == 0.03, u1 + " · " + u2);
@@ -352,7 +352,7 @@ namespace IMTerra.Cad
                 tr.Commit();
             }
             Check("Símbolo 35 (× con círculo) de tamaño 1 en la definición", code == 35 && Math.Abs(size - 1) < 1e-9 && circles == 1 && lines == 2, code + " " + size + " · " + lines + " líneas, " + circles + " círculos");
-            Check("El formato no quita el hipervínculo (el programa de referencia sí, D-5)", PointModifyCommands.LinksOf(_db, id).Count == 1);
+            Check("El formato no quita el hipervínculo (el de referencia sí, D-5)", PointModifyCommands.LinksOf(_db, id).Count == 1);
             Check("Ni las incertidumbres", With(id, (tr, br) => PointModifyService.ReadUncertainty(br)) != null);
             // vuelta al formato y al símbolo de siempre
             msg = PointModifyCommands.RunFormat(_db, All(), PointStyle.Default(), out sym);
@@ -367,7 +367,7 @@ namespace IMTerra.Cad
             var r = Transform.Rotate3D(All(), 250, 250, 40, Axis3.X, 100);
             PointEditCommands.Apply(_db, r, "Giro 3D", null, true);
             var p = With(IdOf("5"), (tr, br) => Tuple.Create(br.Position, PointService.Read(tr, br)));
-            Check("Eje X 100 gon por (250, 250, 40): el 5 en (260,736; 242,870; 74,925) como el programa de referencia",
+            Check("Eje X 100 gon por (250, 250, 40): el 5 en (260,736; 242,870; 74,925) como el de referencia",
                 Math.Abs(p.Item1.X - 260.736) < 0.001 && Math.Abs(p.Item1.Y - 242.870) < 0.001 && Math.Abs(p.Item1.Z - 74.925) < 0.001 && Math.Abs(p.Item2.Z - 74.925) < 0.001, P3(p.Item1));
             r = Transform.Rotate3D(All(), 250, 250, 40, Axis3.Z, 100);
             PointEditCommands.Apply(_db, r, "Giro 3D", null, true);

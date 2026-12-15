@@ -16,7 +16,7 @@ namespace IMTerra.Commands
 {
     /// <summary>
     /// Ejes ▸ Utilidades ▸ <i>Convertir Ejes…</i> (spec 062c, RF-5): el cuadro «Conversión de Ficheros de Ejes» con los seis formatos de
-    /// <see cref="AxisFormat"/>. <i>Desde REF</i> escribe un eje del dibujo o un .EJE en el formato; <i>A REF</i> lee el fichero, pide velocidad y
+    /// <see cref="AxisFormat"/>. <i>Desde .EJE</i> escribe un eje del dibujo o un .EJE en el formato; <i>A .EJE</i> lee el fichero, pide velocidad y
     /// categoría (D-6), escribe el .EJE y lo dibuja como <c>ITEJEIMPORTAR</c> (D-7). Cada salida tiene su <c>Run…</c> para la sonda.
     /// </summary>
     public class AxisConvertCommands
@@ -39,7 +39,7 @@ namespace IMTerra.Commands
             return c.Length == 0 ? AxisEje.DefaultCategory : c;
         }
 
-        /// <summary>Desde REF: escribe los nodos en el formato y devuelve el mensaje.</summary>
+        /// <summary>Desde .EJE: escribe los nodos en el formato y devuelve el mensaje.</summary>
         internal static string RunFromRefFormat(EjeDocument doc, AxisFormat f, string path)
         {
             AxisConverter.Write(doc, f, path, true);
@@ -48,7 +48,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>
-        /// A REF: lee la alineación <paramref name="alignment"/> del fichero, escribe el .EJE con la cabecera de velocidad y categoría y, si se pide, lo
+        /// A .EJE: lee la alineación <paramref name="alignment"/> del fichero, escribe el .EJE con la cabecera de velocidad y categoría y, si se pide, lo
         /// dibuja con las opciones de <c>ITEJEIMPORTAR</c>. Devuelve el mensaje.
         /// </summary>
         internal static string RunToRefFormat(Database db, string source, AxisFormat f, int alignment, string ejePath, double speed, string category, bool draw, out ObjectId created)
@@ -77,7 +77,7 @@ namespace IMTerra.Commands
             var pr = CadUtil.Ed.GetEntity(po);
             if (pr.Status == PromptStatus.Keyword)
             {
-                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE|Todos (*.*)|*.*" })
+                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE|Todos (*.*)|*.*" })
                 {
                     if (dlg.ShowDialog() != DialogResult.OK) return null;
                     name = Path.GetFileNameWithoutExtension(dlg.FileName);
@@ -140,7 +140,7 @@ namespace IMTerra.Commands
                 if (!string.IsNullOrWhiteSpace(names[alignment])) name = names[alignment];
             }
             string ejePath;
-            using (var dlg = new SaveFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE", FileName = name + ".EJE", DefaultExt = "EJE", OverwritePrompt = true, InitialDirectory = Path.GetDirectoryName(source) })
+            using (var dlg = new SaveFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE", FileName = name + ".EJE", DefaultExt = "EJE", OverwritePrompt = true, InitialDirectory = Path.GetDirectoryName(source) })
             {
                 if (dlg.ShowDialog() != DialogResult.OK) return;
                 ejePath = dlg.FileName;

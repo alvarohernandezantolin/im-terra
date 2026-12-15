@@ -15,10 +15,10 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para el diagrama de masas de la spec 044 (<c>ITPRUEBAMASAS</c>): con los <c>.TRA</c> de Ejemplo03 y el <c>.DMS</c> de el programa de referencia
+    /// Sonda del CAD para el diagrama de masas de la spec 044 (<c>ITPRUEBAMASAS</c>): con los <c>.TRA</c> de Ejemplo03 y el <c>.DMS</c> de referencia
     /// (<c>ITCP_PRUEBAS25\masas_044</c>) ejerce las rutinas de <c>ITMASAS</c> sin pedir clics: cálculo y <c>.DMS</c>, dibujo lineal y acumulado (capas y colores
-    /// de el programa de referencia, entidades por capa), vínculo de cada bloque con su nombre (datos extendidos), movimiento D1 → V1, «Aplicar», «Localizar», borrado, lectura del
-    /// <c>.DMS</c> de el programa de referencia sin sobrescribirlo, vistas previas (PNG) y el cuadro de movimientos construido. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>masas_probe.txt</c>).
+    /// de referencia, entidades por capa), vínculo de cada bloque con su nombre (datos extendidos), movimiento D1 → V1, «Aplicar», «Localizar», borrado, lectura del
+    /// <c>.DMS</c> de referencia sin sobrescribirlo, vistas previas (PNG) y el cuadro de movimientos construido. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>masas_probe.txt</c>).
     /// </summary>
     public class MassProbe
     {
@@ -110,12 +110,12 @@ namespace IMTerra.Cad
                 EraseAll();
                 string dms = Path.Combine(tmp, "Masas.DMS");
 
-                // 1. Cálculo con los factores de el programa de referencia y .DMS
+                // 1. Cálculo con los factores de referencia y .DMS
                 var o = new MassCadOptions { FirstFile = Path.Combine(tmp, "topograficoInicial.TRA"), SecondFile = Path.Combine(tmp, "topograficoFinal.TRA"), CutFactor = 1.1, FillFactor = 0.9, DmsFile = dms };
                 string title;
                 var p = MassService.Compute(o, out title);
                 var b = p.Model.Blocks;
-                Check(sb, ref bad, "Cálculo con los factores de el programa de referencia: bloques T1, D1 y T2", b.Count == 3 && b[0].Name == "T1" && b[1].Name == "D1" && b[2].Name == "T2" && Math.Abs(b[1].Volume - 1174.7) < 0.1 && Math.Abs(b[2].Volume - 11640.5) < 0.1,
+                Check(sb, ref bad, "Cálculo con los factores de referencia: bloques T1, D1 y T2", b.Count == 3 && b[0].Name == "T1" && b[1].Name == "D1" && b[2].Name == "T2" && Math.Abs(b[1].Volume - 1174.7) < 0.1 && Math.Abs(b[2].Volume - 11640.5) < 0.1,
                     string.Join(" / ", b.Select(x => x.Name + " " + x.Volume.ToString("0.0", Inv))));
                 Check(sb, ref bad, "Se escribe el .DMS de texto", File.Exists(dms) && File.ReadAllText(dms).StartsWith("IMTERRA-DMS 1"), dms);
                 sb.AppendLine(MassService.Summary(p));
@@ -125,9 +125,9 @@ namespace IMTerra.Cad
                 var c1 = Count();
                 Check(sb, ref bad, "Lineal: dos polilíneas (desmonte y terraplén), tres líneas de ejes de volumen", N(c1, "DMASAS_DES") == 1 && N(c1, "DMASAS_TER") == 1 && N(c1, "VOLUMEN-DMASAS") == 3,
                     "DES " + N(c1, "DMASAS_DES") + ", TER " + N(c1, "DMASAS_TER") + ", VOLUMEN " + N(c1, "VOLUMEN-DMASAS"));
-                // 21 marcas de P.K. (línea y número) + 3 niveles con línea y marca + 3 rótulos de nivel + 2 rótulos de ejes (sin los duplicados de el programa de referencia)
+                // 21 marcas de P.K. (línea y número) + 3 niveles con línea y marca + 3 rótulos de nivel + 2 rótulos de ejes (sin los duplicados de referencia)
                 Check(sb, ref bad, "Lineal: marcas de P.K. y de volumen en TDMASAS (53 entidades)", N(c1, "TDMASAS") == 21 * 2 + 3 * 2 + 3 + 2, "TDMASAS " + N(c1, "TDMASAS"));
-                Check(sb, ref bad, "Capas de el programa de referencia con sus colores (rojo, azul, verde y blanco)", LayerColor("DMASAS_DES") == 1 && LayerColor("DMASAS_TER") == 5 && LayerColor("VOLUMEN-DMASAS") == 3 && LayerColor("TDMASAS") == 7,
+                Check(sb, ref bad, "Capas de referencia con sus colores (rojo, azul, verde y blanco)", LayerColor("DMASAS_DES") == 1 && LayerColor("DMASAS_TER") == 5 && LayerColor("VOLUMEN-DMASAS") == 3 && LayerColor("TDMASAS") == 7,
                     LayerColor("DMASAS_DES") + "," + LayerColor("DMASAS_TER") + "," + LayerColor("VOLUMEN-DMASAS") + "," + LayerColor("TDMASAS"));
                 double ox, oy;
                 Check(sb, ref bad, "El vínculo del diagrama recuerda el origen", MassService.LastOrigin(out ox, out oy) && Math.Abs(ox) < 1e-9 && Math.Abs(oy) < 1e-9, "");
@@ -157,16 +157,16 @@ namespace IMTerra.Cad
                 MassCommands.Apply(p, o, 0, 0);
                 Check(sb, ref bad, "Tras «Borrar todo» y «Aplicar» vuelven los tres bloques", BlockNames().Count == 3, "");
 
-                // 6. Un .DMS de el programa de referencia se lee y no se sobrescribe
+                // 6. Un .DMS de referencia se lee y no se sobrescribe
                 string refData = Path.Combine(tmp, "Ejemplo03.DMS");
                 long before = new FileInfo(refData).Length;
                 var o2 = new MassCadOptions { OpenExisting = true, DmsFile = refData, CutFactor = 1.1, FillFactor = 0.9 };
                 var pt = MassService.Compute(o2, out title);
                 string saved = MassService.Save(pt, o2);
-                Check(sb, ref bad, "Del .DMS de el programa de referencia se leen los bloques y los vertederos V1 y V2", pt.FromRefFile && pt.Model.Blocks.Count == 3 && pt.Model.Dumps.Count == 2, pt.Model.Blocks.Count + " bloques, " + pt.Model.Dumps.Count + " vertederos");
-                Check(sb, ref bad, "Se escribe al lado con «_IMTerra» y el de el programa de referencia queda intacto", saved != null && saved.EndsWith("Ejemplo03_IMTerra.DMS") && File.Exists(saved) && new FileInfo(refData).Length == before, saved ?? "");
+                Check(sb, ref bad, "Del .DMS de referencia se leen los bloques y los vertederos V1 y V2", pt.FromRefFile && pt.Model.Blocks.Count == 3 && pt.Model.Dumps.Count == 2, pt.Model.Blocks.Count + " bloques, " + pt.Model.Dumps.Count + " vertederos");
+                Check(sb, ref bad, "Se escribe al lado con «_IMTerra» y el de referencia queda intacto", saved != null && saved.EndsWith("Ejemplo03_IMTerra.DMS") && File.Exists(saved) && new FileInfo(refData).Length == before, saved ?? "");
                 var mt = pt.Apply("vertedero", "D1", "V1");
-                Check(sb, ref bad, "Con lo leído de el programa de referencia, D1 → V1 da 182,5 m y 154,35 €", Math.Abs(mt.Distance - 182.5) < 1e-9 && Math.Abs(mt.Cost - 154.35) < 0.01, "");
+                Check(sb, ref bad, "Con lo leído de referencia, D1 → V1 da 182,5 m y 154,35 €", Math.Abs(mt.Distance - 182.5) < 1e-9 && Math.Abs(mt.Cost - 154.35) < 0.01, "");
 
                 // 7. Borrar el diagrama
                 int erased = MassService.EraseLast();

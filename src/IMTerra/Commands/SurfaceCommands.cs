@@ -52,7 +52,7 @@ namespace IMTerra.Commands
                 var o = AppSettings.Current.SurfaceDraw;
                 if (o.Mode == DibujoSuperficie.Nada) o.Mode = DibujoSuperficie.Triangulos;
                 if (!OptionsForm.Edit("Dibujar superficie", ref o,
-                    "Superficie: " + s.Describe() + ". En mallas grandes (REF de vuelo) use el paso de celdas para no generar demasiadas entidades.")) return;
+                    "Superficie: " + s.Describe() + ". En mallas grandes (modelo de vuelo) use el paso de celdas para no generar demasiadas entidades.")) return;
                 AppSettings.Current.SurfaceDraw = o;
                 AppSettings.Save();
                 DrawSurface(db, s, o);
@@ -120,7 +120,7 @@ namespace IMTerra.Commands
                 string path;
                 using (var dlg = new SaveFileDialog
                 {
-                    Filter = "Superficie de REF (*.SUP)|*.SUP|LandXML (*.xml)|*.xml",
+                    Filter = "Superficie (*.SUP)|*.SUP|LandXML (*.xml)|*.xml",
                     Title = "Guardar superficie",
                     FileName = Path.GetFileNameWithoutExtension(db.Filename) + "_sup.SUP"
                 })
@@ -169,7 +169,7 @@ namespace IMTerra.Commands
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
 
-        /// <summary>Marca cada cruce de roturas con un círculo de radio 1 en la capa SUP-ERROR-CRUCES (como hace el programa de referencia al verificar roturas).</summary>
+        /// <summary>Marca cada cruce de roturas con un círculo de radio 1 en la capa SUP-ERROR-CRUCES.</summary>
         static void MarkCrossings(Transaction tr, Database db, System.Collections.Generic.List<XYZ> crossings)
         {
             const string layer = "SUP-ERROR-CRUCES";
@@ -181,7 +181,7 @@ namespace IMTerra.Commands
             CadUtil.Msg(crossings.Count + " cruce(s) de roturas marcado(s) con un círculo en la capa " + layer + ".");
         }
 
-        /// <summary>Guarda la superficie actual (triangulada) como .SUP de el programa de referencia.</summary>
+        /// <summary>Guarda la superficie actual (triangulada) como .SUP.</summary>
         [CommandMethod("ITCP", "ITSUPGUARDAR", CommandFlags.Modal)]
         public void SaveAsSup()
         {
@@ -198,7 +198,7 @@ namespace IMTerra.Commands
                 string path;
                 using (var dlg = new SaveFileDialog
                 {
-                    Filter = "Superficie de REF (*.SUP)|*.SUP",
+                    Filter = "Superficie (*.SUP)|*.SUP",
                     Title = "Guardar superficie como .SUP",
                     FileName = (string.IsNullOrEmpty(tin.Name) ? "superficie" : tin.Name) + ".SUP"
                 })

@@ -12,7 +12,7 @@ using IMTerra.UI;
 
 namespace IMTerra.Commands
 {
-    /// <summary>Dibujo a partir de códigos de punto (spec 010): líneas, cierres, arcos y bloques según la BDC de el programa de referencia.</summary>
+    /// <summary>Dibujo a partir de códigos de punto (spec 010): líneas, cierres, arcos y bloques según la BDC.</summary>
     public class CodeCommands
     {
         [CommandMethod("ITCP", "ITPUNCOD", CommandFlags.Modal)]
@@ -23,7 +23,7 @@ namespace IMTerra.Commands
             {
                 var s = AppSettings.Current;
                 var o = s.Codes;
-                if (!OptionsForm.Edit("Dibujar a partir de códigos", ref o, "Dibuja líneas, cierres, arcos y bloques a partir de los códigos de los puntos de IM-Terra y de la BDC de el programa de referencia: ' I' abre una línea, ' F' la termina, ' C' la cierra y CI, CC y CF hacen un arco.")) return;
+                if (!OptionsForm.Edit("Dibujar a partir de códigos", ref o, "Dibuja líneas, cierres, arcos y bloques a partir de los códigos de los puntos de IM-Terra y de la BDC: ' I' abre una línea, ' F' la termina, ' C' la cierra y CI, CC y CF hacen un arco.")) return;
                 s.Codes = o;
                 AppSettings.Save();
 

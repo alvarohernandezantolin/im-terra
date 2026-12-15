@@ -303,7 +303,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Scale;
                 string title = toProjected ? "Planas a proyectadas" : "Proyectadas a planas";
-                if (!OptionsForm.Edit(title, ref o, "Escala las coordenadas X, Y desde un origen con el factor de escala de la proyección (homotecia de factor constante); la cota no cambia. " + (toProjected ? "Proyectadas = origen + factor · (planas − origen)." : "El comando inverso aplica 1/factor.") + " El manual de el programa de referencia advierte de que un Helmert suele ser más fiable.")) return;
+                if (!OptionsForm.Edit(title, ref o, "Escala las coordenadas X, Y desde un origen con el factor de escala de la proyección (homotecia de factor constante); la cota no cambia. " + (toProjected ? "Proyectadas = origen + factor · (planas − origen)." : "El comando inverso aplica 1/factor.") + " Un Helmert suele ser más fiable.")) return;
                 Cfg.Scale = o;
                 ObjectId[] picked = null; Point3d? origin = null;
                 if (o.Scope == ElementosTransformar.Entidades) { picked = Prompts.Select("Designe las entidades a convertir: "); if (picked == null) return; }

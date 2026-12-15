@@ -155,7 +155,7 @@ namespace IMTerra.UI
     public enum AxisDimAction { Cancel, Ok }
 
     /// <summary>
-    /// Cuadro «Acotacion de Ejes» de el programa de referencia (spec 061, RF-6; §77.1) con vista previa de las marcas (RNF-3): intervalos con sus <i>Opciones…</i>, puntos
+    /// Cuadro «Acotacion de Ejes» (spec 061, RF-6; §77.1) con vista previa de las marcas (RNF-3): intervalos con sus <i>Opciones…</i>, puntos
     /// singulares, puntos de intersección, invertir, PKs específicos, escala, altura de texto, capa, estilo y nombre del eje.
     /// </summary>
     public class AxisDimForm : Form
@@ -308,7 +308,7 @@ namespace IMTerra.UI
         public Bitmap Snapshot() { return TraceUi.Snapshot(this); }
     }
 
-    /// <summary>Cuadro «Rotular de Alineaciones» (spec 061, §77.3): lista de estilos (REF y MOP Chile).</summary>
+    /// <summary>Cuadro «Rotular de Alineaciones» (spec 061, §77.3): lista de estilos (estilo general y MOP Chile).</summary>
     public class AxisTableStyleForm : Form
     {
         readonly ListBox _list = new ListBox();

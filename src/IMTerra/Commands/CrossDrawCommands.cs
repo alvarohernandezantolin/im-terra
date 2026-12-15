@@ -63,7 +63,7 @@ namespace IMTerra.Commands
             if (doc.Profiles.Count == 0) throw new InvalidOperationException("El fichero no tiene perfiles.");
             var core = string.IsNullOrWhiteSpace(o.LoadStyle) ? o.ToCore() : CrossStyleFile.Read(Path.GetFullPath(o.LoadStyle.Trim()));
             if (!string.IsNullOrWhiteSpace(o.LoadStyle)) { core.PkStart = o.PkStart; core.PkEnd = o.PkEnd; core.Title = o.Title; core.ShowSkew = o.ShowSkew; }
-            // Un .TRE se dibuja con la disposición de esviados de el programa de referencia (spec 037a, RF-7; §48.2)
+            // Un .TRE se dibuja con la disposición de esviados (spec 037a, RF-7; §48.2)
             core.SkewLayout = CrossFiles.IsSkewFile(tra);
             if (!core.SkewLayout) core.ShowSkew = false;
             // Capas de firme del segmento (spec 032b2, RF-6): las líneas se calculan con la sección y la rasante del segmento
@@ -105,7 +105,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Draw;
-                if (!OptionsForm.Edit("Dibujar transversales", ref o, "Dibuja los perfiles de un .TRA en una matriz (por columnas, de arriba abajo) con título, P.K., cota del eje, terreno, eje y guitarra de distancias, cotas y códigos, como el programa de referencia. Las capas llevan el prefijo elegido. La matriz queda vinculada al .TRA para buscarla, borrarla y proyectar sobre ella.")) return;
+                if (!OptionsForm.Edit("Dibujar transversales", ref o, "Dibuja los perfiles de un .TRA en una matriz (por columnas, de arriba abajo) con título, P.K., cota del eje, terreno, eje y guitarra de distancias, cotas y códigos. Las capas llevan el prefijo elegido. La matriz queda vinculada al .TRA para buscarla, borrarla y proyectar sobre ella.")) return;
                 Cfg.Draw = o;
                 XYZ origin;
                 Point3d pt;

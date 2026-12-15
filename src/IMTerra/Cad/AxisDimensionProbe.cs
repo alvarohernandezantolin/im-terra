@@ -19,7 +19,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 061 (<c>ITPRUEBA061</c>): <i>Acotar Eje</i>, <i>Borrar acotación</i>, <i>Rotular Alineaciones</i> y <i>Dibujar Diagrama
-    /// Curvatura</i> sobre el eje <c>t09b_adaptar_recta.EJE</c> (<c>ITCP_PRUEBAS25\ejes_060</c>) con los recuentos de el programa de referencia de §77. Borra el dibujo abierto: se
+    /// Curvatura</i> sobre el eje <c>t09b_adaptar_recta.EJE</c> (<c>ITCP_PRUEBAS25\ejes_060</c>) con los recuentos de referencia de §77. Borra el dibujo abierto: se
     /// lanza en uno de pruebas. Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr061_probe.txt</c>) y capturas de los cuadros.
     /// </summary>
     public class AxisDimensionProbe
@@ -55,11 +55,11 @@ namespace IMTerra.Cad
             _db = CadUtil.Doc.Database;
 
             if (ProbeData.Omit("ITPRUEBA061", Line, _src, "t09b_adaptar_recta.EJE")) return;
-            Section("Acotar Eje con los valores de el programa de referencia", Dimension);
+            Section("Acotar Eje con los valores de referencia", Dimension);
             Section("Reacotar sustituye y Borrar acotación", ClearAndRedo);
             Section("Varios ejes: borrar uno no toca los otros", SeveralAxes);
             Section("Editar un eje borra su acotación", EditClears);
-            Section("Rotular Alineaciones (estilo REF)", Tables);
+            Section("Rotular Alineaciones (estilo habitual)", Tables);
             Section("Dibujar Diagrama Curvatura", Curvature);
             Section("Ajustes de la acotación en config.xml", Settings);
             Section("Cuadros", Forms);
@@ -270,7 +270,7 @@ namespace IMTerra.Cad
             Check("las opciones se guardan y se leen en XML", o.Short.Interval == 5 && o.Long.Interval == 50 && o.Scale == 500 && o.Long.Text == DimTextMode.Right && o.Singular.Text == DimTextMode.Left && o.CurveSide == DimCurveSide.Exterior
                 && o.Intersections && o.InvertVertically && o.UseSpecific && o.SpecificPks.Count == 2 && o.SpecificPks[1] == 275.25 && o.AxisName && !back.OnDraw);
             var def = new AxisDimSettings().ToOptions();
-            Check("los valores por defecto son los de el programa de referencia", def.Short.Interval == 10 && def.Long.Interval == 100 && def.Short.Length == 3 && def.Long.Prolongation == 15 && def.Singular.Prolongation == 30 && def.Scale == 1000 && def.TextHeight == 1.5 && def.Layer == "EJE-ACOTACION");
+            Check("los valores por defecto son los de referencia", def.Short.Interval == 10 && def.Long.Interval == 100 && def.Short.Length == 3 && def.Long.Prolongation == 15 && def.Singular.Prolongation == 30 && def.Scale == 1000 && def.TextHeight == 1.5 && def.Layer == "EJE-ACOTACION");
             var rt = new AxisDimSettings(); rt.Set(o);
             Check("Set y ToOptions son inversas", rt.ToOptions().SpecificPks.SequenceEqual(o.SpecificPks) && rt.ShortInterval == 5 && rt.CurveSide == 1);
             Check("la sección Axis/Dimension existe en los ajustes", AppSettings.Current.Axis.Dimension != null);

@@ -43,7 +43,7 @@ namespace IMTerra.Core
             return CompareDraw.Regions(map(reference), map(other), minArea);
         }
 
-        /// <summary>Fichero <c>.LON</c> de un perfil: PK = PK inicial + distancia, cota y comentario «REF» (como los de el programa de referencia); cabecera de una línea con el eje.</summary>
+        /// <summary>Fichero <c>.LON</c> de un perfil: PK = PK inicial + distancia, cota y comentario <see cref="RefProgram.Code"/>; cabecera de una línea con el eje.</summary>
         public static LonDocument ToLon(IList<ProfilePoint> prof, double startPk, string axisName)
         {
             if (string.IsNullOrWhiteSpace(axisName)) throw new ArgumentException("Falta el nombre del eje.");

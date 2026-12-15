@@ -16,14 +16,14 @@ namespace IMTerra.Cad
         public readonly List<string> Warnings = new List<string>();
         /// <summary>Índice del elemento designado.</summary>
         public int Picked;
-        /// <summary>Si algún elemento lleva datos de el programa de referencia (XDATA <c>REF</c>).</summary>
+        /// <summary>Si algún elemento lleva datos de otro origen (XDATA de referencia).</summary>
         public bool AnyRef;
         public bool Grouped { get { return Ids.Count > 1; } }
     }
 
     /// <summary>
     /// Agrupaciones de elementos de trazado en el dibujo (spec 057, RF-11 y RF-20): lectura de la cadena de manejadores anterior/siguiente
-    /// (datos <c>ALIN</c> de IM-Terra o XDATA <c>REF</c> de el programa de referencia, o una mezcla) y aplicación de un <see cref="TraceEdit"/> en una transacción,
+    /// (datos <c>ALIN</c> de IM-Terra o XDATA de referencia, o una mezcla) y aplicación de un <see cref="TraceEdit"/> en una transacción,
     /// cambiando en el sitio las entidades que se conservan (D-2, P-4).
     /// </summary>
     public static class TraceGroupService
@@ -118,7 +118,7 @@ namespace IMTerra.Cad
         /// <summary>
         /// Aplica el resultado de una operación a las entidades <paramref name="inputs"/> (las de la operación, en su orden): cambia en el sitio
         /// las que se conservan, crea las nuevas, borra las que sobran (o, con <paramref name="keepUnused"/>, las deja sueltas), pone la capa y
-        /// los colores de la configuración y escribe los datos con PK y enlaces. Devuelve las entidades del resultado y si se quitó XDATA de el programa de referencia.
+        /// los colores de la configuración y escribe los datos con PK y enlaces. Devuelve las entidades del resultado y si se quitó el XDATA de referencia.
         /// </summary>
         public static List<ObjectId> Apply(Transaction tr, Database db, IList<ObjectId> inputs, TraceEdit ed, TraceConfig c, out bool refRemoved, bool keepUnused = false)
         {
@@ -139,7 +139,7 @@ namespace IMTerra.Cad
                     ent = (Entity)tr.GetObject(id, OpenMode.ForWrite);
                     if (!Fit(ent, e, c))
                     {
-                        // otro tipo de entidad (p. ej., la clotoide POLYLINE de el programa de referencia): se sustituye y se rehacen los enlaces
+                        // otro tipo de entidad: se sustituye y se rehacen los enlaces
                         ent.Erase();
                         ent = null;
                     }
@@ -180,7 +180,7 @@ namespace IMTerra.Cad
             return Apply(tr, db, new ObjectId[0], ed, c, out refData);
         }
 
-        /// <summary>Suelta los elementos (enlaces vacíos y PK 0, como el programa de referencia; conservan su manejador). Con <paramref name="release"/> solo esos, y el resto queda en grupos consecutivos.</summary>
+        /// <summary>Suelta los elementos (enlaces vacíos y PK 0; conservan su manejador). Con <paramref name="release"/> solo esos, y el resto queda en grupos consecutivos.</summary>
         public static int Ungroup(Transaction tr, Database db, TraceGroupData g, ICollection<ObjectId> release = null)
         {
             int n = 0;

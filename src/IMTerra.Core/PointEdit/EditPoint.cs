@@ -16,7 +16,7 @@ namespace IMTerra.Core
         public double Z = double.NaN;
         public string Code = "";
         public string Layer = "";
-        /// <summary>Nivel de el programa de referencia: 0 Por_defecto, 1 Relleno, 2 Rotura, 3 Información, 4 Replanteo (<see cref="Levels"/>).</summary>
+        /// <summary>Nivel del punto: 0 Por_defecto, 1 Relleno, 2 Rotura, 3 Información, 4 Replanteo (<see cref="Levels"/>).</summary>
         public int Level;
         /// <summary>Referencia opaca del llamante (por ejemplo, el identificador del objeto del CAD).</summary>
         public object Tag;

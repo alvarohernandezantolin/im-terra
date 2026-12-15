@@ -153,7 +153,7 @@ namespace CoreTests
             Check(ids.Count == ids.Distinct().Count() && ids.Count > 100, "identificadores únicos (" + ids.Count + ")");
             var geo = tree.All().First(n => n.Text == "Importar GML Catastro");
             Check(geo.Kind == MenuKind.Pending && geo.Label.EndsWith("(pendiente)") && BarMenu.Find(tree, geo.Id.ToLowerInvariant()) == geo, "pendiente con su marca");
-            Check(BarMenu.Explain(geo).Contains("REF25 > Parcelas") && BarMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + BarMenu.Explain(geo));
+            Check(BarMenu.Explain(geo).Contains("(en el menú de la barra: Parcelas") && BarMenu.Explain(geo).Contains("todavía no está"), "explicación con la ruta: " + BarMenu.Explain(geo));
             // spec 049: las cinco de edición de curvado, con su orden
             var edition = new[] { "Curvar Cotas Especiales...=ITCURVAESP", "Modificar Curvas=ITCVMODIFICAR", "Añadir Vertices=ITCVVERTICE", "Borrar Curvado=ITCVBORRAR", "Detectar Errores=ITCVERRORES" };
             foreach (string pair in edition)

@@ -15,8 +15,8 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para los perfiles transversales esviados de la spec 037a (<c>ITPRUEBAESV</c>): sobre Solera (<c>ITCP_EJEMPLOS</c>, por defecto
-    /// <c>C:\REF25_Ejemplos\Ejemplo11</c>) obtiene los cortes del oráculo A a un <c>.TRE</c> con las mismas rutinas que el comando (por la tabla de grupos y por un
-    /// <c>.TED</c>), los compara con el <c>.TRE</c> de el programa de referencia si está <c>ITCP_PRUEBAS25</c>, comprueba el respaldo, lista el fichero, lo dibuja con el rótulo
+    /// <c>ITCP_EJEMPLOS\Ejemplo11</c>) obtiene los cortes del oráculo A a un <c>.TRE</c> con las mismas rutinas que el comando (por la tabla de grupos y por un
+    /// <c>.TED</c>), los compara con el <c>.TRE</c> de referencia si está <c>ITCP_PRUEBAS25</c>, comprueba el respaldo, lista el fichero, lo dibuja con el rótulo
     /// <c>Esv=</c>, dibuja la vista previa a PNG y escribe el informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>esv_probe.txt</c>).
     /// </summary>
     public class CrossSkewProbe
@@ -73,8 +73,7 @@ namespace IMTerra.Cad
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
-            string src = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            src = Path.Combine(string.IsNullOrWhiteSpace(src) ? @"C:\REF25_Ejemplos" : src, "Ejemplo11");
+            string src = Path.Combine(ProbeData.Examples, "Ejemplo11");
             string oracles = Environment.GetEnvironmentVariable("ITCP_PRUEBAS25");
             string oracleDir = string.IsNullOrWhiteSpace(oracles) ? null : Path.Combine(oracles, "transversales_037");
             string tmp = Path.Combine(Path.GetTempPath(), "itcp_esv_" + Guid.NewGuid().ToString("N").Substring(0, 8));
@@ -101,9 +100,9 @@ namespace IMTerra.Cad
                 if (oa != null && File.Exists(oa))
                 {
                     string d = Diff(doc, TreFile.Read(oa), 0.0015);
-                    Check(sb, ref bad, "Obtener: coincide con el .TRE de el programa de referencia (±1,5 mm)", d == null, d);
+                    Check(sb, ref bad, "Obtener: coincide con el .TRE de referencia (±1,5 mm)", d == null, d);
                 }
-                else sb.AppendLine("OMITIDO Comparación con el programa de referencia: falta ITCP_PRUEBAS25\\transversales_037\\esv_a_cortar.TRE");
+                else sb.AppendLine("OMITIDO Comparación con el resultado de referencia: falta ITCP_PRUEBAS25\\transversales_037\\esv_a_cortar.TRE");
 
                 // Por un .TED
                 string ted = Path.Combine(tmp, "g.TED");

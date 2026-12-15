@@ -54,7 +54,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Output), SalidaMapa.Caras3D), Limits(0.001, 1000)]
         public double ZExaggeration { get; set; } = 1;
 
-        [Category("1. Salida"), DisplayName("Aviso a partir de (caras)"), Description("Si hay que dibujar más caras que estas, pregunta antes (el programa de referencia: «Esto puede ser demasiado para la plataforma de CAD»).")]
+        [Category("1. Salida"), DisplayName("Aviso a partir de (caras)"), Description("Si hay que dibujar más caras que estas, pregunta antes (habitual: «Esto puede ser demasiado para la plataforma de CAD»).")]
         [Limits(1000, 100000000)]
         public double MaxFaces { get; set; } = 200000;
 
@@ -75,7 +75,7 @@ namespace IMTerra.UI
         [Category("3. Paleta"), DisplayName("Paleta automática"), Description("Colores de la paleta automática: Espectro, Frío a calor, Gris o Relieve.")]
         public string PaletteName { get; set; } = "Espectro";
 
-        [Category("3. Paleta"), DisplayName("Intervalos"), Description("Nº de intervalos iguales entre la cota mínima y la máxima de la malla (el programa de referencia usa 10).")]
+        [Category("3. Paleta"), DisplayName("Intervalos"), Description("Nº de intervalos iguales entre la cota mínima y la máxima de la malla (habitual: 10).")]
         [Limits(1, 100)]
         public int Intervals { get; set; } = 10;
 
@@ -83,7 +83,7 @@ namespace IMTerra.UI
         [TypeConverter(typeof(SiNoConverter))]
         public bool InvertColors { get; set; } = false;
 
-        [Category("3. Paleta"), DisplayName("Fichero de paleta (.plm)"), Description("Paleta guardada (formato de el programa de referencia). Si se indica, sustituye a la automática. Vacío = automática.")]
+        [Category("3. Paleta"), DisplayName("Fichero de paleta (.plm)"), Description("Paleta guardada (formato .plm). Si se indica, sustituye a la automática. Vacío = automática.")]
         [Editor(typeof(PaletteFileEditor), typeof(UITypeEditor))]
         public string PaletteFile { get; set; } = "";
     }
@@ -112,11 +112,11 @@ namespace IMTerra.UI
         [EnabledIf(nameof(ApplyRange), true), Limits(-100000, 100000)]
         public double RangeMax { get; set; } = 100;
 
-        [Category("3. Pendiente"), DisplayName("Contornos de zonas"), Description("Dibuja una polilínea cerrada alrededor de cada agrupación de triángulos de la misma clase, en una capa por clase con el rango en el nombre (diseño de IM-Terra: no observado en el programa de referencia).")]
+        [Category("3. Pendiente"), DisplayName("Contornos de zonas"), Description("Dibuja una polilínea cerrada alrededor de cada agrupación de triángulos de la misma clase, en una capa por clase con el rango en el nombre (diseño de IM-Terra: no observado).")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool ZoneContours { get; set; } = false;
 
-        [Category("4. Paleta"), DisplayName("Fichero de paleta de positivas (.plm)"), Description("Paleta de pendientes positivas (formato de el programa de referencia). Vacío = la de IM-Terra (< 2, 2-5, 5-10, 10-15 y 15-100 %).")]
+        [Category("4. Paleta"), DisplayName("Fichero de paleta de positivas (.plm)"), Description("Paleta de pendientes positivas (formato .plm). Vacío = la de IM-Terra (< 2, 2-5, 5-10, 10-15 y 15-100 %).")]
         [Editor(typeof(PaletteFileEditor), typeof(UITypeEditor))]
         public string PositiveFile { get; set; } = "";
 
@@ -158,7 +158,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(ShowText), true), Limits(0.001, 100000)]
         public double TextHeight { get; set; } = 1.5;
 
-        [Category("2. Rótulo"), DisplayName("Decimales"), Description("Decimales del rótulo (el programa de referencia usa 3).")]
+        [Category("2. Rótulo"), DisplayName("Decimales"), Description("Decimales del rótulo (habitual: 3).")]
         [EnabledIf(nameof(ShowText), true), Limits(0, 8)]
         public int Decimals { get; set; } = 3;
     }
@@ -179,7 +179,7 @@ namespace IMTerra.UI
         [Editor(typeof(PaletteFileEditor), typeof(UITypeEditor))]
         public string PaletteFile { get; set; } = "";
 
-        [Category("4. Resultado"), DisplayName("Guardar la malla de rugosidad (.MDE)"), Description("Escribe también la malla de rugosidad junto a la imagen (como el «…_roughness.MDE» de el programa de referencia).")]
+        [Category("4. Resultado"), DisplayName("Guardar la malla de rugosidad (.MDE)"), Description("Escribe también la malla de rugosidad junto a la imagen (con el sufijo «_roughness»).")]
         [TypeConverter(typeof(SiNoConverter))]
         public bool SaveMde { get; set; } = false;
     }
@@ -187,7 +187,7 @@ namespace IMTerra.UI
     /// <summary>Visibilidad desde uno o varios puntos (ITMAPVIS).</summary>
     public class MapViewshedOptions
     {
-        [Category("1. Observadores"), DisplayName("Puntos de observación"), Description("Designar puntos de REF en el dibujo o tomar todos los de una capa. Los puntos deben tener cota.")]
+        [Category("1. Observadores"), DisplayName("Puntos de observación"), Description("Designar puntos del dibujo o tomar todos los de una capa. Los puntos deben tener cota.")]
         public OrigenObservadores ObserverSource { get; set; } = OrigenObservadores.Designar;
 
         [Category("1. Observadores"), DisplayName("Capa de los puntos"), Description("Capa de los puntos de observación (solo con «Puntos de una capa»).")]
@@ -203,7 +203,7 @@ namespace IMTerra.UI
         [Limits(0, 10000000)]
         public double MaxDistance { get; set; } = 500;
 
-        [Category("1. Observadores"), DisplayName("Altura de lo observado (m)"), Description("Altura de los objetos que se miran sobre el terreno (el programa de referencia usa 0).")]
+        [Category("1. Observadores"), DisplayName("Altura de lo observado (m)"), Description("Altura de los objetos que se miran sobre el terreno (habitual: 0).")]
         [Limits(0, 100000)]
         public double TargetHeight { get; set; } = 0;
 
@@ -223,7 +223,7 @@ namespace IMTerra.UI
         [Limits(1, 255)]
         public int HiddenColor { get; set; } = 1;
 
-        [Category("2. Resultado"), DisplayName("Tamaño de píxel (m)"), Description("Solo con una triangulación: tamaño del píxel del ráster intermedio (1 m en el programa de referencia). Con una malla se usa la de la malla.")]
+        [Category("2. Resultado"), DisplayName("Tamaño de píxel (m)"), Description("Solo con una triangulación: tamaño del píxel del ráster intermedio (1 m). Con una malla se usa la de la malla.")]
         [Limits(0.01, 10000)]
         public double PixelSize { get; set; } = 1;
 

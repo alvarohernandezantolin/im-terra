@@ -305,7 +305,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// El vértice une dos zonas de la malla por un solo punto (tiene varios abanicos de triángulos): dos huecos, o un hueco y el borde,
-        /// que se tocan. el programa de referencia genera superficies así al triangular mallas con zonas sin dato (spec 046, RF-7).
+        /// que se tocan. Se generan superficies así al triangular mallas con zonas sin dato (spec 046, RF-7).
         /// </summary>
         public bool IsPinch(int v) { return _pinch.Contains(v); }
 

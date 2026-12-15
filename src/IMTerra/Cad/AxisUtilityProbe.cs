@@ -18,7 +18,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 062 (<c>ITPRUEBA062</c>): <i>Convertir Eje a Polilínea</i>, <i>Distancias entre Ejes</i> e <i>Intersecciones entre Ejes</i> sobre los
-    /// ejes de <c>ITCP_PRUEBAS25\ejes_062</c> (<c>Eje1.EJE</c>, <c>Cruce1.EJE</c>, <c>Cruce2.EJE</c>) con los recuentos de el programa de referencia de §78. Borra el dibujo abierto: se
+    /// ejes de <c>ITCP_PRUEBAS25\ejes_062</c> (<c>Eje1.EJE</c>, <c>Cruce1.EJE</c>, <c>Cruce2.EJE</c>) con los recuentos de referencia de §78. Borra el dibujo abierto: se
     /// lanza en uno de pruebas. Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr062_probe.txt</c>) y capturas de los cuadros.
     /// </summary>
     public class AxisUtilityProbe
@@ -180,7 +180,7 @@ namespace IMTerra.Cad
                     var mt = tr.GetObject(id, OpenMode.ForRead) as MText;
                     if (mt != null && !mt.IsErased && mt.Contents == "Cruce1(159.791, -)\\PEje1(237.401, -)") { found = true; h = mt.TextHeight; }
                 }
-                Check("el rótulo del primer cruce lleva el texto de el programa de referencia y altura 1,5", found && Math.Abs(h - 1.5) < 1e-9);
+                Check("el rótulo del primer cruce lleva el texto de referencia y altura 1,5", found && Math.Abs(h - 1.5) < 1e-9);
                 tr.Commit();
             }
             AxisUtilityCommands.RunDrawIntersections(_db, axes, cr, true, u);
@@ -201,7 +201,7 @@ namespace IMTerra.Cad
             AxisUtilSettings back; using (var r = new StringReader(xml)) back = (AxisUtilSettings)ser.Deserialize(r);
             Check("las opciones se guardan y se leen en XML", back.DistMode == 1 && back.DistInterval == 25 && back.DistMainOffset == 10 && back.DistSecondaryOffset == -5 && back.DrawScale == 500 && back.DrawTextHeight == 0.75 && back.DrawLayer == "X" && !back.DrawEraseOld && !back.DrawIncludeEnds && back.PolyInterval == 5);
             var def = new AxisUtilSettings();
-            Check("valores por defecto de el programa de referencia", def.DistMode == 0 && def.DistInterval == 0 && def.DrawScale == 1000 && def.DrawTextHeight == 1.5 && def.DrawLayer == "EJE-ACOTACION" && def.DrawEraseOld && def.DrawIncludeEnds && def.PolyInterval == 1);
+            Check("valores por defecto de referencia", def.DistMode == 0 && def.DistInterval == 0 && def.DrawScale == 1000 && def.DrawTextHeight == 1.5 && def.DrawLayer == "EJE-ACOTACION" && def.DrawEraseOld && def.DrawIncludeEnds && def.PolyInterval == 1);
             Check("la sección Axis/Util existe en los ajustes", AppSettings.Current.Axis.Util != null);
         }
 

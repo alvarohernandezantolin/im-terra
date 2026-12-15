@@ -19,7 +19,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la spec 046 (<c>ITPRUEBASUP046</c>): con los datos de <c>ITCP_PRUEBAS25\superficies_046</c> ejerce las rutinas de las
     /// cinco órdenes sin cuadros ni clics. Borra el dibujo abierto: se lanza en uno de pruebas. El informe va a <c>ITCP_PRUEBA_SALIDA</c>
-    /// (<c>sup046_probe.txt</c>), con la superficie creada desde una malla para abrirla en el programa de referencia y las vistas previas.
+    /// (<c>sup046_probe.txt</c>), con la superficie creada desde una malla para abrirla en otros programas y las vistas previas.
     /// </summary>
     public class SurfaceToolsProbe
     {
@@ -165,7 +165,7 @@ namespace IMTerra.Cad
                     : kind == EntidadSuperficie.Solidos2D ? "72 × Solid | SUP-hoyo-3D | color 3 z 0 | marcada"
                     : kind == EntidadSuperficie.Polilineas ? "72 × Polyline3d | SUP-hoyo-3D | cerrada True | marcada"
                     : "1 × PolyFaceMesh | SUP-hoyo-3D | 49 vértices 72 caras | marcada";
-                Check("Representar como " + kind + " igual que el programa de referencia", groups.Count == 1 && groups[0] == expected, string.Join(" ; ", groups));
+                Check("Representar como " + kind + " igual que el resultado de referencia", groups.Count == 1 && groups[0] == expected, string.Join(" ; ", groups));
                 if (kind == EntidadSuperficie.Policara) Check("Mensaje de la policara", res.Vertices == 49 && res.Triangles == 72, res.Vertices + " / " + res.Triangles);
             }
             // limpiar capa no duplica; aislar deja solo esa capa encendida
@@ -230,7 +230,7 @@ namespace IMTerra.Cad
                 if (circle != null) return "Circle " + e.Layer + " r " + circle.Radius.ToString("0.###", Inv) + " z " + circle.Center.Z.ToString("0.00", Inv);
                 return e.GetType().Name;
             });
-            Check("Gota: polilínea 3D de 14 vértices y círculo de radio 1 en el inicio, como el programa de referencia", drawn.Count == 2 && drawn.Contains("Polyline3d CAIDA_GOTA 14") && drawn.Contains("Circle CAIDA_GOTA r 1 z 113.97"), string.Join(", ", drawn));
+            Check("Gota: polilínea 3D de 14 vértices y círculo de radio 1 en el inicio, como el resultado de referencia", drawn.Count == 2 && drawn.Contains("Polyline3d CAIDA_GOTA 14") && drawn.Contains("Circle CAIDA_GOTA r 1 z 113.97"), string.Join(", ", drawn));
             Check("Gota: distancias 88,023 y 86,638 m", msg.Contains("88.023") && msg.Contains("86.638"), msg.Replace("\n", " "));
             int members = 0; short color = -1;
             using (var tr = db.TransactionManager.StartTransaction())

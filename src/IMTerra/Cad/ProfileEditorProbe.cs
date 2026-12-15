@@ -15,7 +15,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para el editor de transversales de la spec 037b (<c>ITPRUEBAREVISAR</c>): sobre <c>Solera.TRA</c> (<c>ITCP_EJEMPLOS</c>, por defecto
-    /// <c>C:\REF25_Ejemplos\Ejemplo11</c>) comprueba sin abrir la ventana las operaciones del modelo, el guardado frente al editor de el programa de referencia, el dibujo del visor a
+    /// <c>ITCP_EJEMPLOS\Ejemplo11</c>) comprueba sin abrir la ventana las operaciones del modelo, el guardado frente al editor de referencia, el dibujo del visor a
     /// una imagen (10 000 vértices en menos de 100 ms), la sección <c>RevisorPerfiles</c> de la configuración y las vistas previas, y escribe el informe en
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>revisar_probe.txt</c>). Con la variable <c>ITCP_REVISAR_VENTANA=1</c> abre al final la ventana del editor sobre una copia
     /// del fichero para el recorrido manual.
@@ -32,8 +32,7 @@ namespace IMTerra.Cad
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
-            string src = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            src = Path.Combine(string.IsNullOrWhiteSpace(src) ? @"C:\REF25_Ejemplos" : src, "Ejemplo11");
+            string src = Path.Combine(ProbeData.Examples, "Ejemplo11");
             string oracles = Environment.GetEnvironmentVariable("ITCP_PRUEBAS25");
             string oracleDir = string.IsNullOrWhiteSpace(oracles) ? null : Path.Combine(oracles, "transversales_037");
             string tmp = Path.Combine(Path.GetTempPath(), "itcp_rev_" + Guid.NewGuid().ToString("N").Substring(0, 8));
@@ -68,7 +67,7 @@ namespace IMTerra.Cad
                 string back = Path.Combine(tmp, "vuelta.TRA"); m.Save(back, false);
                 Check(sb, ref bad, "Deshacer todo y guardar deja el fichero original", File.ReadAllBytes(back).SequenceEqual(File.ReadAllBytes(tra)), "");
 
-                // Frente al editor de el programa de referencia
+                // Frente al editor de referencia
                 string oa = oracleDir == null ? null : Path.Combine(oracleDir, "editor_a.TRA");
                 if (oa != null && File.Exists(oa))
                 {
@@ -80,13 +79,13 @@ namespace IMTerra.Cad
                     for (int i = 0; same && i < a.Profiles.Count; i++)
                         for (int k = 0; same && k < a.Profiles[i].Points.Count; k++)
                             same = Math.Abs(a.Profiles[i].Points[k].Offset - b.Profiles[i].Points[k].Offset) < 6e-4 && Math.Abs(a.Profiles[i].Points[k].Elevation - b.Profiles[i].Points[k].Elevation) < 6e-4;
-                    Check(sb, ref bad, "Una edición guardada coincide con el .TRA que guardó el editor de el programa de referencia", same, "");
+                    Check(sb, ref bad, "Una edición guardada coincide con el .TRA que guardó el editor de referencia", same, "");
                 }
-                else sb.AppendLine("OMITIDO Comparación con el editor de el programa de referencia: falta ITCP_PRUEBAS25\\transversales_037\\editor_a.TRA");
+                else sb.AppendLine("OMITIDO Comparación con el editor de referencia: falta ITCP_PRUEBAS25\\transversales_037\\editor_a.TRA");
 
                 // Dibujo del visor a una imagen: 10 000 vértices
                 var big = new TraDocument(); var bp = new TraProfile { Pk = 0 };
-                for (int i = 0; i < 10000; i++) bp.Points.Add(new TraPoint { Offset = -50 + i * 0.01, Elevation = 100 + Math.Sin(i * 0.05) * 2, Layer = "REF" });
+                for (int i = 0; i < 10000; i++) bp.Points.Add(new TraPoint { Offset = -50 + i * 0.01, Elevation = 100 + Math.Sin(i * 0.05) * 2, Layer = RefProgram.Code });
                 big.Profiles.Add(bp);
                 var cv = new ProfileCanvas { Model = new ProfileEditModel(big), Title = "Grande" };
                 cv.View.Resize(1000, 600);

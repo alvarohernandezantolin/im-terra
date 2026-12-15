@@ -8,7 +8,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Extraer un tramo de un segmento entre dos PK conservando el PK original (spec 032a, RF-6, D-3).
     /// Los componentes recortados se escriben en la subcarpeta <c>outFolder/nombre</c> y el nuevo <c>.ITSEG</c> en <c>outFolder</c>,
-    /// con rutas relativas (el programa de referencia guarda rutas absolutas y por eso el segmento extraído no se puede mover, §38).
+    /// con rutas relativas (con rutas absolutas el segmento extraído no se podría mover, §38).
     /// </summary>
     public static class SegmentExtract
     {

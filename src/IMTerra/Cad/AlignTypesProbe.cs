@@ -16,7 +16,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para la spec 059 (<c>ITPRUEBA059</c>): el editor «Cálculo de Alineaciones» con los oráculos de el programa de referencia de §75 copiados en
+    /// Sonda del CAD para la spec 059 (<c>ITPRUEBA059</c>): el editor «Cálculo de Alineaciones» con los resultados de referencia de §75 copiados en
     /// <c>ITCP_PRUEBAS25\alineaciones_059</c> (Móvil Especial, Retrogiratoria, las cuatro acopladas, Enlace y Fija 3P): abrir, calcular, comparar los
     /// nodos, aceptar el eje con una acoplada, guardar el .EJE con el arco largo en dos nodos, y las capturas del editor. Borra el dibujo abierto: se
     /// lanza en uno de pruebas. Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr059_probe.txt</c>).
@@ -63,7 +63,7 @@ namespace IMTerra.Cad
                 "t40_acoplada_p1_LA100.EJE", "t41_acoplada_p2_L100_LA100b.EJE", "t42_retroacoplada_p1_L100_LA50.EJE",
                 "t43_retroacoplada_p2_L100_LA50.EJE", "t50_enlace_R200_L100.EJE")) return;
             Section("dibujo vacío", EraseAll);
-            Section("editor con los oráculos de el programa de referencia (§75)", OraclesInEditor);
+            Section("editor con los resultados de referencia (§75)", OraclesInEditor);
             Section("aceptar y guardar un eje con acoplada", AcceptAndSave);
             Section("Fija 3P en el editor", Fixed3P);
             Section("cuadros", Interface);
@@ -101,7 +101,7 @@ namespace IMTerra.Cad
                 var sol = s.Editor.Evaluate();
                 if (!sol.Ok) { Check(name + ": se calcula", false, "fila " + (sol.FailedIndex + 1) + ": " + sol.Message); continue; }
                 double d = MaxDiff(AxisEje.ToDocument(sol.Axis).Elements, EjeFile.Read(path).Elements);
-                Check(name + ": calculado en el editor, nodos de el programa de referencia a ≤ 3 cm", !double.IsNaN(d) && d <= 0.03, double.IsNaN(d) ? "otro número de nodos" : Mm(d));
+                Check(name + ": calculado en el editor, nodos de referencia a ≤ 3 cm", !double.IsNaN(d) && d <= 0.03, double.IsNaN(d) ? "otro número de nodos" : Mm(d));
             }
         }
 
@@ -124,13 +124,13 @@ namespace IMTerra.Cad
             s2.Editor = AlignEditorCommands.RunOpen(_db, axisId, s2, out isAxis);
             var sol2 = s2.Editor.Evaluate();
             Check("Abrir ese eje en el editor: se calcula igual", isAxis && sol2.Ok && Math.Abs(sol2.Axis.Length - sol.Axis.Length) < 1e-6);
-            // guardar .EJE: el arco largo de la acoplada en dos nodos, como el programa de referencia
+            // guardar .EJE: el arco largo de la acoplada en dos nodos, como en el de referencia
             string outEje = Path.Combine(_out, "pr059_acoplada.EJE");
             if (File.Exists(outEje)) File.Delete(outEje);
             string m = AlignEditorFiles.Save(outEje, s);
             var written = EjeFile.Read(outEje);
             var refData = EjeFile.Read(path);
-            Check("Guardar .EJE: los mismos nodos que el programa de referencia (el arco largo en dos) y la línea 40", written.Elements.Count == refData.Elements.Count
+            Check("Guardar .EJE: los mismos nodos de referencia (el arco largo en dos) y la línea 40", written.Elements.Count == refData.Elements.Count
                 && written.Alignments.Any(a => a.Code == 40), m + " — " + written.Elements.Count + " nodos");
         }
 

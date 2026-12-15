@@ -27,7 +27,7 @@ namespace IMTerra.Core
             return new CrossPlanPoint { Pk = p.Pk, Offset = off, X = a.X + off * Math.Sin(az), Y = a.Y + off * Math.Cos(az), Z = z, DrawX = drawX, DrawY = drawY };
         }
 
-        /// <summary>El «LISTADO DE PUNTOS» de el programa de referencia: P.K., RET, Coord. X, Coord. Y y Coord. Z con 3 decimales.</summary>
+        /// <summary>El «LISTADO DE PUNTOS»: P.K., RET, Coord. X, Coord. Y y Coord. Z con 3 decimales.</summary>
         public static ListingTable ToTable(IEnumerable<CrossPlanPoint> points)
         {
             var t = new ListingTable("LISTADO DE PUNTOS");

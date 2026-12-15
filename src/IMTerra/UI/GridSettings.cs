@@ -20,10 +20,10 @@ namespace IMTerra.UI
 
     public class GridCreateOptions : GridOutputOptions
     {
-        [Category("1. Origen"), DisplayName("Origen"), Description("De dónde sale la malla: la superficie actual, los puntos de IM-Terra o los vértices de curvas de nivel designadas. Con puntos y curvas se triangula y se muestrea en los nodos (diseño de IM-Terra: el algoritmo de el programa de referencia no está documentado).")]
+        [Category("1. Origen"), DisplayName("Origen"), Description("De dónde sale la malla: la superficie actual, los puntos de IM-Terra o los vértices de curvas de nivel designadas. Con puntos y curvas se triangula y se muestrea en los nodos (diseño de IM-Terra).")]
         public OrigenMalla Source { get; set; } = OrigenMalla.Superficie;
 
-        [Category("1. Origen"), DisplayName("Dimensión de celda (m)"), Description("Separación entre nodos. Los nodos se sitúan en múltiplos de la celda, como el programa de referencia. Menor = más nodos y más tamaño.")]
+        [Category("1. Origen"), DisplayName("Dimensión de celda (m)"), Description("Separación entre nodos. Los nodos se sitúan en múltiplos de la celda. Menor = más nodos y más tamaño.")]
         [Limits(0.001, 100000)]
         public double CellSize { get; set; } = 5;
 
@@ -47,7 +47,7 @@ namespace IMTerra.UI
 
     public class GridSmoothOptions : GridOutputOptions
     {
-        [Category("Suavizado"), DisplayName("Radio (m)"), Description("Cada nodo pasa a ser la media de los nodos de su ventana cuadrada de radio/celda a cada lado (con celda de 1 m, radio 1 m = ventana 3×3), como el programa de referencia.")]
+        [Category("Suavizado"), DisplayName("Radio (m)"), Description("Cada nodo pasa a ser la media de los nodos de su ventana cuadrada de radio/celda a cada lado (con celda de 1 m, radio 1 m = ventana 3×3).")]
         [Limits(0.001, 100000)]
         public double Radius { get; set; } = 1;
 
@@ -70,7 +70,7 @@ namespace IMTerra.UI
         [Limits(1, 100)]
         public int Iterations { get; set; } = 1;
 
-        [Category("Picos"), DisplayName("Tolerancia (m)"), Description("Diferencia mínima de cota con el entorno para considerar un pico. 0 = el 5 % del rango de cotas de la malla (el valor por defecto de el programa de referencia). Los valores por defecto de IM-Terra son propios: con los de el programa de referencia (radio 4, 4 iteraciones) esa aplicación no modificó nada.")]
+        [Category("Picos"), DisplayName("Tolerancia (m)"), Description("Diferencia mínima de cota con el entorno para considerar un pico. 0 = el 5 % del rango de cotas de la malla (valor por defecto). Los valores por defecto de IM-Terra son propios.")]
         [Limits(0, 100000)]
         public double Tolerance { get; set; } = 0;
     }
@@ -89,7 +89,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(UseRange), true), Limits(-100000, 100000)]
         public double ZMax { get; set; } = 10000;
 
-        [Category("Filtrado"), DisplayName("Diferencia máxima con las vecinas (m)"), Description("Pasan a sin dato los nodos que difieren de la mediana de las vecinas del radio en más de este valor. 0 = no se usa. (Diseño de IM-Terra: el manual de el programa de referencia y su cuadro se contradicen.)")]
+        [Category("Filtrado"), DisplayName("Diferencia máxima con las vecinas (m)"), Description("Pasan a sin dato los nodos que difieren de la mediana de las vecinas del radio en más de este valor. 0 = no se usa. (Diseño de IM-Terra.)")]
         [Limits(0, 100000)]
         public double MaxDiff { get; set; } = 0;
 

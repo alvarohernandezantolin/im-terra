@@ -108,7 +108,7 @@ namespace IMTerra.UI
                         LdText(g, t[i], lb.Vertical ? new PointF(a.X - 14 * i, a.Y - 4) : new PointF(a.X + 5, a.Y - 14 + 13 * i), Color.White, 6.5f + (float)Math.Min(2, lb.TextHeight), lb.Vertical);
                 }
                 info.Add("PK y cota del punto designado, " + lb.Decimals + " decimales" + (lb.Prefix ? ", con prefijo" : ""));
-                note = "La cota es la del punto designado (no la del terreno), como el programa de referencia.";
+                note = "La cota es la del punto designado (no la del terreno).";
             }
             else if (opt is LonBlockOptions bk)
             {

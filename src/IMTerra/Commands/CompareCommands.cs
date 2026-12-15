@@ -185,7 +185,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = AppSettings.Current.Comparar.Compare;
-                if (!OptionsForm.Edit("Comparar superficies en perfiles", ref o, "Dibuja en cada transversal las superficies visibles del conjunto (ITSUPCONJUNTO) superpuestas, cada una en su color, con el relleno de desmonte y terraplén frente a la de referencia, la leyenda y la tabla de áreas y volúmenes. Escribe además un .TRA por superficie como el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Comparar superficies en perfiles", ref o, "Dibuja en cada transversal las superficies visibles del conjunto (ITSUPCONJUNTO) superpuestas, cada una en su color, con el relleno de desmonte y terraplén frente a la de referencia, la leyenda y la tabla de áreas y volúmenes. Escribe además un .TRA por superficie.")) return;
                 AppSettings.Current.Comparar.Compare = o;
                 PlanAxis axis; string axisPath = "";
                 if (o.Line == LineaCorte.DosPuntos)

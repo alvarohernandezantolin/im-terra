@@ -18,7 +18,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para la spec 064b (<c>ITPRUEBA064B</c>): dibuja <c>Solera.LON</c> con la rutina de <c>ITPERLON</c> en el mismo marco que el programa de referencia
+    /// Sonda del CAD para la spec 064b (<c>ITPRUEBA064B</c>): dibuja <c>Solera.LON</c> con la rutina de <c>ITPERLON</c> en el mismo marco que el de referencia
     /// (origen 468962,697; 4169442,89; plano 1232,50; exageración 10) y pasa las rutinas de las 11 órdenes del perfil dibujado frente a
     /// <c>paso0_064b.dxf</c>. Oráculos en <c>ITCP_PRUEBAS25\longitudinales_064b</c>; informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>pr064b_probe.txt</c>).
     /// </summary>
@@ -113,10 +113,10 @@ namespace IMTerra.Cad
             _key = LonDrawnCommands.DrawLonAt(Db, Path.Combine(_src, "Solera.LON"), o, new Point3d(468962.697, 4169442.89, 0), "Solera", out _link);
             _axis = AxisEje.Read(Path.Combine(_src, "Solera.EJE"));
             var f = _link.Frame;
-            Check("vínculo guardado con el marco de el programa de referencia", _key != null && Near(f.OriginX, 468962.697, 1e-6) && Near(f.OriginY, 4169442.89, 1e-6) && f.Datum == 1232.5 && f.Exaggeration == 10 && Near(_link.Length, 358.332, 1e-6),
+            Check("vínculo guardado con el marco de referencia", _key != null && Near(f.OriginX, 468962.697, 1e-6) && Near(f.OriginY, 4169442.89, 1e-6) && f.Datum == 1232.5 && f.Exaggeration == 10 && Near(_link.Length, 358.332, 1e-6),
                 _key + ": " + f.OriginX + " " + f.OriginY + " " + f.Datum + " " + _link.Length + "; " + _link.Base.Count + " entidades");
             var terr = Of<Polyline, List<Point2d>>(p => p.Layer == "PR064B-PERLONG-TERRENO", Verts).FirstOrDefault();
-            Check("el terreno sale donde lo dibujó el programa de referencia (PK 0: 468962,697; 4169458,36)", terr != null && Near(terr[0].X, 468962.697) && Near(terr[0].Y, 4169458.36),
+            Check("el terreno sale donde está en el resultado de referencia (PK 0: 468962,697; 4169458,36)", terr != null && Near(terr[0].X, 468962.697) && Near(terr[0].Y, 4169458.36),
                 terr == null ? "sin terreno" : terr[0].ToString());
             Check("el vínculo tiene el .LON", _link.LonPath.EndsWith("Solera.LON") && _link.Base.Count > 20, _link.LonPath);
         }
@@ -152,7 +152,7 @@ namespace IMTerra.Cad
             string msg = LonDrawnCommands.RunIncorpora(Db, _key, _link, Data(), Path.Combine(_src, "SoleraB.LON"), new LonIncorporaOptions { Layer = "PR064B-TERRENOB", Color = 3, RowName = "Cota B" });
             Reload();
             var pl = Of<Polyline, List<Point2d>>(p => p.Layer == "PR064B-TERRENOB", Verts).FirstOrDefault();
-            Check("terreno incorporado como TERRENOB de el programa de referencia (PK 0: 4169460,86; 13 vértices)", pl != null && pl.Count == 13 && Near(pl[0].Y, 4169460.86) && Near(pl[12].X, 469321.029),
+            Check("terreno incorporado como TERRENOB de referencia (PK 0: 4169460,86; 13 vértices)", pl != null && pl.Count == 13 && Near(pl[0].Y, 4169460.86) && Near(pl[12].X, 469321.029),
                 msg + (pl == null ? "" : " " + pl[0] + " … " + pl[pl.Count - 1]));
             Check("registrado en el vínculo con la fila de guitarra", _link.Extras.Any(e => e.Kind == "TERRENO" && e.Handles.Count > 1) && Of<DBText, string>(t => true, t => t.TextString).Count(t => t == "Cota B") == 1);
         }
@@ -168,14 +168,14 @@ namespace IMTerra.Cad
         {
             var o = new LonProjectPointsOptions { IgnoreExterior = true, Code = true, Layer = "PR064B-PUNTOS" };
             string m1 = LonDrawnCommands.RunProjectPoints(Db, _key, _link, _link.Frame, _link.PkEnd, _axis, Points(), o);
-            Check("con «ignorar exteriores», ninguno (como el programa de referencia)", Count(e => e.Layer == "PR064B-PUNTOS") == 0, m1);
+            Check("con «ignorar exteriores», ninguno (como el de referencia)", Count(e => e.Layer == "PR064B-PUNTOS") == 0, m1);
             o.IgnoreExterior = false;
             string m2 = LonDrawnCommands.RunProjectPoints(Db, _key, _link, _link.Frame, _link.PkEnd, _axis, Points(), o);
             Reload();
             var mts = Of<MText, string>(t => t.Layer == "PR064B-PUNTOS", t => t.Contents);
             var first = mts.FirstOrDefault(t => t.StartsWith("101"));
             var ln = Of<Line, Point3d>(l => l.Layer == "PR064B-PUNTOS", l => l.StartPoint).Any(q => Near(q.X, 468974.6972763888) && Near(q.Y, 4169419.09));
-            Check("14 marcas; la del 101 con el texto de el programa de referencia y la flecha en (468974,697; 4169419,09)", mts.Count == 14 && first == "101\\PD:-1.201\\PR1\\PZ:1230.120" && ln,
+            Check("14 marcas; la del 101 con el texto de referencia y la flecha en (468974,697; 4169419,09)", mts.Count == 14 && first == "101\\PD:-1.201\\PR1\\PZ:1230.120" && ln,
                 m2 + " · " + (first ?? "sin 101"));
             Check("registradas en el vínculo", _link.Extras.Any(e => e.Kind == "PROYPUN" && e.Handles.Count == 28));
         }
@@ -188,7 +188,7 @@ namespace IMTerra.Cad
                 new List<Tuple<string, IList<XYZ>>> { Tuple.Create("PR064B-POL3D", (IList<XYZ>)verts) }, new LonProjectPolylineOptions());
             var pl = Of<Polyline, List<Point2d>>(p => p.Layer == "PR064B-POL3D_Alzado", Verts).FirstOrDefault();
             var want = new[] { new Point2d(468992.6973325604, 4169470.89), new Point2d(469012.696751269, 4169472.89), new Point2d(469032.6971483721, 4169474.89), new Point2d(469052.6968863015, 4169476.89) };
-            Check("la polilínea _Alzado de el programa de referencia", pl != null && pl.Count == 4 && Enumerable.Range(0, 4).All(i => Near(pl[i].X, want[i].X) && Near(pl[i].Y, want[i].Y)), msg);
+            Check("la polilínea _Alzado de referencia", pl != null && pl.Count == 4 && Enumerable.Range(0, 4).All(i => Near(pl[i].X, want[i].X) && Near(pl[i].Y, want[i].Y)), msg);
         }
 
         void Plan()
@@ -197,7 +197,7 @@ namespace IMTerra.Cad
             var picks = new List<XYZ> { new XYZ(469029.422, 4169453.610000001, 0), new XYZ(469173.9749460306, 4169458.918417843, 0) };
             string msg = LonDrawnCommands.RunPlanPoints(Db, _key, _link, _link.Frame, _axis, picks, new LonPlanPointsOptions { ProfileLayer = "PR064B-ALZADO", PlanLayer = "PR064B-PLANTA" }, out rows);
             var cells = ProfileTools.PlanTable(rows).Format(false);
-            Check("listado como el programa de referencia (66,725 / 468430,132 / 4169302,632 / 1233,572; 211,278 / … / 1234,103)",
+            Check("listado como el de referencia (66,725 / 468430,132 / 4169302,632 / 1233,572; 211,278 / … / 1234,103)",
                 cells[0][0] == "66.725" && cells[0][2] == "468430.132" && cells[0][3] == "4169302.632" && cells[0][4] == "1233.572" && cells[1][0] == "211.278" && cells[1][4] == "1234.103",
                 msg + " " + string.Join(" / ", cells.Select(c => string.Join(" ", c))));
             Check("círculos de radio 0,1 en el perfil y en planta con Z", Count(e => e.Layer == "PR064B-ALZADO" && e is Circle && Near(((Circle)e).Radius, 0.1, 1e-9)) == 2
@@ -210,7 +210,7 @@ namespace IMTerra.Cad
                 foreach (ObjectId vid in p3) v.Add(((PolylineVertex3d)tr.GetObject(vid, OpenMode.ForRead)).Position);
                 tr.Commit();
             }
-            Check("polilínea 3D de 92 vértices como la de el programa de referencia", v.Count == 92 && Near(v[0].X, 468415.70081285) && Near(v[0].Y, 4169237.55121388) && Near(v[0].Z, 1234.047, 1e-6)
+            Check("polilínea 3D de 92 vértices como la de referencia", v.Count == 92 && Near(v[0].X, 468415.70081285) && Near(v[0].Y, 4169237.55121388) && Near(v[0].Z, 1234.047, 1e-6)
                 && Near(v[91].X, 468588.32066745) && Near(v[91].Z, 1234.412, 1e-6), v.Count + " vértices");
         }
 

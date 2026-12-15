@@ -5,7 +5,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Corrección por curvatura de Pappus (spec 036, RF-7): el volumen que barre un área alrededor de un eje curvo se multiplica por <c>1 − e/R</c>, con e la distancia al eje del
     /// centroide del área (positiva a la derecha) y R el radio con signo del eje (positivo si gira a la derecha: el centro queda a la derecha, y un área a ese lado recorre menos).
-    /// <b>Es una aproximación:</b> en recta coincide con el programa de referencia (sin corrección) pero en curva no reproduce su resultado [APP §47].
+    /// <b>Es una aproximación:</b> en recta coincide con el resultado de referencia (sin corrección) pero en curva no lo reproduce [APP §47].
     /// </summary>
     public static class CrossVolumeCurvature
     {

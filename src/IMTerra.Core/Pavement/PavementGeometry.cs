@@ -37,7 +37,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Geometría de las capas de firme (spec 032b1, RF-4; observado en el programa de referencia, <c>Funciones_probadas.md</c> §49.2): cada capa de un vector es la región entre la superficie
+    /// Geometría de las capas de firme (spec 032b1, RF-4; observado, <c>Funciones_probadas.md</c> §49.2): cada capa de un vector es la región entre la superficie
     /// del vector bajada su profundidad acumulada y la bajada la profundidad acumulada más su espesor (paralela al vector, medida en vertical); en el extremo exterior del
     /// último vector del lado las líneas se prolongan en horizontal <c>talud × profundidad</c> (talud de firme x/y), de modo que la capa queda limitada por el talud del firme.
     /// </summary>

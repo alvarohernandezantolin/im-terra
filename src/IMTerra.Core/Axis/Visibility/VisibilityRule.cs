@@ -5,7 +5,7 @@ namespace IMTerra.Core
 {
     public static partial class VisibilityStudy
     {
-        /// <summary>Desplazamiento mínimo del conductor (D-5): con menos, el programa de referencia calcula como con 0,5 (§81).</summary>
+        /// <summary>Desplazamiento mínimo del conductor (D-5): con menos, se calcula como con 0,5 (§81).</summary>
         public const double MinOffset = 0.5;
 
         /// <summary>Estudio completo: parada (RF-2) y visibilidad (RF-4) del modelo.</summary>

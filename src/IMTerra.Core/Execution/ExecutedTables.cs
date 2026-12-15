@@ -53,7 +53,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Listado de Volúmenes: cada fila es el volumen del tramo que <b>empieza</b> en su PK, por áreas medias de las superficies ejecutada y por ejecutar (el último PK no tiene fila);
-        /// la columna «Total» sale a 0 como en el programa de referencia [APP §55] (se replica; el volumen total no se calcula).
+        /// la columna «Total» sale a 0 [APP §55] (se replica; el volumen total no se calcula).
         /// </summary>
         public static ExecutedTable Volumes(ExecutedResult r)
         {
@@ -65,7 +65,7 @@ namespace IMTerra.Core
                 double len = r.Rows[i + 1].Pk - r.Rows[i].Pk;
                 var row = new ExecutedTableRow
                 {
-                    Pk = r.Rows[i].Pk, Percent = a.Percent, HasCut = a.CutTotal > 0, HasFill = a.FillTotal > 0, // como el programa de referencia: los tipos de la fila son los del PK, aunque el tramo siguiente tenga el otro
+                    Pk = r.Rows[i].Pk, Percent = a.Percent, HasCut = a.CutTotal > 0, HasFill = a.FillTotal > 0, // los tipos de la fila son los del PK, aunque el tramo siguiente tenga el otro
                     CutDone = len * (a.CutDone + b.CutDone) / 2, CutMissing = len * (a.CutMissing + b.CutMissing) / 2,
                     FillDone = len * (a.FillDone + b.FillDone) / 2, FillMissing = len * (a.FillMissing + b.FillMissing) / 2
                 };

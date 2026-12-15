@@ -6,7 +6,7 @@ namespace IMTerra.Core
     public static partial class VisibilityStudy
     {
         /// <summary>
-        /// Las tres tablas del visor de el programa de referencia (RF-5): <i>General</i> (parámetros), <i>D.Parada</i> y <i>Visibilidad</i>, con sus columnas y decimales
+        /// Las tres tablas del visor (RF-5): <i>General</i> (parámetros), <i>D.Parada</i> y <i>Visibilidad</i>, con sus columnas y decimales
         /// (§80.1). En una fila con D.Disponible vacía, Obstáculo y Despeje también van vacíos.
         /// </summary>
         public static List<ListingTable> ToTables(VisibilityReport rep)

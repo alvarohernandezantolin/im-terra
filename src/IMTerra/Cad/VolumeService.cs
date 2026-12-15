@@ -100,7 +100,7 @@ namespace IMTerra.Cad
 
         /// <summary>
         /// Una cara 3D por celda (vértices en los nodos, cota de la segunda superficie), en la capa del desmonte o del terraplén y con el color
-        /// de su clase de diferencia (cinco clases iguales entre 0 y el máximo de su tipo, como el programa de referencia). Vuelve a recorrer las celdas
+        /// de su clase de diferencia (cinco clases iguales entre 0 y el máximo de su tipo). Vuelve a recorrer las celdas
         /// con el visitante, sin guardarlas en memoria. Devuelve el número de caras.
         /// </summary>
         public static int DrawMap(Database db, ISurface s1, ISurface s2, VolumeOptions core, VolumeResult res, VolumeCadOptions o, Point3d? legendAt, Func<double, bool> progress)
@@ -144,7 +144,7 @@ namespace IMTerra.Cad
         }
 
         /// <summary>
-        /// Leyenda como la de el programa de referencia: marco, título «Diferencia de Cotas», «Desmonte» y «Terraplén» con cinco filas cada uno
+        /// Leyenda: marco, título «Diferencia de Cotas», «Desmonte» y «Terraplén» con cinco filas cada uno
         /// (cuadrado de color y rango «mín - máx» con dos decimales). Todo a escala de <see cref="VolumeCadOptions.LegendHeight"/> / 25.
         /// </summary>
         static void DrawLegend(Transaction tr, Database db, BlockTableRecord ms, Point3d at, VolumeResult res, VolumeCadOptions o)
@@ -180,7 +180,7 @@ namespace IMTerra.Cad
         // ------------------------------------------------------------------ zonas
 
         /// <summary>
-        /// Contorno (polilínea cerrada, solo los anillos exteriores, como el programa de referencia) y tabla de cada zona en la capa de zonas:
+        /// Contorno (polilínea cerrada, solo los anillos exteriores) y tabla de cada zona en la capa de zonas:
         /// identificador, «Volumen» y una fila por tipo (Desmonte, Terraplén y Neto; solo el tipo de la zona al separar).
         /// Devuelve el número de zonas dibujadas.
         /// </summary>
@@ -209,7 +209,7 @@ namespace IMTerra.Cad
                     double cx = (minX + maxX) / 2 - 6 * h, y = (minY + maxY) / 2 + 2 * h, step = 1.6 * h;
                     CadUtil.AddText(tr, db, ms, layer, style, z.Id, new Point3d(cx, y, 0), h, 0); y -= step;
                     CadUtil.AddText(tr, db, ms, layer, style, "Volumen", new Point3d(cx, y, 0), h, 0); y -= step;
-                    // Sin separar, tres filas (como el programa de referencia, aunque una sea 0); al separar, solo la del tipo de la zona
+                    // Sin separar, tres filas (aunque una sea 0); al separar, solo la del tipo de la zona
                     bool all = !o.ZoneSeparate;
                     if (all || z.Kind == VolumeClass.Cut) { CadUtil.AddText(tr, db, ms, layer, style, "Desmonte  " + F3(z.Cut), new Point3d(cx, y, 0), h, 0); y -= step; }
                     if (all || z.Kind == VolumeClass.Fill) { CadUtil.AddText(tr, db, ms, layer, style, "Terraplén  " + F3(z.Fill), new Point3d(cx, y, 0), h, 0); y -= step; }

@@ -8,20 +8,20 @@ namespace IMTerra.Core
     /// <summary>Opciones de la escritura de un .SUP.</summary>
     public class SupWriteOptions
     {
-        /// <summary>Nombre de la superficie. Se guarda como «SUP-nombre» (hasta 43 caracteres), como hace el programa de referencia.</summary>
+        /// <summary>Nombre de la superficie. Se guarda como «SUP-nombre» (hasta 43 caracteres).</summary>
         public string Name = "SUPERFICIE";
         /// <summary>Nombre de la capa de contorno que lleva la cabecera.</summary>
         public string ContourLayerName = "ROT-CONTORNO";
         /// <summary>Nombre de la capa de islas que lleva la cabecera.</summary>
         public string IslandLayerName = "ROT-ISLAS";
-        /// <summary>Longitud máxima de arista con la que se creó la superficie (el programa de referencia la guarda en la cabecera; 0 = sin límite).</summary>
+        /// <summary>Longitud máxima de arista con la que se creó la superficie (se guarda en la cabecera; 0 = sin límite).</summary>
         public double MaxEdgeLength = 0;
         /// <summary>Permitir sobrescribir un fichero existente.</summary>
         public bool Overwrite;
     }
 
     /// <summary>
-    /// Escribe una <see cref="TriMesh"/> como superficie .SUP de el programa de referencia (spec 005, RF-11 a RF-13). El diseño está descrito en
+    /// Escribe una <see cref="TriMesh"/> como superficie .SUP (spec 005, RF-11 a RF-13). El diseño está descrito en
     /// <c>docs/formato-sup.md</c> y verificado abriendo el resultado con el programa de referencia: cabecera de 208 bytes, tabla de capas de rotura,
     /// vértices, aristas de 46 bytes con los triángulos de cada lado y tabla final por vértice.
     /// </summary>

@@ -20,13 +20,13 @@ namespace IMTerra.Core
         public double Pk;
         /// <summary>Cota del terreno (m).</summary>
         public double Elevation;
-        /// <summary>Comentario tal cual (p. ej. «REF», «Punto Singular,REF»); null si la línea no lleva comentario.</summary>
+        /// <summary>Comentario tal cual (p. ej. el código del terreno, <see cref="RefProgram.Code"/>, solo o tras «Punto Singular,»); null si la línea no lleva comentario.</summary>
         public string Comment;
         /// <summary>Línea del fichero de origen (1…); 0 si no viene de un fichero.</summary>
         public int Line;
     }
 
-    /// <summary>Contenido de un fichero de perfil longitudinal de el programa de referencia (.LON).</summary>
+    /// <summary>Contenido de un fichero de perfil longitudinal (.LON).</summary>
     public sealed class LonDocument
     {
         public string FileName;
@@ -40,13 +40,13 @@ namespace IMTerra.Core
         public string EjePath { get { return RoadHeader.GetEjePath(HeaderLines); } }
         /// <summary>Ruta de la superficie (la línea de cabecera que no es del eje) ya decodificada; null si no hay.</summary>
         public string SurfacePath { get { return RoadHeader.GetSurfacePath(HeaderLines); } }
-        /// <summary>Fija la ruta del eje con las reglas de el programa de referencia (espacios como «|», ANSI como la escribe el programa de referencia).</summary>
+        /// <summary>Fija la ruta del eje con las reglas del formato (espacios como «|», ANSI).</summary>
         public void SetEjePath(string path) { RoadHeader.SetEjePath(HeaderLines, path); }
-        /// <summary>Fija la ruta de la superficie con las reglas de el programa de referencia (espacios como «|», UTF-8 como la escribe el programa de referencia).</summary>
+        /// <summary>Fija la ruta de la superficie con las reglas del formato (espacios como «|», UTF-8).</summary>
         public void SetSurfacePath(string path) { RoadHeader.SetSurfacePath(HeaderLines, path); }
     }
 
-    /// <summary>Lectura y escritura de ficheros de perfil longitudinal .LON de el programa de referencia (spec 020).</summary>
+    /// <summary>Lectura y escritura de ficheros de perfil longitudinal .LON (spec 020).</summary>
     public static class LonFile
     {
         public static LonDocument Read(string path)
@@ -93,7 +93,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Texto con el formato que escribe el programa de referencia: las líneas de cabecera tal cual y después <c>%8.3f%9.3f</c> y, si hay comentario,
+        /// Texto con el formato del .LON: las líneas de cabecera tal cual y después <c>%8.3f%9.3f</c> y, si hay comentario,
         /// un espacio y el comentario; CRLF y salto de línea final.
         /// </summary>
         /// <exception cref="ArgumentException">Modelo incoherente: sin puntos, PK que decrecen (los repetidos valen), valores no finitos,

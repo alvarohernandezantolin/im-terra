@@ -5,7 +5,7 @@ using System.Text;
 
 namespace IMTerra.Core
 {
-    /// <summary>Listado de «Mediciones de Firmes» (spec 032b2, RF-5) con el formato del texto que exporta el programa de referencia (§50): dos filas por tramo (tramo y acumulado) y tabla de TOTALES.</summary>
+    /// <summary>Listado de «Mediciones de Firmes» (spec 032b2, RF-5) con el formato del texto exportado (§50): dos filas por tramo (tramo y acumulado) y tabla de TOTALES.</summary>
     public static class PavementMedicionesListing
     {
         static readonly int[] Widths = { 7, 8, 8, 8, 8, 9, 10, 10, 9 };

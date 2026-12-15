@@ -16,7 +16,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Rasantes ▸ Utilidades ▸ <i>Copiar Rasante a Terreno</i> (spec 063, RF-3; §82): la rasante como perfil longitudinal <c>.LON</c>, con un punto cada
     /// <i>intervalo</i> desde el PK inicial en todo el tramo, más los vértices («V.», con la cota sobre la curva) y las tangencias («T.E.», «T.S.»).
-    /// El texto es el de el programa de referencia (<c>%.3f %.3f %-4s</c>, CRLF, sin cabecera), distinto del de ancho fijo de <see cref="LonFile"/> (plan P-4).
+    /// El texto es de la forma <c>%.3f %.3f %-4s</c> (CRLF, sin cabecera), distinto del de ancho fijo de <see cref="LonFile"/> (plan P-4).
     /// </summary>
     public static class GradeToLon
     {

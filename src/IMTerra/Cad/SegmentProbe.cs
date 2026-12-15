@@ -15,7 +15,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para el segmento de vial propio de la spec 032a (<c>ITPRUEBASEG</c>): sobre los ficheros de Solera (<c>ITCP_EJEMPLOS</c>, por defecto
-    /// <c>C:\REF25_Ejemplos\Ejemplo11</c>) define el segmento, lo informa, verifica, revisa, extrae un tramo, lo dibuja como polilínea 3D y lo vuelve a
+    /// <c>ITCP_EJEMPLOS\Ejemplo11</c>) define el segmento, lo informa, verifica, revisa, extrae un tramo, lo dibuja como polilínea 3D y lo vuelve a
     /// convertir en segmento con las mismas rutinas que los comandos; dibuja las vistas previas a PNG, borra lo creado y escribe el informe en
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>seg_probe.txt</c>).
     /// </summary>
@@ -48,8 +48,7 @@ namespace IMTerra.Cad
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
-            string src = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            src = Path.Combine(string.IsNullOrWhiteSpace(src) ? @"C:\REF25_Ejemplos" : src, "Ejemplo11");
+            string src = Path.Combine(ProbeData.Examples, "Ejemplo11");
             string tmp = Path.Combine(Path.GetTempPath(), "imterra_probe_seg_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             Directory.CreateDirectory(tmp);
             var sb = new StringBuilder();

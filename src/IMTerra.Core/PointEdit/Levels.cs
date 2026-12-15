@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Niveles de punto de el programa de referencia (spec 021, RF-5): se guardan como un entero 0-4.</summary>
+    /// <summary>Niveles de punto (spec 021, RF-5): se guardan como un entero 0-4.</summary>
     public static class Levels
     {
         public const int Default = 0;
         public const int Max = 4;
 
-        /// <summary>Nombres observados en el cuadro «Introduzca nuevo Nivel» de el programa de referencia (Funciones_probadas §25.5).</summary>
+        /// <summary>Nombres observados en el cuadro «Introduzca nuevo Nivel» (Funciones_probadas §25.5).</summary>
         public static readonly string[] Names = { "Por_defecto", "Relleno", "Rotura", "Informacion", "Replanteo" };
 
         public static bool IsValid(int level) { return level >= 0 && level <= Max; }

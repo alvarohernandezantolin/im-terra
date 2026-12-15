@@ -6,7 +6,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Salidas de un listado de replanteo (spec 027a, RF-9): tabla para la ventana, texto con las columnas fijas de el programa de referencia, CSV y fichero de puntos `.PUN`.
+    /// Salidas de un listado de replanteo (spec 027a, RF-9): tabla para la ventana, texto con las columnas fijas, CSV y fichero de puntos `.PUN`.
     /// El texto no lleva cabecera, con fin de línea CRLF: <c>PK(10) RET(8) X(11) Y(11) Z(8) Az(8, 4 dec.) Dist(8) Código</c> [APP §57].
     /// </summary>
     public static class StakeListing
@@ -21,7 +21,7 @@ namespace IMTerra.Core
 
         static string Az(double gon, StakeTable t, int dec, int width) { return N(Staking.Convert(gon, t.Unit), width, dec); }
 
-        /// <summary>Texto con las columnas de el programa de referencia; sin bases lleva solo coordenadas (no se replican las dos columnas al origen de el programa de referencia, D-4).</summary>
+        /// <summary>Texto con las columnas fijas; sin bases lleva solo coordenadas (no se replican las dos columnas al origen, D-4).</summary>
         public static string Text(StakeTable t)
         {
             if (t == null) throw new ArgumentNullException("t");
@@ -38,7 +38,7 @@ namespace IMTerra.Core
                 sb.Append(N(r.Pk, 10, 3)).Append(' ').Append(N(r.Offset, 8, 3)).Append(' ').Append(N(r.X, 11, 3)).Append(' ').Append(N(r.Y, 11, 3)).Append(' ').Append(N(r.Z, 8, 3));
                 if (t.Kind == StakeTableKind.SegmentPlatform)
                 {
-                    // PK RET X Y Zrasante pendiente Zterreno código (sin la cota roja, como el programa de referencia)
+                    // PK RET X Y Zrasante pendiente Zterreno código (sin la cota roja)
                     sb.Append(' ').Append(N(r.Slope, 8, 4)).Append(' ').Append(N(r.GroundZ, 8, 3)).Append(' ').Append(r.Code).Append(Eol);
                     continue;
                 }

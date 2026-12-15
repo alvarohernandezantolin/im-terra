@@ -37,7 +37,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Longitudinal de REF (*.lon)|*.lon|Todos los ficheros|*.*", Title = "Longitudinal" })
+            using (var dlg = new OpenFileDialog { Filter = "Longitudinal (*.lon)|*.lon|Todos los ficheros|*.*", Title = "Longitudinal" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -48,7 +48,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales de REF (*.tra)|*.tra|Todos los ficheros|*.*", Title = "Transversales" })
+            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales (*.tra)|*.tra|Todos los ficheros|*.*", Title = "Transversales" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }

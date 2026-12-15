@@ -4,14 +4,14 @@ using System.IO;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Dónde están el catálogo de firmes y la librería de materiales de REF (spec 032b1, RF-3, decisión D-7): una carpeta configurable (<c>Config\es\Secciones</c>);
-    /// si no se indica o no sirve, la de la instalación de REF si existe. Los ficheros solo se leen, nunca se copian al repositorio.
+    /// Dónde están el catálogo de firmes y la librería de materiales (spec 032b1, RF-3, decisión D-7): una carpeta configurable (<c>Config\es\Secciones</c>);
+    /// si no se indica o no sirve, la de la instalación de referencia si existe. Los ficheros solo se leen, nunca se copian al repositorio.
     /// </summary>
     public static class PavementFiles
     {
         public const string CatalogName = "firmes.cat", MaterialsName = RefProgram.MaterialsFile;
 
-        /// <summary>Carpetas donde buscar REF por defecto, de la versión más nueva a la más antigua.</summary>
+        /// <summary>Carpetas donde buscar la instalación de referencia por defecto, de la versión más nueva a la más antigua.</summary>
         public static readonly string[] DefaultFolders =
         {
             RefProgram.InstallX86 + @"\Config\es\Secciones",
@@ -19,7 +19,7 @@ namespace IMTerra.Core
         };
 
         /// <summary>
-        /// Carpeta con <c>firmes.cat</c> (y, si está, <c>REF.mtr</c>): la configurada si tiene el catálogo, si no la primera de <see cref="DefaultFolders"/> que lo tenga;
+        /// Carpeta con <c>firmes.cat</c> (y, si está, la librería de materiales): la configurada si tiene el catálogo, si no la primera de <see cref="DefaultFolders"/> que lo tenga;
         /// null si no hay ninguna (las capas se definen a mano).
         /// </summary>
         public static string Resolve(string configured)

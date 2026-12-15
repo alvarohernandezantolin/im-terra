@@ -65,7 +65,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Modelo de visibilidad de un segmento (spec 062d, RF-3): una sección por cada perfil de las transversales del terreno, con el terreno y la plataforma
     /// de la sección tipo. La plataforma tiene el ancho de <see cref="SectionSolver.Platform"/> (con el sobreancho) y la cota de la rasante en todo él: como
-    /// el programa de referencia, no se tiene en cuenta el bombeo ni el peralte (con el bombeo del 2 %, V1 da 18 filas distintas de el programa de referencia; §81). La rasante da también las
+    /// el resultado de referencia, no se tiene en cuenta el bombeo ni el peralte (con el bombeo del 2 %, V1 da 18 filas distintas; §81). La rasante da también las
     /// alturas de ojo y objetivo.
     /// </summary>
     public sealed class VisibilityModel
@@ -76,7 +76,7 @@ namespace IMTerra.Core
 
         public const string NoGrade = "El segmento no tiene rasante.";
         public const string NoTerrain = "El segmento no tiene transversales del terreno (.TRA); genérelas antes con ITTRAGENERAR.";
-        public const string NoSection = "El segmento no tiene sección tipo (.ITSEC); sin ella no hay calzada que compruebe la visual (el programa de referencia: «No se encuentran asignaciones»).";
+        public const string NoSection = "El segmento no tiene sección tipo (.ITSEC); sin ella no hay calzada que compruebe la visual.";
 
         static string F(double v) { return v.ToString("0.###", CultureInfo.InvariantCulture); }
 
@@ -106,7 +106,7 @@ namespace IMTerra.Core
                 for (int k = left.Count - 1; k >= 0; k--) { po.Add(left[k].Offset); pz.Add(left[k].Elevation); }
                 po.Add(0); pz.Add(z0);
                 foreach (var q in right) { po.Add(q.Offset); pz.Add(q.Elevation); }
-                // la plataforma tapa a la cota de la rasante en todo su ancho: el programa de referencia no tiene en cuenta el bombeo (V1-V3, §81; plan 062d, P-2 corregido)
+                // la plataforma tapa a la cota de la rasante en todo su ancho: no se tiene en cuenta el bombeo (V1-V3, §81; plan 062d, P-2 corregido)
                 s.PlatformOffset = po.ToArray(); s.PlatformZ = pz.Select(z => z0).ToArray();
                 m.Sections.Add(s);
             }

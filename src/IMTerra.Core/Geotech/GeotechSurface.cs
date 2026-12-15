@@ -29,7 +29,7 @@ namespace IMTerra.Core
         public IList<IList<XYZ>> Islands;
         /// <summary>
         /// Los puntos con los que las islas entran en la interpolación. Null = a lo largo de todo su contorno (decisión D-1). Solo se usa para
-        /// comprobar el cálculo frente a el programa de referencia, que únicamente reparte puntos por el último lado (§64).
+        /// comprobar el cálculo frente al resultado de referencia, que únicamente reparte puntos por el último lado (§64).
         /// </summary>
         public IList<BoreholeSample> IslandSamples;
     }
@@ -48,7 +48,7 @@ namespace IMTerra.Core
     /// <summary>
     /// La superficie de una capa de geotecnia (spec 048): malla en múltiplos de la celda donde la superficie de referencia tiene cota;
     /// cota = referencia − profundidad, con la profundidad interpolada por inverso de la distancia de potencia 1 sobre todos los sondeos.
-    /// Reproduce a el programa de referencia (§64).
+    /// Reproduce el resultado de referencia (§64).
     /// </summary>
     public static class GeotechSurface
     {

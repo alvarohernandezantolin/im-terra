@@ -6,12 +6,12 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Imágenes de los mapas (spec 023, RF-11): TIFF sin compresión de 24 bits (RGB) o de 8 bits (escala de grises, para el sombreado), escrito por tiras
-    /// con <c>BitMiracle.LibTiff.NET</c> (ya está en el núcleo) y acompañado de su fichero de mundo <c>.tfw</c>, como los que genera el programa de referencia.
+    /// con <c>BitMiracle.LibTiff.NET</c> (ya está en el núcleo) y acompañado de su fichero de mundo <c>.tfw</c>.
     /// La transparencia (%) no va en el fichero: la aplica el CAD al insertar la imagen.
     /// </summary>
     public static class MapImage
     {
-        /// <summary>Colores por píxel (<c>R + 256·G + 65536·B</c>, fila superior primero) → bytes RGB; un color negativo (sin color o sin dato) sale negro, como en el programa de referencia.</summary>
+        /// <summary>Colores por píxel (<c>R + 256·G + 65536·B</c>, fila superior primero) → bytes RGB; un color negativo (sin color o sin dato) sale negro.</summary>
         public static byte[] RgbFromColors(int[] colors)
         {
             var rgb = new byte[colors.Length * 3];

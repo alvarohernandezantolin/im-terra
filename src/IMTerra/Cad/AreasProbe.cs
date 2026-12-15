@@ -16,7 +16,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para las mediciones de áreas de la spec 038 (<c>ITPRUEBAAREAS</c>): con el eje, la rasante y los transversales de Ejemplo10
     /// (<c>ITCP_PRUEBAS25\areas_038</c>) y una sección con la plataforma de Ejemplo10 y una cuneta, ejecuta las mismas rutinas que <c>ITAREAS</c>, <c>ITMEDPLATAFORMA</c>,
-    /// <c>ITMEDTRANSVERSALES</c> e <c>ITMEDTALUDES</c>, compara la plataforma con el listado de el programa de referencia, comprueba los ficheros de salida, los mensajes de error y
+    /// <c>ITMEDTRANSVERSALES</c> e <c>ITMEDTALUDES</c>, compara la plataforma con el listado de referencia, comprueba los ficheros de salida, los mensajes de error y
     /// el cuadro de la sección, y dibuja las vistas previas a PNG. El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>areas_probe.txt</c>).
     /// </summary>
     public class AreasProbe
@@ -63,13 +63,13 @@ namespace IMTerra.Cad
                 });
                 SegmentText.Write(itseg, seg);
 
-                // Mediciones de Plataforma: 115 tramos y la calzada total del listado de el programa de referencia; texto con la cabecera del exportado
+                // Mediciones de Plataforma: 115 tramos y la calzada total del listado de referencia; texto con la cabecera del exportado
                 string platTxt = Path.Combine(tmp, "plataforma.txt"), platCsv = Path.Combine(tmp, "plataforma.csv");
                 TramoTable plat;
                 string m1 = AreasCommands.RunPlatform(new PlatformCadOptions { SegmentFile = itseg, Interval = 5, OutputFile = platTxt }, out plat);
                 Check(sb, ref bad, "Mediciones de plataforma: 115 tramos y 10 634,136 en total (±0,08)", plat.Rows.Count == 115 && Math.Abs(plat.Totals.Sum() - 10634.136) < 0.08, m1.Split('\n')[0]);
                 string oPlat = Path.Combine(src, "plataforma_planta_ej10.txt");
-                Check(sb, ref bad, "Mediciones de plataforma: la primera línea del texto es la del listado de el programa de referencia", !File.Exists(oPlat) || File.ReadAllLines(platTxt)[0].Trim() == File.ReadAllLines(oPlat, Encoding.Default)[0].Trim(), File.ReadAllLines(platTxt)[0].Trim());
+                Check(sb, ref bad, "Mediciones de plataforma: la primera línea del texto es la del listado de referencia", !File.Exists(oPlat) || File.ReadAllLines(platTxt)[0].Trim() == File.ReadAllLines(oPlat, Encoding.Default)[0].Trim(), File.ReadAllLines(platTxt)[0].Trim());
                 AreasCommands.RunPlatform(new PlatformCadOptions { SegmentFile = itseg, Interval = 5, OutputFile = platCsv, Calc = PlantaAlzado.Alzado }, out plat);
                 Check(sb, ref bad, "Mediciones de plataforma en alzado con CSV: cabecera, 115 tramos, totales", File.ReadAllLines(platCsv).Length == 117 && Math.Abs(plat.Totals.Sum() - 10634.136) < 0.08, "");
                 TramoTable one;

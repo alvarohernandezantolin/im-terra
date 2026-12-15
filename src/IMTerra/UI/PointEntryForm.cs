@@ -174,7 +174,7 @@ namespace IMTerra.UI
             Fill(row);
             var last = _table.Rows[row];
             if (last.RepeatedName || last.RepeatedXY) _msg.Text = (last.RepeatedName ? "Nombre repetido. " : "") + (last.RepeatedXY ? "Hay otro punto en esas coordenadas X Y." : "");
-            // Como el programa de referencia: el nombre sube en 1, X Y Z se vacían y nivel y código se mantienen (los campos fijos no cambian)
+            // El nombre sube en 1, X Y Z se vacían y nivel y código se mantienen (los campos fijos no cambian)
             _box[IName].Text = _table.NextName();
             foreach (int i in new[] { IX, IY, IZ }) if (_use[i].Checked) _box[i].Clear();
             FocusFirst();

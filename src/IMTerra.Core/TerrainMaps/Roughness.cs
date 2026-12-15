@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Rugosidad (spec 023, RF-7): <b>máximo menos mínimo</b> de las nueve cotas de la ventana 3×3 centrada en cada nodo, como el
-    /// «Roughness» de GDAL que usa el programa de referencia (diferencia máxima con su <c>.tif</c> de <c>Ejemplo04</c>: 3,8·10⁻⁶). La celda queda
+    /// «Roughness» de GDAL (diferencia máxima con su <c>.tif</c> de <c>Ejemplo04</c>: 3,8·10⁻⁶). La celda queda
     /// sin dato (NaN) si falta cualquiera de las nueve cotas, así que el borde de la malla siempre queda sin dato.
     /// No se confunde con <see cref="RasterOps.SlopeAndRoughness"/>, cuya rugosidad es una desviación típica.
     /// </summary>
@@ -36,7 +36,7 @@ namespace IMTerra.Core
             return r;
         }
 
-        /// <summary>Malla de rugosidad: mismas dimensiones y georreferencia que <paramref name="g"/> (el «…_roughness.MDE» de el programa de referencia).</summary>
+        /// <summary>Malla de rugosidad: mismas dimensiones y georreferencia que <paramref name="g"/> (el «…_roughness.MDE»).</summary>
         public static GridDem ToGrid(GridDem g)
         {
             var z = Compute(g);

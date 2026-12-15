@@ -212,7 +212,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.List;
-                if (!OptionsForm.Edit("Listar rasante", ref o, "Lista la rasante: vértices, puntos de tangencia y un PK cada intervalo, con cota, pendiente y, con el terreno del perfil, cota roja (terreno − rasante, como el programa de referencia: desmonte +, terraplén −).")) return;
+                if (!OptionsForm.Edit("Listar rasante", ref o, "Lista la rasante: vértices, puntos de tangencia y un PK cada intervalo, con cota, pendiente y, con el terreno del perfil, cota roja (terreno − rasante: desmonte +, terraplén −).")) return;
                 Cfg.List = o;
                 var ids = Prompts.Select("Designe la rasante: ", "LWPOLYLINE");
                 if (ids == null || ids.Length == 0) return;
@@ -255,7 +255,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Import;
-                if (!OptionsForm.Edit("Importar rasante desde .RAS", ref o, "Dibuja sobre un perfil longitudinal la rasante de un fichero .RAS de el programa de referencia (con sus acuerdos parabólicos o circulares).")) return;
+                if (!OptionsForm.Edit("Importar rasante desde .RAS", ref o, "Dibuja sobre un perfil longitudinal la rasante de un fichero .RAS (con sus acuerdos parabólicos o circulares).")) return;
                 Cfg.Import = o;
                 var t = Prompts.Select("Designe el terreno del perfil (la polilínea del terreno): ", "LWPOLYLINE,POLYLINE");
                 if (t == null || t.Length == 0) return;
@@ -286,7 +286,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Export;
-                if (!OptionsForm.Edit("Exportar rasante a .RAS", ref o, "Escribe la rasante en un fichero .RAS de el programa de referencia (seis columnas, con la rama de salida de los acuerdos asimétricos).")) return;
+                if (!OptionsForm.Edit("Exportar rasante a .RAS", ref o, "Escribe la rasante en un fichero .RAS (seis columnas, con la rama de salida de los acuerdos asimétricos).")) return;
                 Cfg.Export = o;
                 var ids = Prompts.Select("Designe la rasante: ", "LWPOLYLINE");
                 if (ids == null || ids.Length == 0) return;

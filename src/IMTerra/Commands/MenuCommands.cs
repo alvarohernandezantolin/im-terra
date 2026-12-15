@@ -11,7 +11,7 @@ using IMTerra.Core;
 
 namespace IMTerra.Commands
 {
-    /// <summary>Órdenes del menú de la barra como el de REF25 (spec 045): el aviso de las entradas sin función y el resumen de lo que falta.</summary>
+    /// <summary>Órdenes del menú de la barra (spec 045): el aviso de las entradas sin función y el resumen de lo que falta.</summary>
     public class MenuCommands
     {
         /// <summary>El aviso de una entrada pendiente o que no aplica.</summary>

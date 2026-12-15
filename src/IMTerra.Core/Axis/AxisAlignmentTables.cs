@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace IMTerra.Core
 {
-    /// <summary>Cuadro de una unidad de curva (spec 061, RF-3): título y pares etiqueta/valor, como los atributos de <c>VERTICE3</c>/<c>VERTICE6</c> de el programa de referencia.</summary>
+    /// <summary>Cuadro de una unidad de curva (spec 061, RF-3): título y pares etiqueta/valor, como los atributos de <c>VERTICE3</c>/<c>VERTICE6</c>.</summary>
     public sealed class AlignmentTable
     {
         public AxisUnit Unit;
@@ -29,7 +29,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Cuadros de «Rotular Alineaciones» estilo REF (spec 061, RF-3; §77.3): contenido de cada cuadro por tipo de unidad, geometría del bloque y
+    /// Cuadros de «Rotular Alineaciones» (spec 061, RF-3; §77.3): contenido de cada cuadro por tipo de unidad, geometría del bloque y
     /// colocación sobre el dibujo.
     /// </summary>
     public static class AxisAlignmentTables

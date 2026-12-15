@@ -106,7 +106,7 @@ namespace IMTerra.Cad
                 if (pre.Count > 0) { sb.AppendLine("FALLO: el dibujo ya tiene un esquema de hojas; use un dibujo nuevo."); bad++; return; }
                 Cleanup(db, layouts);
 
-                // ---- entidades de prueba (las del dibujo observado en el programa de referencia, §36)
+                // ---- entidades de prueba (las del dibujo de referencia, §36)
                 using (var tr = db.TransactionManager.StartTransaction())
                 {
                     CadUtil.EnsureLayer(tr, db, LEnt, 7);
@@ -151,7 +151,7 @@ namespace IMTerra.Cad
                 string md = SheetCommands.RunDraw(db, draw, 0, 0, 5000, 5000, onlyEnt, false);
                 List<SheetRec> recs;
                 using (var tr = db.TransactionManager.StartTransaction()) { recs = SheetService.Read(tr, db); tr.Commit(); }
-                Check(sb, ref bad, "Esquema: marcos de 1188 × 840 con texto h01, h02… y una hoja por cada zona tocada (≥ 10, las 10 de el programa de referencia más las rozadas)",
+                Check(sb, ref bad, "Esquema: marcos de 1188 × 840 con texto h01, h02… y una hoja por cada zona tocada (≥ 10, las 10 de referencia más las rozadas)",
                     recs.Count >= 10 && recs.All(r => Math.Abs(r.Sheet.X1 - r.Sheet.X0 - 1188) < 1e-6 && Math.Abs(r.Sheet.Y1 - r.Sheet.Y0 - 840) < 1e-6) && recs.All(r => r.Label.StartsWith("h")), md);
                 var labels = recs.Select(r => r.Label).OrderBy(x => x).ToList();
                 Check(sb, ref bad, "Esquema: números consecutivos 01…n sin repetir", labels.SequenceEqual(Enumerable.Range(1, recs.Count).Select(i => SheetNumbering.Label("h", i))), string.Join(" ", labels));
@@ -258,7 +258,7 @@ namespace IMTerra.Cad
                 var c0 = Count(db);
                 string mp = SheetSaver.SplitDrawing(db);
                 var c1 = Count(db);
-                Check(sb, ref bad, "Partir: las 2 líneas dan 13 tramos (7 + 6 como el programa de referencia)", N(c1, "Line") == 13, "líneas " + N(c0, "Line") + " → " + N(c1, "Line") + " — " + mp);
+                Check(sb, ref bad, "Partir: las 2 líneas dan 13 tramos (7 + 6 como el resultado de referencia)", N(c1, "Line") == 13, "líneas " + N(c0, "Line") + " → " + N(c1, "Line") + " — " + mp);
                 Check(sb, ref bad, "Partir: la polilínea con arco se parte en dos", N(c1, "Polyline") - N(c0, "Polyline") == 1, "polilíneas (con los marcos) " + N(c0, "Polyline") + " → " + N(c1, "Polyline"));
                 Check(sb, ref bad, "Partir: el arco y el círculo sobre un borde se parten (círculo → 2 arcos, arco → 2)", N(c1, "Circle") == 0 && N(c1, "Arc") == 4, "arcos " + N(c0, "Arc") + " → " + N(c1, "Arc") + ", círculos " + N(c0, "Circle") + " → " + N(c1, "Circle"));
                 double len = 0;

@@ -15,7 +15,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para crear transversales (spec 034c, <c>ITPRUEBACONV</c>): sobre Solera (<c>ITCP_EJEMPLOS</c>, por defecto
-    /// <c>C:\REF25_Ejemplos\Ejemplo11</c>) ejecuta cada conversión con las mismas rutinas que los comandos (longitudinal, interpolar, sección sencilla,
+    /// <c>ITCP_EJEMPLOS\Ejemplo11</c>) ejecuta cada conversión con las mismas rutinas que los comandos (longitudinal, interpolar, sección sencilla,
     /// puntos, planta, perfiles dibujados por vínculo y por capas, entrada manual sin ventana), comprueba que ninguna modifica el dibujo, dibuja las
     /// vistas previas a PNG y escribe el informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>conv_probe.txt</c>).
     /// </summary>
@@ -53,8 +53,7 @@ namespace IMTerra.Cad
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
-            string src = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            src = Path.Combine(string.IsNullOrWhiteSpace(src) ? @"C:\REF25_Ejemplos" : src, "Ejemplo11");
+            string src = Path.Combine(ProbeData.Examples, "Ejemplo11");
             string work = Path.Combine(outDir, "conv_probe_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             var sb = new StringBuilder();
             var db = CadUtil.Doc.Database;
@@ -121,7 +120,7 @@ namespace IMTerra.Cad
                 string outPl = Path.Combine(work, "planta.TRA");
                 string m5 = CrossConvertCommands.RunConvPlan(new CrossConvPlanOptions { OutputFile = outPl }, axis, surface, cuts);
                 var pl = TraFile.Read(outPl);
-                Check(sb, ref bad, "Planta: tres cortes en los P.K. de las líneas con código REF", pl.Profiles.Count == 3 && pl.Profiles.All(p => p.Points.All(t => t.Layer == "REF")) && Math.Abs(pl.Profiles[1].Pk - 100) < 0.26, m5);
+                Check(sb, ref bad, "Planta: tres cortes en los P.K. de las líneas con el código de las transversales", pl.Profiles.Count == 3 && pl.Profiles.All(p => p.Points.All(t => t.Layer == RefProgram.Code)) && Math.Abs(pl.Profiles[1].Pk - 100) < 0.26, m5);
 
                 // Perfiles dibujados: dibujar 12 perfiles y convertir por vínculo y por capas
                 var small = new TraDocument(); small.HeaderLines.AddRange(orig.HeaderLines); small.Profiles.AddRange(orig.Profiles.Take(12));

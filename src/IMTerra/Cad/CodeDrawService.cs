@@ -148,7 +148,7 @@ namespace IMTerra.Cad
 
         /// <summary>
         /// «Borrar capas»: borra, en las capas indicadas, las polilíneas (2D, 3D y ligeras) y las inserciones de bloque que no sean puntos de IM-Terra,
-        /// incluidas las dibujadas a mano; no toca líneas, círculos, textos ni puntos (como el programa de referencia, T0.2). Las entidades de capas bloqueadas no se
+        /// incluidas las dibujadas a mano; no toca líneas, círculos, textos ni puntos (T0.2). Las entidades de capas bloqueadas no se
         /// pueden borrar: se avisa una vez.
         /// </summary>
         public static int EraseLayers(Transaction tr, Database db, IEnumerable<string> layers, CodeDrawResult result)

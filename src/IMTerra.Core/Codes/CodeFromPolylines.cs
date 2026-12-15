@@ -27,7 +27,7 @@ namespace IMTerra.Core
     {
         public const string Separator = ", ";
 
-        /// <summary>Mensaje de el programa de referencia para una tolerancia no válida, o <c>null</c> si vale.</summary>
+        /// <summary>Mensaje para una tolerancia no válida, o <c>null</c> si vale.</summary>
         public static string ValidateTolerance(double tolerance)
         {
             if (tolerance == 0) return "La tolerancia debe ser distinta de 0";
@@ -38,7 +38,7 @@ namespace IMTerra.Core
         /// <summary>
         /// Con <paramref name="add"/> falso (*Sustituir*), el código pasa a ser las capas de las polilíneas cercanas, en el orden de la
         /// lista y sin repetir, unidas con «, »; con verdadero (*Añadir*), cada capa se añade al final con «, » si el punto no la tiene
-        /// ya (spec 055, D-3: el programa de referencia la repite). Las polilíneas de menos de dos vértices se ignoran. Solo entran los que cambian.
+        /// ya (spec 055, D-3: se repite). Las polilíneas de menos de dos vértices se ignoran. Solo entran los que cambian.
         /// </summary>
         public static EditResult Assign(IEnumerable<EditPoint> points, IList<CodePolyline> polylines, double tolerance, bool add)
         {

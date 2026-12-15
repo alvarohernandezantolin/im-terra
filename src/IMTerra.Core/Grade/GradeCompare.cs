@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Cuadro «Comparación de Rasantes» (valores por defecto de el programa de referencia: vértices e intervalo 10).</summary>
+    /// <summary>Cuadro «Comparación de Rasantes» (valores por defecto: vértices e intervalo 10).</summary>
     public sealed class GradeCompareOptions
     {
         public double Start, End;
@@ -51,7 +51,7 @@ namespace IMTerra.Core
             return rows;
         }
 
-        /// <summary>El listado «Comparación de Rasantes»; el título lleva los nombres de las dos rasantes (el programa de referencia los pone al pie).</summary>
+        /// <summary>El listado «Comparación de Rasantes»; el título lleva los nombres de las dos rasantes.</summary>
         public static ListingTable ToTable(List<GradeCompareRow> rows, string name1, string name2)
         {
             var t = new ListingTable("Comparación de Rasantes (1: " + name1 + "; 2: " + name2 + ")");

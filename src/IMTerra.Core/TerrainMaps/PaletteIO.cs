@@ -6,7 +6,7 @@ using System.Text;
 
 namespace IMTerra.Core
 {
-    /// <summary>Lectura y escritura de paletas de el programa de referencia (spec 023, RF-1): <c>.plm</c>, <c>colores*.dat</c> y <c>paletas.dat</c>.</summary>
+    /// <summary>Lectura y escritura de paletas (spec 023, RF-1): <c>.plm</c>, <c>colores*.dat</c> y <c>paletas.dat</c>.</summary>
     public static class PaletteIO
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -36,7 +36,7 @@ namespace IMTerra.Core
 
         public static Palette ReadPlm(string path) => ParsePlm(File.ReadAllText(path, Encoding.GetEncoding(1252)));
 
-        /// <summary>Texto de un <c>.plm</c> en el formato de el programa de referencia (3 decimales, CR+LF, sin líneas en blanco).</summary>
+        /// <summary>Texto de un <c>.plm</c> en su formato (3 decimales, CR+LF, sin líneas en blanco).</summary>
         public static string ToPlmText(Palette p)
         {
             var sb = new StringBuilder();
@@ -50,7 +50,7 @@ namespace IMTerra.Core
         public static void WritePlm(string path, Palette p) => File.WriteAllText(path, ToPlmText(p), Encoding.GetEncoding(1252));
 
         /// <summary>
-        /// Lee un <c>colores*.dat</c> de el programa de referencia: <c>mín⇥máx⇥índice_CAD⇥$BBGGRR⇥leyenda</c>. El número hexadecimal <c>BBGGRR</c> es ya el
+        /// Lee un <c>colores*.dat</c>: <c>mín⇥máx⇥índice_CAD⇥$BBGGRR⇥leyenda</c>. El número hexadecimal <c>BBGGRR</c> es ya el
         /// entero <c>R + 256·G + 65536·B</c>. Los <c>…Porcentaje.dat</c> no traen color RGB: el color queda en −1.
         /// </summary>
         public static Palette ParseColorsDat(string text)

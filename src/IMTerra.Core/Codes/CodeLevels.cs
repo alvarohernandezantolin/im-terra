@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Nivel de un punto según su código y la BDC (spec 055, RF-1; *Clasificar Puntos por Niveles* de el programa de referencia, Funciones_probadas §71).
+    /// Nivel de un punto según su código y la BDC (spec 055, RF-1; *Clasificar Puntos por Niveles*, Funciones_probadas §71).
     /// Sin referencias de CAD.
     /// </summary>
     public static class CodeLevels

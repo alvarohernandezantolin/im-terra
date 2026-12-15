@@ -18,10 +18,10 @@ namespace IMTerra.Core
     {
         public string Name = "";
         public double Pk, Offset, X, Y;
-        /// <summary>Cota; NaN si no hay (sin segmento el programa de referencia escribe 0).</summary>
+        /// <summary>Cota; NaN si no hay (sin segmento se escribe 0).</summary>
         public double Z = double.NaN;
         /// <summary>
-        /// Azimut (gon) de la perpendicular que va del punto al eje, como lo da el programa de referencia: el del eje más 100 a la izquierda (desplazamiento negativo),
+        /// Azimut (gon) de la perpendicular que va del punto al eje: el del eje más 100 a la izquierda (desplazamiento negativo),
         /// menos 100 a la derecha y el del eje con desplazamiento 0 [APP §57].
         /// </summary>
         public double Azimuth;
@@ -76,8 +76,8 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Puntos de las parejas PK-desplazamiento, <b>ordenados por PK</b> (estable) como en el programa de referencia; el desplazamiento positivo va a la derecha del sentido del eje.
-        /// Los PK fuera del eje (más de 0,5 mm) o no válidos se omiten con un aviso (el programa de referencia los omite sin avisar) [APP §57].
+        /// Puntos de las parejas PK-desplazamiento, <b>ordenados por PK</b> (estable); el desplazamiento positivo va a la derecha del sentido del eje.
+        /// Los PK fuera del eje (más de 0,5 mm) o no válidos se omiten con un aviso [APP §57].
         /// </summary>
         public static List<StakePoint> PointsAt(PlanAxis axis, IEnumerable<StakePkOffset> pairs, List<string> warnings)
         {

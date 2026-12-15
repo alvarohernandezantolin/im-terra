@@ -44,7 +44,7 @@ namespace IMTerra.Core
     /// <summary>Entrada de cálculo de las filas de una guitarra (spec 035, RF-4).</summary>
     public sealed class GuitarData
     {
-        /// <summary>Distancias de las marcas, ordenadas; los puntos singulares pueden repetirse, como en el programa de referencia [APP §46].</summary>
+        /// <summary>Distancias de las marcas, ordenadas; los puntos singulares pueden repetirse [APP §46].</summary>
         public List<double> Marks = new List<double>();
         public double StartPk;
         public GuitarLine Terrain, Terrain2, Grade, Grade2;
@@ -105,7 +105,7 @@ namespace IMTerra.Core
                     break;
                 case GuitarElementType.PartialDistance:
                     {
-                        // el programa de referencia escribe 0.000 en la primera marca y después, en cada marca que dista más de 1,5 mm de la anterior, la distancia a ella [APP §46]
+                        // Se escribe 0.000 en la primera marca y después, en cada marca que dista más de 1,5 mm de la anterior, la distancia a ella [APP §46]
                         var u = DistinctMarks(d.Marks, 0.0015);
                         if (u.Count > 0) res.Add(new GuitarCell { D = u[0], Text = F(0, dec) });
                         for (int i = 1; i < u.Count; i++) res.Add(new GuitarCell { D = u[i], Text = F(u[i] - u[i - 1], dec) });

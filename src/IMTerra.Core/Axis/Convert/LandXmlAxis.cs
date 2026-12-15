@@ -10,10 +10,10 @@ using static IMTerra.Core.AxisConvertUtil;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Eje en LandXML 1.0 (spec 062c, RF-2 y RF-3; §80.2, oráculo <c>c01</c>). Escribe como <i>Convertir Ejes</i> de el programa de referencia (Y antes que X,
+    /// Eje en LandXML 1.0 (spec 062c, RF-2 y RF-3; §80.2, oráculo <c>c01</c>). Escribe como <i>Convertir Ejes</i> (Y antes que X,
     /// direcciones = azimut en gon, <c>Line</c>/<c>Curve</c>/<c>Spiral</c>), salvo <c>Application</c>, que es IM-Terra (P-4). Lee también los de otros
     /// programas: <c>Alignment</c> dentro o fuera de <c>Alignments</c>, y los azimuts se calculan con la geometría y no con <c>dir</c>, que cada programa
-    /// refiere a su manera (el editor de el programa de referencia, <c>e02</c>, usa otro origen).
+    /// refiere a su manera (el editor, <c>e02</c>, usa otro origen).
     /// </summary>
     public static class LandXmlAxis
     {
@@ -68,7 +68,7 @@ namespace IMTerra.Core
                     bool startFlatter = Math.Abs(K(r0)) < Math.Abs(K(r1));
                     if (!e.IsBetweenRadii)
                     {
-                        // tangentes larga y corta de la clotoide exacta (como el programa de referencia): X − Y/tg τ y Y/sen τ
+                        // tangentes larga y corta de la clotoide exacta: X − Y/tg τ y Y/sen τ
                         double lx, ly; ClothoidMath.Local(e.ClothoidA, s.Length, out lx, out ly);
                         double tau = ClothoidMath.Theta(e.ClothoidA, s.Length);
                         double tl = lx - ly / Math.Tan(tau), ts = ly / Math.Sin(tau);

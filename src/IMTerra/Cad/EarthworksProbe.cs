@@ -16,9 +16,9 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Sonda del CAD para los movimientos de tierras de la spec 043 (<c>ITPRUEBATIERRAS</c>): con <c>Terreno.SUP</c> y los ficheros generados por el programa de referencia de Ejemplo12
+    /// Sonda del CAD para los movimientos de tierras de la spec 043 (<c>ITPRUEBATIERRAS</c>): con <c>Terreno.SUP</c> y los ficheros generados por referencia de Ejemplo12
     /// (<c>ITCP_PRUEBAS25\movtierras_043</c>) ejerce las rutinas de <c>ITMOVTIERRAS</c> (por cota de explanada y por cota de terreno, volumen objetivo), <c>ITSUPVACIAR</c>
-    /// e <c>ITSUPFUSIONAR</c>: ficheros .SUP escritos, conjunto de superficies, capas del dibujo, cotas frente a <c>Terreno2.SUP</c> y <c>Terreno3.SUP</c> de el programa de referencia, errores
+    /// e <c>ITSUPFUSIONAR</c>: ficheros .SUP escritos, conjunto de superficies, capas del dibujo, cotas frente a <c>Terreno2.SUP</c> y <c>Terreno3.SUP</c> de referencia, errores
     /// y vista previa (PNG). El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>tierras_probe.txt</c>).
     /// </summary>
     public class EarthworksProbe
@@ -124,7 +124,7 @@ namespace IMTerra.Cad
                 var ex1 = Poly(376182.886901923, 4085647.550867, 376193.286260402, 4085511.75062504, 376370.075343356, 4085520.06492584, 376365.222306914, 4085653.0937342);
                 var ex2 = Poly(376214.834698907, 4085627.50622097, 376216.016287606, 4085542.48490007, 376347.566433142, 4085546.02745494, 376342.84008178, 4085632.62324398);
 
-                // 1. Por cota de explanada: Terreno.SUP + Explanada1 a 579,428 frente a Terreno2.SUP de el programa de referencia
+                // 1. Por cota de explanada: Terreno.SUP + Explanada1 a 579,428 frente a Terreno2.SUP de referencia
                 EarthSurfaceResult r1; string f1;
                 var o1 = new EarthworksOptions { Mode = TierrasModo.PorCotaDeExplanada, Cota = 579.428, Draw = true };
                 string msg1 = EarthworksCommands.Run(o1, ex1, out r1, out f1);
@@ -132,7 +132,7 @@ namespace IMTerra.Cad
                 var new1 = (Tin)SurfaceIO.Load(f1);
                 int n1; double d1 = MaxDiff(new1, t2, box1, out n1);
                 Check(sb, ref bad, "ITMOVTIERRAS por cota de explanada escribe el .SUP y se relee", File.Exists(f1) && Path.GetFileName(f1) == "Terreno_MT.SUP" && new1.TriangleCount == r1.Mesh.TriangleCount, f1);
-                Check(sb, ref bad, "La superficie nueva coincide con Terreno2.SUP de el programa de referencia (≤ 0,05 m)", n1 > 3000 && d1 <= 0.05, n1 + " puntos, diferencia máxima " + d1.ToString("0.0000", Inv) + " m");
+                Check(sb, ref bad, "La superficie nueva coincide con Terreno2.SUP de referencia (≤ 0,05 m)", n1 > 3000 && d1 <= 0.05, n1 + " puntos, diferencia máxima " + d1.ToString("0.0000", Inv) + " m");
                 var set = CompareCommands.LoadSet();
                 var ws = set.Find("Terreno_MT");
                 Check(sb, ref bad, "La superficie nueva se suma al conjunto como «Proyecto»", ws != null && ws.Function == SurfaceFunction.Project && string.Equals(ws.Path, f1, StringComparison.OrdinalIgnoreCase), ws == null ? "no está" : ws.Function.ToString());
@@ -141,13 +141,13 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Se dibujan la explanada, el contacto y los puntos de inflexión en sus capas", e1 >= 1 && c1 >= 1 && i1 >= 4, "SUP-EXPLANADA " + e1 + ", SUP-CONTACTOS " + c1 + ", SUP-INFLEXION " + i1);
                 Check(sb, ref bad, "El resumen da los volúmenes", msg1.Contains("Desmonte") && msg1.Contains("terraplén"), "");
 
-                // 2. Volumen objetivo: 580 → 575 → 579,43 con la tolerancia de el programa de referencia
+                // 2. Volumen objetivo: 580 → 575 → 579,43 con la tolerancia de referencia
                 EarthSurfaceResult r2; string f2;
                 var o2 = new EarthworksOptions { Mode = TierrasModo.PorCotaDeExplanada, Cota = 580, Target = true, SecondCota = 575, Draw = false, AddToSet = false };
                 string msg2 = EarthworksCommands.Run(o2, ex1, out r2, out f2);
                 var new2 = (Tin)SurfaceIO.Load(f2);
                 int n2; double d2 = MaxDiff(new2, t2, box1, out n2);
-                Check(sb, ref bad, "El volumen objetivo converge a la cota de el programa de referencia (579,428) y la superficie se parece a Terreno2.SUP", msg2.Contains("Volumen objetivo: cota 579") && d2 <= 0.1, "diferencia máxima " + d2.ToString("0.0000", Inv) + " m; " + msg2.Split('\n')[0]);
+                Check(sb, ref bad, "El volumen objetivo converge a la cota de referencia (579,428) y la superficie se parece a Terreno2.SUP", msg2.Contains("Volumen objetivo: cota 579") && d2 <= 0.1, "diferencia máxima " + d2.ToString("0.0000", Inv) + " m; " + msg2.Split('\n')[0]);
 
                 // 2b. Variante «Pie de Desmonte» (solo desmonte) con una explanada que corta el terreno: solo se mueve el desmonte
                 EarthSurfaceResult rv; string fv;
@@ -156,10 +156,10 @@ namespace IMTerra.Cad
                 EarthSurfaceResult rf2; string ff2;
                 EarthworksCommands.Run(new EarthworksOptions { Mode = TierrasModo.CabezaDeTerraplen, Cota = 579.428, Draw = false, AddToSet = false }, ex1, out rf2, out ff2);
                 var volf = EarthVolume.Summary(tin, rf2.Mesh.ToTin(), rf2.Contact, new EarthVolumeOptions());
-                Check(sb, ref bad, "Pie de Desmonte y Cabeza de Terraplén mueven solo el desmonte o solo el terraplén (volúmenes de el programa de referencia de cada tipo)", Math.Abs(volv.Cut - 88947.6) < 0.005 * 88947.6 && volv.Fill < 1 && Math.Abs(volf.Fill - 88453.7) < 0.005 * 88453.7 && volf.Cut < 1,
+                Check(sb, ref bad, "Pie de Desmonte y Cabeza de Terraplén mueven solo el desmonte o solo el terraplén (volúmenes de referencia de cada tipo)", Math.Abs(volv.Cut - 88947.6) < 0.005 * 88947.6 && volv.Fill < 1 && Math.Abs(volf.Fill - 88453.7) < 0.005 * 88453.7 && volf.Cut < 1,
                     "solo desmonte " + volv.Cut.ToString("0.0", Inv) + " / " + volv.Fill.ToString("0.0", Inv) + "; solo terraplén " + volf.Cut.ToString("0.0", Inv) + " / " + volf.Fill.ToString("0.0", Inv));
 
-                // 3. Por cota de terreno sobre Terreno2.SUP (superficie del conjunto) con Explanada2 a 575 frente a Terreno3.SUP de el programa de referencia
+                // 3. Por cota de terreno sobre Terreno2.SUP (superficie del conjunto) con Explanada2 a 575 frente a Terreno3.SUP de referencia
                 var set3 = CompareCommands.LoadSet();
                 set3.AddFile(t2f);
                 CompareCommands.SaveSet(set3);
@@ -168,7 +168,7 @@ namespace IMTerra.Cad
                 string msg3 = EarthworksCommands.Run(o3, ex2, out r3, out f3);
                 var new3 = (Tin)SurfaceIO.Load(f3);
                 int n3; double d3 = MaxDiff(new3, t3, box2, out n3);
-                Check(sb, ref bad, "ITMOVTIERRAS por cota de terreno frente a Terreno3.SUP de el programa de referencia (≤ 0,05 m)", n3 > 3000 && d3 <= 0.05 && Path.GetFileName(f3) == "Terreno2_MT.SUP", n3 + " puntos, diferencia máxima " + d3.ToString("0.0000", Inv) + " m");
+                Check(sb, ref bad, "ITMOVTIERRAS por cota de terreno frente a Terreno3.SUP de referencia (≤ 0,05 m)", n3 > 3000 && d3 <= 0.05 && Path.GetFileName(f3) == "Terreno2_MT.SUP", n3 + " puntos, diferencia máxima " + d3.ToString("0.0000", Inv) + " m");
 
                 // 4. Variante solo terraplén con un terreno que no es todo desmonte: error claro; polilínea no cerrada: error
                 string e4 = null;

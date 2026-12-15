@@ -12,7 +12,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Línea de visibilidad entre un observador y un destino (spec 023, RF-9; método de diseño propio, D-C: el programa de referencia no se observó).
+    /// Línea de visibilidad entre un observador y un destino (spec 023, RF-9; método de diseño propio, D-C).
     /// La línea se divide en segmentos del <b>intervalo de discretización</b> y cada segmento es visible si el rayo desde el ojo del observador
     /// (cota del terreno + altura) no queda por debajo de la superficie interpolada en ningún extremo de segmento entre el observador y el final del segmento.
     /// Los segmentos fuera de la superficie se omiten. El resultado son tramos continuos visibles y no visibles, listos para dibujar con dos colores.

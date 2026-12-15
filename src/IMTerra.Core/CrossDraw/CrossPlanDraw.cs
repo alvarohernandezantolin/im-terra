@@ -10,7 +10,7 @@ namespace IMTerra.Core
     /// <summary>Lado del texto del PK respecto al corte.</summary>
     public enum PlanPkSide { Left, Right }
 
-    /// <summary>Opciones del dibujo de los cortes en planta (spec 034b, RF-7); valores por defecto de el programa de referencia [APP §44.4].</summary>
+    /// <summary>Opciones del dibujo de los cortes en planta (spec 034b, RF-7); valores por defecto [APP §44.4].</summary>
     public class CrossPlanOptions
     {
         public PlanWidthMode Width = PlanWidthMode.Automatic;
@@ -22,7 +22,7 @@ namespace IMTerra.Core
         public string Layer = "PERTRAN-TRANS";
         /// <summary>Distancia mínima entre textos de pendiente en el dibujo (0 = sin control) [APP §44.4].</summary>
         public double SlopeOverlap = 0;
-        /// <summary>Altura de los textos de pendiente respecto de <see cref="TextHeight"/> (0,4 en el programa de referencia).</summary>
+        /// <summary>Altura de los textos de pendiente respecto de <see cref="TextHeight"/> (0,4 por defecto).</summary>
         public double SlopeHeightFactor = 0.4;
     }
 

@@ -19,7 +19,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Sonda del CAD para la spec 057 (<c>ITPRUEBA057</c>): ejecuta los <c>Run…</c> de las 13 órdenes de edición y agrupación (sin cuadros ni
     /// clics) con la geometría de §73 y comprueba entidades, manejadores conservados (D-2), capa y colores, datos <c>ALIN</c> con PK y enlaces,
-    /// el eje creado y su .EJE, y los grupos de el programa de referencia de una **copia** de <c>paso0_056.dwg</c> (base de datos aparte); pinta los cuadros y
+    /// el eje creado y su .EJE, y los grupos de referencia de una **copia** de <c>paso0_056.dwg</c> (base de datos aparte); pinta los cuadros y
     /// mira el menú, la cinta y la ayuda. Borra el dibujo abierto: se lanza en uno de pruebas. Informe en <c>ITCP_PRUEBA_SALIDA</c>
     /// (<c>pr057_probe.txt</c>).
     /// </summary>
@@ -72,7 +72,7 @@ namespace IMTerra.Cad
             Section("Agrupar y Desagrupar", GroupUngroup);
             Section("Sustituir", Substitute);
             Section("Convertir a Eje y Desagrupar un eje", Axis);
-            Section("grupos de el programa de referencia (copia de paso0_056.dwg)", RefInstall);
+            Section("grupos de referencia (copia de paso0_056.dwg)", RefInstall);
             Section("cuadros, menú, cinta y ayuda", Interface);
             Line(_bad == 0 ? "TODO CORRECTO" : "FALLOS: " + _bad);
             CadUtil.Msg("ITPRUEBA057: " + (_bad == 0 ? "todo correcto" : _bad + " fallos") + " (" + _report + ")");
@@ -345,7 +345,7 @@ namespace IMTerra.Cad
                 tr.Commit();
             }
             PlanAxis oread = File.Exists(opath) ? AxisEje.Read(opath) : null;
-            Check("…y su .EJE se escribe como el programa de referencia (A y radio del final) y se vuelve a leer igual", oread != null && oread.Elements.Count == 2 && oread.Elements[1].IsBetweenRadii
+            Check("…y su .EJE se escribe como el resultado de referencia (A y radio del final) y se vuelve a leer igual", oread != null && oread.Elements.Count == 2 && oread.Elements[1].IsBetweenRadii
                 && Near(oread.Elements[1].Radius2, 100, 1e-6) && oread.Issues.Count == 0, msg);
         }
 
@@ -366,7 +366,7 @@ namespace IMTerra.Cad
         void RefInstall()
         {
             string src = Path.Combine(_src, "alineaciones_056", "paso0_056.dwg");
-            if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de el programa de referencia)."); return; }
+            if (!File.Exists(src)) { Line("OMITIDO No está ITCP_PRUEBAS25\\alineaciones_056\\paso0_056.dwg (dibujo de referencia)."); return; }
             string copy = Path.Combine(_out, "pr057_paso0_copia.dwg");
             File.Copy(src, copy, true);
             using (var side = new Database(false, true))
@@ -374,9 +374,9 @@ namespace IMTerra.Cad
                 side.ReadDwgFile(copy, FileOpenMode.OpenForReadAndAllShare, true, "");
                 side.CloseInput(true);
                 Func<string, ObjectId> id = h => { ObjectId o; TraceService.TryId(side, h, out o); return o; };
-                // §73 A: el grupo 1715-1717 de el programa de referencia
+                // §73 A: el grupo 1715-1717 de referencia
                 var g = Group(id("1716"), side);
-                Check("Grupo de el programa de referencia-1717 leído por sus enlaces (XDATA REF)", g != null && g.Ids.Count == 3 && g.AnyRef && Near(g.Group.Elements[1].Pk, 78.3521559991641, 1e-6), g == null ? "" : Hs(g.Ids));
+                Check("Grupo de referencia 1715-1717 leído por sus enlaces (XDATA de referencia)", g != null && g.Ids.Count == 3 && g.AnyRef && Near(g.Group.Elements[1].Pk, 78.3521559991641, 1e-6), g == null ? "" : Hs(g.Ids));
                 List<ObjectId> res;
                 string msg = TraceEditCommands.RunSplit(side, id("1716"), 98.876 - 78.3521559991641, false, out res);
                 var gs = Group(res[0], side);
@@ -386,17 +386,17 @@ namespace IMTerra.Cad
                     noRef = gs.Ids.All(i => tr.GetObject(i, OpenMode.ForRead).GetXDataForApplication(TraceService.RefApp) == null);
                     tr.Commit();
                 }
-                Check("Partir un grupo de el programa de referencia: 4 elementos, mismos manejadores 1715/1716/1717, sin XDATA REF y con aviso", gs.Ids.Count == 4 && H(res[0]) == "1715" && H(res[1]) == "1716" && H(res[3]) == "1717"
-                    && noRef && msg.Contains("el programa de referencia") && Near(gs.Group.Elements[2].Pk, 98.876, 1e-6), Hs(gs.Ids));
-                // C-C-C de el programa de referencia (clotoides POLYLINE): editar el vértice; las POLYLINE se sustituyen y los enlaces se rehacen
+                Check("Partir un grupo de referencia: 4 elementos, mismos manejadores 1715/1716/1717, sin XDATA de referencia y con aviso", gs.Ids.Count == 4 && H(res[0]) == "1715" && H(res[1]) == "1716" && H(res[3]) == "1717"
+                    && noRef && msg.Contains("datos de otro programa") && Near(gs.Group.Elements[2].Pk, 98.876, 1e-6), Hs(gs.Ids));
+                // C-C-C de referencia (clotoides POLYLINE): editar el vértice; las POLYLINE se sustituyen y los enlaces se rehacen
                 var gc = Group(id("172A"), side);
                 int arcIdx = gc == null ? -1 : gc.Group.Elements.FindIndex(e => e.Kind == TraceKind.Arc);
-                Check("Grupo C-C-C de el programa de referencia leído (recta, clotoide, curva, clotoide, recta)", gc != null && gc.Ids.Count == 5 && arcIdx == 2, gc == null ? "" : Hs(gc.Ids));
+                Check("Grupo C-C-C de referencia leído (recta, clotoide, curva, clotoide, recta)", gc != null && gc.Ids.Count == 5 && arcIdx == 2, gc == null ? "" : Hs(gc.Ids));
                 if (gc != null && arcIdx == 2)
                 {
                     TraceEditCommands.RunEdit(side, gc.Ids[2], x => TraceGroupOps.EditVertex(x.Group, 2, 30, 50, 30), out res);
                     var ge = Group(res[0], side);
-                    Check("Edición de Curva en el C-C-C de el programa de referencia (A 30/30): 5 elementos continuos, rectas y curva con su manejador", ge.Ids.Count == 5 && res[0] == gc.Ids[0] && res[2] == gc.Ids[2] && res[4] == gc.Ids[4]
+                    Check("Edición de Curva en el C-C-C de referencia (A 30/30): 5 elementos continuos, rectas y curva con su manejador", ge.Ids.Count == 5 && res[0] == gc.Ids[0] && res[2] == gc.Ids[2] && res[4] == gc.Ids[4]
                         && TraceGroup.Continuity(ge.Group.Elements).Count == 0 && Near(ge.Group.Elements[1].A, 30, 1e-9), Hs(res));
                 }
             }

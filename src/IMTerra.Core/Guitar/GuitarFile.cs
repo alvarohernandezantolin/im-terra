@@ -8,7 +8,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Fichero de guitarra propio <c>.ITGTR</c> (texto UTF-8) y lectura de solo lectura del <c>.GTR</c> binario de el programa de referencia (spec 035, RF-2, RF-3).
+    /// Fichero de guitarra propio <c>.ITGTR</c> (texto UTF-8) y lectura de solo lectura del <c>.GTR</c> binario (spec 035, RF-2, RF-3).
     /// Del <c>.GTR</c> solo se recupera lo que es legible: tipo, orden, 2.º terreno o rasante, alto de fila, escalas y nombre [BINARIO, formato_GTR.md].
     /// </summary>
     public static class GuitarFile
@@ -83,7 +83,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Resuelve la guitarra elegida en un cuadro de opciones: vacío o las guitarras propias (heredadas) = <c>null</c> (el dibujo de siempre); el nombre de una plantilla;
-        /// o la ruta de un <c>.ITGTR</c> o de un <c>.GTR</c> de el programa de referencia. Lanza <see cref="ArgumentException"/> si no se encuentra o no se puede leer.
+        /// o la ruta de un <c>.ITGTR</c> o de un <c>.GTR</c>. Lanza <see cref="ArgumentException"/> si no se encuentra o no se puede leer.
         /// </summary>
         public static GuitarDefinition Resolve(string spec)
         {
@@ -101,7 +101,7 @@ namespace IMTerra.Core
             catch (FormatException ex) { throw new ArgumentException("La guitarra «" + spec + "» no se puede leer: " + ex.Message); }
         }
 
-        // ---- .GTR de el programa de referencia (solo lectura) ----
+        // ---- .GTR (solo lectura) ----
 
         const int GtrHeader = 640, GtrElement = 1096;
 
@@ -120,10 +120,10 @@ namespace IMTerra.Core
         /// <summary>Lee un <c>.GTR</c>. Lanza <see cref="FormatException"/> si el tamaño o el número de elementos no cuadran; nunca otra excepción con datos arbitrarios.</summary>
         public static GtrResult ImportGtr(byte[] d, string name)
         {
-            if (d == null || d.Length < GtrHeader + GtrElement) throw new FormatException("El fichero no tiene el tamaño de una guitarra de el programa de referencia.");
+            if (d == null || d.Length < GtrHeader + GtrElement) throw new FormatException("El fichero no tiene el tamaño de una guitarra.");
             int n = BitConverter.ToInt32(d, 636);
             if (n < 1 || n > 64 || d.Length != GtrHeader + (long)GtrElement * n)
-                throw new FormatException("El tamaño del fichero (" + d.Length + " bytes) no corresponde a una guitarra de el programa de referencia con " + n + " elementos.");
+                throw new FormatException("El tamaño del fichero (" + d.Length + " bytes) no corresponde a una guitarra con " + n + " elementos.");
             var res = new GtrResult { Guitar = new GuitarDefinition { Name = string.IsNullOrEmpty(name) ? "Guitarra" : name } };
             var g = res.Guitar;
             double h = Dbl(d, 300), v = Dbl(d, 308), c = Dbl(d, 316);
@@ -146,7 +146,7 @@ namespace IMTerra.Core
                 {
                     bool second = (type == GuitarElementType.Grade && BitConverter.ToInt32(d, o + 280) != 0) || (type == GuitarElementType.Terrain && BitConverter.ToInt32(d, o + 284) != 0);
                     e = GuitarDefinition.NewElement(type, second);
-                    // El 8,0 (3,0 en pendientes) del desplazamiento 4 es la mitad del alto dibujado (16 y 6 en el programa de referencia) [APP §46]
+                    // El 8,0 (3,0 en pendientes) del desplazamiento 4 es la mitad del alto dibujado (16 y 6 por defecto) [APP §46]
                     double rh = Dbl(d, o + 4);
                     if (rh >= 0.5 && rh <= 100) e.RowHeight = rh * 2;
                     e.SourceName = src;

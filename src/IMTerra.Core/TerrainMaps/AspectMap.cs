@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Mapa de orientaciones por triángulo (spec 023, RF-5): ocho sectores de 50 gon centrados en N, NE, E, SE, S, SW, W y NW, medidos como el
-    /// <b>acimut del descenso máximo</b> en gradianes desde el norte en sentido horario ([APP] el programa de referencia, §27). Un triángulo horizontal no tiene
+    /// <b>acimut del descenso máximo</b> en gradianes desde el norte en sentido horario ([APP] §27). Un triángulo horizontal no tiene
     /// sentido de descenso y queda sin color (D-B); uno vertical sí tiene orientación (la de su normal).
     /// </summary>
     public static class AspectMap

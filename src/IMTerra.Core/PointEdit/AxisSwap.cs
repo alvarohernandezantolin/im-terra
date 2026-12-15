@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>De dónde sale una coordenada nueva en <i>Intercambio de Ejes</i>: las seis opciones de las listas de el programa de referencia [APP §70].</summary>
+    /// <summary>De dónde sale una coordenada nueva en <i>Intercambio de Ejes</i>: las seis opciones de las listas [APP §70].</summary>
     public enum AxisSource { X, MinusX, Y, MinusY, Z, MinusZ }
 
     /// <summary>
@@ -108,17 +108,17 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// <i>Intercambio de Ejes</i> con ficheros (spec 054, RF-5, D-5): los formatos de el programa de referencia salvo <c>FMT_NXYZL</c> y <i>MS ACCESS</i>, y una salida que
-    /// <b>conserva nombre, código y decimales</b> (el programa de referencia escribe enteros sin nombre aunque se elija NXYZ) [APP §70].
+    /// <i>Intercambio de Ejes</i> con ficheros (spec 054, RF-5, D-5): los formatos de punto salvo <c>FMT_NXYZL</c> y <i>MS ACCESS</i>, y una salida que
+    /// <b>conserva nombre, código y decimales</b> (no se escriben enteros sin nombre aunque se elija NXYZ) [APP §70].
     /// </summary>
     public static class AxisSwap
     {
-        /// <summary>Formatos de fichero de la lista de el programa de referencia que se admiten.</summary>
+        /// <summary>Formatos de fichero de la lista que se admiten.</summary>
         public static readonly string[] Formats = { "XYZ", "YXZ", "ZXY", "ZYX", "NXYZ", "NYXZ", "NZXY", "NZYX", "NXZY", "XY", "YX", "NXY", "NYX", "NCXYZ" };
 
         /// <summary>
         /// El <see cref="PointFormat"/> de un formato de la lista (<c>NCXYZ</c> = nombre, código, X, Y, Z) con el separador y los decimales. Si el
-        /// formato no tiene código, lo que siga a sus columnas se lee y se escribe como código al final de la línea (el programa de referencia también lo conserva).
+        /// formato no tiene código, lo que siga a sus columnas se lee y se escribe como código al final de la línea.
         /// </summary>
         public static PointFormat Format(string name, FieldSeparator sep, int decimals = 3)
         {

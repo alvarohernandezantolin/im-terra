@@ -9,7 +9,7 @@ namespace IMTerra.Core
     /// <summary>Eje de un giro 3D.</summary>
     public enum Axis3 { X, Y, Z }
 
-    /// <summary>Girar y trasladar puntos (spec 021, RF-10 y RF-11), con las reglas observadas en el programa de referencia (Funciones_probadas §25.7 y §25.13).</summary>
+    /// <summary>Girar y trasladar puntos (spec 021, RF-10 y RF-11), con las reglas observadas (Funciones_probadas §25.7 y §25.13).</summary>
     public static class Transform
     {
         /// <summary>Gradianes → radianes.</summary>

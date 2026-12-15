@@ -49,7 +49,7 @@ namespace IMTerra.UI
         [Editor(typeof(LonOpenEditor), typeof(UITypeEditor))]
         public string LonFile { get; set; } = "";
 
-        [Category("1. Ficheros"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera, como el programa de referencia.")]
+        [Category("1. Ficheros"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera.")]
         [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
 
@@ -91,14 +91,14 @@ namespace IMTerra.UI
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string AxisFile { get; set; } = "";
 
-        [Category("1. Ficheros y puntos"), DisplayName("Origen de los puntos"), Description("De dónde se toman los puntos. el programa de referencia solo ve los que importó él mismo; IM-Terra lee también los suyos.")]
+        [Category("1. Ficheros y puntos"), DisplayName("Origen de los puntos"), Description("De dónde se toman los puntos. IM-Terra lee también sus propios puntos.")]
         public OrigenPuntos Source { get; set; } = OrigenPuntos.Dibujo;
 
         [Category("1. Ficheros y puntos"), DisplayName("Fichero de puntos"), Description("Solo con «Fichero»: nombre, X, Y, Z y código (formato detectado).")]
         [Editor(typeof(PointsOpenEditor), typeof(UITypeEditor))]
         public string PointsFile { get; set; } = "";
 
-        [Category("1. Ficheros y puntos"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera, como el programa de referencia.")]
+        [Category("1. Ficheros y puntos"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera.")]
         [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
 
@@ -120,10 +120,10 @@ namespace IMTerra.UI
         [Limits(0, 100000)]
         public double Interval { get; set; } = 10;
 
-        [Category("3. Cortes"), DisplayName("Puntos singulares"), Description("Añade un corte al final de cada elemento del eje (el programa de referencia los escribe después de los del intervalo).")]
+        [Category("3. Cortes"), DisplayName("Puntos singulares"), Description("Añade un corte al final de cada elemento del eje.")]
         public bool Singular { get; set; } = true;
 
-        [Category("3. Cortes"), DisplayName("P.K. exactos"), Description("P.K. concretos separados por «;» (opción «Distancias» de el programa de referencia).")]
+        [Category("3. Cortes"), DisplayName("P.K. exactos"), Description("P.K. concretos separados por «;».")]
         public string Distances { get; set; } = "";
 
         [Category("4. Resultado"), DisplayName("Sobrescribir si existe"), Description("Si el fichero existe se deja una copia .BAK; si no se marca, no se escribe.")]
@@ -210,7 +210,7 @@ namespace IMTerra.UI
         [Category("2. Cortes"), DisplayName("P.K. concretos"), Description("P.K. separados por «;» donde crear un corte (opción «Distancias»).")]
         public string Distances { get; set; } = "";
 
-        [Category("3. Resultado"), DisplayName("Código de los vértices nuevos"), Description("el programa de referencia escribe «Interpolado».")]
+        [Category("3. Resultado"), DisplayName("Código de los vértices nuevos"), Description("Valor habitual: «Interpolado».")]
         public string Code { get; set; } = "Interpolado";
     }
 
@@ -229,14 +229,14 @@ namespace IMTerra.UI
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
         public string Layers { get; set; } = "";
 
-        [Category("1. Ficheros y entidades"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera, como el programa de referencia.")]
+        [Category("1. Ficheros y entidades"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera.")]
         [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
 
-        [Category("2. Opciones"), DisplayName("Redondear P.K."), Description("Redondea el P.K. del cruce con el eje a múltiplos de 0,5 (el programa de referencia).")]
+        [Category("2. Opciones"), DisplayName("Redondear P.K."), Description("Redondea el P.K. del cruce con el eje a múltiplos de 0,5.")]
         public bool RoundPk { get; set; } = true;
 
-        [Category("2. Opciones"), DisplayName("Considerar perfiles esviados"), Description("Marca con el código «Esviado» los cortes que se apartan más del ángulo de tolerancia de la normal al eje (el programa de referencia no escribió ese código en la prueba; por eso se pide).")]
+        [Category("2. Opciones"), DisplayName("Considerar perfiles esviados"), Description("Marca con el código «Esviado» los cortes que se apartan más del ángulo de tolerancia de la normal al eje.")]
         public bool Skewed { get; set; } = false;
 
         [Category("2. Opciones"), DisplayName("Tolerancia de esviaje (°)"), Description("Ángulo con la normal a partir del cual un corte es esviado.")]
@@ -256,7 +256,7 @@ namespace IMTerra.UI
         [Category("1. Origen"), DisplayName("Título de la matriz"), Description("Solo con vínculo: título de la matriz; vacío = se designa una línea de un perfil.")]
         public string Title { get; set; } = "";
 
-        [Category("1. Origen"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera, como el programa de referencia.")]
+        [Category("1. Origen"), DisplayName("Fichero .TRA de salida"), Description("Se escribe sin cabecera.")]
         [Editor(typeof(TraSaveEditor), typeof(UITypeEditor))]
         public string OutputFile { get; set; } = "";
 

@@ -59,7 +59,7 @@ namespace IMTerra.Commands
 
         static string AskLonSave(string title)
         {
-            using (var dlg = new SaveFileDialog { Title = title, Filter = "Perfil longitudinal de REF (*.LON)|*.LON", DefaultExt = "LON", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Title = title, Filter = "Perfil longitudinal (*.LON)|*.LON", DefaultExt = "LON", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : null;
         }
 
@@ -118,7 +118,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Edit;
-                if (!OptionsForm.Edit("Editar Perfil Longitudinal", ref o, "Desplazar P.K., Desplazar Cotas o Invertir un .LON. Conserva la cabecera y los códigos; si se escribe sobre el mismo fichero, deja una copia .BAK, como el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Editar Perfil Longitudinal", ref o, "Desplazar P.K., Desplazar Cotas o Invertir un .LON. Conserva la cabecera y los códigos; si se escribe sobre el mismo fichero, deja una copia .BAK.")) return;
                 Cfg.Edit = o;
                 AppSettings.Save();
                 if (!string.IsNullOrWhiteSpace(o.TargetFile) && !ConfirmOverwrite(Output(o.TargetFile))) return;
@@ -173,7 +173,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.MergeTra;
-                if (!OptionsForm.Edit("Mezclar Longitudinal con Transversales", ref o, "En cada PK del .TRA, la cota y el código del vértice del eje sustituyen al vértice del .LON con ese PK o se añaden. Sin salida, se reescribe el .LON con copia .BAK, como el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Mezclar Longitudinal con Transversales", ref o, "En cada PK del .TRA, la cota y el código del vértice del eje sustituyen al vértice del .LON con ese PK o se añaden. Sin salida, se reescribe el .LON con copia .BAK.")) return;
                 Cfg.MergeTra = o;
                 AppSettings.Save();
                 if (!string.IsNullOrWhiteSpace(o.TargetFile) && !ConfirmOverwrite(Output(o.TargetFile))) return;
@@ -200,7 +200,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Compare;
-                if (!OptionsForm.Edit("Comparación de Longitudinales", ref o, "Compara dos .LON: cota de cada uno y diferencia 1 − 2 en los vértices, a intervalo y en los PK dados, como el programa de referencia. Fuera de un perfil, su cota queda en blanco.")) return;
+                if (!OptionsForm.Edit("Comparación de Longitudinales", ref o, "Compara dos .LON: cota de cada uno y diferencia 1 − 2 en los vértices, a intervalo y en los PK dados. Fuera de un perfil, su cota queda en blanco.")) return;
                 Cfg.Compare = o;
                 AppSettings.Save();
                 var notes = new List<string>();
@@ -331,7 +331,7 @@ namespace IMTerra.Commands
             try
             {
                 var o = Cfg.Regression;
-                if (!OptionsForm.Edit("Perfil por Regresión", ref o, "Perfil de los puntos próximos al eje, sin triangular: cada punto a menos de la franja a un lado u otro se proyecta y conserva su cota. Extremos, cotas nulas y PK adicionales como dice el manual de el programa de referencia.")) return;
+                if (!OptionsForm.Edit("Perfil por Regresión", ref o, "Perfil de los puntos próximos al eje, sin triangular: cada punto a menos de la franja a un lado u otro se proyecta y conserva su cota. Extremos, cotas nulas y PK adicionales.")) return;
                 Cfg.Regression = o;
                 AppSettings.Save();
                 string axisPath = "";
@@ -407,7 +407,7 @@ namespace IMTerra.Commands
                 var o = Cfg.FromDrawing;
                 string help = frame != null
                     ? "Es el terreno de un perfil de IM-Terra: se usa su marco (los parámetros de la polilínea suelta no cuentan). Solo se guardan los vértices dentro del intervalo de PK."
-                    : "Polilínea suelta: PK = PK inicial + Δx·H/1000 y cota = cota inicial + Δy·V/1000 desde su primer vértice, como el programa de referencia. Solo se guardan los vértices dentro del intervalo de PK.";
+                    : "Polilínea suelta: PK = PK inicial + Δx·H/1000 y cota = cota inicial + Δy·V/1000 desde su primer vértice. Solo se guardan los vértices dentro del intervalo de PK.";
                 if (frame == null) CadUtil.Msg("La polilínea no es el terreno de un perfil de IM-Terra: se piden sus parámetros.");
                 if (!OptionsForm.Edit("Parámetros del Longitudinal", ref o, help)) return;
                 Cfg.FromDrawing = o;

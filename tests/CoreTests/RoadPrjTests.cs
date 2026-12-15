@@ -52,8 +52,8 @@ namespace CoreTests
             Check(odd.Issues.Count == 2 && !odd.Elements[1].Obsolete, "avisos: " + string.Join("; ", odd.Issues));
 
             // No es un proyecto de REF
-            AssertPrjRejected(() => PrjFile.Parse("PROJCS[\"ETRS_1989_UTM_Zone_30N\",GEOGCS[\"GCS_ETRS_1989\"]]", "13_01_Provincia.prj"), "no es un proyecto de REF");
-            AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><Otro/>", "otro.PRJ"), "no es un proyecto de REF");
+            AssertPrjRejected(() => PrjFile.Parse("PROJCS[\"ETRS_1989_UTM_Zone_30N\",GEOGCS[\"GCS_ETRS_1989\"]]", "13_01_Provincia.prj"), "no es un fichero de proyecto");
+            AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><Otro/>", "otro.PRJ"), "no es un fichero de proyecto");
             AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><ProyectoREF5><Elemento Fichero=\"a\"", "roto.PRJ"), "XML");
             AssertPrjRejected(() => PrjFile.Parse("", "vacio.PRJ"), "vacío");
             AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><ProyectoREF5><Elemento Descripcion=\"x\" /></ProyectoREF5>", "sinfichero.PRJ"), "Fichero");
@@ -81,7 +81,7 @@ namespace CoreTests
                     catch (RoadFormatException e)
                     {
                         esri++;
-                        Check(e.Message.Contains("no es un proyecto de REF") && f.IndexOf("Ejemplo06", StringComparison.OrdinalIgnoreCase) >= 0, "rechazo inesperado: " + e.Message);
+                        Check(e.Message.Contains("no es un fichero de proyecto") && f.IndexOf("Ejemplo06", StringComparison.OrdinalIgnoreCase) >= 0, "rechazo inesperado: " + e.Message);
                     }
                 }
                 Check(projects == 8 && esri == 2, projects + " proyectos y " + esri + " de ESRI (se esperaban 8 y 2)");

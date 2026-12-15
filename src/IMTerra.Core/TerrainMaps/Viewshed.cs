@@ -19,7 +19,7 @@ namespace IMTerra.Core
         public readonly List<ViewshedObserver> Observers = new List<ViewshedObserver>();
         /// <summary>Distancia máxima de observación (m) entre centros de píxel; 0 o menos = sin límite.</summary>
         public double MaxDistance = 0;
-        /// <summary>Altura de los objetos que se miran sobre el terreno (m); 0 como en el programa de referencia.</summary>
+        /// <summary>Altura de los objetos que se miran sobre el terreno (m); por defecto 0.</summary>
         public double TargetHeight = 0;
     }
 
@@ -36,13 +36,13 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Mapa de visibilidad (spec 023, RF-8) sobre un ráster de cotas. Reproduce el algoritmo del <c>gdal_viewshed</c> de GDAL que usa el programa de referencia
+    /// Mapa de visibilidad (spec 023, RF-8) sobre un ráster de cotas. Reproduce el algoritmo del <c>gdal_viewshed</c> de GDAL que se usa como referencia
     /// ([APP] §27): los píxeles se recorren en anillos (distancia de Chebyshev) alrededor del observador y la pendiente del horizonte
     /// de cada píxel se interpola entre los dos píxeles del anillo interior que atraviesa la visual (Wang, Robinson y White, 2000; «XDraw»).
     /// Un píxel es visible si la pendiente hacia su cota (distancia <b>de Chebyshev</b> en m; con la euclídea quedan tres píxeles distintos de
-    /// el programa de referencia en la prueba) es mayor o igual que la del horizonte. El ojo está a <c>Height</c> sobre el terreno del píxel que contiene al
+    /// los de referencia en la prueba) es mayor o igual que la del horizonte. El ojo está a <c>Height</c> sobre el terreno del píxel que contiene al
     /// observador; no se aplica curvatura terrestre ni refracción. Con varios observadores el resultado es la unión.
-    /// Coincide al 100 % con <c>gdal_viewshed</c> (GDAL 3.10) y con los 5 650 píxeles válidos de la prueba de el programa de referencia.
+    /// Coincide al 100 % con <c>gdal_viewshed</c> (GDAL 3.10) y con los 5 650 píxeles válidos de la prueba de referencia.
     /// </summary>
     public static class Viewshed
     {
@@ -73,7 +73,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Visibilidad sobre cualquier superficie: una malla se usa tal cual; un TIN se rasteriza antes con píxeles de <paramref name="pixel"/> m
-        /// (como hace el programa de referencia, D-A y D-I) y el ráster resultante se devuelve en <paramref name="raster"/>.
+        /// (D-A y D-I) y el ráster resultante se devuelve en <paramref name="raster"/>.
         /// </summary>
         public static ViewshedResult Compute(ISurface s, ViewshedOptions o, double pixel, out GridDem raster)
         {

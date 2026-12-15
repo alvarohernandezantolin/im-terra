@@ -28,7 +28,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>Dibujar Sección en Perfil (spec 064d, RF-4): la sección terminada de un segmento en un PK, con las mismas áreas que <c>ITAREAS</c>
-    /// (<see cref="AreasSegment"/> y <see cref="AreaMeasure"/>), y el texto «P.K.: … Sd: … St: …» de el programa de referencia (long.msg 4,64).</summary>
+    /// (<see cref="AreasSegment"/> y <see cref="AreaMeasure"/>), y el texto «P.K.: … Sd: … St: …» (long.msg 4,64).</summary>
     public static class ProfileSection
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -45,7 +45,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>La sección del PK; si no se puede calcular (fuera del segmento, sin rasante o sin terreno en ese PK), la del PK calculable más cercano
-        /// (los del segmento cada 5 m y los puntos singulares), como el programa de referencia.</summary>
+        /// (los del segmento cada 5 m y los puntos singulares).</summary>
         public static ProfileSectionResult At(SegmentData d, double pk, AreaOptions o)
         {
             if (d == null) throw new ArgumentNullException(nameof(d));

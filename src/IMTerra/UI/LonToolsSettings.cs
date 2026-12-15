@@ -29,7 +29,7 @@ namespace IMTerra.UI
         [Editor(typeof(LonOpenEditor), typeof(UITypeEditor))]
         public string SourceFile { get; set; } = "";
 
-        [Category("1. Ficheros"), DisplayName("Longitudinal de salida"), Description("Vacío: se reescribe el mismo fichero dejando una copia .BAK, como el programa de referencia.")]
+        [Category("1. Ficheros"), DisplayName("Longitudinal de salida"), Description("Vacío: se reescribe el mismo fichero dejando una copia .BAK.")]
         [Editor(typeof(LonSaveEditor), typeof(UITypeEditor))]
         public string TargetFile { get; set; } = "";
 
@@ -71,12 +71,12 @@ namespace IMTerra.UI
         [Editor(typeof(TraOpenEditor), typeof(UITypeEditor))]
         public string TraFile { get; set; } = "";
 
-        [Category("1. Ficheros"), DisplayName("Longitudinal de salida"), Description("Vacío: se reescribe el longitudinal dejando una copia .BAK, como el programa de referencia.")]
+        [Category("1. Ficheros"), DisplayName("Longitudinal de salida"), Description("Vacío: se reescribe el longitudinal dejando una copia .BAK.")]
         [Editor(typeof(LonSaveEditor), typeof(UITypeEditor))]
         public string TargetFile { get; set; } = "";
     }
 
-    /// <summary>Utilidades ▸ Comparación de Perfiles (ITPERCOMPARAR): cuadro «Comparación de Longitudinales» (vértices e intervalo 10, como el programa de referencia).</summary>
+    /// <summary>Utilidades ▸ Comparación de Perfiles (ITPERCOMPARAR): cuadro «Comparación de Longitudinales» (vértices e intervalo 10).</summary>
     public class LonCompareCadOptions
     {
         [Category("1. Perfiles"), DisplayName("Perfil 1 (.LON)"), Description("Primer longitudinal.")]
@@ -137,7 +137,7 @@ namespace IMTerra.UI
         public double Pk { get; set; } = 0;
     }
 
-    /// <summary>Obtener Perfil por Regresión (ITPERREGRESION): cuadro «Perfil por Regresion» con los valores por defecto de el programa de referencia.</summary>
+    /// <summary>Obtener Perfil por Regresión (ITPERREGRESION): cuadro «Perfil por Regresion» con sus valores por defecto.</summary>
     public class LonRegressionCadOptions
     {
         [Category("1. Eje y puntos"), DisplayName("Eje (.EJE)"), Description("Vacío: se designa el eje en el dibujo.")]
@@ -170,7 +170,7 @@ namespace IMTerra.UI
         [Category("3. Perfil"), DisplayName("Interpolar extremos"), Description("Añade el PK inicial y el final, extrapolados con los dos vértices vecinos.")]
         public bool Extremes { get; set; } = true;
 
-        [Category("3. Perfil"), DisplayName("Interpolar vértices con cota nula"), Description("Sí: la cota 0 se interpola entre los vecinos. No: el vértice se quita (como dice el manual de el programa de referencia).")]
+        [Category("3. Perfil"), DisplayName("Interpolar vértices con cota nula"), Description("Sí: la cota 0 se interpola entre los vecinos. No: el vértice se quita.")]
         public bool InterpolateZero { get; set; } = true;
 
         [Category("4. Código"), DisplayName("Código del vértice"), Description("Qué se escribe como código de cada vértice del .LON.")]
@@ -186,11 +186,11 @@ namespace IMTerra.UI
         [Category("1. Polilínea suelta"), DisplayName("Cota inicial"), Description("Cota del primer vértice de la polilínea.")]
         public double Z0 { get; set; } = 0;
 
-        [Category("1. Polilínea suelta"), DisplayName("Escala horizontal"), Description("1:H; PK = PK inicial + Δx·H/1000 (el programa de referencia: 1000).")]
+        [Category("1. Polilínea suelta"), DisplayName("Escala horizontal"), Description("1:H; PK = PK inicial + Δx·H/1000 (habitual: 1000).")]
         [Limits(1, 1000000)]
         public double ScaleH { get; set; } = 1000;
 
-        [Category("1. Polilínea suelta"), DisplayName("Escala vertical"), Description("1:V; cota = cota inicial + Δy·V/1000 (el programa de referencia: 100).")]
+        [Category("1. Polilínea suelta"), DisplayName("Escala vertical"), Description("1:V; cota = cota inicial + Δy·V/1000 (habitual: 100).")]
         [Limits(1, 1000000)]
         public double ScaleV { get; set; } = 100;
 

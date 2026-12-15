@@ -55,7 +55,7 @@ namespace IMTerra.Core
             return r.ToString("0.0", Inv) + "%";
         }
 
-        /// <summary>Texto del rótulo de longitud de el programa de referencia: «Pol n», «Dist 2D:67.678», «Dist 3D:116.878» (líneas separadas por salto de línea) [APP §37].</summary>
+        /// <summary>Texto del rótulo de longitud: «Pol n», «Dist 2D:67.678», «Dist 3D:116.878» (líneas separadas por salto de línea) [APP §37].</summary>
         public static string LengthText(string name, double l2, double l3, bool show2D, bool show3D, bool showName)
         {
             var sb = new StringBuilder();

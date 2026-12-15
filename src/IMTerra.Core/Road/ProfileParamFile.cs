@@ -16,7 +16,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Contenido de un fichero auxiliar .lgn o .tgn: tres rutas (perfil, eje y superficie o malla) y líneas de valores numéricos separados por
-    /// tabuladores. Es una copia de los valores del diálogo con que se generó el perfil, para poder regenerarlo; el programa de referencia no lo necesita para
+    /// tabuladores. Es una copia de los valores del diálogo con que se generó el perfil, para poder regenerarlo; no hace falta para
     /// abrir un perfil. El significado de cada valor solo está deducido (ficha formato_LGN_TGN), así que se entregan sin interpretar.
     /// </summary>
     public sealed class ProfileParamDocument

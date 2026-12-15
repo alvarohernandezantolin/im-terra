@@ -53,7 +53,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Perfil a partir de las dos polilíneas de la sección (rasante y subrasante, con los mismos desplazamientos y de izquierda a derecha), como las dibuja el programa de referencia.
+        /// Perfil a partir de las dos polilíneas de la sección (rasante y subrasante, con los mismos desplazamientos y de izquierda a derecha).
         /// Clasificación: tramo con los dos extremos sobre la subrasante = plataforma (carril); con un solo extremo = cara de firme; los <paramref name="ditchLeft"/> y
         /// <paramref name="ditchRight"/> tramos siguientes al pie de firme hacia fuera = cuneta; el resto = talud (de desmonte si sube hacia fuera, de terraplén si baja).
         /// </summary>

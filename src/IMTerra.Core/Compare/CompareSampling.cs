@@ -80,7 +80,7 @@ namespace IMTerra.Core
         }
     }
 
-    /// <summary>Ficheros de una comparación (spec 042, RF-6): un <c>.TRA</c> y un <c>.LON</c> por superficie con los nombres de el programa de referencia.</summary>
+    /// <summary>Ficheros de una comparación (spec 042, RF-6): un <c>.TRA</c> y un <c>.LON</c> por superficie con sus nombres habituales.</summary>
     public static class CompareFiles
     {
         /// <summary>Nombre del <c>.LON</c> de una superficie: el del <c>.TRA</c> con la otra extensión.</summary>

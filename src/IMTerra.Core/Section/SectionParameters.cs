@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Peralte y sobreancho por PK y lado (spec 007, RF-2): bombeo fijo o los .PER y .SOB de el programa de referencia interpolados linealmente.</summary>
+    /// <summary>Peralte y sobreancho por PK y lado (spec 007, RF-2): bombeo fijo o los .PER y .SOB interpolados linealmente.</summary>
     public sealed class SectionParameters
     {
-        /// <summary>Peralte de el programa de referencia (null = bombeo fijo).</summary>
+        /// <summary>Peralte (null = bombeo fijo).</summary>
         public PerDocument Per;
-        /// <summary>Sobreancho de el programa de referencia (null = sin sobreancho).</summary>
+        /// <summary>Sobreancho (null = sin sobreancho).</summary>
         public SobDocument Sob;
         /// <summary>Pendiente de los vectores peraltables sin .PER (%, hacia fuera).</summary>
         public double Bombeo = -2;
@@ -17,7 +17,7 @@ namespace IMTerra.Core
         public double LeftPercent(double pk)
         {
             if (Per == null || Per.Rows.Count == 0) return Bombeo;
-            if (pk > Per.Rows[Per.Rows.Count - 1].Pk + 1e-9) return 0; // pasado el último PK del .PER, el programa de referencia deja la plataforma plana
+            if (pk > Per.Rows[Per.Rows.Count - 1].Pk + 1e-9) return 0; // pasado el último PK del .PER, la plataforma queda plana
             return Interp(Per.Rows.Count, i => Per.Rows[i].Pk, i => Per.Rows[i].Left, pk);
         }
 

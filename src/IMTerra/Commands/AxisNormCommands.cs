@@ -15,7 +15,7 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 namespace IMTerra.Commands
 {
     /// <summary>
-    /// Ejes ▸ Utilidades ▸ <i>Comprobar Normativa…</i> (spec 062b): comprobación en planta con la norma 3.1-IC, con las preguntas de el programa de referencia por la
+    /// Ejes ▸ Utilidades ▸ <i>Comprobar Normativa…</i> (spec 062b): comprobación en planta con la norma 3.1-IC, con las preguntas por la
     /// línea de órdenes (D-3) y el resultado en la ventana de listados (RF-5). Velocidad, grupo y sentido se recuerdan en <c>config.xml</c> (D-6).
     /// </summary>
     public class AxisNormCommands
@@ -39,7 +39,7 @@ namespace IMTerra.Commands
             var pr = CadUtil.Ed.GetEntity(po);
             if (pr.Status == PromptStatus.Keyword)
             {
-                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje de REF (*.EJE)|*.EJE|Todos (*.*)|*.*" })
+                using (var dlg = new OpenFileDialog { Title = "Fichero de Eje", Filter = "Eje (*.EJE)|*.EJE|Todos (*.*)|*.*" })
                 {
                     if (dlg.ShowDialog() != DialogResult.OK) return null;
                     return CrossCommands.LoadAxisFile(dlg.FileName);

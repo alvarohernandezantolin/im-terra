@@ -39,7 +39,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Filas y columnas propuestas para <paramref name="n"/> perfiles: <b>regla propia</b> (spec 034b, hueco 2), editable:
-        /// filas = ⌈√(1,15·n)⌉ (1 con un solo perfil) y columnas = ⌈n / filas⌉. Reproduce 15 × 13 con 194 perfiles; con 7 da 3 × 3, no el 4 × 2 de el programa de referencia.
+        /// filas = ⌈√(1,15·n)⌉ (1 con un solo perfil) y columnas = ⌈n / filas⌉. Reproduce 15 × 13 con 194 perfiles; con 7 da 3 × 3, no el 4 × 2 de referencia.
         /// </summary>
         public static void ProposeGrid(int n, out int rows, out int columns)
         {

@@ -10,7 +10,7 @@ namespace IMTerra.Core
         public bool Distance;
         /// <summary>Añade el desnivel del tramo que empieza en cada fila.</summary>
         public bool Drop;
-        /// <summary>Pendiente en porcentaje (si no, en tanto por uno, como el programa de referencia).</summary>
+        /// <summary>Pendiente en porcentaje (si no, en tanto por uno).</summary>
         public bool SlopePercent;
         /// <summary>Decimales de P.K., cota, parcial, distancia y desnivel.</summary>
         public int Decimals = 3;
@@ -19,9 +19,9 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Listado de un perfil longitudinal (spec 009, RF-2 y RF-3), con las columnas del listado de el programa de referencia (P.K., Cota, Parcial,
+    /// Listado de un perfil longitudinal (spec 009, RF-2 y RF-3), con las columnas del listado (P.K., Cota, Parcial,
     /// Pendiente y Código, todas a la derecha) y, si se piden, Distancia y Desnivel. El <b>parcial</b>, el <b>desnivel</b> y la
-    /// <b>pendiente</b> de cada fila son los del tramo que <b>empieza</b> en ella (observado en el programa de referencia) y quedan vacíos en la
+    /// <b>pendiente</b> de cada fila son los del tramo que <b>empieza</b> en ella (observado en el listado de referencia) y quedan vacíos en la
     /// última fila; la pendiente va en tanto por uno con 6 decimales (o en porcentaje). Una cota fuera de superficie (NaN) deja
     /// vacía su celda y las del tramo que depende de ella.
     /// </summary>

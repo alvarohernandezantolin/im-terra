@@ -29,7 +29,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Asignación de entidades a hojas y partido por los bordes (spec 029a, RF-3 y RF-4). El criterio es geométrico y exacto:
-    /// cada trozo pertenece a la hoja que contiene su punto medio. el programa de referencia solo parte líneas y polilíneas; aquí se parten también arcos y círculos (D-E).
+    /// cada trozo pertenece a la hoja que contiene su punto medio. Se parten líneas y polilíneas y también arcos y círculos (D-E).
     /// </summary>
     public static class SheetSplit
     {

@@ -17,7 +17,7 @@ namespace IMTerra.Core
         public double Cota0 = double.NaN, Cota1 = double.NaN;
         /// <summary>Diferencia deseada entre desmonte y terraplén (0 = «igualar desmonte con terraplén»).</summary>
         public double Target = 0.0;
-        /// <summary>Tolerancia (% del mayor de los dos volúmenes); 10 % por defecto, como el programa de referencia.</summary>
+        /// <summary>Tolerancia (% del mayor de los dos volúmenes); 10 % por defecto.</summary>
         public double TolerancePercent = 10.0;
         public int MaxIterations = 20;
         public EarthVolumeOptions Volume = new EarthVolumeOptions();
@@ -47,7 +47,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Volumen objetivo (spec 043, RF-6): busca la cota de la explanada que iguala el desmonte con el terraplén (o deja una diferencia dada)
-    /// por <b>interpolación lineal</b> de la diferencia de volúmenes entre dos cotas, como la búsqueda rápida de el programa de referencia [APP §59:
+    /// por <b>interpolación lineal</b> de la diferencia de volúmenes entre dos cotas, como la búsqueda rápida [APP §59:
     /// 580 → 575 → 579,428 con tolerancia del 10 %], repetida (secante) hasta que la diferencia cae dentro de la tolerancia.
     /// </summary>
     public static class TargetVolume

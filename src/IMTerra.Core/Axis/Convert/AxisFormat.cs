@@ -5,7 +5,7 @@ using System.IO;
 
 namespace IMTerra.Core
 {
-    /// <summary>Formatos de eje de otros programas que convierte <i>Convertir Ejes</i> (spec 062c, D-2: los seis de salida de el programa de referencia, §80.2).</summary>
+    /// <summary>Formatos de eje de otros programas que convierte <i>Convertir Ejes</i> (spec 062c, D-2: los seis de salida, §80.2).</summary>
     public enum AxisFormat { LandXml, ClipPlt, Inroads, Topograph, Triton, Ferrovial }
 
     /// <summary>Nombre, extensión y filtro de cada formato.</summary>
@@ -13,7 +13,7 @@ namespace IMTerra.Core
     {
         public static readonly AxisFormat[] All = { AxisFormat.LandXml, AxisFormat.ClipPlt, AxisFormat.Inroads, AxisFormat.Topograph, AxisFormat.Triton, AxisFormat.Ferrovial };
 
-        /// <summary>Nombre de la lista de el programa de referencia (§80.2).</summary>
+        /// <summary>Nombre de la lista (§80.2).</summary>
         public static string Name(AxisFormat f)
         {
             switch (f)
@@ -27,7 +27,7 @@ namespace IMTerra.Core
             }
         }
 
-        /// <summary>Extensión con punto, la que pone el programa de referencia (§80.2).</summary>
+        /// <summary>Extensión con punto, la del formato (§80.2).</summary>
         public static string Extension(AxisFormat f)
         {
             switch (f)
@@ -50,7 +50,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Conversión de ejes entre el .EJE de el programa de referencia y los seis formatos de <see cref="AxisFormat"/> (spec 062c, RF-1 a RF-4). Todo pasa por la lista de
+    /// Conversión de ejes entre el .EJE y los seis formatos de <see cref="AxisFormat"/> (spec 062c, RF-1 a RF-4). Todo pasa por la lista de
     /// nodos del .EJE (<see cref="EjeDocument"/>): los escritores la leen y los lectores la devuelven sin cabecera (la pone quien llama, D-6) ni bloque
     /// de alineaciones (ningún otro formato lo guarda).
     /// </summary>

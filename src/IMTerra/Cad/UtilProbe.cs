@@ -149,7 +149,7 @@ namespace IMTerra.Cad
                 {
                     var txt = OnLayer(tr, db, LA).OfType<MText>().ToList();
                     string expect = "Pol 1\\PDist 2D:80.000\\PDist 3D:" + l3.ToString("0.000", CultureInfo.InvariantCulture);
-                    Check(sb, ref bad, "Longitud: texto en el primer vértice, en la capa de la polilínea y como el de el programa de referencia (Pol n / Dist 2D / Dist 3D)", txt.Count == 1 && txt[0].Contents == expect && Math.Abs(txt[0].Location.X - 20) < 1e-9 && Math.Abs(txt[0].TextHeight - 1.5) < 1e-9, txt.Count > 0 ? txt[0].Contents.Replace("\\P", "|") : "sin texto");
+                    Check(sb, ref bad, "Longitud: texto en el primer vértice, en la capa de la polilínea y como el de referencia (Pol n / Dist 2D / Dist 3D)", txt.Count == 1 && txt[0].Contents == expect && Math.Abs(txt[0].Location.X - 20) < 1e-9 && Math.Abs(txt[0].TextHeight - 1.5) < 1e-9, txt.Count > 0 ? txt[0].Contents.Replace("\\P", "|") : "sin texto");
                     tr.Commit();
                 }
                 Check(sb, ref bad, "Longitud: el listado trae los totales 2D y 3D", ml.Contains("Longitud Total en 2D: 80.000") && ml.Contains("Longitud Total en 3D: " + l3.ToString("0.000", CultureInfo.InvariantCulture)), Rm(ml));
@@ -214,7 +214,7 @@ namespace IMTerra.Cad
                     Check(sb, ref bad, "Aislar: la capa 0 no se congela y la actual pasa a ser la primera elegida", !L("0").IsFrozen && ((LayerTableRecord)tr.GetObject(db.Clayer, OpenMode.ForRead)).Name == L1, ((LayerTableRecord)tr.GetObject(db.Clayer, OpenMode.ForRead)).Name);
                     tr.Commit();
                 }
-                Check(sb, ref bad, "Aislar: el .CAP guardado tiene el formato de el programa de referencia (una capa por línea, CRLF)", File.Exists(cap) && File.ReadAllText(cap) == L1 + "\r\n", File.Exists(cap) ? Rm(File.ReadAllText(cap)) : "sin fichero");
+                Check(sb, ref bad, "Aislar: el .CAP guardado tiene el formato de referencia (una capa por línea, CRLF)", File.Exists(cap) && File.ReadAllText(cap) == L1 + "\r\n", File.Exists(cap) ? Rm(File.ReadAllText(cap)) : "sin fichero");
                 File.WriteAllText(cap, L2 + "\r\nNO-EXISTE\r\n" + L3 + "\r\n");
                 string mc = UtilCommands.RunLayers(db, new LayerPickOptions { LoadFile = cap }, null, true);
                 using (var tr = db.TransactionManager.StartTransaction())

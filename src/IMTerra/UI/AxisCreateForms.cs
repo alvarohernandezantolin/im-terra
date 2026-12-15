@@ -11,7 +11,7 @@ namespace IMTerra.UI
     /// <summary>Lo que pide «Recortar Eje» al cerrarse: aceptar, anular o designar un PK en el dibujo («&lt;»).</summary>
     public enum AxisTrimAction { Cancel, Ok, PickStart, PickEnd }
 
-    /// <summary>Cuadro «Recortar Eje» de el programa de referencia (spec 060, §76.7): P.K. Inicial y P.K. Final, cada uno con «&lt;» para designarlo.</summary>
+    /// <summary>Cuadro «Recortar Eje» (spec 060, §76.7): P.K. Inicial y P.K. Final, cada uno con «&lt;» para designarlo.</summary>
     public class AxisTrimForm : Form
     {
         readonly TextBox _a = new TextBox(), _b = new TextBox();
@@ -79,7 +79,7 @@ namespace IMTerra.UI
     public enum AxisSearchAction { Close, ZoomAxis, ZoomPk, List }
 
     /// <summary>
-    /// «Localizar Eje» de el programa de referencia (spec 060, RF-8; §76.6): los ejes del dibujo con su PK inicial, PK final y longitud; <i>Zoom al Eje</i>,
+    /// «Localizar Eje» (spec 060, RF-8; §76.6): los ejes del dibujo con su PK inicial, PK final y longitud; <i>Zoom al Eje</i>,
     /// <i>Zoom al P.K.</i> con <i>Radio del Zoom</i> y <i>Listar Eje…</i>. Se cierra con la acción pedida y el comando la ejecuta y lo reabre.
     /// </summary>
     public class AxisSearchForm : Form
@@ -162,7 +162,7 @@ namespace IMTerra.UI
     }
 
     /// <summary>
-    /// «Entrada de Eje» de el programa de referencia (spec 060, RF-3; §76.3): la tabla de nodos (Alin, P.K., Coord. X, Coord. Y, Azimut, Radio, Param., Longitud) que
+    /// «Entrada de Eje» (spec 060, RF-3; §76.3): la tabla de nodos (Alin, P.K., Coord. X, Coord. Y, Azimut, Radio, Param., Longitud) que
     /// recalcula al teclear. Se editan el radio, el parámetro y la longitud de cada nodo; en el primero también el PK, la X y la Y; el azimut, en el
     /// primero o tras una recta. <i>Borrar</i> suprime el nodo elegido.
     /// </summary>
@@ -193,7 +193,7 @@ namespace IMTerra.UI
             Controls.Add(_grid);
             _err.SetBounds(10, 376, 690, 18); _err.ForeColor = Color.Firebrick; Controls.Add(_err);
             TraceUi.Btn(this, "Borrar", 10, 398, 90, () => { if (_grid.CurrentCell != null) { _t.Delete(_grid.CurrentCell.RowIndex); Modified = true; Fill(); } });
-            // spec 062c (RF-6): los botones del panel del editor de ejes de el programa de referencia
+            // spec 062c (RF-6): los botones del panel del editor de ejes
             TraceUi.Btn(this, "Insertar...", 106, 398, 90, Insert);
             TraceUi.Btn(this, "Desplazar P.K....", 202, 398, 120, Shift);
             TraceUi.Btn(this, "Invertir", 328, 398, 90, () => Do(() => _t.Reverse()));

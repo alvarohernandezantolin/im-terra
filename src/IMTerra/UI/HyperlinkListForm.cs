@@ -8,7 +8,7 @@ using System.Windows.Forms;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Lista de los hipervínculos de un punto con <i>Abrir</i> (spec 054, RF-8; el cuadro <c>hipervinculos</c> de el programa de referencia). Solo se muestra si el
+    /// Lista de los hipervínculos de un punto con <i>Abrir</i> (spec 054, RF-8; el cuadro <c>hipervinculos</c>). Solo se muestra si el
     /// punto tiene más de uno.
     /// </summary>
     public class HyperlinkListForm : Form

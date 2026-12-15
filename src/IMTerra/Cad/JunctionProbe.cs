@@ -160,14 +160,13 @@ namespace IMTerra.Cad
                 using (CadUtil.Doc.LockDocument()) using (var tr = db.TransactionManager.StartTransaction()) { var e = tr.GetObject(id3, OpenMode.ForWrite) as Entity; if (e != null) e.Erase(); tr.Commit(); }
 
                 // Referencia de Ejemplo14
-                string ej = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-                ej = Path.Combine(string.IsNullOrWhiteSpace(ej) ? @"C:\REF25_Ejemplos" : ej, "Ejemplo14", "resultado", "Eje1-Eje2-Final-Derecha", "Eje1-Eje2-Final-Derecha.EJE");
+                string ej = Path.Combine(ProbeData.Examples, "Ejemplo14", "resultado", "Eje1-Eje2-Final-Derecha", "Eje1-Eje2-Final-Derecha.EJE");
                 if (File.Exists(ej))
                 {
                     var ax = AxisEje.Read(ej);
                     Check(sb, ref bad, "Referencia de Ejemplo14: la bocina derecha es recta–curva–recta de radio 10 y 24,000 m", ax.Elements.Count == 3 && Math.Abs(ax.Elements[1].Radius - 10) < 1e-6 && Math.Abs(ax.EndPk - 24.0) < 1e-3, ax.EndPk.ToString("0.###", inv));
                 }
-                else sb.AppendLine("OMITIDO Referencia de Ejemplo14: no está C:\\REF25_Ejemplos\\Ejemplo14");
+                else sb.AppendLine("OMITIDO Referencia de Ejemplo14: no está " + ej);
 
                 // Ajustes y vistas previas
                 var st = AppSettings.Current.Enlaces;

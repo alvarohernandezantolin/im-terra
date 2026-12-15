@@ -94,7 +94,7 @@ namespace IMTerra.UI
     /// <summary>Cambiar nivel (RF-5).</summary>
     public class LevelEditOptions
     {
-        [Category("Nivel"), DisplayName("Nivel"), Description("Nivel de el programa de referencia que se asigna a los puntos seleccionados.")]
+        [Category("Nivel"), DisplayName("Nivel"), Description("Nivel que se asigna a los puntos seleccionados.")]
         public NivelPunto Level { get; set; } = NivelPunto.PorDefecto;
     }
 
@@ -164,7 +164,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Mode), ModoGiroPunto.Relativo)]
         public double Reference { get; set; } = 0;
 
-        [Category("Giro"), DisplayName("Ángulo (gon)"), Description("En gradianes (400 = una vuelta) y en sentido horario, como el programa de referencia.")]
+        [Category("Giro"), DisplayName("Ángulo (gon)"), Description("En gradianes (400 = una vuelta) y en sentido horario.")]
         public double Angle { get; set; } = 0;
     }
 
@@ -216,7 +216,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Method), MetodoInterpolar.Numero, MetodoInterpolar.Distancia, MetodoInterpolar.IncrementoDistancia, MetodoInterpolar.Cota, MetodoInterpolar.IncrementoCota)]
         public double Value { get; set; } = 3;
 
-        [Category("Puntos nuevos"), DisplayName("Código"), Description("Código de los puntos creados (por defecto «Interpolado», como el programa de referencia).")]
+        [Category("Puntos nuevos"), DisplayName("Código"), Description("Código de los puntos creados (por defecto «Interpolado»).")]
         public string Code { get; set; } = "Interpolado";
 
         [Category("Puntos nuevos"), DisplayName("Nivel"), Description("Nivel de los puntos creados.")]
@@ -265,7 +265,7 @@ namespace IMTerra.UI
         [Category("Pendiente"), DisplayName("Pendiente (%)"), Description("Con signo: positiva sube en la dirección que marque la primera coordenada.")]
         public double Percent { get; set; } = 5;
 
-        [Category("Puntos nuevos"), DisplayName("Código"), Description("Código de los puntos creados (por defecto «Insertado», como el programa de referencia).")]
+        [Category("Puntos nuevos"), DisplayName("Código"), Description("Código de los puntos creados (por defecto «Insertado»).")]
         public string Code { get; set; } = "Insertado";
 
         [Category("Puntos nuevos"), DisplayName("Nivel")]

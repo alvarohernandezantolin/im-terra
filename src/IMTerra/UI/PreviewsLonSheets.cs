@@ -49,7 +49,7 @@ namespace IMTerra.UI
                 f.Name + " (" + f.Width.ToString("0.#", PsInv) + " × " + f.Height.ToString("0.#", PsInv) + " mm), 1:" + o.HorizontalScale.ToString("0.#", PsInv) + " / 1:" + o.VerticalScale.ToString("0.#", PsInv),
                 len.ToString("0.###", PsInv) + " m de perfil por hoja; solapes " + o.Before.ToString("0.###", PsInv) + " y " + o.After.ToString("0.###", PsInv) + " m; ocupación " + occ.ToString("0.#", PsInv) + " mm",
                 sheets == null ? err : sheets.Count + " hojas en el eje de muestra; capa " + (string.IsNullOrWhiteSpace(o.Layer) ? "actual" : o.Layer));
-            Note(g, r, "Cada marco sigue la cuerda del eje entre el principio y el final de su tramo y lo alarga con los solapes, como el programa de referencia.");
+            Note(g, r, "Cada marco sigue la cuerda del eje entre el principio y el final de su tramo y lo alarga con los solapes.");
         }
 
         static void LonSectionPreview(Graphics g, Rectangle r, object opt)

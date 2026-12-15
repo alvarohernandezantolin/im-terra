@@ -8,7 +8,7 @@ namespace IMTerra.Core
     /// <summary>Variantes del Listado de Cubicación (spec 039, RF-3 y RF-4): normal, acumulado (con la fila de tramo entre PK) y por lados.</summary>
     public enum CubicationLayout { Normal, Accumulated, BySides }
 
-    /// <summary>Listados de cubicación con el formato de los textos que exporta el programa de referencia (§54): texto, CSV y tabla (spec 039, RF-7).</summary>
+    /// <summary>Listados de cubicación con el formato de los textos exportados (§54): texto, CSV y tabla (spec 039, RF-7).</summary>
     public static class CubicationListing
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

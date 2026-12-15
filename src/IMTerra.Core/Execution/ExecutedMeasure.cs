@@ -20,7 +20,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Medición de la obra ejecutada de un perfil (spec 040, RF-1 y RF-2). Regla deducida de los listados de el programa de referencia (§55):
+    /// Medición de la obra ejecutada de un perfil (spec 040, RF-1 y RF-2). Regla deducida (§55):
     /// el perfil se parte en piezas elementales por los vértices del terreno, del proyecto y del estado actual y por sus cruces.
     /// <b>Total</b>: área entre el terreno original y el proyecto, solo dentro de la anchura del proyecto y descartando las piezas menores que la superficie mínima.
     /// <b>Ejecutada</b>: de desmonte, lo que el estado actual ha bajado del terreno sin pasar del proyecto, ∫ max(0, min(zt − za, zt − zp)); de terraplén,

@@ -10,7 +10,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Modelo del editor «Cálculo de Alineaciones» (spec 058, RF-3): la lista de alineaciones, su cálculo con <see cref="AlignmentSolver.TrySolve"/>
-    /// y las operaciones de los botones de el programa de referencia (§74.1): subir, bajar, insertar, borrar, invertir (D-3), fijar (P-1), abrir un eje sin alineaciones
+    /// y las operaciones de los botones (§74.1): subir, bajar, insertar, borrar, invertir (D-3), fijar (P-1), abrir un eje sin alineaciones
     /// (D-2, P-4) y dibujar (D-5).
     /// </summary>
     public sealed class AlignmentEditor
@@ -27,7 +27,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Calcula. La fija 3P se queda como tal en la tabla, como en el programa de referencia, con el radio que sale de sus tres puntos (spec 059, D-4); el cálculo la
+        /// Calcula. La fija 3P se queda como tal en la tabla, con el radio que sale de sus tres puntos (spec 059, D-4); el cálculo la
         /// trata como 2P1R. Tras calcular, la giratoria toma el A2 calculado y la retrogiratoria el A1.
         /// </summary>
         public AlignmentSolution Evaluate()
@@ -79,7 +79,7 @@ namespace IMTerra.Core
 
         public void Remove(int i) { if (i >= 0 && i < Rows.Count) Rows.RemoveAt(i); }
 
-        /// <summary>*Invertir* (D-3): radio con el signo cambiado, P1 ↔ P2 en las fijas y A1 ↔ A2 (el programa de referencia no intercambia A1 y A2).</summary>
+        /// <summary>*Invertir* (D-3): radio con el signo cambiado, P1 ↔ P2 en las fijas y A1 ↔ A2 (A1 y A2 no se intercambian).</summary>
         public void Invert(int i)
         {
             if (i < 0 || i >= Rows.Count) return;

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace IMTerra.Core
 {
-    /// <summary>Datos del cuadro «Rasante Automática» de el programa de referencia (§82; por defecto diferencia 1, pendiente 5 % y tangente 25).</summary>
+    /// <summary>Datos del cuadro «Rasante Automática» (§82; por defecto diferencia 1, pendiente 5 % y tangente 25).</summary>
     public sealed class GradeAutoRequest
     {
         public double PkStart, PkEnd, ElevationStart, ElevationEnd;
@@ -20,7 +20,7 @@ namespace IMTerra.Core
         public GradeAutoRequest Request;
         /// <summary>Mayor |terreno − rasante| en los puntos del terreno.</summary>
         public double MaxDifference;
-        /// <summary>Menor longitud de acuerdo (2T), lo que el programa de referencia llama «tangente» (plan P-3); sin acuerdos, la longitud del tramo.</summary>
+        /// <summary>Menor longitud de acuerdo (2T), lo que se llama «tangente» (plan P-3); sin acuerdos, la longitud del tramo.</summary>
         public double MinTangent;
         public double MaxSlopePercent;
         public double Rmse, WorstPk, WorstDifference;
@@ -42,14 +42,14 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Rasantes ▸ <i>Rasante Automática</i> (spec 063, RF-5): algoritmo propio con los datos y el informe de el programa de referencia (su heurístico no se deja deducir y
+    /// Rasantes ▸ <i>Rasante Automática</i> (spec 063, RF-5): algoritmo propio con los datos y el informe del cuadro (su heurístico no se deja deducir y
     /// no cumple sus propias restricciones, §82, D-2):
     /// <list type="number">
     /// <item>poligonal por simplificación del terreno (Douglas-Peucker en cota, tolerancia = diferencia máxima, extremos fijos);</item>
     /// <item>pendientes limitadas a la máxima;</item>
     /// <item>acuerdos con T = mitad de la menor recta contigua; si 2T no llega a la tangente mínima se quita el vértice de menor ángulo y se repite.</item>
     /// </list>
-    /// Con un valle en V (A1) da la rasante de el programa de referencia.
+    /// Con un valle en V (A1) da la rasante de referencia.
     /// </summary>
     public static class GradeAuto
     {

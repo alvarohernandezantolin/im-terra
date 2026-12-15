@@ -27,7 +27,7 @@ namespace IMTerra.Core
         public MassModel Model = new MassModel();
         public List<MassMoveOp> Ops = new List<MassMoveOp>();
         public readonly List<string> Warnings = new List<string>();
-        /// <summary>Se leyó de un <c>.DMS</c> de el programa de referencia (binario): no se debe sobrescribir con el texto de IM-Terra.</summary>
+        /// <summary>Se leyó de un <c>.DMS</c> binario: no se debe sobrescribir con el texto de IM-Terra.</summary>
         public bool FromRefFile;
 
         /// <summary>Proyecto nuevo con los bloques calculados de los tramos.</summary>
@@ -68,7 +68,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Fichero <c>.DMS</c> (spec 044, RF-7). El de IM-Terra es <b>texto</b> con la firma <c>IMTERRA-DMS 1</c>; el de el programa de referencia es un volcado binario de memoria
+    /// Fichero <c>.DMS</c> (spec 044, RF-7). El de IM-Terra es <b>texto</b> con la firma <c>IMTERRA-DMS 1</c>; el otro es un volcado binario de memoria
     /// sin documentar [APP; Referencias <c>formato_DMS.md</c>] del que solo se leen, de mejor esfuerzo, los registros de perfil y los vertederos.
     /// </summary>
     public static class DmsFile
@@ -139,8 +139,8 @@ namespace IMTerra.Core
         }
 
         /// <summary>
-        /// Lectura de mejor esfuerzo de un <c>.DMS</c> de el programa de referencia: la tabla de registros de 40 B (PK, volumen neto con signo) y los vertederos del final
-        /// (entero con su número y 37 B cada uno: nombre de 5 B, capacidad, disponible, PK y desplazamiento). Los volúmenes ya llevan los factores de el programa de referencia.
+        /// Lectura de mejor esfuerzo de un <c>.DMS</c> binario: la tabla de registros de 40 B (PK, volumen neto con signo) y los vertederos del final
+        /// (entero con su número y 37 B cada uno: nombre de 5 B, capacidad, disponible, PK y desplazamiento). Los volúmenes ya llevan sus factores.
         /// </summary>
         static MassProject ReadRefFile(byte[] d)
         {
@@ -159,9 +159,9 @@ namespace IMTerra.Core
                     cand.Add(new[] { pk, BitConverter.ToDouble(d, q + 8) });
                     q += 40;
                 }
-                if (cand.Count > 30) { rows = cand; p.Warnings.Add("Fichero de el programa de referencia: se leen " + rows.Count + " registros de perfil (los volúmenes ya llevan sus factores)."); }
+                if (cand.Count > 30) { rows = cand; p.Warnings.Add("Fichero binario: se leen " + rows.Count + " registros de perfil (los volúmenes ya llevan sus factores)."); }
             }
-            if (rows.Count < 2) throw new IOException("No es un fichero de diagrama de masas de IM-Terra ni se reconocen los registros de perfil del de el programa de referencia.");
+            if (rows.Count < 2) throw new IOException("No es un fichero de diagrama de masas de IM-Terra ni se reconocen los registros de perfil del fichero binario.");
             p.Options = new MassOptions();
             for (int k = 1; k < rows.Count; k++)
             {
@@ -185,7 +185,7 @@ namespace IMTerra.Core
                     if (name.Length == 0 || !(cap > 0) || double.IsNaN(avail) || double.IsNaN(pk) || double.IsNaN(off)) { found = null; break; }
                     found.Add(new MassSite { Name = name, Capacity = cap, Available = avail, Pk = pk, Offset = off });
                 }
-                if (found != null) { p.Model.Dumps.AddRange(found); p.Warnings.Add("Fichero de el programa de referencia: " + found.Count + " vertedero(s)."); break; }
+                if (found != null) { p.Model.Dumps.AddRange(found); p.Warnings.Add("Fichero binario: " + found.Count + " vertedero(s)."); break; }
             }
             return p;
         }

@@ -6,8 +6,8 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// El árbol del menú «IM-Terra» de la barra (spec 045): el de REF25 con la orden de cada entrada y, al final, «Propios de IM-Terra» con las órdenes de la
-    /// tabla que no corresponden a ninguna entrada de REF (así ninguna desaparece del menú).
+    /// El árbol del menú «IM-Terra» de la barra (spec 045): el original con la orden de cada entrada y, al final, «Propios de IM-Terra» con las órdenes de la
+    /// tabla que no corresponden a ninguna entrada original (así ninguna desaparece del menú).
     /// </summary>
     public static class BarMenu
     {
@@ -59,10 +59,10 @@ namespace IMTerra.Core
             return root;
         }
 
-        /// <summary>El árbol de REF25 tal cual (con el texto de «Acerca de» de el programa de referencia), para compararlo con su <c>.cui</c>.</summary>
+        /// <summary>El árbol original tal cual (con su texto de «Acerca de»), para compararlo con su <c>.cui</c>.</summary>
         public static MenuNode RefTree() { return Parse(RefProgram.Expand(BarMenuData.Text)); }
 
-        /// <summary>El menú que se carga: el de REF25 con «Acerca de IM-Terra» y el submenú de órdenes propias.</summary>
+        /// <summary>El menú que se carga: el original con «Acerca de IM-Terra» y el submenú de órdenes propias.</summary>
         public static MenuNode Tree(IReadOnlyList<CommandPanel> panels)
         {
             if (panels == null) throw new ArgumentNullException("panels");
@@ -102,7 +102,7 @@ namespace IMTerra.Core
         public static string Explain(MenuNode n)
         {
             if (n == null) return "Esa entrada no está en el menú de esta versión de IM-Terra.";
-            string where = n.Path.Length > 0 ? " (en el programa de referencia: REF25 > " + n.Path + ")" : " (en el programa de referencia: REF25)";
+            string where = n.Path.Length > 0 ? " (en el menú de la barra: " + n.Path + ")" : " (en el menú de la barra)";
             return n.Kind == MenuKind.NotApplicable
                 ? "«" + n.Text + "»" + where + " no aplica a IM-Terra. " + n.Reason
                 : "«" + n.Text + "»" + where + " todavía no está en IM-Terra.";
@@ -116,7 +116,7 @@ namespace IMTerra.Core
             public int Total { get { return Done + Partial + Native + NotApplicable + Pending; } }
         }
 
-        /// <summary>Mapa de cobertura por submenú de primer nivel de REF25 (las entradas sueltas van en «(menú principal)»).</summary>
+        /// <summary>Mapa de cobertura por submenú de primer nivel del menú original (las entradas sueltas van en «(menú principal)»).</summary>
         public static List<Coverage> Map(MenuNode refData)
         {
             var res = new List<Coverage>();
@@ -147,7 +147,7 @@ namespace IMTerra.Core
         {
             var map = Map(refData);
             var sb = new StringBuilder();
-            sb.Append("Menú de REF25 en IM-Terra: submenú — hechas / en parte / del CAD / no aplican / pendientes (total)\n");
+            sb.Append("Menú de la barra en IM-Terra: submenú — hechas / en parte / del CAD / no aplican / pendientes (total)\n");
             foreach (var c in map)
                 sb.Append("  ").Append(c.Menu).Append(": ").Append(c.Done).Append(" / ").Append(c.Partial).Append(" / ").Append(c.Native).Append(" / ").Append(c.NotApplicable).Append(" / ").Append(c.Pending)
                   .Append(" (").Append(c.Total).Append(")\n");

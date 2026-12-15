@@ -22,7 +22,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Peralte de REF (*.per)|*.per|Todos los ficheros|*.*", Title = "Fichero de peralte" })
+            using (var dlg = new OpenFileDialog { Filter = "Peralte (*.per)|*.per|Todos los ficheros|*.*", Title = "Fichero de peralte" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -33,7 +33,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Sobreancho de REF (*.sob)|*.sob|Todos los ficheros|*.*", Title = "Fichero de sobreancho" })
+            using (var dlg = new OpenFileDialog { Filter = "Sobreancho (*.sob)|*.sob|Todos los ficheros|*.*", Title = "Fichero de sobreancho" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -44,7 +44,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new SaveFileDialog { Filter = "Perfiles transversales de REF (*.tra)|*.tra", Title = "Guardar los perfiles transversales", DefaultExt = "tra", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Filter = "Perfiles transversales (*.tra)|*.tra", Title = "Guardar los perfiles transversales", DefaultExt = "tra", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -110,7 +110,7 @@ namespace IMTerra.UI
         [Limits(0, 1000)]
         public double WallRight { get; set; } = 0;
 
-        [Category("2. Peralte y sobreancho"), DisplayName("Fichero de peralte (.PER)"), Description("Peralte por PK y lado, interpolado linealmente. Vacío: bombeo fijo. Pasado el último PK del fichero la plataforma queda plana (como en el programa de referencia).")]
+        [Category("2. Peralte y sobreancho"), DisplayName("Fichero de peralte (.PER)"), Description("Peralte por PK y lado, interpolado linealmente. Vacío: bombeo fijo. Pasado el último PK del fichero la plataforma queda plana.")]
         [Editor(typeof(PerOpenEditor), typeof(UITypeEditor))]
         public string PerFile { get; set; } = "";
 
@@ -169,7 +169,7 @@ namespace IMTerra.UI
         public string Layer { get; set; } = "ITCP-SEC-SUPERFICIE";
     }
 
-    /// <summary>Exportar el terreno modificado a un .TRA de el programa de referencia (ITSECEXPORTAR).</summary>
+    /// <summary>Exportar el terreno modificado a un .TRA (ITSECEXPORTAR).</summary>
     public class SectionExportOptions : SectionBaseOptions
     {
         [Category("4. Resultado"), DisplayName("Fichero .TRA"), Description("Fichero de perfiles transversales de salida: PK, desplazamiento, cota y código de cada punto.")]

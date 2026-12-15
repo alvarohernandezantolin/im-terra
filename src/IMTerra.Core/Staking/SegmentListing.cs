@@ -95,7 +95,7 @@ namespace IMTerra.Core
             return t;
         }
 
-        /// <summary>Vértices de la plataforma (RF-5) con los códigos de el programa de referencia: 0 eje, 30 carril, 45 arcén, 48 berma y 80 pie de firme.</summary>
+        /// <summary>Vértices de la plataforma (RF-5) con los códigos de punto: 0 eje, 30 carril, 45 arcén, 48 berma y 80 pie de firme.</summary>
         public static StakeTable Platform(PlanAxis axis, IList<ProjectProfile> profiles, StakeSide side)
         {
             return Platformlike(axis, profiles, side, p => SegmentLineSelection.IsPlatform(p.Kind) || p.Kind == SectionLineKind.FirmEdge,
@@ -124,7 +124,7 @@ namespace IMTerra.Core
         {
             if (profiles == null || profiles.Count == 0) throw new ArgumentException("No hay perfiles en el rango de P.K.");
             sel = sel ?? new SegmentLineSelection();
-            // la tabla de cotas incluye además el fondo de la cuneta (columna «97» de el programa de referencia)
+            // la tabla de cotas incluye además el fondo de la cuneta (columna «97»)
             var rows = profiles.Select(pr => new { pr.Pk, Points = SectionLines.Of(pr, warnings).Where(p => sel.Accepts(p) || (p.Kind == SectionLineKind.DitchBottom && sel.Ditches && OnSide(p, sel.Side))).ToList() }).ToList();
             // columnas: de fuera adentro a la izquierda, el eje y de dentro afuera a la derecha; el orden dentro de cada lado es el de la sección más completa
             var left = Columns(rows.Select(r => r.Points.Where(p => p.Side < 0).Reverse().Select(p => p.Name).ToList()));

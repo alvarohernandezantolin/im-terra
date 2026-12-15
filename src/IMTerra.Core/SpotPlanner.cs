@@ -165,7 +165,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Pendiente (%) del terreno suavizado con la media en ±r nodos y diferencias con base ±r
-        /// (equivale a la pendiente del plano medio del entorno). Robusta frente a la rugosidad de los REF de dron;
+        /// (equivale a la pendiente del plano medio del entorno). Robusta frente a la rugosidad de los modelos del terreno de dron;
         /// cerca de un talud la media incluye parte del talud y la pendiente sube.
         /// </summary>
         static double[] SmoothedSlope(double[] z, int nx, int ny, int r, double step)

@@ -34,7 +34,7 @@ namespace IMTerra.Cad
     /// <summary>
     /// Servicio del CAD para las hojas (spec 029a): dibujar el esquema (marcos y números con datos extendidos propios), leerlo, renumerarlo y borrarlo,
     /// y convertir las entidades del dibujo a los datos del núcleo (<c>IMTerra.Core\Sheets</c>). El marco y el texto de cada hoja comparten un identificador
-    /// en los datos extendidos (D-F); el esquema de el programa de referencia no se reconoce.
+    /// en los datos extendidos (D-F); un esquema de otro origen no se reconoce.
     /// </summary>
     internal static class SheetService
     {

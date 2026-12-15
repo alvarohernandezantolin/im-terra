@@ -162,7 +162,7 @@ namespace IMTerra.Cad
 
         // ------------------------------------------------------------- Edición de puntos (spec 021)
 
-        /// <summary>Nivel de el programa de referencia (0-4) guardado como 7.º valor de la XData; los puntos sin ese dato valen 0.</summary>
+        /// <summary>Nivel (0-4) guardado como 7.º valor de la XData; los puntos sin ese dato valen 0.</summary>
         public static int ReadLevel(BlockReference br)
         {
             var x = CadUtil.GetXData(br);

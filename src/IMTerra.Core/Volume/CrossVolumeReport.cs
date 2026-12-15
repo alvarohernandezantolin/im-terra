@@ -4,12 +4,12 @@ using System.Linq;
 
 namespace IMTerra.Core
 {
-    /// <summary>Listado y totales de la cubicación por perfiles (spec 036, RF-8) con las columnas de «Volúmen por Transversales» de el programa de referencia [APP §47].</summary>
+    /// <summary>Listado y totales de la cubicación por perfiles (spec 036, RF-8) con las columnas de «Volúmen por Transversales» [APP §47].</summary>
     public static class CrossVolumeReport
     {
         /// <summary>
-        /// Listado por P.K.: P.K., Sup.Des., Sup.Ter., Sup.Veg., Vol.Des., Vol.Ter., Vol.Veg. (volúmenes acumulados, como el listado «Normal» observado en el programa de referencia). Con
-        /// <paramref name="perInterval"/> se añaden Dist.P. (distancia al P.K. anterior) y el volumen de cada intervalo (el listado «Acumulado» de el programa de referencia no se observó).
+        /// Listado por P.K.: P.K., Sup.Des., Sup.Ter., Sup.Veg., Vol.Des., Vol.Ter., Vol.Veg. (volúmenes acumulados, como el listado «Normal» observado). Con
+        /// <paramref name="perInterval"/> se añaden Dist.P. (distancia al P.K. anterior) y el volumen de cada intervalo (el listado «Acumulado» no se observó).
         /// </summary>
         public static ListingTable Table(CrossVolumeResult r, int decimals = 3, bool perInterval = false)
         {
@@ -31,7 +31,7 @@ namespace IMTerra.Core
             return t;
         }
 
-        /// <summary>Totales como pestaña «TOTALES» de el programa de referencia: desmonte, terraplén, tierra vegetal, neto (desmonte − terraplén) y superficie de desbroce.</summary>
+        /// <summary>Totales como pestaña «TOTALES»: desmonte, terraplén, tierra vegetal, neto (desmonte − terraplén) y superficie de desbroce.</summary>
         public static ListingTable Totals(CrossVolumeResult r, int decimals = 3)
         {
             var t = new ListingTable("TOTALES");

@@ -54,7 +54,7 @@ namespace IMTerra.Core
         public string From, To;
         /// <summary>Código de una fila de la BDC; vacío = todos.</summary>
         public string OnlyCode;
-        /// <summary>Escala de bloques del diálogo de el programa de referencia (por defecto 1000); un valor no válido se sustituye por 1000.</summary>
+        /// <summary>Escala de bloques del diálogo (por defecto 1000); un valor no válido se sustituye por 1000.</summary>
         public double BlockScale = 1000;
         public bool BuildArcs = true;
     }

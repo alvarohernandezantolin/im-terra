@@ -121,7 +121,7 @@ namespace IMTerra.UI
         [EnabledIf(nameof(Source), OrigenTransformacion.AbrirNtr), Editor(typeof(NtrOpenEditor), typeof(UITypeEditor))]
         public string OpenFile { get; set; } = "";
 
-        [Category("3. Fichero .NTR"), DisplayName("Guardar como"), Description("Donde se guarda la transformación calculada (vacío = no guardar). Los .NTR de IM-Terra siguen la estructura del manual de el programa de referencia, sin comprobar con los suyos.")]
+        [Category("3. Fichero .NTR"), DisplayName("Guardar como"), Description("Donde se guarda la transformación calculada (vacío = no guardar). Los .NTR de IM-Terra siguen la estructura del manual de referencia, sin comprobar con los de otros programas.")]
         [Editor(typeof(NtrSaveEditor), typeof(UITypeEditor))]
         public string SaveFile { get; set; } = "";
 

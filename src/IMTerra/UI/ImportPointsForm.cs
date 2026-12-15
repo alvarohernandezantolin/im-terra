@@ -120,7 +120,7 @@ namespace IMTerra.UI
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(ok);
             buttons.Controls.Add(_byCodes);
-            new ToolTip().SetToolTip(_byCodes, "Tras importar, dibuja líneas, cierres, arcos y bloques con los códigos de los puntos (BDC de el programa de referencia y opciones de ITPUNCOD).");
+            new ToolTip().SetToolTip(_byCodes, "Tras importar, dibuja líneas, cierres, arcos y bloques con los códigos de los puntos (BDC y opciones de ITPUNCOD).");
             right.Controls.Add(buttons, 0, 2);
             AcceptButton = ok;
             CancelButton = cancel;

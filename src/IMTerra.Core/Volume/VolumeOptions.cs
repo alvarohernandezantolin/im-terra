@@ -5,7 +5,7 @@ namespace IMTerra.Core
     /// <summary>Método de cálculo de la cubicación entre dos superficies.</summary>
     public enum VolumeMethod
     {
-        /// <summary>Por mallas, como el programa de referencia: celdas de cuatro nodos con la cota media.</summary>
+        /// <summary>Por mallas: celdas de cuatro nodos con la cota media.</summary>
         Grid = 0,
         /// <summary>Integral exacta de la diferencia entre dos triangulaciones.</summary>
         ExactTin = 1
@@ -65,7 +65,7 @@ namespace IMTerra.Core
         public double TopsoilThickness = 0.0;
 
         /// <summary>
-        /// Celdas parciales del borde (como la opción «Usar celdas parciales en contorno» de el programa de referencia, activa por defecto): entre
+        /// Celdas parciales del borde (como la opción «Usar celdas parciales en contorno» , activa por defecto): entre
         /// dos triangulaciones, las celdas con solo algunos nodos dentro de la zona común también cuentan, con su área recortada
         /// a esa zona y la media de las cotas de sus nodos válidos. No se aplica con mallas, contorno ni filtro de cotas.
         /// </summary>

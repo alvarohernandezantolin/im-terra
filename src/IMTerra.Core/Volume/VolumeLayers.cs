@@ -5,7 +5,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Capa de volúmenes: franja del desmonte o del terraplén delimitada por su profundidad acumulada (m) bajo la
-    /// primera superficie. El reparto exacto de el programa de referencia no es observable (solo sale por su listado externo): este es el
+    /// primera superficie. El reparto exacto del programa de referencia no es observable (solo sale por su listado externo): este es el
     /// diseño de IM-Terra, «Separación» = profundidad acumulada.
     /// </summary>
     public sealed class VolumeLayer

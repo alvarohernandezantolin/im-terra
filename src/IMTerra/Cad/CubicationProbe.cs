@@ -66,7 +66,7 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Cubicación normal: 116 PK, desmonte, terraplén, tierra vegetal y desbroce", am.Rows.Count == 116 && am.TotalCut.Total > 10000 && am.TotalFill.Total > 100 && am.TotalVeg.Total > 0 && am.Clearing > 0, m1.Split('\n')[0] + " / " + m1.Split('\n')[1].Trim());
                 string[] lines = File.ReadAllLines(txt);
                 string oracleNormal = Path.Combine(src, "cubica_normal_am_ej10.txt");
-                Check(sb, ref bad, "El texto tiene la cabecera de columnas del listado de el programa de referencia", !File.Exists(oracleNormal) || lines[1].Trim().Split(' ').Where(x => x.Length > 0).SequenceEqual(File.ReadAllLines(oracleNormal)[1].Trim().Split(' ').Where(x => x.Length > 0)), lines[1].Trim());
+                Check(sb, ref bad, "El texto tiene la cabecera de columnas del listado de referencia", !File.Exists(oracleNormal) || lines[1].Trim().Split(' ').Where(x => x.Length > 0).SequenceEqual(File.ReadAllLines(oracleNormal)[1].Trim().Split(' ').Where(x => x.Length > 0)), lines[1].Trim());
                 CubicationCommands.RunCubicate(new CubicationCadOptions { SegmentFile = itseg, Interval = 5, OutputFile = csv, Layout = TipoListadoCubicacion.Acumulado }, out am);
                 Check(sb, ref bad, "Cubicación acumulada con CSV: cabecera, 116 PK, 115 tramos y 5 totales", File.ReadAllLines(csv).Length == 1 + 116 + 115 + 5, "");
                 CubicationResult prism;

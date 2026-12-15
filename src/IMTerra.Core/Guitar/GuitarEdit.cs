@@ -67,7 +67,7 @@ namespace IMTerra.Core
         {
             var w = new List<string>();
             if (g.Active.Count() == 0) w.Add("La guitarra no tiene ningún elemento activo.");
-            if (g.Elements.Any(e => e.Type == GuitarElementType.Unsupported)) w.Add("Hay elementos de el programa de referencia sin soporte (catenaria, redes…): se conservan desactivados.");
+            if (g.Elements.Any(e => e.Type == GuitarElementType.Unsupported)) w.Add("Hay elementos sin soporte (catenaria, redes…): se conservan desactivados.");
             if (GuitarGrade.GradeElements(g).Any()) w.Add("Los elementos de rasante (" + string.Join(", ", GuitarGrade.GradeElements(g).Select(e => e.Title)) + ") los añade el comando de la rasante.");
             var axis = g.Active.Where(e => { var c = GuitarDefinition.Entry(e.Type); return c != null && c.NeedsAxis; }).ToList();
             if (axis.Count > 0) w.Add("Los elementos de eje (" + string.Join(", ", axis.Select(e => e.Title)) + ") aún no se dibujan con el perfil.");

@@ -17,7 +17,7 @@ namespace IMTerra.Commands
 {
     /// <summary>
     /// Longitudinales ▸ Dibujo (spec 064d): <c>ITPERHOJAS</c> (Dibujar Hojas de Cartografía: los marcos de las hojas de papel del perfil sobre la planta del
-    /// eje, como el programa de referencia) e <c>ITPERSECCION</c> (Dibujar Sección en Perfil: la sección terminada de un PK del segmento sobre su perfil compuesto). El cálculo está
+    /// eje) e <c>ITPERSECCION</c> (Dibujar Sección en Perfil: la sección terminada de un PK del segmento sobre su perfil compuesto). El cálculo está
     /// en <see cref="CartoSheets"/>, <see cref="PaperFormats"/> y <see cref="ProfileSection"/>.
     /// </summary>
     public class LonSheetCommands
@@ -28,7 +28,7 @@ namespace IMTerra.Commands
         static LonToolsSettings Cfg { get { return AppSettings.Current.Longitudinales; } }
         static string F(double v) { return v.ToString("0.###", Inv); }
 
-        /// <summary>Formatos de papel: los de <c>HOJAS.DAT</c> de el programa de referencia si está instalado; si no, los mismos valores.</summary>
+        /// <summary>Formatos de papel: los de <c>HOJAS.DAT</c> de la instalación de referencia si está; si no, los mismos valores.</summary>
         internal static List<PaperFormat> Formats() { return PaperFormats.Load(BdcLocator.DefaultRefRoots(), BdcLocator.DefaultLanguages()); }
 
         // ------------------------------------------------------------------ Dibujar Hojas de Cartografía
@@ -91,7 +91,7 @@ namespace IMTerra.Commands
             {
                 var o = Cfg.Sheets;
                 var formats = Formats();
-                if (!OptionsForm.Edit("Hojas de Cartografía", ref o, "Dibuja sobre la planta del eje los marcos de las hojas de papel del perfil (formatos de HOJAS.DAT de el programa de referencia), con su solape, como «Dibujar Hojas de Cartografía» de el programa de referencia. Formatos: " + string.Join(", ", formats.Select(x => x.Name)) + ".")) return;
+                if (!OptionsForm.Edit("Hojas de Cartografía", ref o, "Dibuja sobre la planta del eje los marcos de las hojas de papel del perfil, con su solape. Formatos: " + string.Join(", ", formats.Select(x => x.Name)) + ".")) return;
                 Cfg.Sheets = o;
                 AppSettings.Save();
                 var axis = AxisNormCommands.PickAxisOrFile(CadUtil.Doc.Database, "Seleccione eje/Fichero: ");

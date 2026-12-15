@@ -10,7 +10,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Estilo de representación del dibujo de transversales (spec 034b, RF-6): fichero de texto propio <c>.ITTDB</c> (UTF-8 sin BOM, CRLF, una línea
-    /// <c>clave=valor</c> por opción, con la versión en la primera). No lee ni escribe el <c>.TDB</c> de el programa de referencia (binario no deducido) [D-4].
+    /// <c>clave=valor</c> por opción, con la versión en la primera). No lee ni escribe el <c>.TDB</c> (binario no deducido) [D-4].
     /// </summary>
     public static class CrossStyleFile
     {

@@ -5,7 +5,7 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Listado de texto de ancho fijo idéntico al «.txt» del motor de listados de el programa de referencia (spec 009, RF-9; observado el
+    /// Listado de texto de ancho fijo idéntico al «.txt» del motor de listados (spec 009, RF-9; observado el
     /// 21/11/2026 con el listado de 101 puntos y con el de <c>Eje1.LON</c>): línea de título con sangría
     /// <c>⌊(ancho − largo del título − 4)/2⌋</c>, cabecera, línea de guiones, filas, tres líneas vacías al final; cada columna
     /// mide el texto más largo de su cabecera y sus celdas, con un espacio de separación y otro al final de cada línea; la

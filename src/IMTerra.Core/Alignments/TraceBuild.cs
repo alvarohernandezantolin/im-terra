@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Elementos aislados y curvas por puntos (spec 056, RF-3 y RF-4): recta, curva y clotoide por sus datos, curva por tres puntos y
-    /// curva por origen, centro y final aproximado. Los errores llevan los mensajes de el programa de referencia.
+    /// curva por origen, centro y final aproximado. Los errores llevan sus mensajes.
     /// </summary>
     public static class TraceBuild
     {

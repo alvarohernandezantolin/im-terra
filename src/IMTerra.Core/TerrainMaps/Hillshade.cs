@@ -4,7 +4,7 @@ namespace IMTerra.Core
 {
     /// <summary>
     /// Sombreado del relieve (spec 023, RF-10): el «hillshade» clásico de una malla con el gradiente de Horn (3×3) y una luz de azimut y altitud dados.
-    /// El mapa de sombras de el programa de referencia (<c>…_2024_12_2-9_45.tif</c>) es un sombreado continuo de 8 bits con 0 = sin dato (mismo patrón de sin dato
+    /// El mapa de sombras de referencia (<c>…_2024_12_2-9_45.tif</c>) es un sombreado continuo de 8 bits con 0 = sin dato (mismo patrón de sin dato
     /// que este: el borde y los huecos), pero <b>no se reprodujo su fórmula exacta ni su relación con la fecha y la hora</b>: con azimut 2,2° y altitud 43,3° la
     /// correlación con su <c>.tif</c> es de 0,9999, sin coincidir valor a valor. Los valores van de 1 (sin luz) a 255 (luz directa); 0 es sin dato.
     /// El azimut se mide desde el norte en sentido horario, como en GDAL.

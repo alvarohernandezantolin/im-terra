@@ -17,7 +17,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para el dibujo de transversales de la spec 034b (<c>ITPRUEBADIB</c>): sobre Solera (<c>ITCP_EJEMPLOS</c>, por defecto
-    /// <c>C:\REF25_Ejemplos\Ejemplo11</c>) dibuja los 194 perfiles (y mide el tiempo), los cortes en planta, proyecta una polilínea 3D y unos puntos, rotula,
+    /// <c>ITCP_EJEMPLOS\Ejemplo11</c>) dibuja los 194 perfiles (y mide el tiempo), los cortes en planta, proyecta una polilínea 3D y unos puntos, rotula,
     /// busca y borra con las mismas rutinas que los comandos, comprueba que un solo <c>U</c> deshace cada comando, dibuja las vistas previas a PNG, borra lo
     /// creado y escribe el informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>dib_probe.txt</c>).
     /// </summary>
@@ -62,8 +62,7 @@ namespace IMTerra.Cad
         public void Run()
         {
             string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
-            string src = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            src = Path.Combine(string.IsNullOrWhiteSpace(src) ? @"C:\REF25_Ejemplos" : src, "Ejemplo11");
+            string src = Path.Combine(ProbeData.Examples, "Ejemplo11");
             var sb = new StringBuilder();
             var db = CadUtil.Doc.Database;
             int bad = 0;

@@ -39,7 +39,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Talud entre superficies (spec 047): desde un contorno en el terreno, taludes hasta otra superficie. La superficie nueva es la límite, sin
-    /// bajar de lo que permite el talud descendente ni subir de lo que permite el ascendente; reproduce a el programa de referencia (§63). Hacia el interior no
+    /// bajar de lo que permite el talud descendente ni subir de lo que permite el ascendente; reproduce el resultado de referencia (§63). Hacia el interior no
     /// cambia nada fuera del contorno; hacia el exterior no cambia nada dentro y el resultado no se sale del terreno (decisión D-1).
     /// </summary>
     public static class SlopeToSurface

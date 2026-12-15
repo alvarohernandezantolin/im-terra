@@ -8,7 +8,7 @@ namespace IMTerra.Core
     {
         /// <summary>Punto de inserción del bloque (el origen de la flecha) y cota media del triángulo.</summary>
         public double X, Y, Z;
-        /// <summary>Giro del bloque en radianes (ángulo matemático del descenso menos 90°, como el programa de referencia).</summary>
+        /// <summary>Giro del bloque en radianes (ángulo matemático del descenso menos 90°).</summary>
         public double Rotation;
         /// <summary>Escala del bloque (la flecha tiene tamaño unidad).</summary>
         public double Scale;
@@ -23,7 +23,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Flechas de pendiente (spec 023, RF-6): una por triángulo no vertical ni horizontal. El texto (pendiente máxima en %, 3 decimales) y el giro
-    /// (ángulo matemático del descenso − 90°) son los de el programa de referencia ([APP] §27, error de giro &lt; 3·10⁻⁵ °). <b>La posición y la escala son de diseño propio</b>
+    /// (ángulo matemático del descenso − 90°) son los de referencia ([APP] §27, error de giro &lt; 3·10⁻⁵ °). <b>La posición y la escala son de diseño propio</b>
     /// (D-G): la flecha se centra en el baricentro y mide <c>factor × la extensión del triángulo en la dirección del descenso</c>.
     /// </summary>
     public static class ArrowMap

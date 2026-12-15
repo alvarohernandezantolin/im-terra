@@ -4,10 +4,10 @@ using System.IO;
 
 namespace IMTerra.Core
 {
-    /// <summary>Conversión entre el eje en planta y el fichero .EJE de el programa de referencia (spec 006a, RF-7), solo rectas y arcos.</summary>
+    /// <summary>Conversión entre el eje en planta y el fichero .EJE (spec 006a, RF-7), solo rectas y arcos.</summary>
     public static class AxisEje
     {
-        /// <summary>Nombre de la norma por defecto que escribe el programa de referencia con la categoría «Carretera general».</summary>
+        /// <summary>Nombre de la norma por defecto que se escribe con la categoría «Carretera general».</summary>
         public const string DefaultCategory = "Generica";
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace IMTerra.Core
             return doc;
         }
 
-        /// <summary>Texto del .EJE del eje (formato de el programa de referencia).</summary>
+        /// <summary>Texto del .EJE del eje.</summary>
         public static string ToText(PlanAxis axis) { return EjeFile.ToText(ToDocument(axis)); }
 
         /// <summary>Escribe el .EJE del eje (atómico; no sobrescribe salvo que se pida).</summary>
@@ -71,7 +71,7 @@ namespace IMTerra.Core
 
         /// <summary>
         /// Elemento que empieza en el nodo: recta, arco o clotoide. La clotoide lleva el radio de su final y empieza con el del elemento
-        /// anterior (el programa de referencia, §31 y §73): de entrada si el anterior acaba en recta, de salida si su radio es 0 y, si los dos son finitos,
+        /// anterior (§31 y §73): de entrada si el anterior acaba en recta, de salida si su radio es 0 y, si los dos son finitos,
         /// entre dos radios (spec 057, P-1).
         /// </summary>
         static AxisElement NodeElement(PlanAxis axis, EjeDocument doc, int i, EjeElement n0, double len)

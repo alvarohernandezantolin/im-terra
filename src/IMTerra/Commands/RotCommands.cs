@@ -15,8 +15,8 @@ using IMTerra.UI;
 namespace IMTerra.Commands
 {
     /// <summary>
-    /// Líneas de rotura (spec 051): verificarlas antes de triangular, ir de un error al siguiente y exportarlas o importarlas en los formatos ref (<c>.ROT</c>) y
-    /// ASCII de el programa de referencia. Cada orden tiene sus rutinas sin cuadros ni clics, que usa también la sonda ITPRUEBA051; lo que hace una orden se deshace con un solo U.
+    /// Líneas de rotura (spec 051): verificarlas antes de triangular, ir de un error al siguiente y exportarlas o importarlas en los formatos numerado (<c>.ROT</c>) y
+    /// ASCII. Cada orden tiene sus rutinas sin cuadros ni clics, que usa también la sonda ITPRUEBA051; lo que hace una orden se deshace con un solo U.
     /// </summary>
     public class RotCommands
     {
@@ -229,7 +229,7 @@ namespace IMTerra.Commands
             {
                 read = RotService.ReadLines(tr, db, layers);
                 infos = RotService.LayerInfos(tr, db, read.Lines.Select(l => l.Layer));
-                // la última creada primero, como las recorre el programa de referencia
+                // la última creada primero
                 ordered = Enumerable.Range(0, read.Lines.Count).OrderByDescending(i => read.Ids[i].Handle.Value).Select(i => read.Lines[i]).ToList();
                 if (o.Format == FormatoRot.Numerado)
                 {
@@ -254,7 +254,7 @@ namespace IMTerra.Commands
             else
             {
                 RotFiles.WriteText(path, text);
-                lines.Add(Count(written, "polilínea exportada", "polilíneas exportadas") + " en " + (o.Format == FormatoRot.Numerado ? "ref" : "ASCII") + ": " + path);
+                lines.Add(Count(written, "polilínea exportada", "polilíneas exportadas") + " en " + (o.Format == FormatoRot.Numerado ? "numerado" : "ASCII") + ": " + path);
             }
             if (omitted.Count > 0) lines.Add("** No se han escrito " + Count(omittedCount, "polilínea", "polilíneas")
                                               + " porque algún vértice no coincide con ningún punto (capas: " + string.Join(", ", omitted) + ").");
@@ -271,7 +271,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Export;
                 if (string.IsNullOrWhiteSpace(o.Layers)) o.Layers = RotService.DefaultLayers(db);
-                if (!OptionsForm.Edit("Exportar líneas de rotura", ref o, "Escribe las líneas de las capas en un fichero ref (.ROT, con números de punto) o ASCII (con coordenadas). No cambia el dibujo.")) return;
+                if (!OptionsForm.Edit("Exportar líneas de rotura", ref o, "Escribe las líneas de las capas en un fichero numerado (.ROT, con números de punto) o ASCII (con coordenadas). No cambia el dibujo.")) return;
                 Cfg.Export = o;
                 AppSettings.Save();
                 bool refData = o.Format == FormatoRot.Numerado;
@@ -279,7 +279,7 @@ namespace IMTerra.Commands
                 using (var dlg = new SaveFileDialog
                 {
                     Title = "Exportar líneas de rotura",
-                    Filter = refData ? "Líneas de rotura de REF (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
+                    Filter = refData ? "Líneas de rotura (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
                     FileName = DrawingName(db) + (refData ? ".ROT" : "_roturas.txt"),
                     OverwritePrompt = true
                 })
@@ -316,7 +316,7 @@ namespace IMTerra.Commands
 
         // ------------------------------------------------------------------ importar
 
-        /// <summary>Lee el fichero. En ref los números de punto se buscan en los puntos del dibujo.</summary>
+        /// <summary>Lee el fichero. En el formato numerado los números de punto se buscan en los puntos del dibujo.</summary>
         internal static RotFile ReadImport(Database db, RotImportSettings o, string path)
         {
             string text = RotFiles.ReadText(path);
@@ -373,7 +373,7 @@ namespace IMTerra.Commands
             {
                 var db = CadUtil.Doc.Database;
                 var o = Cfg.Import;
-                if (!OptionsForm.Edit("Importar líneas de rotura", ref o, "Lee un fichero ref (.ROT, con números de punto) o ASCII (con coordenadas) y dibuja las polilíneas en la capa de su cabecera.")) return;
+                if (!OptionsForm.Edit("Importar líneas de rotura", ref o, "Lee un fichero numerado (.ROT, con números de punto) o ASCII (con coordenadas) y dibuja las polilíneas en la capa de su cabecera.")) return;
                 Cfg.Import = o;
                 AppSettings.Save();
                 bool refData = o.Format == FormatoRot.Numerado;
@@ -381,7 +381,7 @@ namespace IMTerra.Commands
                 using (var dlg = new OpenFileDialog
                 {
                     Title = "Importar líneas de rotura",
-                    Filter = refData ? "Líneas de rotura de REF (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
+                    Filter = refData ? "Líneas de rotura (*.ROT)|*.ROT|Todos los ficheros|*.*" : "ASCII (*.txt)|*.txt|Todos los ficheros|*.*",
                     CheckFileExists = true
                 })
                 {

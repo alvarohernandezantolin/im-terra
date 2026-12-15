@@ -8,9 +8,9 @@ using System.Text;
 namespace IMTerra.Core
 {
     /// <summary>
-    /// Fichero <c>.NTR</c> de transformación (spec 024, RF-5): ASCII con secciones entre corchetes, la estructura del manual de el programa de referencia para el Helmert 3D
+    /// Fichero <c>.NTR</c> de transformación (spec 024, RF-5): ASCII con secciones entre corchetes, la estructura habitual para el Helmert 3D
     /// ([Type], [Parameters], [Inverse Parameters], [MSE], [Inverse MSE], [Standard Deviation], [Max X/Y/Z Residual], [Control Points]) extendida a todos los métodos.
-    /// Ángulos en radianes. Los de IM-Terra no están contrastados con los de el programa de referencia (D-A).
+    /// Ángulos en radianes. Los de IM-Terra no están contrastados con los de otros programas (D-A).
     /// </summary>
     public static class NtrFile
     {

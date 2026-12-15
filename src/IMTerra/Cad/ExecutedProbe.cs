@@ -67,7 +67,7 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "Superficies del 50 %: 116 PK y porcentaje intermedio", t50.Rows.Count == 116 && t50.Percent > 30 && t50.Percent < 70 && t50.CutDone > 0 && t50.FillDone > 0, m1.Split('\n')[0] + " / " + m1.Split('\n')[3].Trim());
                 string[] lines = File.ReadAllLines(txt);
                 string oracleSup = Path.Combine(src, "obra_sup_e50.txt");
-                Check(sb, ref bad, "El texto tiene el título y la cabecera de columnas del listado de el programa de referencia", lines[0].Contains("Obra Ejecutada - Listado de Superficies") && (!File.Exists(oracleSup) || lines[1].Trim().Split(' ').Where(x => x.Length > 0).SequenceEqual(File.ReadAllLines(oracleSup)[1].Trim().Split(' ').Where(x => x.Length > 0))), lines[1].Trim());
+                Check(sb, ref bad, "El texto tiene el título y la cabecera de columnas del listado de referencia", lines[0].Contains("Obra Ejecutada - Listado de Superficies") && (!File.Exists(oracleSup) || lines[1].Trim().Split(' ').Where(x => x.Length > 0).SequenceEqual(File.ReadAllLines(oracleSup)[1].Trim().Split(' ').Where(x => x.Length > 0))), lines[1].Trim());
                 Check(sb, ref bad, "El texto termina con los totales de desmonte, terraplén y total", File.ReadAllText(txt).Contains("Porcentaje total Ejecutado") && File.ReadAllText(txt).Contains("Terraplén. Por Ejecutar"), "");
                 ExecutedTable tcsv;
                 ExecutedCommands.Run(new ExecutedCadOptions { SegmentFile = itseg, ActualFile = half, Interval = 5, OutputFile = csv }, out tcsv);

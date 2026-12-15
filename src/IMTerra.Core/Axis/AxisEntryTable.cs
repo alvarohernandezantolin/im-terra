@@ -15,7 +15,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// «Entrada de Eje…» de el programa de referencia (spec 060, RF-3; §76.3): el eje como lista de nodos que se rellenan a mano. Al dar los datos de un nodo
+    /// «Entrada de Eje…» (spec 060, RF-3; §76.3): el eje como lista de nodos que se rellenan a mano. Al dar los datos de un nodo
     /// (radio, parámetro y longitud) se calcula el nodo siguiente, que sigue siendo el final del tramo; una clotoide es de entrada (curvatura 0 →
     /// 1/R) con L = A²/R. El PK, la X y la Y del primer nodo y su azimut se dan; el azimut de otro nodo solo se edita si el tramo anterior es recto.
     /// </summary>
@@ -59,7 +59,7 @@ namespace IMTerra.Core
             if (double.IsNaN(radius) || double.IsInfinity(radius) || double.IsNaN(parameter) || parameter < 0 || double.IsInfinity(parameter)) throw new ArgumentException("datos no válidos");
             if (parameter > 0)
             {
-                // de entrada (radio dado): L = A²/R, como el programa de referencia (§76.3); de salida (radio 0): empieza con el radio de la curva anterior
+                // de entrada (radio dado): L = A²/R (§76.3); de salida (radio 0): empieza con el radio de la curva anterior
                 double rr = radius != 0 ? radius : StartRadius(i);
                 if (rr == 0) throw new ArgumentException("La clotoide necesita un radio distinto de 0 (o una curva anterior de la que tomar el radio)");
                 length = parameter * parameter / Math.Abs(rr);

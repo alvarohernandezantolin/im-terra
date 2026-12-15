@@ -8,7 +8,7 @@ namespace IMTerra.Core
     /// <summary>
     /// Perfiles dibujados → transversales (spec 034c, RF-6). Dos orígenes: la matriz de <c>ITTRADIBUJAR</c> por su vínculo (inverso exacto del dibujo:
     /// distancia = x − X del eje, cota = cota del eje + (y − Y del eje) / exageración; el código del vértice sale del <c>.TRA</c> original por orden) y
-    /// dibujos de otro software por capas (reglas del manual §3.6, sin oráculo de el programa de referencia).
+    /// dibujos de otro software por capas (reglas del manual §3.6, sin oráculo).
     /// </summary>
     public static class CrossFromDrawing
     {

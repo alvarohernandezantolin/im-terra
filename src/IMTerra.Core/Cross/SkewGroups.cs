@@ -21,7 +21,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Grupos de cortes esviados del cuadro «Obtener Perfiles Esviados» (spec 037a, RF-2 y RF-5; <c>Funciones_probadas.md</c> §48.1):
-    /// validación con los mensajes de el programa de referencia y expansión a la lista de cortes.
+    /// validación con sus mensajes y expansión a la lista de cortes.
     /// </summary>
     public static class SkewGroups
     {
@@ -31,7 +31,7 @@ namespace IMTerra.Core
         const double Eps = 1e-9;
 
         /// <summary>
-        /// Primer error de la lista, con el texto de el programa de referencia, o null si es correcta: sin grupos («No ha introducido cortes a procesar»), PK final
+        /// Primer error de la lista, con su texto, o null si es correcta: sin grupos («No ha introducido cortes a procesar»), PK final
         /// menor o igual que el inicial, intervalo no positivo, esviaje fuera de −100 a 100 o dos cortes con el mismo PK y el mismo esviaje.
         /// </summary>
         public static string Validate(IList<SkewGroup> groups)
@@ -55,7 +55,7 @@ namespace IMTerra.Core
         /// Cortes pedidos, en el orden de los grupos: PK inicial + n × intervalo y el PK final (sin duplicarlo si cae en la malla), cada uno con el
         /// esviaje de su grupo [APP §48.1: PK 10, 20, 30 y 40, 45, 50].
         /// </summary>
-        /// <exception cref="ArgumentException">Si <see cref="Validate"/> da un error (el mensaje es el de el programa de referencia).</exception>
+        /// <exception cref="ArgumentException">Si <see cref="Validate"/> da un error (el mensaje es el de la validación).</exception>
         public static List<SkewCut> Expand(IList<SkewGroup> groups)
         {
             string err = Validate(groups);
@@ -117,7 +117,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Lista de PK esviados <c>.TED</c> de el programa de referencia (botones Leer y Grabar del cuadro de Obtener Perfiles Esviados; §48.1): ASCII Latin-1,
+    /// Lista de PK esviados <c>.TED</c> (botones Leer y Grabar del cuadro de Obtener Perfiles Esviados; §48.1): ASCII Latin-1,
     /// CRLF, una línea por grupo <c>PkInicial,PkFinal,Intervalo,Esviaje</c> con tres decimales salvo el intervalo (forma más corta).
     /// </summary>
     public static class TedFile

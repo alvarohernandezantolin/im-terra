@@ -25,7 +25,7 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Superficie triangulada a partir de una malla regular, con las reglas observadas en el programa de referencia (§62): diagonal SO-NE o centro a la media,
+    /// Superficie triangulada a partir de una malla regular, con las reglas observadas (§62): diagonal SO-NE o centro a la media,
     /// una celda con alguna esquina sin dato no se triangula, otra dimensión = nodos en múltiplos de ella con cota bilineal, y el contorno
     /// descarta nodos sin recortar triángulos.
     /// </summary>

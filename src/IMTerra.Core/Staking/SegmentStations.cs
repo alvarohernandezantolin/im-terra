@@ -18,7 +18,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// P.K. de un listado de segmento (spec 027b, RF-1): el inicial, cada intervalo desde él (uno en recta y otro en curva), los puntos singulares (inicios
-    /// de elemento del eje) [APP §61], los adicionales y el final, ordenados y <b>sin repetidos</b> (el programa de referencia repite el último: D-4).
+    /// de elemento del eje) [APP §61], los adicionales y el final, ordenados y <b>sin repetidos</b> (D-4).
     /// </summary>
     public static class SegmentStations
     {
@@ -57,7 +57,7 @@ namespace IMTerra.Core
                     for (int k = 1; p0 + k * o.Interval < p1 - Tol; k++) list.Add(new StakePk { Pk = p0 + k * o.Interval });
                 else
                 {
-                    // recta: la rejilla desde el P.K. inicial; curva: la rejilla desde el inicio de cada tramo curvo (sin observar en el programa de referencia)
+                    // recta: la rejilla desde el P.K. inicial; curva: la rejilla desde el inicio de cada tramo curvo (sin observar)
                     var runs = Runs(axis);
                     foreach (var r in runs.Where(x => !x.Curve))
                         for (int k = 1; p0 + k * o.Interval < Math.Min(p1, r.To) - Tol; k++)

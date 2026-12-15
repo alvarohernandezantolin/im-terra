@@ -32,7 +32,7 @@ namespace IMTerra.UI
         [Description("A partir de entidades designadas")] Entidades
     }
 
-    /// <summary>Dimensiones (mm de papel) de los formatos de hoja; valores de <c>Perfiles\Hojas.dat</c> de el programa de referencia [APP §36].</summary>
+    /// <summary>Dimensiones (mm de papel) de los formatos de hoja; valores de <c>Perfiles\Hojas.dat</c> [APP §36].</summary>
     public static class SheetFormats
     {
         public static void Size(FormatoHoja f, double customW, double customH, out double w, out double h)

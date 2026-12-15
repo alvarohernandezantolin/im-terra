@@ -5,7 +5,7 @@ using System.Text;
 
 namespace IMTerra.Core
 {
-    /// <summary>El texto <c>.ROT</c> de el programa de referencia y lo que no se pudo escribir.</summary>
+    /// <summary>El texto <c>.ROT</c> y lo que no se pudo escribir.</summary>
     public sealed class RotNumberedWrite
     {
         public string Text = "";
@@ -16,8 +16,8 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Formato ref de líneas de rotura (<c>.ROT</c>, spec 051 RF-13, RF-14 y RF-18): <c>capa color tipo</c> y, por polilínea, los números de punto
-    /// separados por «, » (<c>, C</c> si es cerrada, <c>:ARC inicio fin bulge</c> para un arco) y una línea en blanco. Observado con el programa de referencia (§67).
+    /// Formato numerado de líneas de rotura (<c>.ROT</c>, spec 051 RF-13, RF-14 y RF-18): <c>capa color tipo</c> y, por polilínea, los números de punto
+    /// separados por «, » (<c>, C</c> si es cerrada, <c>:ARC inicio fin bulge</c> para un arco) y una línea en blanco. Observado en ficheros de referencia (§67).
     /// </summary>
     public static class RotNumbered
     {
@@ -73,7 +73,7 @@ namespace IMTerra.Core
                 if (p == null || Name(p).Length == 0) return null;
                 if (Name(p).IndexOf(',') >= 0 || Name(p).IndexOfAny(new[] { ' ', '\t' }) >= 0)
                 {
-                    res.Warnings.Add("El punto '" + Name(p) + "' tiene una coma o un espacio en el nombre y no cabe en el formato ref: la polilínea de la capa " + line.Layer + " no se escribe.");
+                    res.Warnings.Add("El punto '" + Name(p) + "' tiene una coma o un espacio en el nombre y no cabe en el formato numerado: la polilínea de la capa " + line.Layer + " no se escribe.");
                     return null;
                 }
                 if (others > 0 && repeated.Add(Name(p))) res.Warnings.Add("Hay más de un punto en la posición del '" + Name(p) + "'; se toma el primero.");

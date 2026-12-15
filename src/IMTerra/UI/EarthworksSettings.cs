@@ -29,7 +29,7 @@ namespace IMTerra.UI
     /// <summary>Movimiento de tierras con una polilínea cerrada, una cota y unos taludes (ITMOVTIERRAS).</summary>
     public class EarthworksOptions
     {
-        [Category("1. Polilínea y cota"), DisplayName("Modo"), Description("Qué representa la polilínea y qué movimiento se hace: los ocho comandos de el programa de referencia en una lista (los de talud entre superficies y relleno a cota no están).")]
+        [Category("1. Polilínea y cota"), DisplayName("Modo"), Description("Qué representa la polilínea y qué movimiento se hace: los ocho comandos en una lista (los de talud entre superficies y relleno a cota no están).")]
         public TierrasModo Mode { get; set; } = TierrasModo.PorCotaDeExplanada;
 
         [Category("1. Polilínea y cota"), DisplayName("Cota de la explanada"), Description("Cota (m) de la explanada. Con volumen objetivo es la cota de partida de la búsqueda.")]
@@ -44,15 +44,15 @@ namespace IMTerra.UI
         [Category("1. Polilínea y cota"), DisplayName("Diferencia deseada (m³)"), Description("Desmonte menos terraplén que se busca (0 = igualarlos)."), EnabledIf("Target")]
         public double TargetDifference { get; set; } = 0;
 
-        [Category("1. Polilínea y cota"), DisplayName("Tolerancia (%)"), Description("La búsqueda acaba cuando la diferencia de volúmenes baja de este porcentaje del mayor de los dos (10 % como el programa de referencia)."), EnabledIf("Target")]
+        [Category("1. Polilínea y cota"), DisplayName("Tolerancia (%)"), Description("La búsqueda acaba cuando la diferencia de volúmenes baja de este porcentaje del mayor de los dos (10 %)."), EnabledIf("Target")]
         [Limits(0.001, 100)]
         public double Tolerance { get; set; } = 10;
 
-        [Category("2. Taludes"), DisplayName("Talud de desmonte"), Description("Relación horizontal/vertical del talud de desmonte (0,667 por defecto en el programa de referencia).")]
+        [Category("2. Taludes"), DisplayName("Talud de desmonte"), Description("Relación horizontal/vertical del talud de desmonte (valor habitual: 0,667).")]
         [Limits(0, 1000)]
         public double CutSlope { get; set; } = 0.667;
 
-        [Category("2. Taludes"), DisplayName("Talud de terraplén"), Description("Relación horizontal/vertical del talud de terraplén (1,5 por defecto en el programa de referencia).")]
+        [Category("2. Taludes"), DisplayName("Talud de terraplén"), Description("Relación horizontal/vertical del talud de terraplén (valor habitual: 1,5).")]
         [Limits(0, 1000)]
         public double FillSlope { get; set; } = 1.5;
 
@@ -69,16 +69,16 @@ namespace IMTerra.UI
         [Category("3. Superficie"), DisplayName("Añadir al conjunto"), Description("Añade la superficie nueva al conjunto de superficies del trabajo (ITSUPCONJUNTO) con la función «Proyecto», para compararla con ITCOMPARAR y cubicarla con ITVOLUMEN.")]
         public bool AddToSet { get; set; } = true;
 
-        [Category("3. Superficie"), DisplayName("Hacerla la superficie actual"), Description("La superficie nueva pasa a ser la actual del dibujo (el programa de referencia lo hace siempre; aquí el terreno de partida no se pierde).")]
+        [Category("3. Superficie"), DisplayName("Hacerla la superficie actual"), Description("La superficie nueva pasa a ser la actual del dibujo (el terreno de partida no se pierde).")]
         public bool MakeCurrent { get; set; } = false;
 
         [Category("4. Dibujo"), DisplayName("Dibujar explanada y contacto"), Description("Dibuja la explanada (capa SUP-EXPLANADA), el contacto con el terreno (SUP-CONTACTOS) y los puntos de inflexión (SUP-INFLEXION).")]
         public bool Draw { get; set; } = true;
 
-        [Category("5. Volúmenes"), DisplayName("Método"), Description("Por mallas (como el programa de referencia) o por la integral exacta entre triangulaciones.")]
+        [Category("5. Volúmenes"), DisplayName("Método"), Description("Por mallas o por la integral exacta entre triangulaciones.")]
         public MetodoCubicacion Method { get; set; } = MetodoCubicacion.Mallas;
 
-        [Category("5. Volúmenes"), DisplayName("Celda (m)"), Description("Lado de la celda del método por mallas (1 m en el programa de referencia)."), EnabledIf("MethodIsGrid")]
+        [Category("5. Volúmenes"), DisplayName("Celda (m)"), Description("Lado de la celda del método por mallas (valor habitual: 1 m)."), EnabledIf("MethodIsGrid")]
         [Limits(0.01, 1000)]
         public double CellSize { get; set; } = 1;
 

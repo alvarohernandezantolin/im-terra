@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Talud de desmonte y de terraplén como <b>relación horizontal/vertical</b> (0,667 y 1,5 por defecto en el programa de referencia).</summary>
+    /// <summary>Talud de desmonte y de terraplén como <b>relación horizontal/vertical</b> (0,667 y 1,5 por defecto).</summary>
     public sealed class SlopePair
     {
         public double Cut, Fill;
         public SlopePair(double cut, double fill) { Cut = cut; Fill = fill; }
-        /// <summary>Valores por defecto de el programa de referencia (§59).</summary>
+        /// <summary>Valores por defecto (§59).</summary>
         public static SlopePair Default { get { return new SlopePair(0.667, 1.5); } }
     }
 

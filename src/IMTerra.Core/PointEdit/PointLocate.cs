@@ -12,7 +12,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// <i>Buscar Punto</i> (spec 054, RF-1): los puntos que se llaman como se pide (sin espacios alrededor y sin distinguir mayúsculas) y la vista
-    /// que pone el programa de referencia: centrada en el punto con una altura de 2 × margen [APP §70].
+    /// que se pone: centrada en el punto con una altura de 2 × margen [APP §70].
     /// </summary>
     public static class PointLocate
     {

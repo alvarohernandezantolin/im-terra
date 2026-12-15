@@ -20,7 +20,7 @@ namespace IMTerra.Core
     {
         public readonly List<double[]> Nodes = new List<double[]>();
 
-        /// <summary>La de el programa de referencia (`Config\es\Secciones\dmasas.dat`).</summary>
+        /// <summary>La de la instalación de referencia (`dmasas.dat`).</summary>
         public static CostTable Default()
         {
             var t = new CostTable();
@@ -54,7 +54,7 @@ namespace IMTerra.Core
         public string Summary = "";
     }
 
-    /// <summary>Error de una regla del diagrama de masas (mensajes como los de el programa de referencia, en castellano).</summary>
+    /// <summary>Error de una regla del diagrama de masas (mensajes en castellano).</summary>
     public class MassException : Exception
     {
         public MassException(string message) : base(message) { }
@@ -62,7 +62,7 @@ namespace IMTerra.Core
 
     /// <summary>
     /// Estado del diagrama de masas (spec 044, RF-4 a RF-6): bloques, vertederos, acopios, tabla de costes y movimientos, con la regla observada
-    /// en el programa de referencia [APP §60]: <b>distancia = |P.K. del centro del bloque − P.K. del destino| + desplazamiento</b> y
+    /// [APP §60]: <b>distancia = |P.K. del centro del bloque − P.K. del destino| + desplazamiento</b> y
     /// <b>coste = volumen × distancia ÷ 1 000 × tarifa</b>.
     /// </summary>
     public sealed class MassModel
@@ -160,7 +160,7 @@ namespace IMTerra.Core
                 + " m3.\nVolumen transportado: " + v.ToString("0.000", Inv) + " m3.\nDistancia transporte: " + dist.ToString("0.000", Inv) + " m.\nCoste Transporte: {COST} euros.");
         }
 
-        /// <summary>Desmonte → terraplén (compensar): el menor de lo que queda del bloque de desmonte y lo que falta en el de terraplén; distancia de centro a centro (sin observar en el programa de referencia).</summary>
+        /// <summary>Desmonte → terraplén (compensar): el menor de lo que queda del bloque de desmonte y lo que falta en el de terraplén; distancia de centro a centro (sin observar).</summary>
         public MassMove Compensate(string cutBlock, string fillBlock)
         {
             var c = Block(cutBlock, true); var f = Block(fillBlock, false);

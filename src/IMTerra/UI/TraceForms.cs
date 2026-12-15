@@ -114,7 +114,7 @@ namespace IMTerra.UI
     }
 
     /// <summary>
-    /// Cuadros «Recta», «Curva circular» y «Clotoide» (spec 056, RF-15): campos de el programa de referencia, «&lt;» para designar el origen, el azimut o la
+    /// Cuadros «Recta», «Curva circular» y «Clotoide» (spec 056, RF-15): campos habituales, «&lt;» para designar el origen, el azimut o la
     /// longitud, recálculo al confirmar cada campo con Intro, *Aplicar*, *Detalles…* e *Invertir*, con el elemento dibujado.
     /// </summary>
     public class TraceElementForm : Form
@@ -135,7 +135,7 @@ namespace IMTerra.UI
         public TraceElementForm(TraceFormState state) : this(state, false, false) { }
 
         /// <summary>
-        /// Con <paramref name="inGroup"/> (cuadros <c>_ag</c> de el programa de referencia, spec 057) el cuadro se abre desde la lista «Alineaciones»: sin «&lt;» ni
+        /// Con <paramref name="inGroup"/> (cuadros <c>_ag</c>, spec 057) el cuadro se abre desde la lista «Alineaciones»: sin «&lt;» ni
         /// *Aplicar* y con *Anterior…/Siguiente…*. Con <paramref name="lockStart"/> el origen y el azimut son los del final del anterior.
         /// </summary>
         public TraceElementForm(TraceFormState state, bool inGroup, bool lockStart)

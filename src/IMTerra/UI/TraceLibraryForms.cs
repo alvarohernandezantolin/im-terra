@@ -12,8 +12,8 @@ namespace IMTerra.UI
     public enum TraceLibraryAction { Close, NewItem, Draw }
 
     /// <summary>
-    /// Cuadro «Librería de Alineaciones» (spec 058, RF-7; <c>libalin</c> de el programa de referencia): Categorías (*Nueva…*, *Borrar…*), Elementos (*Nuevo &lt;*,
-    /// *Borrar…*) y Vista previa dibujada con *Detalles…* y *Dibujar…* (D-8). Cada cambio se guarda en el fichero al momento, como el programa de referencia.
+    /// Cuadro «Librería de Alineaciones» (spec 058, RF-7; <c>libalin</c>): Categorías (*Nueva…*, *Borrar…*), Elementos (*Nuevo &lt;*,
+    /// *Borrar…*) y Vista previa dibujada con *Detalles…* y *Dibujar…* (D-8). Cada cambio se guarda en el fichero al momento.
     /// </summary>
     public class TraceLibraryForm : Form
     {

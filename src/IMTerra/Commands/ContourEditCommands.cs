@@ -373,7 +373,7 @@ namespace IMTerra.Commands
                 settings.Erase = new ContourEraseOptions { Labels = o.Labels, Layers = SameLayers(LayerListEditor.SplitLayers(o.Layers), DefaultEraseLayers()) ? "" : o.Layers };
                 AppSettings.Save();
                 CadUtil.Msg(RunErase(db, o,
-                    n => Prompts.YesNo(n + " textos de otros programas (p. ej. de el programa de referencia) están sobre una curva de su cota. ¿Borrarlos también como rótulos?", false),
+                    n => Prompts.YesNo(n + " textos de otros programas están sobre una curva de su cota. ¿Borrarlos también como rótulos?", false),
                     what => Prompts.YesNo("¿Seguro que desea borrar el curvado? (" + EraseSummary(what) + ")", false)));
             }
             catch (System.Exception ex) { Fail(ex); }

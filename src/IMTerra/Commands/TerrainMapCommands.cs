@@ -88,7 +88,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = Surface(db); if (s == null) return;
                 var opt = AppSettings.Current.TerrainMaps.Height;
-                if (!OptionsForm.Edit("Mapa de alturas", ref opt, "Colorea una malla por la cota máxima de los cuatro nodos de cada celda, como el mapa de alturas de el programa de referencia. Una triangulación se convierte antes en malla con el tamaño de píxel indicado.")) return;
+                if (!OptionsForm.Edit("Mapa de alturas", ref opt, "Colorea una malla por la cota máxima de los cuatro nodos de cada celda. Una triangulación se convierte antes en malla con el tamaño de píxel indicado.")) return;
                 AppSettings.Current.TerrainMaps.Height = opt; AppSettings.Save();
                 RunHeight(db, s, opt);
             }
@@ -228,7 +228,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = Surface(db); if (s == null) return;
                 var opt = AppSettings.Current.TerrainMaps.Arrows;
-                if (!OptionsForm.Edit("Mapa de flechas de pendientes", ref opt, "Una flecha por triángulo que apunta hacia el descenso máximo, con la pendiente en %. El texto y el giro son los de el programa de referencia; la posición y el tamaño de la flecha son de diseño propio de IM-Terra.")) return;
+                if (!OptionsForm.Edit("Mapa de flechas de pendientes", ref opt, "Una flecha por triángulo que apunta hacia el descenso máximo, con la pendiente en %. La posición y el tamaño de la flecha son de diseño propio de IM-Terra.")) return;
                 AppSettings.Current.TerrainMaps.Arrows = opt; AppSettings.Save();
                 RunArrows(db, s, opt);
             }
@@ -283,7 +283,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = Surface(db); if (s == null) return;
                 var opt = AppSettings.Current.TerrainMaps.Roughness;
-                if (!OptionsForm.Edit("Mapa de rugosidad", ref opt, "Rugosidad de cada nodo: máximo menos mínimo de las nueve cotas de su ventana 3×3 (como el mapa de rugosidad de el programa de referencia). Se dibuja como imagen georreferenciada; los bordes y los nodos junto a un hueco quedan sin dato.")) return;
+                if (!OptionsForm.Edit("Mapa de rugosidad", ref opt, "Rugosidad de cada nodo: máximo menos mínimo de las nueve cotas de su ventana 3×3. Se dibuja como imagen georreferenciada; los bordes y los nodos junto a un hueco quedan sin dato.")) return;
                 AppSettings.Current.TerrainMaps.Roughness = opt; AppSettings.Save();
                 RunRoughness(db, s, opt);
             }
@@ -349,7 +349,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = Surface(db); if (s == null) return;
                 var opt = AppSettings.Current.TerrainMaps.Viewshed;
-                if (!OptionsForm.Edit("Mapa de visibilidad", ref opt, "Zonas visibles desde uno o varios puntos (unión de todos), con el algoritmo de GDAL que usa el programa de referencia. Una triangulación se convierte antes en un ráster de 1 m. Verde: visible; rojo: oculto o sin dato.")) return;
+                if (!OptionsForm.Edit("Mapa de visibilidad", ref opt, "Zonas visibles desde uno o varios puntos (unión de todos), con el algoritmo de GDAL. Una triangulación se convierte antes en un ráster de 1 m. Verde: visible; rojo: oculto o sin dato.")) return;
                 AppSettings.Current.TerrainMaps.Viewshed = opt; AppSettings.Save();
                 RunViewshed(db, s, opt);
             }
@@ -364,7 +364,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = Surface(db); if (s == null) return;
                 var opt = AppSettings.Current.TerrainMaps.SightLine;
-                if (!OptionsForm.Edit("Línea de visibilidad", ref opt, "Línea entre el observador y cada destino, dibujada en dos colores según se vea o no el terreno. Método de diseño propio de IM-Terra (el programa de referencia no se observó).")) return;
+                if (!OptionsForm.Edit("Línea de visibilidad", ref opt, "Línea entre el observador y cada destino, dibujada en dos colores según se vea o no el terreno. Método de diseño propio de IM-Terra.")) return;
                 AppSettings.Current.TerrainMaps.SightLine = opt; AppSettings.Save();
                 if (!Prompts.Point("Punto del observador: ", out var o)) return;
                 if (!s.TryGetZ(o.X, o.Y, out _)) { CadUtil.Msg("** El observador queda fuera de la superficie."); return; }
@@ -412,7 +412,7 @@ namespace IMTerra.Commands
                 var db = CadUtil.Doc.Database;
                 var s = Surface(db); if (s == null) return;
                 var opt = AppSettings.Current.TerrainMaps.Hillshade;
-                if (!OptionsForm.Edit("Mapa de sombras", ref opt, "Sombreado del relieve con una luz de azimut y altitud dados (la opción «Manual» de el programa de referencia). Imagen de 8 bits: 1 = sin luz, 255 = luz directa, 0 = sin dato. La luz por fecha y hora no está disponible.")) return;
+                if (!OptionsForm.Edit("Mapa de sombras", ref opt, "Sombreado del relieve con una luz de azimut y altitud dados (opción «Manual»). Imagen de 8 bits: 1 = sin luz, 255 = luz directa, 0 = sin dato. La luz por fecha y hora no está disponible.")) return;
                 AppSettings.Current.TerrainMaps.Hillshade = opt; AppSettings.Save();
                 RunHillshade(db, s, opt);
             }

@@ -12,7 +12,7 @@ namespace IMTerra.UI
     public enum OrdenDibujoTra { [Description("El perfil 1 arriba a la izquierda, de arriba abajo")] Normal, [Description("El perfil 1 abajo de su columna, de abajo arriba")] Invertido }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
-    public enum MarcasGuitarraTra { [Description("Una marca por cada vértice del perfil (valor por defecto de el programa de referencia)")] PorVertice, [Description("Extremos, eje y múltiplos del intervalo")] PorIntervalo }
+    public enum MarcasGuitarraTra { [Description("Una marca por cada vértice del perfil (valor por defecto)")] PorVertice, [Description("Extremos, eje y múltiplos del intervalo")] PorIntervalo }
 
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum RejillaTra { [Description("Sin rejilla")] Ninguna, [Description("Cuadrícula de cotas enteras y distancias")] Rejilla, [Description("Regla vertical con las cotas")] ReglaVertical }
@@ -32,7 +32,7 @@ namespace IMTerra.UI
     /// <summary>Dibujar los transversales de un .TRA en una matriz de perfiles (ITTRADIBUJAR).</summary>
     public class CrossDrawCadOptions
     {
-        [Category("1. Fichero"), DisplayName("Fichero .TRA o .TRE"), Description("Transversales que se dibujan; un .TRE (perfiles esviados) se dibuja con la disposición de el programa de referencia para esviados.")]
+        [Category("1. Fichero"), DisplayName("Fichero .TRA o .TRE"), Description("Transversales que se dibujan; un .TRE (perfiles esviados) se dibuja con la disposición propia de los esviados.")]
         [Editor(typeof(TraTreOpenEditor), typeof(UITypeEditor))]
         public string TraFile { get; set; } = "";
 
@@ -44,7 +44,7 @@ namespace IMTerra.UI
         [Editor(typeof(ItsegOpenEditor), typeof(UITypeEditor))]
         public string SegmentFile { get; set; } = "";
 
-        [Category("1. Fichero"), DisplayName("Dibujar capas de firme"), Description("Añade a cada perfil las líneas de separación de las capas de firme del segmento, en la capa CAPASFIRME, partidas en el eje, en los bordes de cada vector y en la prolongación del talud (como «Dibujar Capas de Firme» de el programa de referencia).")]
+        [Category("1. Fichero"), DisplayName("Dibujar capas de firme"), Description("Añade a cada perfil las líneas de separación de las capas de firme del segmento, en la capa CAPASFIRME, partidas en el eje, en los bordes de cada vector y en la prolongación del talud.")]
         public bool DrawLayers { get; set; } = false;
 
         [Category("1. Fichero"), DisplayName("Título"), Description("Título de la matriz (arriba a la izquierda); sirve para buscarla y borrarla. Vacío: el nombre del fichero.")]
@@ -56,7 +56,7 @@ namespace IMTerra.UI
         [Category("2. Rango y matriz"), DisplayName("PK final (0 = hasta el último)"), Description("Último PK que se dibuja.")]
         public double PkEnd { get; set; } = 0;
 
-        [Category("2. Rango y matriz"), DisplayName("Filas (0 = automático)"), Description("Filas de la matriz. Con 0 se propone una matriz casi cuadrada (regla propia, no la de el programa de referencia).")]
+        [Category("2. Rango y matriz"), DisplayName("Filas (0 = automático)"), Description("Filas de la matriz. Con 0 se propone una matriz casi cuadrada (regla propia).")]
         [Limits(0, 1000)]
         public int Rows { get; set; } = 0;
 
@@ -87,7 +87,7 @@ namespace IMTerra.UI
         [Limits(1, 1000000)]
         public double VScale { get; set; } = 1000;
 
-        [Category("3. Formato"), DisplayName("Prefijo de capa"), Description("Las capas son «<prefijo>-TERRENO», «-EJE», «-TEXTO», «-GUITARRA»… (PERTRAN como el programa de referencia). Cámbielo para no mezclar con ITPERTRANS.")]
+        [Category("3. Formato"), DisplayName("Prefijo de capa"), Description("Las capas son «<prefijo>-TERRENO», «-EJE», «-TEXTO», «-GUITARRA»… (PERTRAN). Cámbielo para no mezclar con ITPERTRANS.")]
         public string LayerPrefix { get; set; } = "PERTRAN";
 
         [Category("3. Formato"), DisplayName("Estilo de texto"), Description("Estilo de texto del dibujo.")]
@@ -102,7 +102,7 @@ namespace IMTerra.UI
         [Category("4. Textos"), DisplayName("Rotular cota del terreno (Zt=)"), Description("Cota del eje de cada perfil.")]
         public bool ShowTerrainElevation { get; set; } = true;
 
-        [Category("4. Textos"), DisplayName("Rotular distancia parcial (DP=)"), Description("Distancia al perfil anterior (posición propia, el programa de referencia no se observó).")]
+        [Category("4. Textos"), DisplayName("Rotular distancia parcial (DP=)"), Description("Distancia al perfil anterior (posición propia).")]
         public bool ShowPartialDistance { get; set; } = false;
 
         [Category("4. Textos"), DisplayName("Rotular el esviaje (Esv=) - solo .TRE"), Description("Con un fichero .TRE de perfiles esviados, rotula «Esv=» con el esviaje (gon) de cada corte, bajo la cota del terreno. Con un .TRA no hace nada.")]
@@ -134,7 +134,7 @@ namespace IMTerra.UI
         [Category("6. Guitarra"), DisplayName("Dibujar guitarra"), Description("Filas de distancias, cotas de terreno y códigos bajo cada perfil.")]
         public bool Guitar { get; set; } = true;
 
-        [Category("6. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: las filas fijas de más abajo (distancias, cotas de terreno y códigos). Para usar otra, el nombre de una plantilla (simple, REF, Doster, Dosras, colombia, chile) o un fichero .ITGTR (o .GTR de el programa de referencia); se dibujan sus elementos que valen en un corte (distancias, cotas de terreno, numeración, códigos y los de usuario) y las filas fijas de abajo se ignoran.")]
+        [Category("6. Guitarra"), DisplayName("Guitarra definida"), Description("Vacío: las filas fijas de más abajo (distancias, cotas de terreno y códigos). Para usar otra, el nombre de una plantilla (simple, " + RefProgram.CodeLower + ", Doster, Dosras, colombia, chile) o un fichero .ITGTR (o .GTR); se dibujan sus elementos que valen en un corte (distancias, cotas de terreno, numeración, códigos y los de usuario) y las filas fijas de abajo se ignoran.")]
         [Editor(typeof(GuitarOpenEditor), typeof(UITypeEditor))]
         public string GuitarSpec { get; set; } = "";
 
@@ -251,7 +251,7 @@ namespace IMTerra.UI
         [Category("4. Opciones"), DisplayName("Lado del P.K."), Description("Lado del corte en que va el P.K.")]
         public LadoPkTra PkSide { get; set; } = LadoPkTra.Izquierda;
 
-        [Category("4. Opciones"), DisplayName("Capa"), Description("Capa de los cortes (PERTRAN-TRANS como el programa de referencia).")]
+        [Category("4. Opciones"), DisplayName("Capa"), Description("Capa de los cortes (PERTRAN-TRANS).")]
         public string Layer { get; set; } = "PERTRAN-TRANS";
 
         [Category("4. Opciones"), DisplayName("Limpiar la capa antes"), Description("Borra lo que hubiera en la capa antes de dibujar.")]

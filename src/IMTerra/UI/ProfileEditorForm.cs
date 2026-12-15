@@ -10,7 +10,7 @@ using IMTerra.Core;
 namespace IMTerra.UI
 {
     /// <summary>
-    /// Ventana «Editor de transversales» de IM-Terra (spec 037b, RF-13 a RF-16; equivalente del Cross Sections Editor de el programa de referencia, <c>Funciones_probadas.md</c> §48.3):
+    /// Ventana «Editor de transversales» de IM-Terra (spec 037b, RF-13 a RF-16; <c>Funciones_probadas.md</c> §48.3):
     /// lista de P.K., barra de navegación, tabla de vértices editable (Distancia, Cota, Código) con «+» y una papelera por vértice, visor con rejilla, marcas, factor
     /// vertical, zoom y cortes previsualizados, y edición con el ratón. Es una ventana modal; la lógica de edición es la de <see cref="ProfileEditModel"/>.
     /// </summary>
@@ -397,7 +397,7 @@ namespace IMTerra.UI
         void OpenFile()
         {
             if (!ConfirmDiscard()) return;
-            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales de REF (*.tra)|*.tra|Todos los ficheros|*.*", Title = "Abrir transversales" })
+            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales (*.tra)|*.tra|Todos los ficheros|*.*", Title = "Abrir transversales" })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try { LoadFile(dlg.FileName); } catch (Exception ex) { SetMessage("** " + ex.Message); }
@@ -410,7 +410,7 @@ namespace IMTerra.UI
             if (_model == null) return false;
             string path = _path;
             if (saveAs || string.IsNullOrEmpty(path))
-                using (var dlg = new SaveFileDialog { Filter = "Perfiles transversales de REF (*.tra)|*.tra", Title = "Guardar los transversales", DefaultExt = "tra", OverwritePrompt = true, FileName = string.IsNullOrEmpty(path) ? "" : Path.GetFileName(path) })
+                using (var dlg = new SaveFileDialog { Filter = "Perfiles transversales (*.tra)|*.tra", Title = "Guardar los transversales", DefaultExt = "tra", OverwritePrompt = true, FileName = string.IsNullOrEmpty(path) ? "" : Path.GetFileName(path) })
                 {
                     if (dlg.ShowDialog(this) != DialogResult.OK) return false;
                     path = dlg.FileName;

@@ -20,7 +20,7 @@ namespace IMTerra.UI
     [TypeConverter(typeof(EnumDisplayConverter))]
     public enum ListadoCubPerfiles
     {
-        [Description("Columnas de el programa de referencia: P.K., superficies y volúmenes acumulados")] Normal,
+        [Description("Columnas: P.K., superficies y volúmenes acumulados")] Normal,
         [Description("Añade la distancia al P.K. anterior y el volumen de cada intervalo")] PorIntervalo
     }
 
@@ -41,13 +41,13 @@ namespace IMTerra.UI
         [Category("2. Intervalo"), DisplayName("P.K. final"), Description("0 = hasta el último P.K. común.")]
         public double PkEnd { get; set; } = 0;
 
-        [Category("2. Intervalo"), DisplayName("P.K. excluidos"), Description("P.K. que no se cubican, separados por comas (los intervalos que los incluyen no se calculan), como «Intervalos de Cubicación» de el programa de referencia.")]
+        [Category("2. Intervalo"), DisplayName("P.K. excluidos"), Description("P.K. que no se cubican, separados por comas (los intervalos que los incluyen no se calculan).")]
         public string ExcludedPks { get; set; } = "";
 
-        [Category("3. Cálculo"), DisplayName("Método"), Description("Áreas medias o prismatoides (como el programa de referencia).")]
+        [Category("3. Cálculo"), DisplayName("Método"), Description("Áreas medias o prismatoides.")]
         public MetodoCubPerfiles Method { get; set; } = MetodoCubPerfiles.AreasMedias;
 
-        [Category("3. Cálculo"), DisplayName("Superficie mínima"), Description("Cada tramo elemental de menos de esta superficie (m²) vale 0, como en el programa de referencia.")]
+        [Category("3. Cálculo"), DisplayName("Superficie mínima"), Description("Cada tramo elemental de menos de esta superficie (m²) vale 0.")]
         [Limits(0, 100000)]
         public double MinArea { get; set; } = 0.2;
 
@@ -95,14 +95,14 @@ namespace IMTerra.UI
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string AxisFile { get; set; } = "";
 
-        [Category("5. Eje y fronteras"), DisplayName("Corrección por curvatura"), Description("Corrige el volumen de las curvas con la fórmula de Pappus (1 − e/R). Es una aproximación: no reproduce la corrección de el programa de referencia en curva.")]
+        [Category("5. Eje y fronteras"), DisplayName("Corrección por curvatura"), Description("Corrige el volumen de las curvas con la fórmula de Pappus (1 − e/R). Es una aproximación.")]
         public bool Curvature { get; set; } = false;
 
         [Category("5. Eje y fronteras"), DisplayName("Capas de las fronteras"), Description("Capas con polilíneas cerradas en planta que limitan la superficie de cada corte, separadas por «;». Necesitan el eje. Vacío = sin fronteras.")]
         [Editor(typeof(LayerListEditor), typeof(UITypeEditor))]
         public string BoundaryLayers { get; set; } = "";
 
-        [Category("6. Salida"), DisplayName("Listado"), Description("Normal (columnas de el programa de referencia) o con los volúmenes de cada intervalo.")]
+        [Category("6. Salida"), DisplayName("Listado"), Description("Normal (columnas habituales) o con los volúmenes de cada intervalo.")]
         public ListadoCubPerfiles Listing { get; set; } = ListadoCubPerfiles.Normal;
 
         [Category("6. Salida"), DisplayName("Decimales"), Description("Decimales del listado.")]

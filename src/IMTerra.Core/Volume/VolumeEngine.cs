@@ -5,7 +5,7 @@ using System.IO;
 
 namespace IMTerra.Core
 {
-    /// <summary>Cubicación entre dos superficies: por mallas (como el programa de referencia) o por triangulación exacta.</summary>
+    /// <summary>Cubicación entre dos superficies: por mallas o por triangulación exacta.</summary>
     public static class VolumeEngine
     {
         static bool Near(double u, double v, double scale) => Math.Abs(u - v) <= 1e-9 * Math.Max(1.0, scale);

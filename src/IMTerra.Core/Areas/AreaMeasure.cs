@@ -8,7 +8,7 @@ namespace IMTerra.Core
     public sealed class AreaOptions
     {
         public double Cut = 1, Fill = 1;
-        /// <summary>Superficie mínima (m²) de cada tramo elemental: las áreas menores se descartan, como en el programa de referencia (listado de Ejemplo10, 0,2).</summary>
+        /// <summary>Superficie mínima (m²) de cada tramo elemental: las áreas menores se descartan (listado de Ejemplo10, 0,2).</summary>
         public double MinArea = 0.2;
         public AreaOptions() { }
         public AreaOptions(double cut, double fill) { Cut = cut; Fill = fill; }

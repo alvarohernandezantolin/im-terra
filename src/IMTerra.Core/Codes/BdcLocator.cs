@@ -22,9 +22,9 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Dónde está la BDC (spec 010, RF-2): la ruta configurada; si no hay o no existe, la de el programa de referencia
-    /// (<c>Config\&lt;idioma&gt;\Puntos\REF.BDC</c>); y si tampoco, una BDC de ejemplo propia que se crea una vez en la carpeta de datos de
-    /// IM-Terra y que el usuario puede editar a mano. No se copia ninguna BDC de el programa de referencia. Sin referencias de CAD.
+    /// Dónde está la BDC (spec 010, RF-2): la ruta configurada; si no hay o no existe, la de una instalación de referencia
+    /// (<c>Config\&lt;idioma&gt;\Puntos\&lt;nombre&gt;.BDC</c>); y si tampoco, una BDC de ejemplo propia que se crea una vez en la carpeta de datos de
+    /// IM-Terra y que el usuario puede editar a mano. No se copia ninguna BDC. Sin referencias de CAD.
     /// </summary>
     public static class BdcLocator
     {
@@ -33,7 +33,7 @@ namespace IMTerra.Core
 
         /// <summary>Elige la BDC. Nunca lanza: si no hay ninguna y no se puede crear el ejemplo, <c>Source = None</c> y <c>Error</c> con el motivo.</summary>
         /// <param name="configuredPath">Ruta configurada (puede ser vacía).</param>
-        /// <param name="refConfigRoots">Carpetas <c>Config</c> de las instalaciones de el programa de referencia, por orden de preferencia.</param>
+        /// <param name="refConfigRoots">Carpetas <c>Config</c> de las instalaciones, por orden de preferencia.</param>
         /// <param name="languages">Subcarpetas de idioma (<c>es</c>, <c>en</c>…), por orden de preferencia.</param>
         /// <param name="dataDir">Carpeta de datos de IM-Terra (<c>%APPDATA%\IMTerra</c>) donde vive la BDC de ejemplo.</param>
         public static BdcLocation Resolve(string configuredPath, IEnumerable<string> refConfigRoots, IEnumerable<string> languages, string dataDir)
@@ -60,7 +60,7 @@ namespace IMTerra.Core
             if (string.IsNullOrWhiteSpace(dataDir))
             {
                 res.Source = BdcSource.None;
-                res.Error = "No hay BDC configurada ni de el programa de referencia y no se conoce la carpeta de datos de IM-Terra para crear una de ejemplo.";
+                res.Error = "No hay BDC configurada ni de una instalación y no se conoce la carpeta de datos de IM-Terra para crear una de ejemplo.";
                 return res;
             }
             string sample = Combine(dataDir, SampleFileName);
@@ -79,7 +79,7 @@ namespace IMTerra.Core
             return res;
         }
 
-        /// <summary>Carpetas <c>Config</c> de las instalaciones de el programa de referencia (<c>el editor del programa de referencia\REF*\Config</c> en Archivos de programa), la versión más alta primero.</summary>
+        /// <summary>Carpetas <c>Config</c> de las instalaciones (en la carpeta del fabricante dentro de Archivos de programa), la versión más alta primero.</summary>
         public static List<string> DefaultRefRoots()
         {
             var res = new List<string>();
@@ -91,11 +91,11 @@ namespace IMTerra.Core
             }
             foreach (string b in bases)
             {
-                string el editor del programa de referencia = Path.Combine(b, RefProgram.Vendor);
+                string vendorDir = Path.Combine(b, RefProgram.Vendor);
                 try
                 {
-                    if (!Directory.Exists(el editor del programa de referencia)) continue;
-                    foreach (string d in Directory.GetDirectories(el editor del programa de referencia, RefProgram.ProductPattern).OrderByDescending(x => x, StringComparer.OrdinalIgnoreCase))
+                    if (!Directory.Exists(vendorDir)) continue;
+                    foreach (string d in Directory.GetDirectories(vendorDir, RefProgram.ProductPattern).OrderByDescending(x => x, StringComparer.OrdinalIgnoreCase))
                     {
                         string cfg = Path.Combine(d, "Config");
                         if (Directory.Exists(cfg)) res.Add(cfg);
@@ -126,10 +126,10 @@ namespace IMTerra.Core
             try { return Path.Combine(parts); } catch (Exception) { return null; }
         }
 
-        /// <summary>BDC de ejemplo propia (códigos genéricos, no copiada de el programa de referencia), con el mismo formato de tabuladores que la de el programa de referencia.</summary>
+        /// <summary>BDC de ejemplo propia (códigos genéricos, no copiada), con el mismo formato de tabuladores.</summary>
         static readonly string SampleText = string.Join("\r\n", new[]
         {
-            "# BDC de ejemplo de IM-Terra. Formato de el programa de referencia: una fila por código, separada por tabuladores.",
+            "# BDC de ejemplo de IM-Terra. Formato: una fila por código, separada por tabuladores.",
             "# codigo | nivel | tipo (P bloque, L linea) | capa | color | bloque o tipo de linea | -3.000 | alzado | 3D | descripcion | escalas planta, alzado y 3D",
             "# Los codigos admiten * y ? como comodines. Edite este fichero a mano o indique otra BDC en las opciones.",
             "BORDE|  2|L|BORDE|  1|Continuous|-3.000| | | |1.000|1.000|1.000",

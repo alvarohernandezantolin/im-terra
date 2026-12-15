@@ -82,7 +82,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Acuerdo parabólico por punto de paso: el Kv con que la parábola del vértice pasa por la cota dada en el PK dado
-        /// (no observado en el programa de referencia; derivado de la parábola simétrica).</summary>
+        /// (derivado de la parábola simétrica).</summary>
         public static GradeLine SetCurveThroughPoint(GradeLine line, int index, double pk, double elevation)
         {
             if (index <= 0 || index >= line.Vertices.Count - 1) throw new ArgumentException("Solo los vértices interiores pueden tener acuerdo");

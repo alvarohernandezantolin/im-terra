@@ -13,7 +13,7 @@ namespace IMTerra.Core
         /// <summary>Ruta del fichero tal cual aparece en el proyecto, relativa a la carpeta del .PRJ (con subcarpetas si las hay).</summary>
         public string File;
         public string Description = "";
-        /// <summary>Marca «obsoleto» de el programa de referencia (se desconoce cuándo la cambia).</summary>
+        /// <summary>Marca «obsoleto» (se desconoce cuándo la cambia).</summary>
         public bool Obsolete;
         public bool Expanded;
         /// <summary>Ficheros sobre los que influye este (se recalculan si cambia).</summary>
@@ -28,7 +28,7 @@ namespace IMTerra.Core
         public string Value;
     }
 
-    /// <summary>Contenido de un proyecto de el programa de referencia (.PRJ, XML). Solo lectura (spec 020).</summary>
+    /// <summary>Contenido de un proyecto (.PRJ, XML). Solo lectura (spec 020).</summary>
     public sealed class PrjDocument
     {
         public string FileName;
@@ -47,12 +47,12 @@ namespace IMTerra.Core
     }
 
     /// <summary>
-    /// Lectura de proyectos .PRJ de el programa de referencia. Es XML; se procesa con el DTD prohibido y sin resolver recursos externos (el fichero puede
+    /// Lectura de proyectos .PRJ. Es XML; se procesa con el DTD prohibido y sin resolver recursos externos (el fichero puede
     /// venir de terceros). Otros ficheros con la misma extensión (p. ej. la proyección de un shapefile) se rechazan con un error claro.
     /// </summary>
     public static class PrjFile
     {
-        const string NotProject = "no es un proyecto de REF";
+        const string NotProject = "no es un fichero de proyecto";
 
         public static PrjDocument Read(string path)
         {

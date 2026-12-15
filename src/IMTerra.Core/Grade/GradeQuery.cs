@@ -20,7 +20,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Cota y pendiente a la vez. El acuerdo (parabólico, o circular como parábola de parámetro R) se evalúa
-        /// con el parámetro y la tangente de entrada a ambos lados del vértice, como el listado de el programa de referencia.</summary>
+        /// con el parámetro y la tangente de entrada a ambos lados del vértice, como en el listado.</summary>
         public static bool Eval(GradeLine line, double pk, out double z, out double slope)
         {
             z = double.NaN; slope = double.NaN;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace IMTerra.Core
 {
-    /// <summary>Curvas del diagrama «de volumen por tramos» de el programa de referencia (spec 044, RF-3): una polilínea cerrada de desmonte y otra de terraplén (en negativo).</summary>
+    /// <summary>Curvas del diagrama «de volumen por tramos» (spec 044, RF-3): una polilínea cerrada de desmonte y otra de terraplén (en negativo).</summary>
     public sealed class MassCurves
     {
         public List<double[]> Cut = new List<double[]>(), Fill = new List<double[]>();
@@ -16,7 +16,7 @@ namespace IMTerra.Core
     public static class MassCurve
     {
         /// <summary>
-        /// Vértices como los de el programa de referencia [APP §60]: empieza en (x0, −0,001) y (x0, 0); cada tramo aporta (P.K. − desfase, volumen) con el desfase igual al
+        /// Vértices [APP §60]: empieza en (x0, −0,001) y (x0, 0); cada tramo aporta (P.K. − desfase, volumen) con el desfase igual al
         /// intervalo del primer tramo; el último tramo se cierra en 0 (0,001 en el terraplén) y se añade el vértice de cierre (x + 0,01, 0,001).
         /// </summary>
         public static MassCurves Build(IList<MassStretch> stretches)

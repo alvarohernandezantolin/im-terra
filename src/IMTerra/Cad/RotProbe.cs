@@ -19,7 +19,7 @@ namespace IMTerra.Cad
 {
     /// <summary>
     /// Sonda del CAD para la spec 051 (<c>ITPRUEBA051</c>): con los datos de <c>ITCP_PRUEBAS25\roturas_051</c> ejerce las rutinas de verificar,
-    /// siguiente error, borrar errores, exportar e importar sin cuadros ni clics, compara con los volcados y ficheros de el programa de referencia y comprueba capas,
+    /// siguiente error, borrar errores, exportar e importar sin cuadros ni clics, compara con los volcados y ficheros de referencia y comprueba capas,
     /// colores, capas bloqueadas, la vista de «Siguiente error», cuadros y vistas previas. Borra el dibujo abierto: se lanza en uno de pruebas.
     /// El informe va a <c>ITCP_PRUEBA_SALIDA</c> (<c>pr051_probe.txt</c>).
     /// </summary>
@@ -62,7 +62,7 @@ namespace IMTerra.Cad
             File.WriteAllText(_report, "", new UTF8Encoding(false));
             _db = CadUtil.Doc.Database;
 
-            if (ProbeData.Omit("ITPRUEBA051", Line, _src, "base050.SUP", "puntos050.txt", "exp_ref.ROT", "exp_ascii.txt", "imp3.ROT", "w10_imp3.txt", "w11_tras_import_ascii.txt",
+            if (ProbeData.Omit("ITPRUEBA051", Line, _src, "base050.SUP", "puntos050.txt", "exp_" + RefProgram.ShortLower + ".ROT", "exp_ascii.txt", "imp3.ROT", "w10_imp3.txt", "w11_tras_import_ascii.txt",
                 "w1_todo.txt", "w7_superficie.txt", "w8_antes_exportar.txt")) return;
             Section("datos", Setup);
             if (_surface != null)
@@ -72,7 +72,7 @@ namespace IMTerra.Cad
                 Section("verificar: superficie", VerifySurface);
                 Section("siguiente error, margen y borrar", Next);
                 Section("exportar", Export);
-                Section("importar ref", ImportRef);
+                Section("importar numerado", ImportRef);
                 Section("importar ASCII y borrar capas", ImportAscii);
                 Section("opciones guardadas", Settings);
                 Section("cuadros, vistas previas y menú", Interface);
@@ -136,7 +136,7 @@ namespace IMTerra.Cad
             return res;
         }
 
-        /// <summary>Dibuja las polilíneas de un volcado de el programa de referencia (3D o ligeras, con sus arcos), en sus capas con su color.</summary>
+        /// <summary>Dibuja las polilíneas de un volcado de referencia (3D o ligeras, con sus arcos), en sus capas con su color.</summary>
         void Build(string dump)
         {
             using (var tr = _db.TransactionManager.StartTransaction())
@@ -325,12 +325,12 @@ namespace IMTerra.Cad
             var o = new RotVerifySettings { Layers = "ROT-LINEAS", Mode = ModoVerificarRot.Marcar, Clean = true };
             string msg = RotCommands.RunVerify(_db, o, null);
             var got = Circles();
-            Check("Seis vértices sueltos, un punto en línea y dos cruces, como el programa de referencia (w1), cada uno en su capa",
+            Check("Seis vértices sueltos, un punto en línea y dos cruces, como el resultado de referencia (w1), cada uno en su capa",
                 got.Count == 9 && want.All(w => HasCircle(got, new Circ { Layer = w.Layer, X = w.X, Y = w.Y, Z = w.Z }, 0.001, false)), msg);
             Check("Círculos de radio 1 en las capas de error", got.All(c => Math.Abs(c.R - 1) < 1e-9));
             Check("Capas de error amarillas", new[] { "SUP-ERROR-VERTICES", "PUNTOS-ERROR", "SUP-ERROR-CRUCES" }.All(l => LayerColor(l) == 2),
                 string.Join(",", new[] { "SUP-ERROR-VERTICES", "PUNTOS-ERROR", "SUP-ERROR-CRUCES" }.Select(LayerColor)));
-            Check("Mensajes de el programa de referencia", msg.Contains("1 puntos en línea") && msg.Contains("6 vértices erróneos") && msg.Contains("2 cruces en líneas de rotura"), msg);
+            Check("Mensajes de referencia", msg.Contains("1 puntos en línea") && msg.Contains("6 vértices erróneos") && msg.Contains("2 cruces en líneas de rotura"), msg);
             msg = RotCommands.RunVerify(_db, o, null);
             Check("Con «limpiar» no se acumulan las marcas", Circles().Count == 9 && msg.Contains("9 marcas anteriores borradas"), msg);
             o.Clean = false;
@@ -378,7 +378,7 @@ namespace IMTerra.Cad
         void VerifySurface()
         {
             EraseCurves();
-            // las roturas de w7 con los seis puntos que tenía el dibujo de el programa de referencia
+            // las roturas de w7 con los seis puntos que tenía el dibujo de referencia
             AddPoints(Rec("113", 300, 235.064, 47.5), Rec("114", 320, 235.064, 47.5), Rec("115", 254, 280, 47), Rec("116", 266, 280, 47), Rec("117", 270, 275, 46.5), Rec("118", 300, 285, 49.4));
             Build("w7_superficie");
             var o = new RotVerifySettings { Layers = "ROT-LINEAS", LooseVertices = false, PointsOnLine = false, Crossings = false, Segments = true, Clean = true };
@@ -387,7 +387,7 @@ namespace IMTerra.Cad
             var got = Circles();
             var distinct = new List<Circ>();
             foreach (var c in want) if (!distinct.Any(d => Math.Abs(d.X - c.X) < 1e-6 && Math.Abs(d.Y - c.Y) < 1e-6 && Math.Abs(d.R - c.R) < 1e-6)) distinct.Add(c);
-            Check("Cinco segmentos sin incluir, centro y radio como el programa de referencia (w7), sin los círculos repetidos",
+            Check("Cinco segmentos sin incluir, centro y radio como el resultado de referencia (w7), sin los círculos repetidos",
                 got.Count == 5 && distinct.Count == 5 && distinct.All(w => HasCircle(got, w, 0.001, true)) && got.All(c => c.Layer == "SUP-ERROR-LINEAS"), msg + " | " + string.Join(" ", got.Select(c => c.X.ToString("0.###", Inv) + "," + c.Y.ToString("0.###", Inv) + " r" + c.R.ToString("0.###", Inv))));
             Check("Mensaje: «5 segmentos sin incluir en superficie»", msg.Contains("5 segmentos sin incluir en superficie"), msg);
             msg = RotCommands.RunVerify(_db, o, null);
@@ -461,11 +461,11 @@ namespace IMTerra.Cad
             string refData = Path.Combine(_out, "pr051_export.ROT"), ascii = Path.Combine(_out, "pr051_export.txt");
             string layers = "ROT-LINEAS,ROT-CERRADA,ROT-ARCO,ROT-MIXTA";
             string msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Numerado, Layers = layers }, refData);
-            Check("Exportar ref: el fichero de el programa de referencia (exp_ref.ROT), con las cabeceras de capa y la omitida avisada",
-                File.ReadAllText(refData) == File.ReadAllText(Path.Combine(_src, "exp_ref.ROT")) && msg.Contains("10 polilíneas exportadas") && msg.Contains("ROT-MIXTA (1)"), msg);
+            Check("Exportar numerado: el fichero de referencia, con las cabeceras de capa y la omitida avisada",
+                File.ReadAllText(refData) == File.ReadAllText(Path.Combine(_src, "exp_" + RefProgram.ShortLower + ".ROT")) && msg.Contains("10 polilíneas exportadas") && msg.Contains("ROT-MIXTA (1)"), msg);
             msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Ascii, Layers = layers }, ascii);
             string expected = File.ReadAllText(Path.Combine(_src, "exp_ascii.txt")).Replace("254.000000 280.000000 \r\n", "254.000000 280.000000 47.000000 \r\n").Replace("266.000000 280.000000 \r\n", "266.000000 280.000000 47.000000 \r\n");
-            Check("Exportar ASCII: el de el programa de referencia (exp_ascii.txt), con Z en la 3D de cota constante", File.ReadAllText(ascii) == expected && msg.Contains("11 polilíneas exportadas"), msg);
+            Check("Exportar ASCII: el de referencia (exp_ascii.txt), con Z en la 3D de cota constante", File.ReadAllText(ascii) == expected && msg.Contains("11 polilíneas exportadas"), msg);
             Check("Exportar no cambia el dibujo", Shapes().Count == before);
 
             msg = RotCommands.RunExport(_db, new RotExportSettings { Format = FormatoRot.Numerado, Layers = "NO-EXISTE" }, Path.Combine(_out, "pr051_nada.ROT"));
@@ -488,7 +488,7 @@ namespace IMTerra.Cad
             string msg = RotCommands.RunImport(_db, file, false);
             var shapes = Shapes();
             var want = Dump("w10_imp3");
-            Check("Importar ref (imp3.ROT): seis polilíneas 3D, sin avisos", shapes.Count == 6 && shapes.All(s => s.Type == "Polyline3d") && file.Warnings.Count == 0 && msg.Contains("6 polilíneas importadas"), msg);
+            Check("Importar numerado (imp3.ROT): seis polilíneas 3D, sin avisos", shapes.Count == 6 && shapes.All(s => s.Type == "Polyline3d") && file.Warnings.Count == 0 && msg.Contains("6 polilíneas importadas"), msg);
             bool same = true;
             string[] layers = { "IMP-H", "IMP-I", "IMP-J", "IMP-K", "CAMINO", "IMP-L" };
             int[] colors = { 3, 2, 4, 6, 2, 7 };
@@ -500,9 +500,9 @@ namespace IMTerra.Cad
                 bool closed = layers[i] == "IMP-I" || layers[i] == "IMP-J";
                 if (s.Pts.Count != want[i].Pts.Count || s.Closed != closed || !s.Pts.Select((p, k) => CurveGeom.Dist(p, want[i].Pts[k]) <= 0.001 && Math.Abs(p.Z - want[i].Pts[k].Z) <= 0.001).All(b => b)) same = false;
             }
-            Check("Los vértices y cotas de el programa de referencia (w10), el color de la cabecera en la polilínea y en la capa nueva; IMP-I se cierra con la C suelta", same);
+            Check("Los vértices y cotas de referencia (w10), el color de la cabecera en la polilínea y en la capa nueva; IMP-I se cierra con la C suelta", same);
             var arc = shapes.First(s => s.Layer == "IMP-K");
-            Check("El arco :ARC se dibuja, dividido en tramos rectos que pasan por los tres puntos (el programa de referencia no lo dibujó)",
+            Check("El arco :ARC se dibuja, dividido en tramos rectos que pasan por los tres puntos (el resultado de referencia no lo dibuja)",
                 arc.Pts.Count > 3 && CurveGeom.Dist(arc.Pts[0], new XYZ(282.897, 331.671, 49.7)) < 0.001 && CurveGeom.Dist(arc.Pts[arc.Pts.Count - 1], new XYZ(285.349, 346.624, 50.91)) < 0.001
                 && arc.Pts.Any(p => CurveGeom.Dist(p, new XYZ(284.979, 338.837, 50.29)) < 0.001), arc.Pts.Count + " vértices");
             Check("Se dice que se dividió", msg.Contains("tenía arcos"), msg);
@@ -536,9 +536,9 @@ namespace IMTerra.Cad
                 string type = w.Type == "POLYLINE" ? "Polyline3d" : "Polyline";
                 same = s.Type == type && s.Layer == w.Layer && s.Closed == w.Closed && s.Pts.Count == w.Pts.Count && s.Color == 256
                        && s.Pts.Select((p, k) => Math.Abs(p.X - w.Pts[k].X) <= 1e-6 && Math.Abs(p.Y - w.Pts[k].Y) <= 1e-6 && (w.Type != "POLYLINE" || Math.Abs(p.Z - w.Pts[k].Z) <= 1e-6)).All(b => b);
-                if (!same) Line("      polilínea " + i + ": " + s.Type + " " + s.Layer + " " + s.Pts.Count + " vértices, cerrada " + s.Closed + ", color " + s.Color + "; el programa de referencia: " + w.Type + " " + w.Layer + " " + w.Pts.Count);
+                if (!same) Line("      polilínea " + i + ": " + s.Type + " " + s.Layer + " " + s.Pts.Count + " vértices, cerrada " + s.Closed + ", color " + s.Color + "; referencia: " + w.Type + " " + w.Layer + " " + w.Pts.Count);
             }
-            Check("Tipo, capa, cierre, vértices y color PorCapa como el programa de referencia (w11)", same);
+            Check("Tipo, capa, cierre, vértices y color PorCapa como el resultado de referencia (w11)", same);
             var arc = shapes.First(s => s.Layer == "ROT-ARCO");
             Check("El arco del ASCII se importa como arco (2D): bulge 0,4 en el primer vértice", arc.Type == "Polyline" && Math.Abs(arc.Bulges[0] - 0.4) < 1e-9);
             Check("Capas nuevas con el color de la cabecera", LayerColor("ROT-ARCO") == 6 && LayerColor("ROT-CERRADA") == 3 && LayerColor("ROT-LINEAS") == 5 && LayerColor("ROT-MIXTA") == 1);
@@ -586,9 +586,9 @@ namespace IMTerra.Cad
             {
                 Tuple.Create("previa_verificar", (object)new RotVerifySettings()),
                 Tuple.Create("previa_verificar_todo", (object)new RotVerifySettings { Elevations = true, Segments = true, Mode = ModoVerificarRot.CrearPuntos }),
-                Tuple.Create("previa_exportar_ref", (object)new RotExportSettings()),
+                Tuple.Create("previa_exportar_numerado", (object)new RotExportSettings()),
                 Tuple.Create("previa_exportar_ascii", (object)new RotExportSettings { Format = FormatoRot.Ascii, Layers = "ROT-LINEAS,ROT-CERRADA" }),
-                Tuple.Create("previa_importar_ref", (object)new RotImportSettings()),
+                Tuple.Create("previa_importar_numerado", (object)new RotImportSettings()),
                 Tuple.Create("previa_importar_ascii", (object)new RotImportSettings { Format = FormatoRot.Ascii, DeleteLayers = true })
             })
                 Section("vista " + set.Item1, () =>
@@ -604,8 +604,8 @@ namespace IMTerra.Cad
             foreach (var set in new[]
             {
                 Tuple.Create("dlg_verificar", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Verificar líneas de rotura", new RotVerifySettings { Layers = "ROT-LINEAS" }, "Busca vértices sueltos, puntos en línea, cruces y tramos fuera de la superficie."))),
-                Tuple.Create("dlg_exportar", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Exportar líneas de rotura", new RotExportSettings { Layers = "ROT-LINEAS" }, "Escribe las líneas de las capas en un fichero ref o ASCII."))),
-                Tuple.Create("dlg_importar", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Importar líneas de rotura", new RotImportSettings(), "Lee un fichero ref o ASCII y dibuja las polilíneas.")))
+                Tuple.Create("dlg_exportar", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Exportar líneas de rotura", new RotExportSettings { Layers = "ROT-LINEAS" }, "Escribe las líneas de las capas en un fichero numerado o ASCII."))),
+                Tuple.Create("dlg_importar", (Func<System.Windows.Forms.Form>)(() => new OptionsForm("Importar líneas de rotura", new RotImportSettings(), "Lee un fichero numerado o ASCII y dibuja las polilíneas.")))
             })
                 Section("cuadro " + set.Item1, () =>
                 {

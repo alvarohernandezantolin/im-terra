@@ -78,7 +78,7 @@ namespace IMTerra.UI
                 }
                 else
                 {
-                    lines.Add("Bloque BASE de el programa de referencia: nombre, cota, anamorfosis y código como atributos.");
+                    lines.Add("Bloque BASE: nombre, cota, anamorfosis y código como atributos.");
                     mark(new StakeBase { Name = "BR1", X = 40, Y = 0 }, Color.Firebrick);
                 }
                 if (showBases || opt is StakePkDespCadOptions)

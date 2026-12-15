@@ -20,7 +20,7 @@ namespace IMTerra.Cad
     /// <summary>Servicios CAD de verificar e intercambiar líneas de rotura (spec 051).</summary>
     public static class RotService
     {
-        /// <summary>Color de las capas de error (amarillo, como las de el programa de referencia).</summary>
+        /// <summary>Color de las capas de error (amarillo).</summary>
         public const short ErrorColor = 2;
 
         // ------------------------------------------------------------------ leer

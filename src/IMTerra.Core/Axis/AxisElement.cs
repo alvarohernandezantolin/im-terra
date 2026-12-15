@@ -32,7 +32,7 @@ namespace IMTerra.Core
         public double Radius2;
 
         /// <summary>
-        /// Clotoide cortada por el final al recortar el eje (spec 060, D-5): la A y el radio de la clotoide original, que el programa de referencia copia en el nodo final
+        /// Clotoide cortada por el final al recortar el eje (spec 060, D-5): la A y el radio de la clotoide original, que se copian en el nodo final
         /// del .EJE (§76.7). 0 si no procede.
         /// </summary>
         public double EndNodeA, EndNodeRadius;

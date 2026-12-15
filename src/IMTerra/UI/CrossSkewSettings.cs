@@ -15,7 +15,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new SaveFileDialog { Filter = "Perfiles transversales esviados de REF (*.tre)|*.tre", Title = "Guardar los perfiles transversales esviados", DefaultExt = "tre", OverwritePrompt = false })
+            using (var dlg = new SaveFileDialog { Filter = "Perfiles transversales esviados (*.tre)|*.tre", Title = "Guardar los perfiles transversales esviados", DefaultExt = "tre", OverwritePrompt = false })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -26,7 +26,7 @@ namespace IMTerra.UI
         public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) { return UITypeEditorEditStyle.Modal; }
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales de REF (*.tra;*.tre)|*.tra;*.tre|Todos los ficheros|*.*", Title = "Transversales" })
+            using (var dlg = new OpenFileDialog { Filter = "Perfiles transversales (*.tra;*.tre)|*.tra;*.tre|Todos los ficheros|*.*", Title = "Transversales" })
                 return dlg.ShowDialog() == DialogResult.OK ? dlg.FileName : value;
         }
     }
@@ -56,7 +56,7 @@ namespace IMTerra.UI
     /// <summary>Obtener perfiles transversales esviados de un eje y una superficie a un .TRE (ITTRAESVIADOS).</summary>
     public class CrossSkewOptions
     {
-        [Category("1. Eje y superficie"), DisplayName("Fichero de eje (.EJE)"), Description("Eje de el programa de referencia. Vacío: se designa una polilínea de eje de IM-Terra en el dibujo.")]
+        [Category("1. Eje y superficie"), DisplayName("Fichero de eje (.EJE)"), Description("Fichero .EJE. Vacío: se designa una polilínea de eje de IM-Terra en el dibujo.")]
         [Editor(typeof(EjeOpenEditor), typeof(UITypeEditor))]
         public string AxisFile { get; set; } = "";
 
@@ -68,7 +68,7 @@ namespace IMTerra.UI
         [Editor(typeof(SkewGroupsEditor), typeof(UITypeEditor))]
         public string Groups { get; set; } = "";
 
-        [Category("2. Pks a generar"), DisplayName("Fichero de Pks (.TED)"), Description("Si se indica, sus grupos sustituyen a la tabla (el fichero «Leer…/Grabar…» de el programa de referencia).")]
+        [Category("2. Pks a generar"), DisplayName("Fichero de Pks (.TED)"), Description("Si se indica, sus grupos sustituyen a la tabla.")]
         [Editor(typeof(TedOpenEditor), typeof(UITypeEditor))]
         public string GroupsFile { get; set; } = "";
 

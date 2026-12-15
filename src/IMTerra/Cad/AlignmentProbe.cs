@@ -14,7 +14,7 @@ using IMTerra.UI;
 namespace IMTerra.Cad
 {
     /// <summary>
-    /// Prueba sin diálogos de las alineaciones tipadas (spec 006d): escribe un .EJE con una fija, una giratoria y otra fija (alineaciones del oráculo de el programa de referencia, trasladadas),
+    /// Prueba sin diálogos de las alineaciones tipadas (spec 006d): escribe un .EJE con una fija, una giratoria y otra fija (alineaciones del resultado de referencia, trasladadas),
     /// lo importa, comprueba los datos versión 3, lista, edita una alineación, recalcula, exporta y prueba los errores; borra lo creado y escribe el informe en
     /// <c>ITCP_PRUEBA_SALIDA</c> (<c>alineaciones_probe.txt</c>).
     /// </summary>
