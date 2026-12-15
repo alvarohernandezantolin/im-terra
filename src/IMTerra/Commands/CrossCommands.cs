@@ -44,7 +44,7 @@ namespace IMTerra.Commands
             return (text ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         }
 
-        static Encoding Ansi { get { return Encoding.GetEncoding(1252); } }
+        static Encoding Ansi { get { return TextEncodings.Ansi; } }
 
         // ------------------------------------------------------------------ Ejes y superficies
 

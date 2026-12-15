@@ -34,7 +34,7 @@ namespace IMTerra.Core
             return p;
         }
 
-        public static Palette ReadPlm(string path) => ParsePlm(File.ReadAllText(path, Encoding.GetEncoding(1252)));
+        public static Palette ReadPlm(string path) => ParsePlm(File.ReadAllText(path, TextEncodings.Ansi));
 
         /// <summary>Texto de un <c>.plm</c> en su formato (3 decimales, CR+LF, sin líneas en blanco).</summary>
         public static string ToPlmText(Palette p)
@@ -47,7 +47,7 @@ namespace IMTerra.Core
             return sb.ToString();
         }
 
-        public static void WritePlm(string path, Palette p) => File.WriteAllText(path, ToPlmText(p), Encoding.GetEncoding(1252));
+        public static void WritePlm(string path, Palette p) => File.WriteAllText(path, ToPlmText(p), TextEncodings.Ansi);
 
         /// <summary>
         /// Lee un <c>colores*.dat</c>: <c>mín⇥máx⇥índice_CAD⇥$BBGGRR⇥leyenda</c>. El número hexadecimal <c>BBGGRR</c> es ya el
@@ -70,7 +70,7 @@ namespace IMTerra.Core
             return p;
         }
 
-        public static Palette ReadColorsDat(string path) => ParseColorsDat(File.ReadAllText(path, Encoding.GetEncoding(1252)));
+        public static Palette ReadColorsDat(string path) => ParseColorsDat(File.ReadAllText(path, TextEncodings.Ansi));
 
         /// <summary>
         /// Lee <c>paletas.dat</c>: una paleta por línea, <c>NOMBRE:⇥…⇥R,G,B / R,G,B / …</c> (rojo, verde, azul). Comprobado: SPECTRE empieza por 152,000,198

@@ -82,7 +82,7 @@ namespace IMTerra.Core
     {
         public static PriceBase Read(string path)
         {
-            return Parse(File.ReadAllText(path, Encoding.GetEncoding(1252)), path);
+            return Parse(File.ReadAllText(path, TextEncodings.Ansi), path);
         }
 
         static double Number(string s, string file, int line, string what)

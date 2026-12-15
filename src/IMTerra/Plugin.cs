@@ -19,6 +19,8 @@ namespace IMTerra
 
         public void Initialize()
         {
+            // Páginas de códigos de Windows (1252) disponibles también con .NET 8/10 (AutoCAD 2025-2027, BricsCAD V26)
+            IMTerra.Core.TextEncodings.Register();
             CadUtil.Msg("IM-Terra " + Version + " cargado. Escriba ITAYUDA para ver los comandos.");
             if (IsCoreConsole) return;
             try { UpdateService.StartupCheck(); }

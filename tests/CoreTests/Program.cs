@@ -703,6 +703,8 @@ namespace CoreTests
             Run("Crear transversales: Entrada manual (spec 034c, RF-7)", TestConvManual);
             Run("Crear transversales: Planta, casos (spec 034c, RF-5)", TestConvPlanCases);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
+            // La última: registra el proveedor de páginas de códigos y taparía, en .NET 8/10, un GetEncoding(1252) suelto en otra prueba
+            Run("Página de códigos 1252 en todos los entornos (spec 013, RF-8)", TestTextEncodings);
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
             return _fail == 0 ? 0 : 1;

@@ -92,7 +92,7 @@ namespace IMTerra.Commands
             if (string.IsNullOrWhiteSpace(path)) return "";
             string full = Path.GetFullPath(path.Trim());
             bool csv = full.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
-            File.WriteAllText(full, csv ? WorkUnitListings.Csv(t) : WorkUnitListings.Text(t), csv ? new UTF8Encoding(false) : Encoding.GetEncoding(1252));
+            File.WriteAllText(full, csv ? WorkUnitListings.Csv(t) : WorkUnitListings.Text(t), csv ? new UTF8Encoding(false) : TextEncodings.Ansi);
             return " Escrito en " + full + ".";
         }
 

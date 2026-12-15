@@ -119,7 +119,7 @@ namespace IMTerra.Core
 
         public static void Write(string path, Budget b, string projectName, DateTime date)
         {
-            File.WriteAllText(path, ToText(b, projectName, date), Encoding.GetEncoding(1252));
+            File.WriteAllText(path, ToText(b, projectName, date), TextEncodings.Ansi);
         }
     }
 }

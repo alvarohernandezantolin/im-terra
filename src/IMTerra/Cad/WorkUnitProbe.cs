@@ -86,7 +86,7 @@ namespace IMTerra.Cad
                 string txt = Path.Combine(tmp, "informe.txt"), csv = Path.Combine(tmp, "consumos.csv"), bc3 = Path.Combine(tmp, "presupuesto.bc3");
                 ListingTable t;
                 string m1 = WorkUnitCommands.RunReport(new WorkUnitReportOptions { IncludeEntities = true, OutputFile = txt }, () => WorkUnitService.Elements(db), out t);
-                Check(sb, ref bad, "ITUOINFORME: 4 filas (principal y complementaria de cada entidad) y fichero de texto", t.Rows.Count == 4 && File.Exists(txt) && File.ReadAllText(txt, Encoding.GetEncoding(1252)).Contains("Mediciones - Unidades de Obra"), m1.Split('\n')[0]);
+                Check(sb, ref bad, "ITUOINFORME: 4 filas (principal y complementaria de cada entidad) y fichero de texto", t.Rows.Count == 4 && File.Exists(txt) && File.ReadAllText(txt, TextEncodings.Ansi).Contains("Mediciones - Unidades de Obra"), m1.Split('\n')[0]);
                 // Total de la principal: longitud × 1 × 2 = 100 (línea) y 34 (polilínea)
                 double tot = t.Rows.Where(r => (string)r[2] == "202.0020").Sum(r => (double)r[8]);
                 Check(sb, ref bad, "Informe: Total de 202.0020 = (50 + 17) × 1 × 2 = 134", Math.Abs(tot - 134) < 1e-6, tot.ToString("0.###", inv));

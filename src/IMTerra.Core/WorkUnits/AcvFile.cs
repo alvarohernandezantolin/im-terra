@@ -37,7 +37,7 @@ namespace IMTerra.Core
     /// </summary>
     public static class AcvFile
     {
-        public static AcvBase Read(string path) { return Parse(File.ReadAllText(path, Encoding.GetEncoding(1252)), path); }
+        public static AcvBase Read(string path) { return Parse(File.ReadAllText(path, TextEncodings.Ansi), path); }
 
         public static AcvBase Parse(string text, string fileName)
         {
