@@ -1,19 +1,35 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Pruebas del núcleo (sin AutoCAD) con los ficheros de ejemplo de referencia -->
+  <!--
+    Pruebas del núcleo (sin AutoCAD) con los ficheros de ejemplo de referencia.
+    Por defecto, .NET Framework 4.8 (bin\Release\CoreTests.exe). Para probar el núcleo con el entorno de AutoCAD 2025-2026 o 2027:
+      dotnet build tests/CoreTests -c Release -p:TF=net8.0-windows    (bin\Release\net8.0-windows\CoreTests.exe)
+      dotnet build tests/CoreTests -c Release -p:TF=net10.0-windows   (bin\Release\net10.0-windows\CoreTests.exe; necesita el SDK de .NET 10)
+  -->
   <PropertyGroup>
+    <TF Condition="'$(TF)' == ''">net48</TF>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>$(TF)</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <LangVersion>8.0</LangVersion>
     <Nullable>disable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- .NET 8 / .NET 10: System.Drawing (Bitmap) viene con WinForms; salida y objetos aparte para no pisar la de net48 -->
+  <PropertyGroup Condition="'$(TF)' != 'net48'">
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputPath>bin\$(Configuration)\$(TF)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(TF)\</IntermediateOutputPath>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB0014</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TF)' == 'net48'">
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Web.Extensions" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,7 +37,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.649" />
   </ItemGroup>
 

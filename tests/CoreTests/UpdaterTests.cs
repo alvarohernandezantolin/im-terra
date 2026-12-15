@@ -68,14 +68,16 @@ namespace CoreTests
             if (Directory.Exists(Path.GetDirectoryName(bundle))) Directory.Delete(Path.GetDirectoryName(bundle), true);
             Directory.CreateDirectory(Path.Combine(bundle, "Contents"));
             File.WriteAllText(Path.Combine(bundle, "PackageContents.xml"), "<old/>");
-            // Un ensamblado real, cargado: copia de LibTiff junto al ejecutable
+            // Un .dll abierto como lo tiene AutoCAD al cargarlo: se puede leer y renombrar, no escribir. Se simula abriéndolo sin
+            // permitir escritura (vale en .NET Framework, .NET 8 y .NET 10; en .NET 8+ Assembly.LoadFrom de una copia de un
+            // ensamblado ya cargado devuelve el cargado y no bloquea la copia).
             string lib = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BitMiracle.LibTiff.NET.dll");
             string locked = Path.Combine(bundle, "Contents", "IMTerra.dll");
             File.Copy(lib, locked);
-            var asm = Assembly.LoadFrom(locked); // queda bloqueado como el de AutoCAD
+            var hold = new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
             bool cannotOverwrite = false;
             try { File.Copy(Path.Combine(work, "x"), locked, true); } catch { cannotOverwrite = true; }
-            Check(cannotOverwrite && asm != null, "(el .dll cargado no se puede sobrescribir)");
+            Check(cannotOverwrite, "(el .dll cargado no se puede sobrescribir)");
             var r = Updater.InstallZip(zip, bundle);
             Check(r.RenamedInUse == 1 && r.Skipped == 0 && r.RestartNeeded, "instalación con .dll en uso: renombrado " + r.RenamedInUse + ", omitidos " + r.Skipped + " " + string.Join("; ", r.Messages));
             Check(File.ReadAllText(locked) == "NUEVA" && File.ReadAllText(Path.Combine(bundle, "PackageContents.xml")) == "<new/>"
@@ -85,6 +87,7 @@ namespace CoreTests
             var again = Updater.InstallZip(zip, bundle);
             Check(again.Replaced == 0 && again.RenamedInUse == 0, "repetir la instalación no cambia nada");
             Check(Updater.CleanOld(bundle) <= 1, "limpieza de .old (el cargado puede quedarse)");
+            hold.Dispose();
 
             // Zip con rutas «../»: nada se escribe fuera del paquete
             string evil = Path.Combine(_out, "upd_evil.zip");
