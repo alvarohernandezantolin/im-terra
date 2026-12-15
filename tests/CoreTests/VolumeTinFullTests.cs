@@ -70,7 +70,7 @@ namespace CoreTests
 
         static void TestVolumeTinSupExample()
         {
-            // .SUP de Ejemplo03: el método exacto frente a las mallas de 1 m de el programa de referencia (1 161.985 / 15 876.455) y a mallas de 0,25 m
+            // .SUP de Ejemplo03: el método exacto frente a las mallas de 1 m de referencia (1 161.985 / 15 876.455) y a mallas de 0,25 m
             var a = SupFile.Read(Ex25(System.IO.Path.Combine("Ejemplo03", "topograficoInicial.SUP")));
             var b = SupFile.Read(Ex25(System.IO.Path.Combine("Ejemplo03", "topograficoFinal.SUP")));
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -82,8 +82,8 @@ namespace CoreTests
             Check(ms < 10000, "tarda menos de 10 s: " + ms + " ms");
             VolNear(ex.Cut, fine.Cut, fine.Cut * 0.003, "desmonte exacto frente a mallas de 0,25 m (0,3 %)");
             VolNear(ex.Fill, fine.Fill, fine.Fill * 0.003, "terraplén exacto frente a mallas de 0,25 m (0,3 %)");
-            // El método de mallas de 1 m de el programa de referencia queda a pocas unidades por mil del exacto
-            VolNear(ex.Fill, 15876.455, 15876.455 * 0.01, "terraplén exacto frente al de el programa de referencia (1 %)");
+            // El método de mallas de 1 m de referencia queda a pocas unidades por mil del exacto
+            VolNear(ex.Fill, 15876.455, 15876.455 * 0.01, "terraplén exacto frente al de referencia (1 %)");
         }
     }
 }

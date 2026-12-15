@@ -27,23 +27,23 @@ namespace CoreTests
         static LonDocument LonDocOf(params double[] pkAndZ)
         {
             var d = new LonDocument();
-            for (int i = 0; i < pkAndZ.Length; i += 2) d.Points.Add(new LonPoint { Pk = pkAndZ[i], Elevation = pkAndZ[i + 1], Comment = "REF" });
+            for (int i = 0; i < pkAndZ.Length; i += 2) d.Points.Add(new LonPoint { Pk = pkAndZ[i], Elevation = pkAndZ[i + 1], Comment = RefProgram.Code });
             return d;
         }
 
         /// <summary>T4.2 (RF-9, RF-10, RF-11, RF-14): escritura canónica del .LON, rutas nuevas y modelos incoherentes.</summary>
         static void TestRoadLonWrite()
         {
-            // Texto en formato REF 25: se reproduce exactamente
+            // Texto en formato de referencia: se reproduce exactamente
             Check(LonFile.ToText(LonFile.Parse(LonText, "s.LON")) == LonText, "ida y vuelta sintética");
             // Sin comentario, con comentario vacío, con línea cruda y con PK repetidos
-            string odd = "   0.000   45.432\r\n   1.000   45.500 \r\n   1.000   45.600 A,B\r\nsuelta\r\n   2.000   45.700 REF\r\n";
+            string odd = ("   0.000   45.432\r\n   1.000   45.500 \r\n   1.000   45.600 A,B\r\nsuelta\r\n   2.000   45.700 " + RefProgram.Code + "\r\n");
             Check(LonFile.ToText(LonFile.Parse(odd, "o.LON")) == odd, "sin comentario, comentario vacío, línea cruda y PK repetidos");
             // Cero negativo
             var neg = LonDocOf(0, -0.0);
-            Check(LonFile.ToText(neg) == "   0.000   -0.000 REF\r\n", "cero negativo");
+            Check(LonFile.ToText(neg) == ("   0.000   -0.000 " + RefProgram.Code + "\r\n"), "cero negativo");
             // LF y falta de salto final se normalizan
-            Check(LonFile.ToText(LonFile.Parse("   0.000   45.432 REF\n   1.000   45.500 REF", "n.LON")) == "   0.000   45.432 REF\r\n   1.000   45.500 REF\r\n", "normalización");
+            Check(LonFile.ToText(LonFile.Parse(("   0.000   45.432 " + RefProgram.Code + "\n   1.000   45.500 " + RefProgram.Code), "n.LON")) == ("   0.000   45.432 " + RefProgram.Code + "\r\n   1.000   45.500 " + RefProgram.Code + "\r\n"), "normalización");
 
             // Modelo construido a mano con rutas nuevas (RF-11): el eje primero, espacios como «|», eje en ANSI y superficie en UTF-8
             var d = LonDocOf(0, 45.432, 2.052, 45.487);
@@ -51,12 +51,12 @@ namespace CoreTests
             d.SetEjePath("C:\\datos\\Eje 1.EJE");
             Check(d.HeaderLines.Count == 2 && d.HeaderLines[0] == "*C:\\datos\\Eje|1.EJE" && d.HeaderLines[1] == "*C:\\datos\\sup|\u00c3\u00b1.SUP", "cabeceras nuevas: " + string.Join(" // ", d.HeaderLines));
             Check(d.EjePath == "C:\\datos\\Eje 1.EJE" && d.SurfacePath == "C:\\datos\\sup \u00f1.SUP", "las rutas se recuperan decodificadas");
-            Check(LonFile.ToText(d) == "*C:\\datos\\Eje|1.EJE\r\n*C:\\datos\\sup|\u00c3\u00b1.SUP\r\n   0.000   45.432 REF\r\n   2.052   45.487 REF\r\n", "texto con rutas nuevas");
+            Check(LonFile.ToText(d) == ("*C:\\datos\\Eje|1.EJE\r\n*C:\\datos\\sup|\u00c3\u00b1.SUP\r\n   0.000   45.432 " + RefProgram.Code + "\r\n   2.052   45.487 " + RefProgram.Code + "\r\n"), "texto con rutas nuevas");
             d.SetEjePath("C:\\otra\\E.EJE");   // reemplaza, no duplica
             Check(d.HeaderLines.Count == 2 && d.EjePath == "C:\\otra\\E.EJE", "reemplazar la ruta del eje");
 
             // Texto bruto de cabecera intacto (RF-11) aunque no se toque
-            string raw = "*C:\\x\\ruta|\u00f1.EJE\r\n*C:\\x\\ruta|\u00c3\u00b1.SUP\r\n   0.000   45.432 REF\r\n";
+            string raw = ("*C:\\x\\ruta|\u00f1.EJE\r\n*C:\\x\\ruta|\u00c3\u00b1.SUP\r\n   0.000   45.432 " + RefProgram.Code + "\r\n");
             Check(LonFile.ToText(LonFile.Parse(raw, "r.LON")) == raw, "cabecera con ANSI y UTF-8 reescrita sin cambios");
 
             // Modelos incoherentes (RF-14)
@@ -86,7 +86,7 @@ namespace CoreTests
             RunRoadData(() =>
             {
                 CheckLonRoundTrip(Ex25(@"Ejemplo08\Resultados\Solera.LON"));
-                // Ejemplos de otras versiones (PK de 9 o 10 caracteres): mismos valores, columnas de REF 25
+                // Ejemplos de otras versiones (PK de 9 o 10 caracteres): mismos valores, columnas de referencia
                 string old = Ex25(@"Ejemplo10\Resultados\firme.LON");
                 var a = LonFile.Read(old);
                 var b = LonFile.Parse(LonFile.ToText(a), "firme.LON");

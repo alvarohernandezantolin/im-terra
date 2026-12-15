@@ -40,7 +40,7 @@ namespace CoreTests
             Check(Near(g.SheetWidth, 1188, 1e-9) && Near(g.SheetHeight, 840, 1e-9), "dimensión efectiva = parámetro × escala / 1000");
             Check(Near(g.OriginX, 0, 1e-9) && Near(g.OriginY, 0, 1e-9), "origen redondeado (0,0)");
             int er, ec; SheetGrid.Estimate(0, 0, 5000, 5000, 1188, 840, 1000, out er, out ec);
-            Check(er == 6 && ec == 4, "estimación de el programa de referencia: 6 filas y 4 columnas (24 hojas), obtuve " + er + " × " + ec);
+            Check(er == 6 && ec == 4, "estimación de referencia: 6 filas y 4 columnas (24 hojas), obtuve " + er + " × " + ec);
             SheetGrid.Estimate(0, 0, 2400, 1700, 1188, 840, 1000, out er, out ec);
             Check(er == 2 && ec == 2, "ventana de 2400 × 1700: 2 × 2");
             Check(g.Rows == 6 && g.Cols == 5 && g.Sheets.Count == 30, "la matriz cubre la ventana entera (6 × 5)");

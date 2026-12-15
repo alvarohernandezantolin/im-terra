@@ -8,7 +8,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas del dibujo de transversales (spec 034b). Oráculos: volcados CSV de el programa de referencia en <c>_pruebas\transversales_034b</c> (formato de <c>vuelca2.lsp</c>).</summary>
+    /// <summary>Pruebas del dibujo de transversales (spec 034b). Oráculos: volcados CSV de referencia en <c>_pruebas\transversales_034b</c> (formato de <c>vuelca2.lsp</c>).</summary>
     static partial class Program
     {
         static string T034b(string file) { return Pruebas25(Path.Combine("transversales_034b", file)); }
@@ -73,12 +73,12 @@ namespace CoreTests
             Check(e.MinX == 10 && e.MaxX == 12 && e.MinY == -2 && e.MaxY == 1, "envolvente");
         }
 
-        /// <summary>T0.3/T1.1 (RF-1): propuesta de filas × columnas y longitud de celda (reglas propias, calibradas con los dos oráculos de el programa de referencia).</summary>
+        /// <summary>T0.3/T1.1 (RF-1): propuesta de filas × columnas y longitud de celda (reglas propias, calibradas con los dos oráculos de referencia).</summary>
         static void TestDrawLayoutRules()
         {
             int r, c;
             CrossLayout.ProposeGrid(194, out r, out c);
-            Check(r == 15 && c == 13, "194 perfiles: 15 × 13 como el programa de referencia (" + r + " × " + c + ")");
+            Check(r == 15 && c == 13, "194 perfiles: 15 × 13 como la referencia (" + r + " × " + c + ")");
             CrossLayout.ProposeGrid(1, out r, out c);
             Check(r == 1 && c == 1, "1 perfil: 1 × 1");
             for (int n = 1; n <= 400; n++)
@@ -112,7 +112,7 @@ namespace CoreTests
             Check(auto.Rows * auto.Columns >= 7, "sin filas ni columnas se propone una matriz que cabe");
         }
 
-        /// <summary>T0.2: los volcados de el programa de referencia se cargan con el recuento observado.</summary>
+        /// <summary>T0.2: los volcados de referencia se cargan con el recuento observado.</summary>
         static void TestDrawOracleLoad()
         {
             if (Pruebas25Dir == null || !File.Exists(T034b("d05b_proyectar_pol.csv"))) return;

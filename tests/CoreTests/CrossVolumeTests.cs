@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Cubicación por perfiles (spec 036). Oráculos: listados de «Diferencia de Perfiles» de el programa de referencia (<c>_pruebas\cubicacion_036</c>, 25/11/2026).</summary>
+    /// <summary>Cubicación por perfiles (spec 036). Oráculos: listados de «Diferencia de Perfiles» de referencia (<c>_pruebas\cubicacion_036</c>, 25/11/2026).</summary>
     static partial class Program
     {
         static string V036(string f) { return Pruebas25(Path.Combine("cubicacion_036", f)); }
@@ -19,7 +19,7 @@ namespace CoreTests
 
         static TraDocument Vol03(string name) { return TraFile.Read(Pruebas25(Path.Combine("ejemplos_copia", "Ejemplo03", "Resultados", name + ".TRA"))); }
 
-        /// <summary>Filas del listado copiado de el programa de referencia: P.K., Sup.Des., Sup.Ter., Sup.Veg., Vol.Des., Vol.Ter., Vol.Veg.</summary>
+        /// <summary>Filas del listado copiado de referencia: P.K., Sup.Des., Sup.Ter., Sup.Veg., Vol.Des., Vol.Ter., Vol.Veg.</summary>
         static List<double[]> VolList(string file)
         {
             var res = new List<double[]>();
@@ -45,7 +45,7 @@ namespace CoreTests
             return bad == 0 ? "" : bad + " filas distintas; primera " + first;
         }
 
-        /// <summary>T1.1/T2.1 (RF-1 a RF-4): listados A, B y D de el programa de referencia.</summary>
+        /// <summary>T1.1/T2.1 (RF-1 a RF-4): listados A, B y D de referencia.</summary>
         static void TestCrossVolumeOracles()
         {
             if (!HasV036()) { Console.WriteLine("  (sin los listados de cubicación por perfiles: se omite)"); return; }
@@ -81,8 +81,8 @@ namespace CoreTests
             var cr = c.Rows.Where(r => r.Pk >= 123.04 && r.Pk <= 151.99).ToList(); var br = b.Rows.Where(r => r.Pk >= 123.04 && r.Pk <= 151.99).ToList();
             Check(cr.Count > 5 && cr.Zip(br, (x, y) => Math.Abs((x.VolFill - cr[0].VolFill) - (y.VolFill - br[0].VolFill)) < 1e-6).All(t => t), "en recta, con y sin curvatura dan el mismo volumen");
             Check(Math.Abs(c.TotalFill - b.TotalFill) > 1, "en curva cambia el volumen (" + b.TotalFill + " → " + c.TotalFill + ")");
-            // Diferencia con el programa de referencia (C): se informa, no se exige igualdad (la fórmula de el programa de referencia no se dedujo)
-            Console.WriteLine("    curvatura: Pappus " + c.TotalCut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + c.TotalFill.ToString("0.0", CultureInfo.InvariantCulture) + "  frente a el programa de referencia / 17318,589");
+            // Diferencia con la referencia (C): se informa, no se exige igualdad (la fórmula de referencia no se dedujo)
+            Console.WriteLine("    curvatura: Pappus " + c.TotalCut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + c.TotalFill.ToString("0.0", CultureInfo.InvariantCulture) + "  frente al resultado de referencia 1094,251 / 17318,589");
             Check(Throws(() => CrossVolumeCalc.Run(ini, fin, new CrossVolumeOptions { Curvature = true })), "curvatura sin eje: error");
         }
     }

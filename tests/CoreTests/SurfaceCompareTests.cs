@@ -11,7 +11,7 @@ namespace CoreTests
         /// <summary>Spec 021, RF-15: comparar los puntos con la superficie.</summary>
         static void TestSurfaceCompare()
         {
-            // plano_prueba: Z = 100 + 0,1·X + 0,05·Y sobre el cuadrado (0,0)-(100,100) (la superficie de el programa de referencia)
+            // plano_prueba: Z = 100 + 0,1·X + 0,05·Y sobre el cuadrado (0,0)-(100,100) (la superficie de referencia)
             SurfaceZ plane = delegate (double x, double y, out double zz)
             {
                 zz = 100 + 0.1 * x + 0.05 * y;
@@ -23,7 +23,7 @@ namespace CoreTests
             Check(res.Rows.Count == 47 && res.Compared == 46 && res.Outside == 1, "46 comparados y 1 fuera");
             Check(Names(res.Rows.Select(r => new EditPoint { Name = r.Name })) == string.Join(",", Enumerable.Range(1, 47)), "orden de numeración");
 
-            // La tabla de la ventana «Diferencia de Cotas» de el programa de referencia (§25.12), puntos 37 a 47
+            // La tabla de la ventana «Diferencia de Cotas» de referencia (§25.12), puntos 37 a 47
             var esperado = new Dictionary<string, string[]> {
                 { "37", new[] { "70.000", "40.000", "107.500", "109.000", "-1.500" } },
                 { "38", new[] { "10.000", "40.000", "104.500", "103.000", "1.500" } },

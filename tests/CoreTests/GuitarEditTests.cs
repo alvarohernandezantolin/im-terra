@@ -26,8 +26,8 @@ namespace CoreTests
             g.Elements[0].Enabled = false;
             Check(GuitarEdit.Describe(g.Elements[0]).EndsWith("[desactivado]"), "descripción de un elemento desactivado");
             Check(GuitarEdit.Check(new GuitarDefinition()).Count == 1, "guitarra vacía: aviso");
-            var w = GuitarEdit.Check(GuitarDefinition.Template("REF"));
-            Check(w.Count == 1 && w[0].Contains("rasante"), "REF: aviso de que la rasante añade sus filas: " + string.Join(" | ", w));
+            var w = GuitarEdit.Check(GuitarDefinition.Template(RefProgram.CodeLower));
+            Check(w.Count == 1 && w[0].Contains("rasante"), "plantilla de referencia: aviso de que la rasante añade sus filas: " + string.Join(" | ", w));
             GuitarEdit.Clear(g);
             Check(g.Elements.Count == 0, "borrar todo");
         }

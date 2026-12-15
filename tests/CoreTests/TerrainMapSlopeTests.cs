@@ -96,7 +96,7 @@ namespace CoreTests
 
         static SlopeMapOptions SlopeMapOptionsFor(SlopeDirection d) { return new SlopeMapOptions { Direction = d, Positive = SlopePal(false) }; }
 
-        /// <summary>T3.1 y T3.2 (RF-4): pendientes de prueba_puntos frente a las caras que dibuja el programa de referencia.</summary>
+        /// <summary>T3.1 y T3.2 (RF-4): pendientes de prueba_puntos frente a las caras que dibuja la referencia.</summary>
         static void TestSlopeMapOracle()
         {
             var tin = SupFile.Read(Path.Combine(Pruebas25Dir, "prueba_puntos.SUP"));
@@ -119,7 +119,7 @@ namespace CoreTests
                 if (dict.TryGetValue(k, out int exp)) { if (col != exp) wrong++; }
                 else if (col != -1) extra++;
             }
-            Check(wrong == 0 && extra == 0 && r.Uncolored == 11, "pendiente máxima: color distinto " + wrong + ", con color que el programa de referencia no dibuja " + extra + ", sin color " + r.Uncolored + " (esperado 11)");
+            Check(wrong == 0 && extra == 0 && r.Uncolored == 11, "pendiente máxima: color distinto " + wrong + ", con color que la referencia no dibuja " + extra + ", sin color " + r.Uncolored + " (esperado 11)");
 
             // Norte-Sur con paleta de negativas (177 con color, 1 sin color)
             var facesNs = ReadFaceDump(M023("pend_NS.txt"));
@@ -172,7 +172,7 @@ namespace CoreTests
             Check(TerrainTriangles.From(holes).Count == 0, "con un nodo central sin dato las cuatro celdas quedan incompletas");
         }
 
-        /// <summary>T3.3 (RF-5): orientaciones de prueba_puntos frente a las caras de el programa de referencia.</summary>
+        /// <summary>T3.3 (RF-5): orientaciones de prueba_puntos frente a las caras de referencia.</summary>
         static void TestAspectMapOracle()
         {
             var tin = SupFile.Read(Path.Combine(Pruebas25Dir, "prueba_puntos.SUP"));
@@ -190,7 +190,7 @@ namespace CoreTests
                 int col = cls[i] < 0 ? -1 : pal.Intervals[cls[i]].Color;
                 if (col != exp) wrong++;
             }
-            // el programa de referencia no dibuja el único triángulo horizontal (z = 51,12 en los tres vértices): sin color, como D-B
+            // La referencia no dibuja el único triángulo horizontal (z = 51,12 en los tres vértices): sin color, como D-B
             int horizontal = Enumerable.Range(0, t.Count).Count(i => !dict.ContainsKey(TriKey(t, i)));
             Check(found == 177 && horizontal == 1 && unc == 1 && wrong == 0, "orientaciones de prueba_puntos: " + found + " triángulos encontrados, " + horizontal + " sin cara, " + unc + " sin color, color distinto " + wrong);
         }
@@ -211,7 +211,7 @@ namespace CoreTests
             Check(ArrowMap.Compute(PlaneTri(0.1, 0), 1, 1)[0].Text == "10.0", "decimales configurables");
         }
 
-        /// <summary>T3.4 (RF-6): flechas de prueba_puntos frente a las de el programa de referencia (texto, giro y número).</summary>
+        /// <summary>T3.4 (RF-6): flechas de prueba_puntos frente a las de referencia (texto, giro y número).</summary>
         static void TestArrowMapOracle()
         {
             var tin = SupFile.Read(Path.Combine(Pruebas25Dir, "prueba_puntos.SUP"));
@@ -224,7 +224,7 @@ namespace CoreTests
                 if (p[0] == "TEXT") { refData.Add(Tuple.Create(p[2], double.NaN)); }
                 else if (p[0] == "INSERT" && refData.Count > 0) refData[refData.Count - 1] = Tuple.Create(refData[refData.Count - 1].Item1, double.Parse(p[4].Substring(4), CultureInfo.InvariantCulture));
             }
-            Check(refData.Count == 177 && arrows.Count == 177, "177 flechas (el programa de referencia " + refData.Count + ", mías " + arrows.Count + ")");
+            Check(refData.Count == 177 && arrows.Count == 177, "177 flechas (la referencia " + refData.Count + ", mías " + arrows.Count + ")");
             int matched = 0, badRot = 0;
             var byText = arrows.GroupBy(x => x.Text).ToDictionary(g => g.Key, g => g.ToList());
             foreach (var e in refData)

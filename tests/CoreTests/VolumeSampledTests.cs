@@ -87,7 +87,7 @@ namespace CoreTests
 
         static void TestVolumeSupExample()
         {
-            // Diferencia de Superficies de el programa de referencia con los .SUP de Ejemplo03 y celda 1 m (Funciones_probadas.md §11 y §19.2):
+            // Diferencia de Superficies de referencia con los .SUP de Ejemplo03 y celda 1 m (Funciones_probadas.md §11 y §19.2):
             // desmonte 1 161.985 (área 774.000) exactos; terraplén 15 876.455 (a un 0,04 % por las celdas parciales del borde)
             var a = SupFile.Read(Ex25(System.IO.Path.Combine("Ejemplo03", "topograficoInicial.SUP")));
             var b = SupFile.Read(Ex25(System.IO.Path.Combine("Ejemplo03", "topograficoFinal.SUP")));
@@ -95,10 +95,10 @@ namespace CoreTests
             var r = VolumeEngine.Compute(a, b, new VolumeOptions { CellSize = 1 });
             Console.WriteLine("       desmonte {0:F3} terraplén {1:F3} áreas {2:F3} / {3:F3} / {4:F3} ({5} ms)",
                 r.Cut, r.Fill, r.CutArea, r.FillArea, r.NoVolumeArea, sw.ElapsedMilliseconds);
-            VolNear(r.Cut, 1161.985, 0.01, "desmonte (el programa de referencia 161.985)");
-            VolNear(r.CutArea, 774.000, 1e-6, "área en desmonte (el programa de referencia)");
-            VolNear(r.Fill, 15876.455, 15876.455 * 0.001, "terraplén (el programa de referencia 876.455, tolerancia 0,1 %)");
-            VolNear(r.FillArea, 5149.881, 5149.881 * 0.005, "área en terraplén (el programa de referencia 149.881)");
+            VolNear(r.Cut, 1161.985, 0.01, "desmonte (referencia 1 161.985)");
+            VolNear(r.CutArea, 774.000, 1e-6, "área en desmonte (referencia 774.000)");
+            VolNear(r.Fill, 15876.455, 15876.455 * 0.001, "terraplén (referencia 15 876.455, tolerancia 0,1 %)");
+            VolNear(r.FillArea, 5149.881, 5149.881 * 0.005, "área en terraplén (referencia 5 149.881)");
         }
     }
 }

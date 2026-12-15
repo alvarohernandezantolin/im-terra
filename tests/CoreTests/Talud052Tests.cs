@@ -9,13 +9,13 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 052 (Calcular Talud) con los volcados de el programa de referencia de _pruebas\talud_052 (§68).
+        // Pruebas de la spec 052 (Calcular Talud) con los volcados de referencia de _pruebas\talud_052 (§68).
 
         static string T052(string file) { return Pruebas25(Path.Combine("talud_052", file)); }
 
         static double D052(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }
 
-        /// <summary>Lo que dibujó el programa de referencia: contactos (POLYLINE 3D de SUP-CONTACTOS), líneas de rotura (SUP-TALUDES) y peines (LINE de SUP-TALUD-PEINES).</summary>
+        /// <summary>Lo que dibujó la referencia: contactos (POLYLINE 3D de SUP-CONTACTOS), líneas de rotura (SUP-TALUDES) y peines (LINE de SUP-TALUD-PEINES).</summary>
         sealed class Dump052
         {
             public readonly List<List<XYZ>> Contacts = new List<List<XYZ>>();
@@ -72,7 +72,7 @@ namespace CoreTests
 
         static Bounds2 Area052() { return new Bounds2 { MinX = 376100, MinY = 4085450, MaxX = 376500, MaxY = 4085800 }; }
 
-        /// <summary>Cada punto de contacto de el programa de referencia cae en alguna faceta de los techos (ascendente si está por encima de la cota; descendente si por debajo) con su cota a ≤ tol.</summary>
+        /// <summary>Cada punto de contacto de referencia cae en alguna faceta de los techos (ascendente si está por encima de la cota; descendente si por debajo) con su cota a ≤ tol.</summary>
         static void OnRoofs052(List<XYZ> pts, double cota, IList<OpenSlopeRoof> up, IList<OpenSlopeRoof> down, double tol, string what)
         {
             int checkedPts = 0;
@@ -119,7 +119,7 @@ namespace CoreTests
 
         static Tin Terreno052() { return SupFile.Read(T052("Terreno.SUP")); }
 
-        /// <summary>Cada punto de contacto de el programa de referencia tiene un vértice nuestro a ≤ tol (en X, Y y Z).</summary>
+        /// <summary>Cada punto de contacto de referencia tiene un vértice nuestro a ≤ tol (en X, Y y Z).</summary>
         static void HasVertices052(SlopeContactResult r, List<XYZ> want, double cota, double tol, string what)
         {
             var mine = r.Chains.SelectMany(c => c).ToList();
@@ -128,7 +128,7 @@ namespace CoreTests
             {
                 if (Math.Abs(p.Z - cota) < 1e-6) continue;
                 bool ok = mine.Any(q => Math.Abs(q.X - p.X) <= tol && Math.Abs(q.Y - p.Y) <= tol && Math.Abs(q.Z - p.Z) <= tol);
-                Check(ok, what + ": falta el vértice de el programa de referencia " + p.X.ToString("F4", CultureInfo.InvariantCulture) + "," + p.Y.ToString("F4", CultureInfo.InvariantCulture) + "," + p.Z.ToString("F4", CultureInfo.InvariantCulture));
+                Check(ok, what + ": falta el vértice de referencia " + p.X.ToString("F4", CultureInfo.InvariantCulture) + "," + p.Y.ToString("F4", CultureInfo.InvariantCulture) + "," + p.Z.ToString("F4", CultureInfo.InvariantCulture));
                 n++;
             }
             Check(n > 0, what + ": ningún vértice comprobado");
@@ -140,7 +140,7 @@ namespace CoreTests
         {
             var tin = Terreno052();
             var poly = Open052(580);
-            // t2: un lado, los dos taludes: nuestras cadenas incluyen todo lo que dibujó el programa de referencia y además el tramo ascendente que él no dibuja
+            // t2: un lado, los dos taludes: nuestras cadenas incluyen todo lo que dibujó la referencia y además el tramo ascendente que él no dibuja
             var o = new ContactOptions { Points = poly, Closed = false, Side = ContactSide.Left };
             var r = SlopeContact.Calculate(tin, o);
             HasVertices052(r, ReadDump052("t2_abierta_oeste_580").ContactPoints(), 580, 0.01, "t2");
@@ -177,13 +177,13 @@ namespace CoreTests
         {
             var tin = Terreno052();
             var poly = Closed052(579.428);
-            // t1: hacia fuera, los dos taludes: los 83 vértices de contacto de el programa de referencia
+            // t1: hacia fuera, los dos taludes: los 83 vértices de contacto de referencia
             var d1 = ReadDump052("t1_cerrada_ambos");
             var r = SlopeContact.Calculate(tin, new ContactOptions { Points = poly, Closed = true, Side = ContactSide.Outside });
             HasVertices052(r, d1.ContactPoints(), 579.428, 0.01, "t1");
             int mine = r.Chains.Sum(c => c.Count), theirs = d1.Contacts.Sum(c => c.Count);
-            // el programa de referencia dibuja dos polilíneas que comparten sus dos puntos de unión; nosotros, un solo anillo continuo (D-2): 2 vértices menos
-            Check(r.Chains.Count == 1 && r.Closed[0] && mine == theirs - 2, "t1: un anillo de " + mine + " vértices (el programa de referencia: " + theirs + " en dos polilíneas con 2 puntos comunes); hay " + string.Join("+", r.Chains.Select(c => c.Count)));
+            // La referencia dibuja dos polilíneas que comparten sus dos puntos de unión; nosotros, un solo anillo continuo (D-2): 2 vértices menos
+            Check(r.Chains.Count == 1 && r.Closed[0] && mine == theirs - 2, "t1: un anillo de " + mine + " vértices (la referencia: " + theirs + " en dos polilíneas con 2 puntos comunes); hay " + string.Join("+", r.Chains.Select(c => c.Count)));
             // solo el ascendente o solo el descendente: son partes del anterior
             var up = SlopeContact.Calculate(tin, new ContactOptions { Points = poly, Closed = true, Side = ContactSide.Outside, UseFill = false });
             var down = SlopeContact.Calculate(tin, new ContactOptions { Points = poly, Closed = true, Side = ContactSide.Outside, UseCut = false });
@@ -194,17 +194,17 @@ namespace CoreTests
             r = SlopeContact.Calculate(tin, new ContactOptions { Points = poly, Closed = true, Side = ContactSide.Inside });
             HasVertices052(r, d8.ContactPoints(), 579.428, 0.01, "t8");
             mine = r.Chains.Sum(c => c.Count); theirs = d8.Contacts.Sum(c => c.Count);
-            Check(r.Chains.Count == 1 && r.Closed[0] && mine == theirs, "t8: un anillo de " + mine + " vértices (el programa de referencia: " + theirs + "); hay " + string.Join("+", r.Chains.Select(c => c.Count)));
+            Check(r.Chains.Count == 1 && r.Closed[0] && mine == theirs, "t8: un anillo de " + mine + " vértices (la referencia: " + theirs + "); hay " + string.Join("+", r.Chains.Select(c => c.Count)));
         }
 
         // ------------------------------------------------------------------ T4: líneas de rotura
 
-        /// <summary>Las líneas de rotura de el programa de referencia: mismo número y mismos extremos (origen en la polilínea y vértice de contacto) a ≤ tol.</summary>
+        /// <summary>Las líneas de rotura de referencia: mismo número y mismos extremos (origen en la polilínea y vértice de contacto) a ≤ tol.</summary>
         static void SameRoturas052(SlopeContactResult r, Dump052 d, double tol, string what, int extra = 0)
         {
             var theirs = d.ContactPoints();
             var extras = r.Roturas.Where(m => !theirs.Any(p => Math.Abs(p.X - m[1].X) <= 0.01 && Math.Abs(p.Y - m[1].Y) <= 0.01)).Select(m => m[1].X.ToString("F4", CultureInfo.InvariantCulture) + "," + m[1].Y.ToString("F4", CultureInfo.InvariantCulture) + "," + m[1].Z.ToString("F3", CultureInfo.InvariantCulture)).ToList();
-            Check(r.Roturas.Count >= d.Roturas.Count && r.Roturas.Count <= d.Roturas.Count + extra, what + ": " + r.Roturas.Count + " líneas de rotura y el programa de referencia dibuja " + d.Roturas.Count + " (nuestras sin la de el programa de referencia: " + string.Join(" | ", extras) + ")");
+            Check(r.Roturas.Count >= d.Roturas.Count && r.Roturas.Count <= d.Roturas.Count + extra, what + ": " + r.Roturas.Count + " líneas de rotura y la referencia dibuja " + d.Roturas.Count + " (nuestras sin la de referencia: " + string.Join(" | ", extras) + ")");
             foreach (var w in d.Roturas)
             {
                 bool ok = r.Roturas.Any(m => Math.Abs(m[0].X - w[0].X) <= tol && Math.Abs(m[0].Y - w[0].Y) <= tol && Math.Abs(m[0].Z - w[0].Z) <= tol
@@ -221,8 +221,8 @@ namespace CoreTests
             SameRoturas052(SlopeContact.Calculate(tin, new ContactOptions { Points = closed, Closed = true, Side = ContactSide.Outside }), ReadDump052("t1_cerrada_ambos"), 0.01, "t1");
             // hacia dentro nuestro contacto lleva 2 vértices más (los kinks del contacto sobre dos ingletes), cada uno con su línea
             SameRoturas052(SlopeContact.Calculate(tin, new ContactOptions { Points = closed, Closed = true, Side = ContactSide.Inside }), ReadDump052("t8_cerrada_interior_579428"), 0.01, "t8", 2);
-            // abiertas: el programa de referencia dibuja las líneas de todas las cadenas aunque no dibuje todas las polilíneas; en el abanico del tapón nosotros añadimos
-            // algún vértice más (los cruces con las aristas del TIN que el programa de referencia no pone) y cada uno lleva su línea
+            // abiertas: La referencia dibuja las líneas de todas las cadenas aunque no dibuje todas las polilíneas; en el abanico del tapón nosotros añadimos
+            // algún vértice más (los cruces con las aristas del TIN que la referencia no pone) y cada uno lleva su línea
             SameRoturas052(SlopeContact.Calculate(tin, new ContactOptions { Points = open, Side = ContactSide.Left }), ReadDump052("t2_abierta_oeste_580"), 0.01, "t2", 4);
             SameRoturas052(SlopeContact.Calculate(tin, new ContactOptions { Points = open, Side = ContactSide.Left, UseFill = false }), ReadDump052("t3_abierta_oeste_580_asc"), 0.01, "t3", 4);
             SameRoturas052(SlopeContact.Calculate(tin, new ContactOptions { Points = open, Side = ContactSide.Both }), ReadDump052("t4_abierta_ambos_580"), 0.01, "t4", 6);
@@ -245,14 +245,14 @@ namespace CoreTests
             return best;
         }
 
-        /// <summary>Los peines siguen la regla de el programa de referencia: ~1 trazo por metro de polilínea y lado, el largo llega al contacto y los cortos miden 1/3 (corta/larga).</summary>
+        /// <summary>Los peines siguen la regla de referencia: ~1 trazo por metro de polilínea y lado, el largo llega al contacto y los cortos miden 1/3 (corta/larga).</summary>
         static void CheckCombs052(SlopeContactResult r, Dump052 d, ContactOptions o, string what, double countTol)
         {
             var combs = SlopeCombs.Build(r, o, new CombOptions());
             int red = combs.Count(c => c.Rising), cyan = combs.Count(c => !c.Rising);
             int wantRed = d.Combs.Count(c => c[0] == 1), wantCyan = d.Combs.Count(c => c[0] == 4);
-            Check(Math.Abs(red - wantRed) <= Math.Max(3, countTol * wantRed), what + ": " + red + " peines rojos y el programa de referencia dibuja " + wantRed);
-            Check(Math.Abs(cyan - wantCyan) <= Math.Max(3, countTol * wantCyan), what + ": " + cyan + " peines cian y el programa de referencia dibuja " + wantCyan);
+            Check(Math.Abs(red - wantRed) <= Math.Max(3, countTol * wantRed), what + ": " + red + " peines rojos y la referencia dibuja " + wantRed);
+            Check(Math.Abs(cyan - wantCyan) <= Math.Max(3, countTol * wantCyan), what + ": " + cyan + " peines cian y la referencia dibuja " + wantCyan);
             // el trazo largo termina en el contacto; el corto mide un tercio del largo de su sitio
             int longs = 0, shorts = 0;
             for (int i = 0; i < combs.Count; i++)
@@ -269,9 +269,9 @@ namespace CoreTests
                 Check(Math.Abs(c.Length - c.FullLength / 3) <= 1e-6, what + ": un corto no mide 1/3 de la distancia al contacto");
             }
             Check(longs > 0 && shorts >= 2 * longs, what + ": " + longs + " largos y " + shorts + " cortos");
-            // los extremos de los largos de el programa de referencia están sobre nuestro contacto (nuestro contacto incluye el suyo)
+            // los extremos de los largos de referencia están sobre nuestro contacto (nuestro contacto incluye el suyo)
             int onContact = d.Combs.Count(c => DistToChains052(r, c[3], c[4]) <= 0.02 || DistToChains052(r, c[1], c[2]) <= 0.02);
-            Check(onContact >= 0.2 * d.Combs.Count, what + ": solo " + onContact + " de " + d.Combs.Count + " trazos de el programa de referencia acaban en nuestro contacto");
+            Check(onContact >= 0.2 * d.Combs.Count, what + ": solo " + onContact + " de " + d.Combs.Count + " trazos de referencia acaban en nuestro contacto");
         }
 
         static void TestCombs052()
@@ -281,7 +281,7 @@ namespace CoreTests
             var o1 = new ContactOptions { Points = closed, Closed = true, Side = ContactSide.Outside };
             CheckCombs052(SlopeContact.Calculate(tin, o1), ReadDump052("t1_cerrada_ambos"), o1, "t1", 0.03);
             var o8 = new ContactOptions { Points = closed, Closed = true, Side = ContactSide.Inside };
-            CheckCombs052(SlopeContact.Calculate(tin, o8), ReadDump052("t8_cerrada_interior_579428"), o8, "t8", 0.06);   // hacia dentro el programa de referencia deja ~4 % de trazos sin dibujar (esquinas)
+            CheckCombs052(SlopeContact.Calculate(tin, o8), ReadDump052("t8_cerrada_interior_579428"), o8, "t8", 0.06);   // hacia dentro la referencia deja ~4 % de trazos sin dibujar (esquinas)
             var o2 = new ContactOptions { Points = open, Side = ContactSide.Left };
             CheckCombs052(SlopeContact.Calculate(tin, o2), ReadDump052("t2_abierta_oeste_580"), o2, "t2", 0.05);
             // talud descendente desactivado: no se dibuja nada de ese lado (D-3)
@@ -317,11 +317,11 @@ namespace CoreTests
                 }
                 if (ok) on++; else near++;
             }
-            Check(on > 0 && near <= 0.1 * (on + near), "t6: " + on + " puntos de contacto de el programa de referencia sobre nuestro techo (≤ 0,05 m) y " + near + " fuera");
-            // el contacto redondeado pasa por los puntos de el programa de referencia (a ≤ 0,05 m) y la superficie no cambia
+            Check(on > 0 && near <= 0.1 * (on + near), "t6: " + on + " puntos de contacto de referencia sobre nuestro techo (≤ 0,05 m) y " + near + " fuera");
+            // el contacto redondeado pasa por los puntos de referencia (a ≤ 0,05 m) y la superficie no cambia
             var r6 = SlopeContact.Calculate(tin, new ContactOptions { Points = p3, Side = ContactSide.Left, Round = all });
             int hit = pts.Count(p => DistToChains052(r6, p.X, p.Y) <= 0.05);
-            Check(hit >= 0.8 * pts.Count, "t6: " + hit + " de " + pts.Count + " puntos de el programa de referencia sobre nuestro contacto (≤ 0,05 m)");
+            Check(hit >= 0.8 * pts.Count, "t6: " + hit + " de " + pts.Count + " puntos de referencia sobre nuestro contacto (≤ 0,05 m)");
             // t6 con redondeo: la cadena gana vértices respecto de la misma sin redondear
             var plain = SlopeContact.Calculate(tin, new ContactOptions { Points = p3, Side = ContactSide.Left });
             Check(r6.Chains.Sum(c => c.Count) > plain.Chains.Sum(c => c.Count), "t6: el redondeo añade vértices (" + r6.Chains.Sum(c => c.Count) + " frente a " + plain.Chains.Sum(c => c.Count) + ")");
@@ -338,7 +338,7 @@ namespace CoreTests
                 double z;
                 if (roof7.TryGetZ(p.X, p.Y, 2e-3, out z) && Math.Abs(z - p.Z) <= 0.2) ok7++;      // cono a 5°: el error de la cota crece con la distancia (≈ 0,1 % de r/talud: 0,13 m a 200 m)
             }
-            Check(ok7 >= 0.95 * d7.ContactPoints().Count, "t7: " + ok7 + " de " + d7.ContactPoints().Count + " puntos de el programa de referencia sobre nuestro techo descendente");
+            Check(ok7 >= 0.95 * d7.ContactPoints().Count, "t7: " + ok7 + " de " + d7.ContactPoints().Count + " puntos de referencia sobre nuestro techo descendente");
         }
 
         // ------------------------------------------------------------------ casos límite y rendimiento

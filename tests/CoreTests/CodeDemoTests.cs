@@ -13,7 +13,7 @@ namespace CoreTests
         class OracleLine { public string Layer, Type; public List<string> Vertices = new List<string>(); public double Elev; }
         class OracleInsert { public string Layer, Block, Pt, Scale; }
 
-        /// <summary>Lee un volcado de entidades de el programa de referencia (<c>salida_*.txt</c>): polilíneas con sus vértices e inserciones de bloque.</summary>
+        /// <summary>Lee un volcado de entidades de referencia (<c>salida_*.txt</c>): polilíneas con sus vértices e inserciones de bloque.</summary>
         static void ReadOracleDump(string file, List<OracleLine> lines, List<OracleInsert> inserts)
         {
             OracleLine cur = null;
@@ -53,7 +53,7 @@ namespace CoreTests
 
         static string Num(string s) => N(double.Parse(s, CultureInfo.InvariantCulture));
 
-        /// <summary>Spec 010, criterio 1: Demo1.pun con REF.BDC da las mismas entidades que el programa de referencia (6 polilíneas y 4 bloques, vértice a vértice).</summary>
+        /// <summary>Spec 010, criterio 1: Demo1.pun con la BDC en español da las mismas entidades que la referencia (6 polilíneas y 4 bloques, vértice a vértice).</summary>
         static void TestCodeDemo1()
         {
             string dir = Pruebas25("codigos010");
@@ -61,7 +61,7 @@ namespace CoreTests
             var lines = PointFile.ReadLines(pun);
             var pts = PointFile.Parse(lines, PointFile.Guess(lines), null);
             Check(pts.Count == 101, "Demo1.pun: " + pts.Count + " puntos");
-            var table = BdcFile.Read(Path.Combine(dir, "bdc", "es_REF.BDC")).Entries;
+            var table = BdcFile.Read(Path.Combine(dir, "bdc", "es_" + RefProgram.BdcFile)).Entries;
 
             var ol = new List<OracleLine>(); var oi = new List<OracleInsert>();
             ReadOracleDump(Path.Combine(dir, "salida_12_demo1.txt"), ol, oi);
@@ -74,12 +74,12 @@ namespace CoreTests
             Func<CodeLine, string> txt = l => l.Entry.Layer + "|" + (l.ConstantZ ? "LW" : "3D") + "|" + string.Join(";", l.Vertices.Select(v => N(v.X) + "," + N(v.Y) + "," + N(v.Z)));
             var got = plan.Lines.Select(txt).OrderBy(x => x, StringComparer.Ordinal).ToList();
             var exp = ol.Select(o => o.Layer + "|" + (o.Type == "LWPOLYLINE" ? "LW" : "3D") + "|" + string.Join(";", o.Vertices)).OrderBy(x => x, StringComparer.Ordinal).ToList();
-            Check(got.SequenceEqual(exp), "líneas distintas de el programa de referencia:\n  IM-Terra:\n   " + string.Join("\n   ", got) + "\n  el programa de referencia:\n   " + string.Join("\n   ", exp));
+            Check(got.SequenceEqual(exp), "líneas distintas de referencia:\n  IM-Terra:\n   " + string.Join("\n   ", got) + "\n  referencia:\n   " + string.Join("\n   ", exp));
 
             // Bloques: capa, nombre, punto de inserción y escala
             var gs = plan.Symbols.Select(s => s.Entry.Layer + "|" + s.Entry.Element + "|" + N(s.Point.X) + "," + N(s.Point.Y) + "," + N(s.Point.Z) + "|" + N(s.Scale)).OrderBy(x => x, StringComparer.Ordinal).ToList();
             var es = oi.Select(i => i.Layer + "|" + i.Block + "|" + i.Pt + "|" + i.Scale).OrderBy(x => x, StringComparer.Ordinal).ToList();
-            Check(gs.SequenceEqual(es), "bloques distintos de el programa de referencia:\n  IM-Terra: " + string.Join(" ; ", gs) + "\n  el programa de referencia:   " + string.Join(" ; ", es));
+            Check(gs.SequenceEqual(es), "bloques distintos de referencia:\n  IM-Terra: " + string.Join(" ; ", gs) + "\n  referencia:   " + string.Join(" ; ", es));
 
             // Informe: los códigos sin definición de Demo1 (ALB, BMU, AES, PTE, LTE, CMI, LEL)
             var sin = plan.Report.Unknown.Select(u => u.Code).OrderBy(x => x, StringComparer.Ordinal).ToList();

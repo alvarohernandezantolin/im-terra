@@ -10,7 +10,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 054 (Puntos ▸ Modificar y localizar) con los datos de el programa de referencia de _pruebas\puntos_054 (§70, Demo1.pun).
+        // Pruebas de la spec 054 (Puntos ▸ Modificar y localizar) con los datos de referencia de _pruebas\puntos_054 (§70, Demo1.pun).
 
         static string T054(string file) { return Pruebas25(Path.Combine("puntos_054", file)); }
 
@@ -142,7 +142,7 @@ namespace CoreTests
                 var t = afterX[m.Name];
                 worst = Math.Max(worst, Math.Max(Math.Abs(m.X - t.X), Math.Max(Math.Abs(m.Y - t.Y), Math.Abs(m.Z - t.Z))));
             }
-            Check(r1.Modified.Count == 101 && worst <= 0.0015, "giro en X de los 101 puntos frente a el programa de referencia, máx. " + worst.ToString("0.0000", CultureInfo.InvariantCulture));
+            Check(r1.Modified.Count == 101 && worst <= 0.0015, "giro en X de los 101 puntos frente al resultado de referencia, máx. " + worst.ToString("0.0000", CultureInfo.InvariantCulture));
             var r2 = Transform.Rotate3D(r1.Modified, 250, 250, 40, Axis3.Z, 100);
             worst = 0;
             foreach (var m in r2.Modified)
@@ -150,7 +150,7 @@ namespace CoreTests
                 var t = afterZ[m.Name];
                 worst = Math.Max(worst, Math.Max(Math.Abs(m.X - t.X), Math.Max(Math.Abs(m.Y - t.Y), Math.Abs(m.Z - t.Z))));
             }
-            Check(r2.Modified.Count == 101 && worst <= 0.0015, "giro en Z de los 101 puntos frente a el programa de referencia, máx. " + worst.ToString("0.0000", CultureInfo.InvariantCulture));
+            Check(r2.Modified.Count == 101 && worst <= 0.0015, "giro en Z de los 101 puntos frente al resultado de referencia, máx. " + worst.ToString("0.0000", CultureInfo.InvariantCulture));
 
             // Eje Y por la mano derecha: (1, 0, 0) gira 100 gon a (0, 0, −1)
             var ry = Transform.Rotate3D(new[] { new EditPoint { Name = "a", X = 1, Y = 0, Z = 0 } }, 0, 0, 0, Axis3.Y, 100).Modified.Single();
@@ -186,7 +186,7 @@ namespace CoreTests
             AxisSource src;
             Check(AxisSwapOp.TryParse("−y", out src) && src == AxisSource.MinusY && !AxisSwapOp.TryParse("W", out src), "lectura de las opciones");
 
-            // Fichero: Demo1.pun NXYZ → NXYZ con X ← Y, Y ← −X; el programa de referencia escribe enteros sin nombre (Demo1_ejes.PUN), nosotros nombre y 3 decimales (D-5)
+            // Fichero: Demo1.pun NXYZ → NXYZ con X ← Y, Y ← −X; la referencia escribe enteros sin nombre (Demo1_ejes.PUN), nosotros nombre y 3 decimales (D-5)
             var lines = File.ReadAllLines(T054("Demo1.pun"));
             var res = AxisSwap.SwapRecords(lines, AxisSwap.Format("NXYZ", FieldSeparator.Espacios), op);
             Check(res.Errors.Count == 0 && res.Points.Count == 101, "101 puntos leídos: " + res.Points.Count + " (" + res.Errors.Count + " errores)");
@@ -194,19 +194,19 @@ namespace CoreTests
             Check(refData.Count == 101, "Demo1_ejes.PUN tiene 101 líneas");
             for (int i = 0; i < 101; i++)
             {
-                // el programa de referencia: X, Y y Z enteras (redondeadas) y el código detrás
+                // la referencia: X, Y y Z enteras (redondeadas) y el código detrás
                 var tok = refData[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 var f = tok.Take(3).Select(D054).ToArray();
                 string code = string.Join(" ", tok.Skip(3));
                 var p = res.Points[i];
                 Check(Math.Abs(p.X - f[0]) <= 0.5 && Math.Abs(p.Y - f[1]) <= 0.5 && Math.Abs(p.Z - f[2]) <= 0.5,
                     "línea " + (i + 1) + ": (" + p.X + ", " + p.Y + ", " + p.Z + ") frente a " + refData[i].Trim());
-                // el programa de referencia arrastra el código del punto anterior a un punto sin código (el 112 sale con «LBD»): no se copia
+                // la referencia arrastra el código del punto anterior a un punto sin código (el 112 sale con «LBD»): no se copia
                 string prevCode = i > 0 ? (res.Points[i - 1].Code ?? "") : "";
                 bool sinCodigoArrastrado = (p.Code ?? "") == "" && code == prevCode;
                 Check((p.Code ?? "") == code || sinCodigoArrastrado, "línea " + (i + 1) + ": código '" + p.Code + "' frente a '" + code + "'");
             }
-            Check(res.Points[100].Name == "112" && (res.Points[100].Code ?? "") == "", "el 112 sigue sin código (el programa de referencia le pone el del anterior)");
+            Check(res.Points[100].Name == "112" && (res.Points[100].Code ?? "") == "", "el 112 sigue sin código (la referencia le pone el del anterior)");
             var written = AxisSwap.ToLines(res.Points, AxisSwap.Format("NXYZ", FieldSeparator.Espacios));
             Check(written.Count == 101, "101 líneas grabadas");
             var p5 = written.Single(l => l.StartsWith("5 ", StringComparison.Ordinal));

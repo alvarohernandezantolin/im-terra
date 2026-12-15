@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas de la rasante (spec 006c): oráculos de el programa de referencia (Solera.RAS y §32 de Funciones_probadas).</summary>
+    /// <summary>Pruebas de la rasante (spec 006c): oráculos de referencia (Solera.RAS y §32 de Funciones_probadas).</summary>
     static partial class Program
     {
         static GradeLine GradeCircAsym()
@@ -26,7 +26,7 @@ namespace CoreTests
             if (!double.IsNaN(slope)) Check(Math.Abs(es - slope) <= 1.5e-5, what + " PK " + pk + ": pendiente " + es + " ≠ " + slope);
         }
 
-        /// <summary>T0/T1 (RF-1 a RF-3): evaluación con las 21 filas del listado de el programa de referencia (circular y asimétrico).</summary>
+        /// <summary>T0/T1 (RF-1 a RF-3): evaluación con las 21 filas del listado de referencia (circular y asimétrico).</summary>
         static void TestGradeEvalOracles()
         {
             var g = GradeCircAsym();
@@ -42,10 +42,10 @@ namespace CoreTests
             Check(double.IsNaN(GradeQuery.ElevationAt(g, -1)) && double.IsNaN(GradeQuery.ElevationAt(g, 301)), "fuera del rango: NaN");
         }
 
-        /// <summary>T0/T1/T4 (RF-1 a RF-3): Solera.RAS reconstruido desde PK, cota y Kv, y cotas del listado de el programa de referencia.</summary>
+        /// <summary>T0/T1/T4 (RF-1 a RF-3): Solera.RAS reconstruido desde PK, cota y Kv, y cotas del listado de referencia.</summary>
         static void TestGradeSolera()
         {
-            if (Skip25 || !File.Exists(Ex25(@"Ejemplo11\Solera.RAS"))) { Console.WriteLine("       (omitida: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(Ex25(@"Ejemplo11\Solera.RAS"))) { Console.WriteLine("       (omitida: faltan los ejemplos de referencia)"); return; }
             var doc = RasFile.Read(Ex25(@"Ejemplo11\Solera.RAS"));
             var g = GradeRas.FromDocument(doc);
             Check(g.Vertices.Count == 7, "Solera: 7 vértices");

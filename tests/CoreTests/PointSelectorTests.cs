@@ -65,7 +65,7 @@ namespace CoreTests
             s = PointSelector.Select(new List<PointRecord> { null, new PointRecord { Name = null, X = 1 }, new PointRecord { Name = "4" } }, null, null, false);
             Check(SetText(s) == "#4 ; :" && s.Sets[1].Points[0].Name == null, "elementos nulos y nombre nulo: " + SetText(s));
 
-            // Con los ficheros de el programa de referencia: orden de 70-73 desordenados y rango 40-135
+            // Con los ficheros de referencia: orden de 70-73 desordenados y rango 40-135
             string dir = Pruebas25("codigos010");
             var lines = PointFile.ReadLines(Path.Combine(dir, "codigos_prueba.pun"));
             var todos = PointFile.Parse(lines, PointFile.Guess(lines), null);

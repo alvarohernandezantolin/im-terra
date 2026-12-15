@@ -5,12 +5,12 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas de lectura del proyecto .PRJ de el programa de referencia (spec 020: RF-7, RF-12, RF-13).</summary>
+    /// <summary>Pruebas de lectura del proyecto .PRJ de referencia (spec 020: RF-7, RF-12, RF-13).</summary>
     static partial class Program
     {
         const string PrjText =
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" +
-            "<ProyectoREF5 xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\r\n" +
+            ("<" + RefProgram.ProjectRoot + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\r\n") +
             "  <Elemento Fichero=\"Solera.dwg\" Descripcion=\"\" Obsoleto=\"false\" Expandido=\"false\" />\r\n" +
             "  <Elemento Fichero=\"Ptec\\Surfaces\\Superficie_1.sup\" Descripcion=\"surface\" Obsoleto=\"true\" Expandido=\"true\">\r\n" +
             "    <Influencias>Solera.LON</Influencias>\r\n" +
@@ -20,7 +20,7 @@ namespace CoreTests
             "  <Parametro Nombre=\"Fecha\" Valor=\"01/01/2025\" />\r\n" +
             "  <Parametro Nombre=\"Autor\" Valor=\"Mu\u00f1oz\" />\r\n" +
             "  <TabIndex>2</TabIndex>\r\n" +
-            "</ProyectoREF5>\r\n";
+            ("</" + RefProgram.ProjectRoot + ">\r\n");
 
         static void AssertPrjRejected(Action a, string contains)
         {
@@ -51,17 +51,17 @@ namespace CoreTests
             var odd = PrjFile.Parse(PrjText.Replace("<TabIndex>2</TabIndex>", "<Otro>x</Otro>").Replace("Obsoleto=\"true\"", "Obsoleto=\"quizas\""), "odd.PRJ");
             Check(odd.Issues.Count == 2 && !odd.Elements[1].Obsolete, "avisos: " + string.Join("; ", odd.Issues));
 
-            // No es un proyecto de REF
+            // No es un proyecto de referencia
             AssertPrjRejected(() => PrjFile.Parse("PROJCS[\"ETRS_1989_UTM_Zone_30N\",GEOGCS[\"GCS_ETRS_1989\"]]", "13_01_Provincia.prj"), "no es un fichero de proyecto");
             AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><Otro/>", "otro.PRJ"), "no es un fichero de proyecto");
-            AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><ProyectoREF5><Elemento Fichero=\"a\"", "roto.PRJ"), "XML");
+            AssertPrjRejected(() => PrjFile.Parse(("<?xml version=\"1.0\"?><" + RefProgram.ProjectRoot + "><Elemento Fichero=\"a\""), "roto.PRJ"), "XML");
             AssertPrjRejected(() => PrjFile.Parse("", "vacio.PRJ"), "vacío");
-            AssertPrjRejected(() => PrjFile.Parse("<?xml version=\"1.0\"?><ProyectoREF5><Elemento Descripcion=\"x\" /></ProyectoREF5>", "sinfichero.PRJ"), "Fichero");
-            var roto = Assert1(() => PrjFile.Parse("<?xml version=\"1.0\"?>\r\n<ProyectoREF5>\r\n<Elemento Fichero=\"a\"\r\n</ProyectoREF5>", "roto.PRJ"));
+            AssertPrjRejected(() => PrjFile.Parse(("<?xml version=\"1.0\"?><" + RefProgram.ProjectRoot + "><Elemento Descripcion=\"x\" /></" + RefProgram.ProjectRoot + ">"), "sinfichero.PRJ"), "Fichero");
+            var roto = Assert1(() => PrjFile.Parse(("<?xml version=\"1.0\"?>\r\n<" + RefProgram.ProjectRoot + ">\r\n<Elemento Fichero=\"a\"\r\n</" + RefProgram.ProjectRoot + ">"), "roto.PRJ"));
             Check(roto.Line >= 3, "el error XML indica la línea: " + roto.Message);
 
             // XML hostil: el DTD (y por tanto las entidades externas) está prohibido y nunca se resuelve
-            string xxe = "<?xml version=\"1.0\"?>\r\n<!DOCTYPE ProyectoREF5 [<!ENTITY x SYSTEM \"file:///C:/Windows/win.ini\">]>\r\n<ProyectoREF5><Parametro Nombre=\"a\" Valor=\"&x;\"/></ProyectoREF5>";
+            string xxe = ("<?xml version=\"1.0\"?>\r\n<!DOCTYPE " + RefProgram.ProjectRoot + " [<!ENTITY x SYSTEM \"file:///C:/Windows/win.ini\">]>\r\n<" + RefProgram.ProjectRoot + "><Parametro Nombre=\"a\" Valor=\"&x;\"/></" + RefProgram.ProjectRoot + ">");
             AssertPrjRejected(() => PrjFile.Parse(xxe, "xxe.PRJ"), "DTD");
 
             RunRoadData(() =>

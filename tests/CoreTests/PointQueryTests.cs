@@ -56,10 +56,10 @@ namespace CoreTests
             Check(Names(new PointQuery { Numbers = "5-25", Invert = true }.Apply(pts)) == "35,45,A3,x-1", "invertir: " + Names(new PointQuery { Numbers = "5-25", Invert = true }.Apply(pts)));
             Check(new PointQuery { Invert = true }.Apply(pts).Count == 0, "invertir «todos» no elige nada");
 
-            // Oráculo de el programa de referencia (p15): en el estado de p8 los puntos son 5, 15, 25…; el grupo «5-35» da 5, 15, 25, 35 (4 puntos)
+            // Oráculo de referencia (p15): en el estado de p8 los puntos son 5, 15, 25…; el grupo «5-35» da 5, 15, 25, 35 (4 puntos)
             var p8 = ReadPointDump(Path.Combine(Pruebas25("puntos021"), "p8_renum_5_inc10.txt"));
             var sel = new PointQuery { Numbers = "5-35" }.Apply(p8);
-            Check(Names(sel) == "5,15,25,35", "rango 5-35 expandido a los puntos existentes, como el programa de referencia (p15): " + Names(sel));
+            Check(Names(sel) == "5,15,25,35", "rango 5-35 expandido a los puntos existentes, como la referencia (p15): " + Names(sel));
             Check(new PointQuery { Numbers = "1000-1005,15" }.Apply(p8).Count == 1, "1000-1005 no existe: solo queda el 15 (p15, primer intento)");
         }
 

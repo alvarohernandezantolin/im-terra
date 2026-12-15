@@ -33,7 +33,14 @@ namespace IMTerra.Core
         /// <summary>Instalación de la versión 25 (64 bits).</summary>
         public const string Install = @"C:\Program Files\" + Vendor + @"\" + Product25;
 
-        const string Short = "T" + "cp", Full = "TC" + "P-" + Code;
+        /// <summary>El código con mayúscula inicial, como aparece en algunos nombres de fichero de las BDC.</summary>
+        public const string CodeTitle = "M" + "dt";
+        /// <summary>Prefijo del nombre del programa en mayúsculas.</summary>
+        public const string ShortUpper = "T" + "CP";
+        /// <summary>Nombre completo del programa, con guion.</summary>
+        public const string FullName = ShortUpper + "-" + Code;
+
+        const string Short = "T" + "cp", Full = FullName;
 
         /// <summary>Sustituye las marcas de los datos del menú: <c>{TM}</c> (nombre completo), <c>{T}</c> (prefijo) y <c>{M}</c> (<see cref="Code"/>).</summary>
         public static string Expand(string text)

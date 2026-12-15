@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Casos límite y propiedades de crear transversales (spec 034c); sin ficheros de el programa de referencia.</summary>
+    /// <summary>Casos límite y propiedades de crear transversales (spec 034c); sin ficheros de referencia.</summary>
     static partial class Program
     {
         static LonDocument MakeLon(params double[] pkz)
@@ -50,7 +50,7 @@ namespace CoreTests
         static TraProfile MakeProf(double pk, params double[] dz)
         {
             var p = new TraProfile { Pk = pk };
-            for (int i = 0; i < dz.Length; i += 2) p.Points.Add(new TraPoint { Offset = dz[i], Elevation = dz[i + 1], Layer = "REF" });
+            for (int i = 0; i < dz.Length; i += 2) p.Points.Add(new TraPoint { Offset = dz[i], Elevation = dz[i + 1], Layer = RefProgram.Code });
             return p;
         }
 

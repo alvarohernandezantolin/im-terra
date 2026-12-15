@@ -9,14 +9,14 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 062d (Ejes ▸ Listado de Visibilidad) con los listados de el programa de referencia (§80.1 y §81 de Funciones_probadas.md):
+        // Pruebas de la spec 062d (Ejes ▸ Listado de Visibilidad) con los listados de referencia (§80.1 y §81 de Funciones_probadas.md):
         // ITCP_PRUEBAS25\ejes_062c\ (v01…v06: Solera y Ejemplo14) e ITCP_PRUEBAS25\visib_062d\ (viales de prueba V1-V3 y listados w01…w06).
 
         static readonly CultureInfo Inv062d = CultureInfo.InvariantCulture;
         static string Pr062d(string folder, string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, folder, name); }
         static bool Have062d(string folder, params string[] names) { return Pruebas25Dir != null && names.All(n => File.Exists(Pr062d(folder, n))); }
 
-        /// <summary>Filas de un listado volcado del visor de el programa de referencia («== título», «# cabeceras», filas «a ; b ; …», «(n filas)»).</summary>
+        /// <summary>Filas de un listado volcado del visor de referencia («== título», «# cabeceras», filas «a ; b ; …», «(n filas)»).</summary>
         static List<string[]> Listing062d(string path)
         {
             var res = new List<string[]>();
@@ -30,7 +30,7 @@ namespace CoreTests
 
         static double Num062d(string s) { return s.Length == 0 ? double.NaN : double.Parse(s, Inv062d); }
 
-        /// <summary>Compara la tabla de parada con un listado D.Parada de el programa de referencia (PK, Radio, Inclinación %, Kv, Fl, Velocidad, Dist.Parada).</summary>
+        /// <summary>Compara la tabla de parada con un listado D.Parada de referencia (PK, Radio, Inclinación %, Kv, Fl, Velocidad, Dist.Parada).</summary>
         static void CompareStop062d(string what, List<StopRow> got, string oracle)
         {
             var o = Listing062d(oracle);
@@ -40,7 +40,7 @@ namespace CoreTests
                 var g = got[i]; var r = o[i]; string at = what + ", PK " + r[0] + ": ";
                 Check(Math.Abs(g.Pk - Num062d(r[0])) < 1e-6, at + "PK " + g.Pk);
                 Check(Math.Abs(g.Radius - Num062d(r[1])) < 0.0006, at + "radio " + g.Radius + " en lugar de " + r[1]);
-                // el programa de referencia lee la rasante de su .SEG, con la tangente del acuerdo a veces más precisa que la del .RAS (3 decimales): hasta 1e-4 %
+                // La referencia lee la rasante de su .SEG, con la tangente del acuerdo a veces más precisa que la del .RAS (3 decimales): hasta 1e-4 %
                 Check(Math.Abs(g.SlopePercent - Num062d(r[2])) < 1e-4, at + "inclinación " + g.SlopePercent.ToString("R", Inv062d) + " en lugar de " + r[2]);
                 Check(Math.Abs(g.Kv - Num062d(r[3])) < 0.0006, at + "Kv " + g.Kv + " en lugar de " + r[3]);
                 Check(Math.Abs(g.Fl - Num062d(r[4])) < 0.0006, at + "fl " + g.Fl);
@@ -51,8 +51,8 @@ namespace CoreTests
 
         static void TestStoppingDistance062d()
         {
-            // la tabla de la instalación de el programa de referencia (3.1-IC, 3.2.1): se lee si está y no se copia
-            string dat = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\visibilidad\ES-Visibilidad.dat";
+            // la tabla de la instalación de referencia (3.1-IC, 3.2.1): se lee si está y no se copia
+            string dat = RefProgram.InstallX86 + @"\Config\es\visibilidad\ES-Visibilidad.dat";
             if (File.Exists(dat))
             {
                 int n = 0;
@@ -113,7 +113,7 @@ namespace CoreTests
 
         // ------------------------------------------------------------------ T2: distancia disponible frente a los viales de prueba (§81)
 
-        /// <summary>La sección de los viales de prueba de el programa de referencia («Sec-interseccion»): calzada de 3,5 m y arcén de 2,5 m por lado, bombeo −2 %.</summary>
+        /// <summary>La sección de los viales de prueba de referencia («Sec-interseccion»): calzada de 3,5 m y arcén de 2,5 m por lado, bombeo −2 %.</summary>
         static TypicalSection RefSection062d()
         {
             var s = new TypicalSection();
@@ -137,7 +137,7 @@ namespace CoreTests
             return VisibilityModel.FromSegment(d);
         }
 
-        /// <summary>Compara la pestaña Visibilidad con un listado de el programa de referencia; devuelve los PK cuya distancia disponible difiere.</summary>
+        /// <summary>Compara la pestaña Visibilidad con un listado de referencia; devuelve los PK cuya distancia disponible difiere.</summary>
         static List<double> CompareVisibility062d(string what, VisibilityReport rep, string oracle, double clearance)
         {
             var o = Listing062d(oracle);
@@ -180,14 +180,14 @@ namespace CoreTests
             var d5 = CompareVisibility062d("V2 desplazamiento 1 (w05)", VisibilityStudy.Run(v2, new VisibilityRequest { Offset = 1 }), Pr062d("visib_062d", "w05_v2_desp1_visib.txt"), -8);
             foreach (var x in new[] { Tuple.Create("w02", d2), Tuple.Create("w03", d3), Tuple.Create("w05", d5) })
             {
-                Console.WriteLine("       " + x.Item1 + ": filas distintas de el programa de referencia (visuales rasantes, P-1): " + (x.Item2.Count == 0 ? "ninguna" : string.Join(", ", x.Item2)));
+                Console.WriteLine("       " + x.Item1 + ": filas distintas de referencia (visuales rasantes, P-1): " + (x.Item2.Count == 0 ? "ninguna" : string.Join(", ", x.Item2)));
                 Check(x.Item2.All(p => known[x.Item1].Contains(p)), x.Item1 + ": filas distintas que no son las conocidas: " + string.Join(", ", x.Item2));
             }
         }
 
         // ------------------------------------------------------------------ T3: tablas de resultado y casos límite
 
-        /// <summary>Las celdas de una tabla formateada frente a las de un listado de el programa de referencia (texto igual; las columnas de texto indicadas se saltan).</summary>
+        /// <summary>Las celdas de una tabla formateada frente a las de un listado de referencia (texto igual; las columnas de texto indicadas se saltan).</summary>
         static void CompareTableText062d(string what, ListingTable t, string oracle, params int[] skipColumns)
         {
             var cells = t.Format(false);
@@ -210,7 +210,7 @@ namespace CoreTests
             Check(tables.Count == 3 && tables[0].Title == "General" && tables[1].Title == "D.Parada" && tables[2].Title == "Visibilidad", "tres tablas con los nombres de las pestañas");
             Check(string.Join("|", tables[1].Columns.Select(c => c.Header)) == "PK|Radio|Inclinación(%)|Kv|Fl|Velocidad|Dist.Parada", "columnas de D.Parada");
             Check(string.Join("|", tables[2].Columns.Select(c => c.Header)) == "PK|D.Disponible|D.Necesaria|Obstáculo|Despeje|Velocidad", "columnas de Visibilidad");
-            // el texto de las celdas, igual que el visor de el programa de referencia (V1 no tiene obstáculos)
+            // el texto de las celdas, igual que el visor de referencia (V1 no tiene obstáculos)
             CompareTableText062d("General de V1", tables[0], Pr062d("visib_062d", "w01_v1_sinsecc.txt"));
             CompareTableText062d("D.Parada de V1", tables[1], Pr062d("visib_062d", "w01_v1_dparada.txt"));
             CompareTableText062d("Visibilidad de V1", tables[2], Pr062d("visib_062d", "w01_v1_visib.txt"));

@@ -56,15 +56,15 @@ namespace CoreTests
 
         static void TestVolumeTopsoilExample()
         {
-            // el programa de referencia, mallas de Ejemplo03, contorno de prueba y tierra vegetal 0,3:
+            // la referencia, mallas de Ejemplo03, contorno de prueba y tierra vegetal 0,3:
             // desmonte 400.607, terraplén 14 506.924, tierra vegetal 2 968.575, áreas 360.500 / 9 532.000 / 2.750
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var o = new VolumeOptions { Contour = new List<List<XYZ>> { VolRect(335300.3, 4084600.4, 335400.3, 4084700.4) }, TopsoilThickness = 0.3 };
             var r = VolumeEngine.Compute(a, b, o);
             Console.WriteLine("       desmonte {0:F3} terraplén {1:F3} tierra vegetal {2:F3} áreas {3:F3} / {4:F3} / {5:F3}", r.Cut, r.Fill, r.TopsoilVolume, r.CutArea, r.FillArea, r.NoVolumeArea);
-            VolNear(r.Cut, 400.607, 0.01, "desmonte (el programa de referencia)"); VolNear(r.Fill, 14506.924, 0.01, "terraplén (el programa de referencia 506.924)");
-            VolNear(r.TopsoilVolume, 2968.575, 0.01, "tierra vegetal (el programa de referencia 968.575)");
+            VolNear(r.Cut, 400.607, 0.01, "desmonte (referencia 400.607)"); VolNear(r.Fill, 14506.924, 0.01, "terraplén (referencia 14 506.924)");
+            VolNear(r.TopsoilVolume, 2968.575, 0.01, "tierra vegetal (referencia 2 968.575)");
             VolNear(r.CutArea, 360.500, 1e-6, "área en desmonte"); VolNear(r.FillArea, 9532.000, 1e-6, "área en terraplén"); VolNear(r.NoVolumeArea, 2.750, 1e-6, "área sin volumen");
         }
     }

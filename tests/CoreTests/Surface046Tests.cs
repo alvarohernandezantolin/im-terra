@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 046: A partir de Malla, Caída de Gota, Rellenar Huecos. Oráculos de el programa de referencia en _pruebas\superficies_046 (§62).
+    // Spec 046: A partir de Malla, Caída de Gota, Rellenar Huecos. Oráculos de referencia en _pruebas\superficies_046 (§62).
     static partial class Program
     {
         /// <summary>
@@ -201,7 +201,7 @@ namespace CoreTests
             Check(SurfThrowsWith(() => GridTriangulation.Create(flat, new GridTriangulationOptions { PerCell = 3 }), "2 o 4"), "triángulos por celda");
         }
 
-        /// <summary>T2, criterio 1: las siete superficies que creó el programa de referencia con sus mallas.</summary>
+        /// <summary>T2, criterio 1: las siete superficies que creó la referencia con sus mallas.</summary>
         static void TestGridTriangulationOracle()
         {
             var contour = new List<IList<XYZ>> { new List<XYZ> { new XYZ(262, 232, 0), new XYZ(303, 232, 0), new XYZ(303, 300, 0), new XYZ(262, 348, 0) } };
@@ -220,14 +220,14 @@ namespace CoreTests
                 var grid = GridDem.ReadMde(K046(k.Item2 + ".MDE"));
                 var mine = GridTriangulation.Create(grid, k.Item3).ToTin();
                 var refData = SupFile.Read(K046(k.Item1 + ".SUP"));
-                // el programa de referencia deja algún nodo suelto (en p5_contorno, uno dentro del contorno sin celda completa); IM-Terra no lo guarda
+                // La referencia deja algún nodo suelto (en p5_contorno, uno dentro del contorno sin celda completa); IM-Terra no lo guarda
                 int used = refData.T.Distinct().Count();
                 Check(mine.TriangleCount == refData.TriangleCount && mine.VertexCount == used && refData.VertexCount - used <= 1,
-                    k.Item1 + ": " + mine.TriangleCount + " triángulos y " + mine.VertexCount + " vértices (el programa de referencia " + refData.TriangleCount + " y " + used + " usados de " + refData.VertexCount + ")");
+                    k.Item1 + ": " + mine.TriangleCount + " triángulos y " + mine.VertexCount + " vértices (la referencia " + refData.TriangleCount + " y " + used + " usados de " + refData.VertexCount + ")");
                 int missing = UnmatchedTriangles(mine, refData);
-                Check(missing == 0, k.Item1 + ": " + missing + " triángulos distintos de los de el programa de referencia");
+                Check(missing == 0, k.Item1 + ": " + missing + " triángulos distintos de los de referencia");
                 Check(GridTriangulation.Count(grid, k.Item3).Triangles == refData.TriangleCount, k.Item1 + ": el recuento previo es el de lo creado");
-                Console.WriteLine("       " + k.Item1 + ": " + mine.TriangleCount + " triángulos iguales a los de el programa de referencia");
+                Console.WriteLine("       " + k.Item1 + ": " + mine.TriangleCount + " triángulos iguales a los de referencia");
             }
         }
 
@@ -276,7 +276,7 @@ namespace CoreTests
             Check(edge.End == DropEnd.Border && Near(edge.Path.Last(), 0, 15, 100), "desde el borde alto cruza la superficie");
         }
 
-        /// <summary>T3, criterio 2: los cuatro recorridos de el programa de referencia (§62), con sus superficies.</summary>
+        /// <summary>T3, criterio 2: los cuatro recorridos de referencia (§62), con sus superficies.</summary>
         static void TestDropPathOracle()
         {
             Action<string, double[], double[], double, double> check = (name, start, expected, len3, len2) =>
@@ -284,11 +284,11 @@ namespace CoreTests
                 var mesh = SupFile.ReadMesh(K046(name + ".SUP")).Mesh;
                 var d = DropPath.Trace(mesh, start[0], start[1]);
                 string got = string.Join(" ", d.Path.Select(p => string.Format(CultureInfo.InvariantCulture, "({0:0.####},{1:0.####},{2:0.####})", p.X, p.Y, p.Z)));
-                Check(d.Path.Count == expected.Length / 3, name + ": " + d.Path.Count + " vértices (el programa de referencia " + expected.Length / 3 + "): " + got);
+                Check(d.Path.Count == expected.Length / 3, name + ": " + d.Path.Count + " vértices (la referencia " + expected.Length / 3 + "): " + got);
                 for (int i = 0; i < d.Path.Count; i++) Check(Near(d.Path[i], expected[3 * i], expected[3 * i + 1], expected[3 * i + 2]), name + ", vértice " + i + ": " + got);
                 if (len3 > 0) Check(Math.Abs(d.Length3D - len3) <= 0.0006 && Math.Abs(d.Length2D - len2) <= 0.0006,
                     name + ": longitudes " + d.Length3D.ToString("0.000", CultureInfo.InvariantCulture) + " / " + d.Length2D.ToString("0.000", CultureInfo.InvariantCulture));
-                Console.WriteLine("       gota en " + name + ": " + d.Path.Count + " vértices como el programa de referencia, " + d.Length3D.ToString("0.000", CultureInfo.InvariantCulture) + " / " + d.Length2D.ToString("0.000", CultureInfo.InvariantCulture) + " m (" + d.End + ")");
+                Console.WriteLine("       gota en " + name + ": " + d.Path.Count + " vértices como la referencia, " + d.Length3D.ToString("0.000", CultureInfo.InvariantCulture) + " / " + d.Length2D.ToString("0.000", CultureInfo.InvariantCulture) + " m (" + d.End + ")");
             };
             check("valle", new[] { 1062.5, 2064 }, new double[] {
                 1062.5, 2064, 113.97, 1060, 2063.3333, 113.1667, 1050.9091, 2060.9091, 110.2455, 1050, 2060.6667, 109.9533, 1047.5, 2060, 109.15, 1040, 2058, 106.74, 1034, 2054, 105.7,
@@ -379,7 +379,7 @@ namespace CoreTests
             Check(HoleFiller.Find(m, new List<IList<XYZ>> { new List<XYZ> { new XYZ(0, 0, 0), new XYZ(60, 0, 0), new XYZ(60, 60, 0), new XYZ(0, 60, 0) } }).All(h => !h.IsIsland), "una polilínea que rodea el hueco no es su isla");
         }
 
-        /// <summary>T4, criterio 3: huecos.SUP rellenado como en el programa de referencia.</summary>
+        /// <summary>T4, criterio 3: huecos.SUP rellenado como en la referencia.</summary>
         static void TestHoleFillerOracle()
         {
             var before = SupFile.ReadMesh(K046("huecos.SUP")).Mesh;
@@ -392,7 +392,7 @@ namespace CoreTests
             Check(Math.Abs(PlanArea(mine) - PlanArea(refData)) < 1e-6 && mine.BoundaryLoops().Count == 1 && refData.BoundaryLoops().Count == 1, "misma área en planta, un solo contorno (la muesca sigue)");
             Check(KeepsTriangles(before, mine), "los 61 triángulos originales no cambian");
             int different = UnmatchedTriangles(mine.ToTin(), refData.ToTin());
-            Console.WriteLine("       huecos.SUP: 61 -> 68 triángulos como el programa de referencia (" + different + " con otra diagonal)");
+            Console.WriteLine("       huecos.SUP: 61 -> 68 triángulos como la referencia (" + different + " con otra diagonal)");
         }
 
         static bool SurfThrowsWith(Action a, string containing)

@@ -5,8 +5,8 @@ using IMTerra.Core;
 namespace CoreTests
 {
     /// <summary>
-    /// Pruebas de la cubicación entre superficies: ayudantes comunes (mallas sintéticas y ejemplos de el programa de referencia).
-    /// Los ejemplos de el editor del programa de referencia NO están en el repositorio: se leen de ITCP_EJEMPLOS25 (por defecto C:\REF25_Ejemplos).
+    /// Pruebas de la cubicación entre superficies: ayudantes comunes (mallas sintéticas y ejemplos de referencia).
+    /// Los ejemplos de referencia NO están en el repositorio: se leen de ITCP_EJEMPLOS25 (por defecto la carpeta de ejemplos).
     /// </summary>
     static partial class Program
     {
@@ -25,7 +25,7 @@ namespace CoreTests
             return g;
         }
 
-        /// <summary>Malla de las dos superficies de Ejemplo03 (el programa de referencia) de la carpeta de resultados.</summary>
+        /// <summary>Malla de las dos superficies de Ejemplo03 (referencia 25) de la carpeta de resultados.</summary>
         static GridDem VolExampleMde(string name) => GridDem.ReadMde(Ex25(Path.Combine("Ejemplo03", "Resultados", name)));
 
         static void TestVolumeBase()

@@ -5,7 +5,7 @@ using IMTerra.Core;
 namespace CoreTests
 {
     /// <summary>
-    /// Cubicación: celdas parciales del borde entre dos triangulaciones (el programa de referencia: «Usar celdas parciales en contorno»).
+    /// Cubicación: celdas parciales del borde entre dos triangulaciones (la referencia: «Usar celdas parciales en contorno»).
     /// Una celda de la que solo algunos nodos están dentro de la zona común cuenta con su área recortada a esa zona
     /// y con la media de las cotas de sus nodos válidos.
     /// </summary>
@@ -22,7 +22,7 @@ namespace CoreTests
             var on = VolumeEngine.Compute(a, b, new VolumeOptions { CellSize = 1 });
             VolNear(on.CutArea, 9.4 * 9.4, 1e-9, "con celdas parciales el área es la de la zona común (88,36)");
             VolNear(on.Cut, 9.4 * 9.4, 1e-9, "Δ = 1 en todas las celdas parciales: volumen = área"); VolNear(on.Fill, 0, 1e-12, "sin terraplén");
-            Check(new VolumeOptions().UsePartialBorderCells, "por defecto activadas, como en el programa de referencia");
+            Check(new VolumeOptions().UsePartialBorderCells, "por defecto activadas, como en la referencia");
 
             // Zona común no rectangular: triángulos; el área total sigue siendo la del recinto
             var t1 = VolTriangle(0.3, 0.3, 9.3, 0.3, 0.3, 9.3, (x, y) => 10);
@@ -54,11 +54,11 @@ namespace CoreTests
 
         static void TestVolumePartialExample()
         {
-            // el programa de referencia, .SUP de Ejemplo03 con celdas de 0,5, 1 y 2 m: con las celdas parciales del borde se llega al área total de la zona
+            // la referencia, .SUP de Ejemplo03 con celdas de 0,5, 1 y 2 m: con las celdas parciales del borde se llega al área total de la zona
             // común (63 408) y el volumen queda a menos de 0,005 % (antes del tratamiento del borde, el área sin volumen se quedaba 1,7 % corta)
             var a = SupFile.Read(Ex25(System.IO.Path.Combine("Ejemplo03", "topograficoInicial.SUP")));
             var b = SupFile.Read(Ex25(System.IO.Path.Combine("Ejemplo03", "topograficoFinal.SUP")));
-            //             celda, desmonte, terraplén, áreaD, áreaT, áreaN  (el programa de referencia) y tolerancias: volumen desmonte, terraplén, áreas D, T, N
+            //             celda, desmonte, terraplén, áreaD, áreaT, áreaN  (referencia 25) y tolerancias: volumen desmonte, terraplén, áreas D, T, N
             var cases = new[]
             {
                 new { Cell = 0.5, T = new[] { 1162.922, 15877.727, 745.492, 5022.137, 57640.712 }, Tol = new[] { 0.02, 0.3, 0.3, 0.3, 1.5 } },

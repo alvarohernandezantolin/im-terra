@@ -32,7 +32,7 @@ namespace CoreTests
         {
             // PK decreciente: no se escribe y se indica el vértice
             AssertRasRejected(RasDocOf(0, 10, 50, 11, 40, 12), "decrece");
-            // PK repetido: válido (el programa de referencia lo admite en otros ficheros y no es decreciente)
+            // PK repetido: válido (la referencia lo admite en otros ficheros y no es decreciente)
             Check(RasFile.ToText(RasDocOf(0, 10, 50, 11, 50, 12)).Split('\n').Length == 4, "PK repetido");
 
             // Valores no finitos en cualquier campo

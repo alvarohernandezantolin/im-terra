@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 042: comparar superficies en perfiles. Oráculos de el programa de referencia en _pruebas\comparar_042 (§58, Ejemplo03).
+    // Spec 042: comparar superficies en perfiles. Oráculos de referencia en _pruebas\comparar_042 (§58, Ejemplo03).
     static partial class Program
     {
         static string K042(string file) { return Pruebas25(Path.Combine("comparar_042", file)); }
@@ -16,9 +16,9 @@ namespace CoreTests
         static void TestSurfaceSet()
         {
             var set = new SurfaceSet();
-            Check(set.Items.Count == 0 && set.NextColor() == 3, "conjunto vacío: el primer color es el 3 de el programa de referencia");
+            Check(set.Items.Count == 0 && set.NextColor() == 3, "conjunto vacío: el primer color es el 3 de referencia");
             set.Add(new WorkSurface { Name = "Original", Origin = SurfaceOrigin.File, Path = @"C:\datos\inicial.SUP", Function = SurfaceFunction.Original, Color = 3 });
-            Check(set.NextColor() == 13, "el segundo color es el 13 de el programa de referencia");
+            Check(set.NextColor() == 13, "el segundo color es el 13 de referencia");
             set.Add(new WorkSurface { Name = "Final", Origin = SurfaceOrigin.Current, Function = SurfaceFunction.Project, Color = 13, Visible = false });
             bool dup = false, bad1 = false, bad2 = false, bad3 = false;
             try { set.Add(new WorkSurface { Name = "original" }); } catch (ArgumentException) { dup = true; }
@@ -72,8 +72,8 @@ namespace CoreTests
                 var s = CompareSampling.Sample(axis, new[] { "Inicial", "Final" }, new ISurface[] { ini, fin }, O042(axis), true);
                 Check(s.Surfaces.Count == 2 && s.Surfaces[0].Doc.Profiles.Count == s.CommonPks.Count && s.Surfaces[1].Doc.Profiles.Count == s.CommonPks.Count, "ambas superficies con los mismos perfiles: " + s.CommonPks.Count);
                 var orc = TraFile.Read(K042("topograficoInicial.TRA"));
-                Check(s.CommonPks.Count == 98 && orc.Profiles.Count >= 98, "98 PK comunes como el dibujo de el programa de referencia (hay " + s.CommonPks.Count + "; el .TRA de el programa de referencia tiene " + orc.Profiles.Count + ")");
-                // cotas del .TRA de el programa de referencia en los mismos PK y distancias
+                Check(s.CommonPks.Count == 98 && orc.Profiles.Count >= 98, "98 PK comunes como el dibujo de referencia (hay " + s.CommonPks.Count + "; el .TRA de referencia tiene " + orc.Profiles.Count + ")");
+                // cotas del .TRA de referencia en los mismos PK y distancias
                 double max = 0; int n = 0, miss = 0;
                 foreach (var p in s.Surfaces[0].Doc.Profiles)
                 {
@@ -86,12 +86,12 @@ namespace CoreTests
                         max = Math.Max(max, Math.Abs(z - pt.Elevation)); n++;
                     }
                 }
-                Check(miss == 0 && n > 1000 && max < 0.0015, "cotas del .TRA de el programa de referencia a 1,5 mm en " + n + " puntos: máx " + max.ToString("0.0000", inv) + ", PK sin pareja " + miss);
+                Check(miss == 0 && n > 1000 && max < 0.0015, "cotas del .TRA de referencia a 1,5 mm en " + n + " puntos: máx " + max.ToString("0.0000", inv) + ", PK sin pareja " + miss);
                 string tmp = Path.Combine(Path.GetTempPath(), "cmp042_" + Guid.NewGuid().ToString("N"));
                 try
                 {
                     var paths = CompareFiles.WriteTra(s, tmp);
-                    Check(paths.Count == 2 && Path.GetFileName(paths[0]) == "topograficoInicial_Eje1.TRA" && File.Exists(paths[1]) && TraFile.Read(paths[1]).Profiles.Count == 98, "dos .TRA con los nombres de el programa de referencia: " + string.Join(", ", paths.Select(Path.GetFileName)));
+                    Check(paths.Count == 2 && Path.GetFileName(paths[0]) == "topograficoInicial_Eje1.TRA" && File.Exists(paths[1]) && TraFile.Read(paths[1]).Profiles.Count == 98, "dos .TRA con los nombres de referencia: " + string.Join(", ", paths.Select(Path.GetFileName)));
                 }
                 finally { try { Directory.Delete(tmp, true); } catch { } }
                 Check(CompareFiles.LonName("topograficoFinal_Eje1.TRA") == "topograficoFinal_Eje1.LON", "nombre del .LON");
@@ -158,7 +158,7 @@ namespace CoreTests
                 var r = res.Pairs[0].Result;
                 Check(res.Pairs.Count == 1 && res.Pairs[0].Reference == "Inicial" && res.Pairs[0].Compared == "Final" && r.Rows.Count > 90, "un par Inicial→Final con " + r.Rows.Count + " filas");
                 double dc = Math.Abs(r.TotalCut - oracle.TotalCut) / Math.Max(1, oracle.TotalCut), df = Math.Abs(r.TotalFill - oracle.TotalFill) / Math.Max(1, oracle.TotalFill);
-                Check(dc < 0.005 && df < 0.005, "volúmenes frente a los de los .TRA de el programa de referencia (036) a 0,5 %: desmonte " + r.TotalCut.ToString("0.0", inv) + " frente a " + oracle.TotalCut.ToString("0.0", inv) + ", terraplén " + r.TotalFill.ToString("0.0", inv) + " frente a " + oracle.TotalFill.ToString("0.0", inv));
+                Check(dc < 0.005 && df < 0.005, "volúmenes frente a los de los .TRA de referencia (036) a 0,5 %: desmonte " + r.TotalCut.ToString("0.0", inv) + " frente a " + oracle.TotalCut.ToString("0.0", inv) + ", terraplén " + r.TotalFill.ToString("0.0", inv) + " frente a " + oracle.TotalFill.ToString("0.0", inv));
                 // propiedades: referencia cambiada, desmonte y terraplén se intercambian
                 var back = CompareAreas.Compute(s, 1, new CrossVolumeOptions());
                 Check(Math.Abs(back.Pairs[0].Result.TotalCut - r.TotalFill) < 0.01 * Math.Max(1, r.TotalFill) && Math.Abs(back.Pairs[0].Result.TotalFill - r.TotalCut) < 0.01 * Math.Max(1, r.TotalCut), "con la otra referencia el desmonte y el terraplén se intercambian (1 %)");
@@ -239,7 +239,7 @@ namespace CoreTests
                 var dop = new CompareDrawOptions(); dop.Draw.Rows = 11; dop.Draw.Columns = 9; dop.Draw.CellLength = 110; dop.Draw.CellHeight = 40; dop.Draw.HScale = 1000; dop.Draw.VScale = 1000; dop.Draw.TextHeight = 1.5;
                 var pl = CompareDraw.Build(s, new[] { 3, 13 }, dop, new XYZ(0, 0, 0));
                 Func<string, DrawKind, int> cnt = (l, k) => pl.Items.Count(i => i.Layer == l && i.Kind == k);
-                Check(cnt("topograficoInicial.TRA", DrawKind.Polyline) == 98 && cnt("topograficoFinal.TRA", DrawKind.Polyline) == 98 && cnt("PERTRAN-EJE", DrawKind.Line) == 98, "Ejemplo03: 98 perfiles, una polilínea por perfil y superficie en la capa «<fichero>.TRA» y 98 líneas de eje, como el dibujo de el programa de referencia");
+                Check(cnt("topograficoInicial.TRA", DrawKind.Polyline) == 98 && cnt("topograficoFinal.TRA", DrawKind.Polyline) == 98 && cnt("PERTRAN-EJE", DrawKind.Line) == 98, "Ejemplo03: 98 perfiles, una polilínea por perfil y superficie en la capa «<fichero>.TRA» y 98 líneas de eje, como el dibujo de referencia");
                 Check(pl.Items.Count(i => i.Kind == DrawKind.Hatch) > 10 && pl.Items.Where(i => i.Kind == DrawKind.Hatch).All(i => i.Layer == "PERTRAN-DESMONTE" || i.Layer == "PERTRAN-TERRAPLEN"), "hay relleno donde Inicial y Final difieren: " + pl.Items.Count(i => i.Kind == DrawKind.Hatch));
             }
         }
@@ -259,7 +259,7 @@ namespace CoreTests
             var withGap = new List<ProfilePoint>(profs[1]); withGap[3] = new ProfilePoint { Dist = withGap[3].Dist, Z = double.NaN };
             Check(CompareLong.Regions(profs[0], withGap).Count >= 1, "un tramo sin cota no impide el relleno del resto");
             var lon = CompareLong.ToLon(profs[0], 500, "E");
-            Check(lon.Points.Count == profs[0].Count && Math.Abs(lon.Points[0].Pk - 500) < 1e-9 && Math.Abs(lon.Points.Last().Pk - 600) < 1e-9 && lon.Points[0].Comment == "REF" && lon.HeaderLines[0] == "*E", "el .LON arranca en el PK 500 y acaba en el 600 con cabecera de una línea");
+            Check(lon.Points.Count == profs[0].Count && Math.Abs(lon.Points[0].Pk - 500) < 1e-9 && Math.Abs(lon.Points.Last().Pk - 600) < 1e-9 && lon.Points[0].Comment == RefProgram.Code && lon.HeaderLines[0] == "*E", "el .LON arranca en el PK 500 y acaba en el 600 con cabecera de una línea");
             string tmp = Path.Combine(Path.GetTempPath(), "lon042_" + Guid.NewGuid().ToString("N"));
             try
             {

@@ -53,7 +53,7 @@ namespace CoreTests
             Check(outside, "PK fuera del fichero: error");
         }
 
-        /// <summary>RF-4, RF-6 y RF-7: tablas de peralte y de sobreancho (valores de los .dat y .tsb de el programa de referencia) y sus errores.</summary>
+        /// <summary>RF-4, RF-6 y RF-7: tablas de peralte y de sobreancho (valores de los .dat y .tsb de referencia) y sus errores.</summary>
         static void TestSuperTables()
         {
             var t = PeralTable.Parse("*Prueba\r\n# c\r\n@PeralteBombeo=2.000\r\n@IncL0=8.000\r\n@LongMinBombeo=8.000\r\n@LongMinMaxPer=16.000\r\n@LongTransicionEntrada=B/P*L\r\n  80.000\t 100.000\t 7.00\r\n  80.000\t 300.000\t 7.00\r\n  80.000\t1000.000\t 4.07\r\n  80.000\t2000.000\t 2.39\r\n", "t.dat");
@@ -61,7 +61,7 @@ namespace CoreTests
             Check(Near(t.Peralte(80, 1000), 4.07, 1e-9) && Near(t.Peralte(80, 1500), 3.23, 1e-9) && Near(t.Peralte(80, 5000), 2.39, 1e-9), "interpolación entre filas y último valor por encima");
             bool lowR = false; try { t.Peralte(80, 50); } catch (ArgumentException ex) { lowR = ex.Message.Contains("Radio del peralte incorrecto"); }
             bool noV = false; try { t.Peralte(60, 300); } catch (ArgumentException ex) { noV = ex.Message.Contains("no se puede generar"); }
-            Check(lowR && noV, "radio menor que la tabla y velocidad ausente: errores con los textos de el programa de referencia");
+            Check(lowR && noV, "radio menor que la tabla y velocidad ausente: errores con los textos de referencia");
             var s = SobTable.Parse("*España: Turismo\r\n80\t25\t0.46\r\n80\t80\t0.14\r\n80\t90\t0.13\r\n80\t200\t0.06\r\n", "t.tsb");
             Check(Near(s.Value(80, 85), 0.135, 1e-9) && Near(s.Value(80, 10), 0.46, 1e-9) && Near(s.Value(80, 300), 0, 1e-12), "sobreancho: interpolación, radio pequeño y radio mayor de 250 m");
             bool noS = false; try { s.Value(70, 100); } catch (ArgumentException) { noS = true; }

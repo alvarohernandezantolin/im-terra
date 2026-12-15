@@ -15,7 +15,7 @@ namespace CoreTests
             return new GridDem(cols, rows, 0, rows * dx, dx, dx, z);
         }
 
-        /// <summary>Colores de la paleta SPECTRE de el programa de referencia (paletas.dat, orden B,G,R).</summary>
+        /// <summary>Colores de la paleta SPECTRE de referencia (paletas.dat, orden B,G,R).</summary>
         static List<int> SpectreColors()
         {
             string conf = Path.GetFullPath(Path.Combine(Pruebas25Dir, "..", "_fuentes_locales", "instalacion_es", "Config", "es", "mapas", "paletas.dat"));
@@ -55,7 +55,7 @@ namespace CoreTests
                 var rg = GridDem.ReadMde(Path.Combine(e4, "Resultados", "1066_LID_X8_roughness.MDE"));
                 var mine = Roughness.Compute(g4);
                 Check(mine.Length == rg.Data.Length && g4.Cols == 758 && g4.Rows == 480, "misma rejilla de 758 × 480");
-                // El .MDE de el programa de referencia guarda 0 (no «sin dato») en 550 nodos del borde y de la columna añadida; el resto coincide.
+                // El .MDE de referencia guarda 0 (no «sin dato») en 550 nodos del borde y de la columna añadida; el resto coincide.
                 double maxDiff = 0; int nanDiff = 0, valid = 0, zeroInRef = 0;
                 for (int i = 0; i < mine.Length; i++)
                 {
@@ -64,10 +64,10 @@ namespace CoreTests
                     if (a != b) { nanDiff++; continue; }
                     if (!a) { valid++; maxDiff = Math.Max(maxDiff, Math.Abs(mine[i] - rg.Data[i])); }
                 }
-                Console.WriteLine("       rugosidad de Ejemplo04: {0} celdas, dif. máx {1:E2}, {2} nodos con 0 en el .MDE de el programa de referencia", valid, maxDiff, zeroInRef);
-                // 71 nodos de rugosidad alta (108-164) salen sin dato en el .MDE de el programa de referencia aunque su .tif sí los trae: el .tif es la referencia
-                Check(nanDiff <= 100 && zeroInRef <= 600, "mismo patrón de sin dato que el .MDE de el programa de referencia salvo los nodos a 0 (" + nanDiff + " distintos, " + zeroInRef + " a 0)");
-                Check(maxDiff <= 1e-5, "rugosidad igual a la de el programa de referencia (dif. máx " + maxDiff + ")");
+                Console.WriteLine("       rugosidad de Ejemplo04: {0} celdas, dif. máx {1:E2}, {2} nodos con 0 en el .MDE de referencia", valid, maxDiff, zeroInRef);
+                // 71 nodos de rugosidad alta (108-164) salen sin dato en el .MDE de referencia aunque su .tif sí los trae: el .tif es la referencia
+                Check(nanDiff <= 100 && zeroInRef <= 600, "mismo patrón de sin dato que el .MDE de referencia salvo los nodos a 0 (" + nanDiff + " distintos, " + zeroInRef + " a 0)");
+                Check(maxDiff <= 1e-5, "rugosidad igual a la de referencia (dif. máx " + maxDiff + ")");
                 // y frente al .tif de float32 (una fila menos: el .tif empieza en la segunda fila de nodos)
                 var tif = GeoTiff.ReadDem(Path.Combine(e4, "Resultados", "1066_LID_X8_roughness.tif"));
                 int bad = 0, cmp = 0;
@@ -79,7 +79,7 @@ namespace CoreTests
                         cmp++;
                         if (float.IsNaN(t) != float.IsNaN(m) || Math.Abs(t - m) > 1e-5) bad++;
                     }
-                Check(bad == 0, "frente al .tif de el programa de referencia: " + bad + " de " + cmp + " distintas");
+                Check(bad == 0, "frente al .tif de referencia: " + bad + " de " + cmp + " distintas");
             });
         }
 
@@ -122,10 +122,10 @@ namespace CoreTests
                             if (got != expect) bad++;
                         }
                     Console.WriteLine("       alturas de Ejemplo04: {0} celdas, {1} distintas ({2:P4})", cmp, bad, (double)bad / cmp);
-                    Check(cmp > 350000 && bad <= cmp * 0.0001, "celdas de Ejemplo04 con el color de el programa de referencia: " + bad + " de " + cmp + " distintas");
+                    Check(cmp > 350000 && bad <= cmp * 0.0001, "celdas de Ejemplo04 con el color de referencia: " + bad + " de " + cmp + " distintas");
                 }
 
-                // prueba_puntos.MDE (5 m) frente a las caras 3D que dibuja el programa de referencia con la paleta automática de 10 intervalos
+                // prueba_puntos.MDE (5 m) frente a las caras 3D que dibuja la referencia con la paleta automática de 10 intervalos
                 var gp = GridDem.ReadMde(M023("prueba_puntos_5m.MDE"));
                 var auto = HeightMap.AutoPalette(gp, 10, SpectreColors(), false);
                 var hp = HeightMap.Compute(gp, auto);
@@ -147,7 +147,7 @@ namespace CoreTests
             });
         }
 
-        /// <summary>T2.3 (RF-7): el .MDE de rugosidad se escribe con el formato de el programa de referencia y se lee de vuelta.</summary>
+        /// <summary>T2.3 (RF-7): el .MDE de rugosidad se escribe con el formato de referencia y se lee de vuelta.</summary>
         static void TestMdeWriter()
         {
             var z = new float[] { 1, 2, float.NaN, 4, 5, 6 };
@@ -166,7 +166,7 @@ namespace CoreTests
                 string src = Path.Combine(e4, "1066_LID_X8.MDE");
                 var g4 = GridDem.ReadMde(src);
                 byte[] mine = MdeWriter.ToBytes(g4), orig = File.ReadAllBytes(src);
-                Check(mine.Length == orig.Length && mine.SequenceEqual(orig), "reescribir 1066_LID_X8.MDE da los mismos bytes que el programa de referencia");
+                Check(mine.Length == orig.Length && mine.SequenceEqual(orig), "reescribir 1066_LID_X8.MDE da los mismos bytes que la referencia");
                 var rough = Roughness.ToGrid(g4);
                 string rf = Path.Combine(_out, "1066_LID_X8_roughness.MDE");
                 MdeWriter.Write(rf, rough);
@@ -216,7 +216,7 @@ namespace CoreTests
                     }
                     Check(zero == 0 && diff == 0 && n > 350000, "frente a gdaldem: sin dato distinto " + zero + ", diferencias de más de 1 nivel " + diff + " de " + n);
                 }
-                // frente al mapa de sombras de el programa de referencia: mismo patrón de sin dato y correlación ≥ 0,999
+                // frente al mapa de sombras de referencia: mismo patrón de sin dato y correlación ≥ 0,999
                 var refData = new System.Drawing.Bitmap(Path.Combine(e4, "Resultados", "1066_LID_X8_2024_12_2-9_45.tif"));
                 var m2 = Hillshade.Compute(dem, 2.2, 43.3);
                 double sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; int cnt = 0, zdiff = 0;
@@ -230,7 +230,7 @@ namespace CoreTests
                     }
                 refData.Dispose();
                 double cor = (cnt * sxy - sx * sy) / Math.Sqrt((cnt * sxx - sx * sx) * (cnt * syy - sy * sy));
-                Console.WriteLine("       sombras de Ejemplo04: {0} píxeles, correlación {1:F5} con el programa de referencia, sin dato distinto en {2}", cnt, cor, zdiff);
+                Console.WriteLine("       sombras de Ejemplo04: {0} píxeles, correlación {1:F5} con la referencia, sin dato distinto en {2}", cnt, cor, zdiff);
                 Check(zdiff == 0 && cor >= 0.999, "sombras: correlación " + cor.ToString("F5") + " (mínimo 0,999), sin dato distinto " + zdiff);
             });
         }

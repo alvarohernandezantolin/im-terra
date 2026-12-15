@@ -9,7 +9,7 @@ namespace CoreTests
 {
     static partial class Program
     {
-        /// <summary>Texto de una BDC de ejemplo (tabuladores; las columnas de nivel y color justificadas con espacios, como las de el programa de referencia).</summary>
+        /// <summary>Texto de una BDC de ejemplo (tabuladores; las columnas de nivel y color justificadas con espacios, como las de referencia).</summary>
         static string BdcText(params string[] rows) => string.Join("\r\n", rows.Select(r => r.Replace('|', '\t'))) + "\r\n";
 
         static string BdcTemp(byte[] bytes)
@@ -89,15 +89,15 @@ namespace CoreTests
             Check(r.Entries.Count == 0 && r.Issues.Count == 0, "fichero vacío");
         }
 
-        /// <summary>Spec 010, RF-1 y criterio 4: las seis BDC de la instalación de el programa de referencia (copias en <c>_pruebas\codigos010\bdc</c>, T0.4).</summary>
+        /// <summary>Spec 010, RF-1 y criterio 4: las seis BDC de la instalación de referencia (copias en <c>_pruebas\codigos010\bdc</c>, T0.4).</summary>
         static void TestBdcFiles()
         {
             string dir = Pruebas25("codigos010\\bdc");
 
-            // REF.BDC en español: 19 filas
-            var es = BdcFile.Read(Path.Combine(dir, "es_REF.BDC"));
-            Check(es.Entries.Count == 19 && es.Issues.Count == 0, "es_REF.BDC: " + es.Entries.Count + " filas, " + es.Issues.Count + " avisos");
-            Check(es.Entries.Count(e => e.Kind == CodeKind.Line) == 12 && es.Entries.Count(e => e.Kind == CodeKind.Block) == 5 && es.Entries.Count(e => e.Kind == CodeKind.Block2) == 1 && es.Entries.Count(e => e.Kind == CodeKind.Block3) == 1, "tipos de es_REF.BDC");
+            // BDC en español: 19 filas
+            var es = BdcFile.Read(Path.Combine(dir, "es_" + RefProgram.BdcFile));
+            Check(es.Entries.Count == 19 && es.Issues.Count == 0, "BDC en español: " + es.Entries.Count + " filas, " + es.Issues.Count + " avisos");
+            Check(es.Entries.Count(e => e.Kind == CodeKind.Line) == 12 && es.Entries.Count(e => e.Kind == CodeKind.Block) == 5 && es.Entries.Count(e => e.Kind == CodeKind.Block2) == 1 && es.Entries.Count(e => e.Kind == CodeKind.Block3) == 1, "tipos de la BDC en español");
             Check(es.Entries.Count(e => e.Code.IndexOfAny(new[] { '*', '?' }) >= 0) == 2, "dos códigos con comodín (BR*, EJE*)");
             var arbol = es.Entries.First(e => e.Code == "ARBOL");
             Check(arbol.Level == 1 && arbol.Layer == "ARBOLES" && arbol.Color == 3 && arbol.Element == "Arbol" && arbol.Object3D == "AleatorioTree" && arbol.ScalePlan == 10 && arbol.ScaleElevation == 10 && arbol.Scale3D == 10, "ARBOL");
@@ -110,11 +110,11 @@ namespace CoreTests
             Check(es.Entries.First(e => e.Code == "ARBOL2").Kind == CodeKind.Block2 && es.Entries.First(e => e.Code == "ARBOL3").Kind == CodeKind.Block3, "ARBOL2 y ARBOL3");
             Check(es.Entries.All(e => e.Thickness == -3.0), "columna 7 = -3.000 en todas");
 
-            // REF.BDC en inglés y portugués: 16 filas; el bloque con espacios
-            var en = BdcFile.Read(Path.Combine(dir, "en_REF.BDC"));
-            var pt = BdcFile.Read(Path.Combine(dir, "pt_REF.bdc"));
+            // BDC en inglés y portugués: 16 filas; el bloque con espacios
+            var en = BdcFile.Read(Path.Combine(dir, "en_" + RefProgram.BdcFile));
+            var pt = BdcFile.Read(Path.Combine(dir, "pt_" + RefProgram.CodeTitle + ".bdc"));
             Check(en.Entries.Count == 16 && en.Issues.Count == 0 && pt.Entries.Count == 16 && pt.Issues.Count == 0, "en y pt: 16 filas");
-            Check(en.Entries.Any(e => e.Element == "R_301_Speed Limit 70" && e.Code == "velocidad"), "bloque con espacios en en_REF.BDC");
+            Check(en.Entries.Any(e => e.Element == "R_301_Speed Limit 70" && e.Code == "velocidad"), "bloque con espacios en la BDC en inglés");
 
             // Blocks.BDC (71 bloques) y Signals.BDC (79 señales, una fila de 12 columnas)
             var bl = BdcFile.Read(Path.Combine(dir, "Blocks.BDC"));
@@ -127,8 +127,8 @@ namespace CoreTests
             Check(sg.Entries.Count(e => e.ScalePlan == 25 && e.ScaleElevation == 1 && e.Scale3D == 1) == 78, "78 señales con escalas 25, 1, 1");
 
             // BDC de Brasil: ANSI y 10 columnas
-            var brz = BdcFile.Read(Path.Combine(dir, "br_REF.bdc"));
-            Check(brz.Entries.Count == 34 && brz.Issues.Count == 0, "br_REF.bdc: " + brz.Entries.Count + " filas, " + brz.Issues.Count + " avisos");
+            var brz = BdcFile.Read(Path.Combine(dir, "br_" + RefProgram.CodeTitle + ".bdc"));
+            Check(brz.Entries.Count == 34 && brz.Issues.Count == 0, "BDC en portugués de Brasil: " + brz.Entries.Count + " filas, " + brz.Issues.Count + " avisos");
             Check(brz.Entries.Count(e => e.Kind == CodeKind.Block) == 22 && brz.Entries.Count(e => e.Kind == CodeKind.Line) == 12, "tipos de la BDC de Brasil");
             var arb1 = brz.Entries.First(e => e.Code == "ARB1");
             Check(arb1.Element == "Árvore1" && arb1.Level == 3 && arb1.Layer == "0" && arb1.Color == 7, "Windows-1252: «" + arb1.Element + "»");

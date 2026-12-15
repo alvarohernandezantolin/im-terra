@@ -34,7 +34,7 @@ namespace CoreTests
             Check(GradeThrows(() => GradeBuild.FromDrawingPoints(new[] { 0.0, 1 }, new[] { 0.0, 1 }, new ProfileFrame { Exaggeration = 0 }, 0, false, false)), "marco no válido: error");
         }
 
-        /// <summary>T4 (RF-1, RF-7): .RAS de 2, 6 y 8 campos, P/C, y Eje1.RAS generado desde Eje1.LON (oráculo de el programa de referencia).</summary>
+        /// <summary>T4 (RF-1, RF-7): .RAS de 2, 6 y 8 campos, P/C, y Eje1.RAS generado desde Eje1.LON (oráculo de referencia).</summary>
         static void TestGradeFiles()
         {
             var g = GradeCircAsym();
@@ -50,7 +50,7 @@ namespace CoreTests
             var t = GradeBuild.FromTerrain(lon.Points.Select(p => new ProfilePoint { Dist = p.Pk, Z = p.Elevation }).ToList(), 0, 0);
             string got = RasFile.ToText(GradeRas.ToDocument(t));
             string want = File.ReadAllText(Pruebas25("Eje1.RAS"), System.Text.Encoding.GetEncoding(28591)).Replace("\r\n", "\n").Replace("\n", "\r\n");
-            Check(t.Vertices.Count == 36 && got == want, "Eje1.RAS idéntico al de el programa de referencia generado desde Eje1.LON (" + t.Vertices.Count + " vértices)");
+            Check(t.Vertices.Count == 36 && got == want, "Eje1.RAS idéntico al de referencia generado desde Eje1.LON (" + t.Vertices.Count + " vértices)");
         }
     }
 }

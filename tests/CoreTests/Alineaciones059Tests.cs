@@ -10,8 +10,8 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 059 (Alineaciones ▸ cálculo de los tipos restantes) con los oráculos de el programa de referencia (§75 de Funciones_probadas.md):
-        // .EJE guardados por el editor de el programa de referencia en _pruebas\alineaciones_059\, recalculados aquí desde su bloque de alineaciones.
+        // Pruebas de la spec 059 (Alineaciones ▸ cálculo de los tipos restantes) con los oráculos de referencia (§75 de Funciones_probadas.md):
+        // .EJE guardados por el editor de referencia en _pruebas\alineaciones_059\, recalculados aquí desde su bloque de alineaciones.
 
         static string Pr059(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "alineaciones_059", name); }
 
@@ -23,8 +23,8 @@ namespace CoreTests
 
         /// <summary>
         /// Nodos que construye el tipo nuevo de cada oráculo (1…) y su tolerancia: el arco de apoyo y la acoplada o el enlace, a 2 mm; la retrogiratoria,
-        /// a 1 cm como la giratoria de la 058. El resto del eje se compara a 3 cm y 0,011 gon: es lo que varía el propio el programa de referencia al recalcular una móvil
-        /// (P-5; §75: t40_LA100 y t40_L100_LA100 son la misma geometría y el programa de referencia da 28 mm de diferencia; en t31 mueve 11 mm la tangencia de la móvil
+        /// a 1 cm como la giratoria de la 058. El resto del eje se compara a 3 cm y 0,011 gon: es lo que varía la propia referencia al recalcular una móvil
+        /// (P-5; §75: t40_LA100 y t40_L100_LA100 son la misma geometría y la referencia da 28 mm de diferencia; en t31 mueve 11 mm la tangencia de la móvil
         /// con la fija 7, que en el Eje1.EJE original IM-Terra clava a 0,0 mm).
         /// </summary>
         static readonly Dictionary<string, Tuple<int[], double>> Strict059 = new Dictionary<string, Tuple<int[], double>> {
@@ -44,7 +44,7 @@ namespace CoreTests
         static string CompareNodes(List<EjeElement> mine, List<EjeElement> refData, out double dxy, out double daz)
         {
             dxy = 0; daz = 0; WorstNode = 0; WorstXy = 0; WorstAz = 0; WorstXyNode = 0; WorstAzNode = 0;
-            if (mine.Count != refData.Count) return "nodos: " + mine.Count + " frente a " + refData.Count + " de el programa de referencia";
+            if (mine.Count != refData.Count) return "nodos: " + mine.Count + " frente a " + refData.Count + " de referencia";
             string bad = null;
             for (int i = 0; i < refData.Count; i++)
             {
@@ -102,7 +102,7 @@ namespace CoreTests
             Check(f.Kind == AlignmentKind.Fixed3P && f.X1 == 418939.386 && f.X2 == 419000.994 && f.X3 == 418976.08 && f.Y3 == 4167179.632,
                 "Fija 3P: P1 inicial, P2 final y el punto de paso en los dos últimos campos");
             var c = AlignmentSolver.ThreePointsToFixed(f);
-            Check(c.Kind == AlignmentKind.Fixed && Math.Abs(c.Radius - 139.866305) < 1e-3 && c.X1 == f.X1 && c.X2 == f.X2, "R deducido " + c.Radius.ToString("0.000000", CultureInfo.InvariantCulture) + " (el programa de referencia)");
+            Check(c.Kind == AlignmentKind.Fixed && Math.Abs(c.Radius - 139.866305) < 1e-3 && c.X1 == f.X1 && c.X2 == f.X2, "R deducido " + c.Radius.ToString("0.000000", CultureInfo.InvariantCulture) + " (referencia 139,866305)");
             Check(AlnFile.ToText(al) == text, "ida y vuelta del .ALN con la Fija 3P");
             // en un eje: la fija 7 de Eje1 dada por tres puntos da el mismo eje y la alineación sale como Fija 3P con su punto de paso (D-4)
             var eje = Eje1Alignments();

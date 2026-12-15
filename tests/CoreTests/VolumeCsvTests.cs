@@ -108,7 +108,7 @@ namespace CoreTests
 
         static void TestVolumeDetailCsvExample()
         {
-            // Ejemplo03, celda 0,5 m: el detalle tiene una fila por cada cara del mapa de el programa de referencia (2 971 + 20 073)
+            // Ejemplo03, celda 0,5 m: el detalle tiene una fila por cada cara del mapa de referencia (2 971 + 20 073)
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             string path = Path.Combine(VolTempDir(), "detalle_ejemplo03.csv");

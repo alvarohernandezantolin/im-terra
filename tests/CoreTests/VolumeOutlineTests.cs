@@ -60,7 +60,7 @@ namespace CoreTests
 
         static void TestVolumeZoneOutlineExample()
         {
-            // Ejemplo03: el contorno de cada zona encierra su área exacta (el programa de referencia dibuja polilíneas de 510 y 390 vértices en sus zonas)
+            // Ejemplo03: el contorno de cada zona encierra su área exacta (la referencia dibuja polilíneas de 510 y 390 vértices en sus zonas)
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var r = VolumeEngine.Compute(a, b, new VolumeOptions { IdentifyZones = true });
@@ -70,13 +70,13 @@ namespace CoreTests
                 VolNear(z.Outline.Sum(VolRingArea), z.Area, 1e-6, z.Id + ": área encerrada por el contorno");
                 Check(z.Outline.Count >= 1 && z.Outline.All(x => x.Count >= 4), z.Id + ": anillos con al menos 4 vértices");
             }
-            // El anillo exterior de cada zona tiene los mismos vértices que la polilínea que dibuja el programa de referencia (510 y 390); los huecos
-            // (islas de celdas sin volumen de 0,25 a 0,5 m²) no los dibuja el programa de referencia
+            // El anillo exterior de cada zona tiene los mismos vértices que la polilínea que dibuja la referencia (510 y 390); los huecos
+            // (islas de celdas sin volumen de 0,25 a 0,5 m²) no los dibuja la referencia
             int[] expected = { 510, 390 };
             for (int k = 0; k < 2; k++)
             {
                 var outer = r.Zones[k].Outline.Where(x => VolRingArea(x) > 0).OrderByDescending(x => VolRingArea(x)).First();
-                Check(outer.Count == expected[k], r.Zones[k].Id + ": el anillo exterior tiene " + outer.Count + " vértices y el programa de referencia dibuja " + expected[k]);
+                Check(outer.Count == expected[k], r.Zones[k].Id + ": el anillo exterior tiene " + outer.Count + " vértices y la referencia dibuja " + expected[k]);
             }
             Check(r.Zones[1].Outline.Count == 1, "Vol2 no tiene huecos");
         }

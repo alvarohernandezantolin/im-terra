@@ -49,19 +49,19 @@ namespace CoreTests
 
         static void TestVolumeZFilterExample()
         {
-            // el programa de referencia, mallas de Ejemplo03, filtro de cotas 350-360: terraplén 4 120.201 y áreas 742.750 / 1 654.000 / 15 888.500
+            // la referencia, mallas de Ejemplo03, filtro de cotas 350-360: terraplén 4 120.201 y áreas 742.750 / 1 654.000 / 15 888.500
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var r = VolumeEngine.Compute(a, b, new VolumeOptions { UseZFilter = true, ZMin = 350, ZMax = 360 });
             Console.WriteLine("       desmonte {0:F3} terraplén {1:F3} áreas {2:F3} / {3:F3} / {4:F3}", r.Cut, r.Fill, r.CutArea, r.FillArea, r.NoVolumeArea);
-            VolNear(r.Fill, 4120.201, 0.01, "terraplén filtrado (el programa de referencia 120.201)");
+            VolNear(r.Fill, 4120.201, 0.01, "terraplén filtrado (referencia 4 120.201)");
             VolNear(r.CutArea, 742.750, 1e-6, "área en desmonte"); VolNear(r.FillArea, 1654.000, 1e-6, "área en terraplén");
             VolNear(r.NoVolumeArea, 15888.500, 1e-6, "área sin volumen");
         }
 
         static void TestVolumeZFilterExample2()
         {
-            // el programa de referencia, mallas de Ejemplo03, tres filtros más (T0.3): el filtro mira solo la primera malla y los límites se comparan
+            // la referencia, mallas de Ejemplo03, tres filtros más (T0.3): el filtro mira solo la primera malla y los límites se comparan
             // en doble precisión (cota del nodo en float pasada a double) con ambos incluidos
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");

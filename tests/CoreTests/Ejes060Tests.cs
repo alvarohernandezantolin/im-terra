@@ -9,19 +9,19 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 060 (Ejes ▸ crear y editar) con los oráculos de el programa de referencia (§76 de Funciones_probadas.md): ficheros de
+        // Pruebas de la spec 060 (Ejes ▸ crear y editar) con los oráculos de referencia (§76 de Funciones_probadas.md): ficheros de
         // ITCP_PRUEBAS25\ejes_060\ (Eje1.EJE, Eje2.EJE, Circ1.EJE, t04, t13, t14, t14b, t15 y los volcados de vértices de la paralela).
 
         static string Pr060(string name) { return Pruebas25Dir == null ? null : Path.Combine(Pruebas25Dir, "ejes_060", name); }
         static bool Have060(params string[] names) { return Pruebas25Dir != null && names.All(n => File.Exists(Pr060(n))); }
 
         static PlanAxis Eje1_060() { return AxisEje.Read(Pr060("Eje1.EJE")); }
-        /// <summary>El eje invertido de el programa de referencia del §76.7: Eje1 con el PK inicial en 1000 e invertido.</summary>
+        /// <summary>El eje invertido de referencia del §76.7: Eje1 con el PK inicial en 1000 e invertido.</summary>
         static PlanAxis Inverted060() { return AxisEdit.Reverse(AxisEdit.ShiftPk(Eje1_060(), 1000)); }
 
         static void NodesNear(List<EjeElement> mine, List<EjeElement> refData, string what, bool lastRadius = true, double tol = 0.001, double azTol = 2e-3)
         {
-            if (mine.Count != refData.Count) throw new Exception("Comprobación fallida: " + what + ": " + mine.Count + " nodos frente a " + refData.Count + " de el programa de referencia");
+            if (mine.Count != refData.Count) throw new Exception("Comprobación fallida: " + what + ": " + mine.Count + " nodos frente a " + refData.Count + " de referencia");
             for (int i = 0; i < refData.Count; i++)
             {
                 var a = mine[i]; var b = refData[i];
@@ -53,7 +53,7 @@ namespace CoreTests
                 Check(Near(mine[i].Radius, refData[i].Radius, 1e-5) || (double.IsNaN(mine[i].Radius) && double.IsNaN(refData[i].Radius)), "Invertir: radio de la alineación " + (i + 1));
                 if (!double.IsNaN(refData[i].X1)) Check(Near(mine[i].X1, refData[i].X1, 1e-5) && Near(mine[i].Y1, refData[i].Y1, 1e-5), "Invertir: P1 de la alineación " + (i + 1));
                 if (!double.IsNaN(refData[i].X2) && refData[i].Kind == AlignmentKind.Fixed) Check(Near(mine[i].X2, refData[i].X2, 1e-5) && Near(mine[i].Y2, refData[i].Y2, 1e-5), "Invertir: P2 de la alineación " + (i + 1));
-                // D-4: IM-Terra intercambia A1 y A2; el programa de referencia no
+                // D-4: IM-Terra intercambia A1 y A2; la referencia no
                 Check(Near(mine[i].A1, refData[i].A2, 1e-5) && Near(mine[i].A2, refData[i].A1, 1e-5), "Invertir: A1 y A2 intercambiados en la alineación " + (i + 1) + " (D-4)");
             }
             Check(AxisEdit.Reverse(inv).Alignments.Select(a => a.Kind).SequenceEqual(eje.Alignments.Select(a => a.Kind)), "invertir dos veces devuelve los tipos");
@@ -119,7 +119,7 @@ namespace CoreTests
                 worst = Math.Max(worst, Math.Max(Math.Abs(p.X[i] - par[i][0]), Math.Abs(p.Y[i] - par[i][1])));
                 Check(Near(p.Bulge[i], par[i][2], 1e-5), "bulge del vértice " + (i + 1) + ": " + p.Bulge[i] + " frente a " + par[i][2]);
             }
-            Check(worst <= 0.001, "paralela a +20 m a " + (worst * 1000).ToString("0.00", CultureInfo.InvariantCulture) + " mm de el programa de referencia");
+            Check(worst <= 0.001, "paralela a +20 m a " + (worst * 1000).ToString("0.00", CultureInfo.InvariantCulture) + " mm de referencia");
             var left = AxisPolyline.Offset(eje, 1.0, -20);
             Check(Math.Abs(Math.Sqrt((left.X[0] - own.X[0]) * (left.X[0] - own.X[0]) + (left.Y[0] - own.Y[0]) * (left.Y[0] - own.Y[0])) - 20) < 1e-9 && left.Y[0] > own.Y[0], "−20 m va a la izquierda");
             bool bad = false; try { AxisPolyline.Offset(eje, 1.0, 0); } catch (ArgumentException) { bad = true; }
@@ -159,7 +159,7 @@ namespace CoreTests
                 var nodes = AxisEje.ToDocument(Eje1_060()).Elements;
                 var t4 = AxisEntryTable.FromNodes(nodes, 80, "Generica");
                 t4.SetStart(nodes[0].X, nodes[0].Y, nodes[0].Azimuth, nodes[0].Pk);
-                NodesNear(t4.Nodes(), nodes, "Entrada de Eje: recalcular un eje con clotoides de entrada y salida (el azimut del nodo 9 de Eje1.EJE no es coherente en el programa de referencia: 0,0036 gon)", false, 0.02, 5e-3);
+                NodesNear(t4.Nodes(), nodes, "Entrada de Eje: recalcular un eje con clotoides de entrada y salida (el azimut del nodo 9 de Eje1.EJE no es coherente en la referencia: 0,0036 gon)", false, 0.02, 5e-3);
                 var row = t4.Rows.FindIndex(r => r.Parameter > 0 && r.Radius == 0);
                 t4.SetData(row, 0, t4.Rows[row].Parameter, double.NaN);
                 Check(row > 0 && t4.Rows.All(r => !double.IsNaN(r.X) && !double.IsNaN(r.Y)), "clotoide de salida: todos los nodos finitos");

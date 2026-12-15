@@ -26,8 +26,8 @@ namespace CoreTests
         }
 
         /// <param name="arcs">Con false no se construyen arcos (como en las pruebas anteriores a T2.4).</param>
-        /// <param name="skipPoint">Nombre de un punto que se quita (el programa de referencia rechaza al importar un punto con coordenadas repetidas).</param>
-        static List<CodeLine> BuildLines(string pun, bool suffixes, bool prefixes, bool alphaSets, string from = null, string to = null, string bdc = "es_REF.BDC", bool arcs = false, string skipPoint = null)
+        /// <param name="skipPoint">Nombre de un punto que se quita (la referencia rechaza al importar un punto con coordenadas repetidas).</param>
+        static List<CodeLine> BuildLines(string pun, bool suffixes, bool prefixes, bool alphaSets, string from = null, string to = null, string bdc = "es_" + RefProgram.BdcFile, bool arcs = false, string skipPoint = null)
         {
             string dir = Pruebas25("codigos010");
             var lines = PointFile.ReadLines(Path.Combine(dir, pun));
@@ -40,10 +40,10 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>Spec 010, RF-6: líneas con sufijos ` I` y ` F` frente al dibujo de el programa de referencia (volcados de codigos_prueba.pun).</summary>
+        /// <summary>Spec 010, RF-6: líneas con sufijos ` I` y ` F` frente al dibujo de referencia (volcados de codigos_prueba.pun).</summary>
         static void TestLineBuilderSuffix()
         {
-            // codigos_prueba.pun con sufijos y prefijos (salida_3 de el programa de referencia). Los arcos llegan en T2.4: aquí EXP queda recta.
+            // codigos_prueba.pun con sufijos y prefijos (salida_3 de referencia). Los arcos llegan en T2.4: aquí EXP queda recta.
             var got = BuildLines("codigos_prueba.pun", true, true, true);
             var esperadas = new[]
             {
@@ -64,10 +64,10 @@ namespace CoreTests
             CheckLines(got, esperadas, "codigos_prueba.pun con sufijos");
         }
 
-        /// <summary>Spec 010, RF-8: sin sufijos, una línea por código con todos sus puntos y prefijos numéricos (salida_2 de el programa de referencia).</summary>
+        /// <summary>Spec 010, RF-8: sin sufijos, una línea por código con todos sus puntos y prefijos numéricos (salida_2 de referencia).</summary>
         static void TestLineBuilderNoSuffix()
         {
-            // codigos_prueba.pun sin sufijos, con prefijos, sin alfanuméricos y con el rango por defecto de el programa de referencia (1 a 141)
+            // codigos_prueba.pun sin sufijos, con prefijos, sin alfanuméricos y con el rango por defecto de referencia (1 a 141)
             var got = BuildLines("codigos_prueba.pun", false, true, false, "1", "141");
             var esperadas = new[]
             {

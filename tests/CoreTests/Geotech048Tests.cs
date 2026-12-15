@@ -8,7 +8,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 048: prospecciones y superficie geotécnica. Oráculos de el programa de referencia en _pruebas\geotecnia_048 (§64).
+    // Spec 048: prospecciones y superficie geotécnica. Oráculos de referencia en _pruebas\geotecnia_048 (§64).
     static partial class Program
     {
         static string K048(string file) { return Pruebas25(Path.Combine("geotecnia_048", file)); }
@@ -60,7 +60,7 @@ namespace CoreTests
             Check(SurfThrowsWith(() => BoreholeListing.Build(pts, new string[0]), "al menos una capa"), "sin capas");
         }
 
-        /// <summary>Un punto de un volcado de el programa de referencia (<c>vol*.txt</c>): nombre, posición, código y sus cadenas «T capa 0x01 D profundidad».</summary>
+        /// <summary>Un punto de un volcado de referencia (<c>vol*.txt</c>): nombre, posición, código y sus cadenas «T capa 0x01 D profundidad».</summary>
         sealed class McdPoint
         {
             public string Name, Code;
@@ -95,7 +95,7 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>T1, criterios 3 y 4: las profundidades de el programa de referencia por modo y su listado.</summary>
+        /// <summary>T1, criterios 3 y 4: las profundidades de referencia por modo y su listado.</summary>
         static void TestBoreholesOracle()
         {
             var terrain = SupFile.Read(K048("terreno.SUP"));
@@ -121,7 +121,7 @@ namespace CoreTests
                 var other = replaced.Single(q => q.Name == p.Name);
                 Check(other.Layers.Count == p.Layers.Count && p.Layers.Layers.All(l => { double a, c; p.Layers.TryGet(l, out a); return other.Layers.TryGet(l, out c) && Near(a, c); }), "tras la manual, punto " + p.Name);
             }
-            // listado observado en el programa de referencia (§64)
+            // listado observado en la referencia (§64)
             var listed = replaced.Select(q => new BoreholePoint { Name = q.Name, X = q.X, Y = q.Y, Z = q.Z, Layers = q.Layers }).ToList();
             var table = BoreholeListing.Build(listed, new[] { "UG1", "UG2", "UG3" }).Format(false);
             string[] refData =
@@ -129,10 +129,10 @@ namespace CoreTests
                 "1|1010.000|2010.000|119.000|2.000|7.000|0.750", "2|1090.000|2015.000|121.500|6.000|9.000|0.750", "3|1085.000|2090.000|125.600|3.000|8.000|0.750",
                 "4|1015.000|2085.000|114.900|8.000|11.000|0.750", "5|1050.000|2050.000|120.000|5.000|10.000|0.750", "6|1030.000|2030.000|122.000|1.000|6.000|0.750", "7|1075.000|2060.000|123.200|4.000|12.000|0.750"
             };
-            Check(table.Select(r => string.Join("|", r)).SequenceEqual(refData), "listado como el de el programa de referencia: " + string.Join(" / ", table.Select(r => string.Join("|", r))));
+            Check(table.Select(r => string.Join("|", r)).SequenceEqual(refData), "listado como el de referencia: " + string.Join(" / ", table.Select(r => string.Join("|", r))));
             // borrar UG3 deja las demás
             var after = ReadDump048("vol_borrado.txt");
-            Check(after.Count == 37 && after.Count(q => q.Layers.Layers.Contains("UG3")) == 0 && after.Count(q => q.Layers.Layers.Contains("UG1")) == 7, "volcado tras borrar UG3 en el programa de referencia");
+            Check(after.Count == 37 && after.Count(q => q.Layers.Layers.Contains("UG3")) == 0 && after.Count(q => q.Layers.Layers.Contains("UG1")) == 7, "volcado tras borrar UG3 en la referencia");
             Console.WriteLine("       prospecciones: diferencia máxima por modo " + worst.ToString("0.000000", CultureInfo.InvariantCulture) + " m");
         }
 
@@ -206,7 +206,7 @@ namespace CoreTests
             Check(GeotechSurface.NodeCount(reference.Bounds, 1) == 102L * 102, "recuento de nodos");
         }
 
-        /// <summary>T2, criterios 1 y 2: las 8 mallas de el programa de referencia.</summary>
+        /// <summary>T2, criterios 1 y 2: las 8 mallas de referencia.</summary>
         static void TestGeotechSurfaceOracle()
         {
             var terrain = SupFile.Read(K048("terreno.SUP"));
@@ -231,7 +231,7 @@ namespace CoreTests
                 var o = new GeotechSurfaceOptions { CellSize = k.Item3, MinDepth = k.Item4, Contour = k.Item5 ? contour : null, Islands = k.Item6 == 0 ? null : k.Item6 == 1 ? isle1 : isle2 };
                 if (k.Item6 != 0)
                 {
-                    // el control del cálculo: los puntos que usa el programa de referencia, los del último lado de la isla
+                    // el control del cálculo: los puntos que usa la referencia, los del último lado de la isla
                     var ring = o.Islands[0]; var a = ring[ring.Count - 1]; var b = ring[0];
                     o.IslandSamples = Enumerable.Range(0, 5).Select(j => new BoreholeSample(a.X + (b.X - a.X) * j / 4, a.Y + (b.Y - a.Y) * j / 4, k.Item4)).ToList();
                 }
@@ -242,7 +242,7 @@ namespace CoreTests
                 double d = MaxGridDiff(mine, refData, out holes);
                 Check(holes == 0 && d <= 0.001, k.Item1 + ": " + holes + " nodos distintos, diferencia " + d);
                 worst = Math.Max(worst, d);
-                // la cabecera y los nodos sin dato del fichero, como los de el programa de referencia
+                // la cabecera y los nodos sin dato del fichero, como los de referencia
                 var bytes = MdeWriter.ToBytes(mine); var theirs = File.ReadAllBytes(K048(k.Item1 + ".MDE"));
                 Check(bytes.Length == theirs.Length && bytes.Take(48).SequenceEqual(theirs.Take(48)), k.Item1 + ": cabecera del .MDE");
                 for (int p = 48; p + 4 <= bytes.Length; p += 4)
@@ -260,7 +260,7 @@ namespace CoreTests
             }
             int gap;
             Check(MaxGridDiff(full["ug1_isla0"], full["ug1_isla2"], out gap) < 1e-5 && gap == 0, "con todo el contorno, la isla en los dos sentidos da lo mismo");
-            Console.WriteLine("       geotecnia: 8 mallas de el programa de referencia, diferencia máxima " + worst.ToString("0.000000", CultureInfo.InvariantCulture) + " m; con la isla entera se apartan de el programa de referencia fuera de ella hasta " +
+            Console.WriteLine("       geotecnia: 8 mallas de referencia, diferencia máxima " + worst.ToString("0.000000", CultureInfo.InvariantCulture) + " m; con la isla entera se apartan de la referencia fuera de ella hasta " +
                 MaxGridDiff(full["ug1_isla0"], GridDem.Load(K048("ug1_isla0.MDE")), out gap).ToString("0.000", CultureInfo.InvariantCulture) + " m (D-1)");
         }
 

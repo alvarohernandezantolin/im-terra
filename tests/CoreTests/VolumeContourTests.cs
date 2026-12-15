@@ -87,17 +87,17 @@ namespace CoreTests
 
         static void TestVolumeContourExample()
         {
-            // el programa de referencia, mallas de Ejemplo03 y contorno rectangular de prueba: desmonte 519.312 y terraplén 11 657.001
-            // (regla: los cuatro nodos de la celda dentro del contorno; áreas de el programa de referencia / 3 407.250 / 6 057.250)
+            // la referencia, mallas de Ejemplo03 y contorno rectangular de prueba: desmonte 519.312 y terraplén 11 657.001
+            // (regla: los cuatro nodos de la celda dentro del contorno; áreas de referencia 430.750 / 3 407.250 / 6 057.250)
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var o = new VolumeOptions { Contour = new List<List<XYZ>> { VolRect(335300.3, 4084600.4, 335400.3, 4084700.4) } };
             var r = VolumeEngine.Compute(a, b, o);
             Console.WriteLine("       desmonte {0:F3} terraplén {1:F3} áreas {2:F3} / {3:F3} / {4:F3}", r.Cut, r.Fill, r.CutArea, r.FillArea, r.NoVolumeArea);
-            VolNear(r.Cut, 519.312, 0.01, "desmonte con contorno (el programa de referencia)");
-            VolNear(r.Fill, 11657.001, 0.01, "terraplén con contorno (el programa de referencia 657.001)");
-            VolNear(r.CutArea, 430.750, 1e-6, "área en desmonte (el programa de referencia)"); VolNear(r.FillArea, 3407.250, 1e-6, "área en terraplén (el programa de referencia 407.250)");
-            VolNear(r.NoVolumeArea, 6057.250, 1e-6, "área sin volumen (el programa de referencia 057.250)");
+            VolNear(r.Cut, 519.312, 0.01, "desmonte con contorno (referencia 519.312)");
+            VolNear(r.Fill, 11657.001, 0.01, "terraplén con contorno (referencia 11 657.001)");
+            VolNear(r.CutArea, 430.750, 1e-6, "área en desmonte (referencia 430.750)"); VolNear(r.FillArea, 3407.250, 1e-6, "área en terraplén (referencia 3 407.250)");
+            VolNear(r.NoVolumeArea, 6057.250, 1e-6, "área sin volumen (referencia 6 057.250)");
         }
     }
 }

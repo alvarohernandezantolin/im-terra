@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Cubicación por perfiles: taludes, límites, intervalos y casos límite con casos construidos (spec 036, RF-5, RF-6; sin oráculo de el programa de referencia).</summary>
+    /// <summary>Cubicación por perfiles: taludes, límites, intervalos y casos límite con casos construidos (spec 036, RF-5, RF-6; sin oráculo de referencia).</summary>
     static partial class Program
     {
         static List<TraPoint> VP(params object[] v)

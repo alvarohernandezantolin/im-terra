@@ -9,13 +9,13 @@ namespace CoreTests
 {
     partial class Program
     {
-        // ------------------------------------------------------------------ datos y volcados de el programa de referencia (Paso 0 de la 050)
+        // ------------------------------------------------------------------ datos y volcados de referencia (Paso 0 de la 050)
 
         static string K050(string file) { return Pruebas25(Path.Combine("roturas_050", file)); }
 
         static double N050(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }
 
-        /// <summary>Los puntos de <c>Demo1.pun</c> tal como los tenía el programa de referencia: <c>nombre|código|x y z|nivel</c>.</summary>
+        /// <summary>Los puntos de <c>Demo1.pun</c> tal como están en la referencia: <c>nombre|código|x y z|nivel</c>.</summary>
         static List<PointRecord> Points050()
         {
             var res = new List<PointRecord>();
@@ -60,10 +60,10 @@ namespace CoreTests
         static void Same050(IList<XYZ> got, IList<XYZ> want, string what, double tol = 0.001, bool z = true)
         {
             string text = " (IM-Terra: " + string.Join(" · ", got.Select(p => p.ToString())) + ")";
-            Check(got.Count == want.Count, what + ": " + got.Count + " vértices y el programa de referencia tiene " + want.Count + text);
+            Check(got.Count == want.Count, what + ": " + got.Count + " vértices y la referencia tiene " + want.Count + text);
             for (int i = 0; i < got.Count; i++)
                 Check(Math.Abs(got[i].X - want[i].X) <= tol && Math.Abs(got[i].Y - want[i].Y) <= tol && (!z || Math.Abs(got[i].Z - want[i].Z) <= tol),
-                    what + ", vértice " + i + ": " + got[i] + " y el programa de referencia " + want[i]);
+                    what + ", vértice " + i + ": " + got[i] + " y la referencia " + want[i]);
         }
 
         static string Names050(IEnumerable<PointRecord> pts) { return string.Join(",", pts.Select(p => p.Name)); }
@@ -123,7 +123,7 @@ namespace CoreTests
             Same050(PointSequence.Interval(pts, "12", "8", -2).Points.Select(PointSequence.Vertex).ToList(), interval[2].Pts, "v3 (12, 8, -2)");
             Same050(PointSequence.Interval(pts, "4", "9", 1).Points.Select(PointSequence.Vertex).ToList(), interval[3].Pts, "v3 (4, 9, 1)");
 
-            // el más cercano a lo que se tecleó en el programa de referencia (v8: cerca de los puntos 8 y 9)
+            // el más cercano a lo que se tecleó en la referencia (v8: cerca de los puntos 8 y 9)
             var near = new[] { PointSequence.Nearest(pts, 266, 301), PointSequence.Nearest(pts, 270, 311) };
             Same050(near.Select(PointSequence.Vertex).ToList(), ReadDump050("v8_cercano_recto")[1].Pts, "v8, punto más cercano");
         }
@@ -195,7 +195,7 @@ namespace CoreTests
         static void TestCodeBreaklinesOracle()
         {
             var pts = Points050();
-            Check(string.Join(",", CodeBreaklines.CodesIn(pts)) == "AES,ALB,ARBOL,BMU,BT,CAS,CMI,EXP,LBD,LBI,LEL,LTE,PTE", "la lista de códigos de el programa de referencia: " + string.Join(",", CodeBreaklines.CodesIn(pts)));
+            Check(string.Join(",", CodeBreaklines.CodesIn(pts)) == "AES,ALB,ARBOL,BMU,BT,CAS,CMI,EXP,LBD,LBI,LEL,LTE,PTE", "la lista de códigos de referencia: " + string.Join(",", CodeBreaklines.CodesIn(pts)));
 
             var lte = CodeBreaklines.Build(pts, "LTE", false);
             Check(Lines050(lte) == "40,42,46,47", "LTE: " + Lines050(lte));
@@ -206,7 +206,7 @@ namespace CoreTests
             var withoutStarts = bt.Lines.SelectMany(l => l.Points.Skip(1)).Select(PointSequence.Vertex).ToList();
             Same050(withoutStarts, ReadDump050("v5_codigo_BT_no")[0].Pts, "v5, quitando los inicios");
 
-            // con «solo consecutivos» el programa de referencia dibujó 30-38 y 54-62; aquí entran además los inicios (29, y 48 con el 49)
+            // con «solo consecutivos» la referencia dibujó 30-38 y 54-62; aquí entran además los inicios (29, y 48 con el 49)
             var runs = CodeBreaklines.Build(pts, "BT", true);
             Check(Lines050(runs) == "29,30,31,32,33,34,35,36,37,38 | 48,49 | 54,55,56,57,58,59,60,61,62", "consecutivos: " + Lines050(runs));
             var v4 = ReadDump050("v4_codigo_BT_si");
@@ -288,7 +288,7 @@ namespace CoreTests
             Same050(new[] { ends.Points[0], ends.Points[3] }, new[] { v14[0], v14[3] }, "v14, los extremos");
             var negative = Parallel050(false, -5, ParallelHeights.Slope, 10).Points;
             var v15 = ReadDump050("v15_paralela_pendiente_negativa")[1].Pts;
-            Same050(new[] { negative[0], negative[1], negative[3] }, new[] { v15[0], v15[1], v15[3] }, "v15, vértices 1, 2 y 4 (el 3 de el programa de referencia es incoherente)");
+            Same050(new[] { negative[0], negative[1], negative[3] }, new[] { v15[0], v15[1], v15[3] }, "v15, vértices 1, 2 y 4 (el 3 de referencia es incoherente)");
         }
 
         // ------------------------------------------------------------------ T4: cotas, 2D, 3D y aristas

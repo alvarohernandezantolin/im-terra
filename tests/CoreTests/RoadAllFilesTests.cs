@@ -9,7 +9,7 @@ namespace CoreTests
     static partial class Program
     {
         /// <summary>
-        /// T7.1: los 70 ficheros de el editor del programa de referencia (16 .EJE, 12 .LON, 12 .TRA, 12 .RAS, 5 .PER, 3 .SOB y 10 .PRJ) y los generados con el programa de referencia se
+        /// T7.1: los 70 ficheros de referencia (16 .EJE, 12 .LON, 12 .TRA, 12 .RAS, 5 .PER, 3 .SOB y 10 .PRJ) y los generados con el programa de referencia se
         /// leen; los de los cuatro formatos que se escriben se reescriben y se comparan (lista «byte a byte» de la encuesta T1.3).
         /// </summary>
         static void TestRoadAllFilesRoundTrip()

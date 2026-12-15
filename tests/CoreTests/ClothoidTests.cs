@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Clotoides en el eje (spec 006b): oráculos de el programa de referencia (Funciones_probadas §33 y Ejemplo03\Eje1.EJE) y propiedades.</summary>
+    /// <summary>Clotoides en el eje (spec 006b): oráculos de referencia (Funciones_probadas §33 y Ejemplo03\Eje1.EJE) y propiedades.</summary>
     static partial class Program
     {
         static void ClotNodesMatch(System.Collections.Generic.List<EjeElement> got, EjeDocument oracle, string what, double tolXY = 1e-3, double tolGon = 1e-6)
@@ -23,7 +23,7 @@ namespace CoreTests
             }
         }
 
-        /// <summary>T0/T4 (RF-3, RF-5): Adaptar a clotoide reproduce el eje de el programa de referencia (A 40, R 100, A 30) y Adaptar a recta lo deshace.</summary>
+        /// <summary>T0/T4 (RF-3, RF-5): Adaptar a clotoide reproduce el eje de referencia (A 40, R 100, A 30) y Adaptar a recta lo deshace.</summary>
         static void TestClothoidInsertOracle()
         {
             if (Pruebas25Dir == null || Skip25) { Console.WriteLine("       (omitida: falta ITCP_PRUEBAS25)"); return; }
@@ -39,7 +39,7 @@ namespace CoreTests
         static void TestClothoidEjemplo03()
         {
             string path = Ex25(@"Ejemplo03\Eje1.EJE");
-            if (Skip25 || !File.Exists(path)) { Console.WriteLine("       (omitida: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !File.Exists(path)) { Console.WriteLine("       (omitida: faltan los ejemplos de referencia)"); return; }
             var doc = EjeFile.Read(path);
             var axis = AxisEje.Read(path);
             Check(axis.Elements.Count == 13 && axis.Elements.Count(e => e.Kind == AxisKind.Clothoid) == doc.Elements.Count(n => n.ClothoidParameter != 0), "13 elementos, con las clotoides del fichero: " + axis.Elements.Count);

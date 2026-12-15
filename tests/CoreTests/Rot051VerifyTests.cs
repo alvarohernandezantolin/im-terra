@@ -35,7 +35,7 @@ namespace CoreTests
 
         static List<RotMark> Marks051(RotVerifyResult r, RotErrorKind kind) { return r.Marks.Where(m => m.Kind == kind).ToList(); }
 
-        /// <summary>Las marcas son las de los círculos de el programa de referencia, como conjunto y sin sus repetidos.</summary>
+        /// <summary>Las marcas son las de los círculos de referencia, como conjunto y sin sus repetidos.</summary>
         static void SameMarks051(List<RotMark> got, List<Circle051> want, string what, double tol, bool radius)
         {
             var distinct = new List<Circle051>();
@@ -43,7 +43,7 @@ namespace CoreTests
                 if (!distinct.Any(d => Math.Abs(d.X - c.X) < 1e-6 && Math.Abs(d.Y - c.Y) < 1e-6 && Math.Abs(d.R - c.R) < 1e-6)) distinct.Add(c);
             Func<double, string> f = v => v.ToString("F4", CultureInfo.InvariantCulture);
             string text = " (IM-Terra: " + string.Join(" · ", got.Select(m => f(m.X) + "," + f(m.Y) + "," + f(m.Z) + " r" + f(m.Radius))) + ")";
-            Check(got.Count == distinct.Count, what + ": " + got.Count + " marcas y el programa de referencia tiene " + distinct.Count + text);
+            Check(got.Count == distinct.Count, what + ": " + got.Count + " marcas y la referencia tiene " + distinct.Count + text);
             foreach (var c in distinct)
                 Check(got.Any(m => Math.Abs(m.X - c.X) <= tol && Math.Abs(m.Y - c.Y) <= tol && Math.Abs(m.Z - c.Z) <= tol && (!radius || Math.Abs(m.Radius - c.R) <= tol)),
                     what + ": falta " + c.X + "," + c.Y + "," + c.Z + " r" + c.R + text);
@@ -190,7 +190,7 @@ namespace CoreTests
             var mesh = SupFile.ReadMesh(K051("base050.SUP")).Mesh;
             var o = new RotVerifyOptions { LooseVertices = false, PointsOnLine = false, Crossings = false, Segments = true };
             var r = RotVerify.Run(lines, Points051(true), o, mesh);
-            Check(circles.Count == 7, "el programa de referencia dibujó 7 círculos (dos repetidos): " + circles.Count);
+            Check(circles.Count == 7, "la referencia dibujó 7 círculos (dos repetidos): " + circles.Count);
             SameMarks051(Marks051(r, RotErrorKind.Segment), circles.Where(c => c.Layer == "SUP-ERROR-LINEAS").ToList(), "segmentos sin incluir (w7)", 0.001, true);
             Check(r.Messages.SequenceEqual(new[] { "5 segmentos sin incluir en superficie" }), "mensaje: " + string.Join(" · ", r.Messages));
 

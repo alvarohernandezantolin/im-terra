@@ -74,7 +74,7 @@ namespace CoreTests
             Check(rf.Mesh.Validate().Count == 0, "malla válida tras la longitud máxima: " + string.Join(" | ", rf.Mesh.Validate()));
         }
 
-        /// <summary>Oráculo de el programa de referencia: los 101 puntos de prueba_puntos dan 189 triángulos y, con longitud máxima 50, 178 (11 eliminados).</summary>
+        /// <summary>Oráculo de referencia: los 101 puntos de prueba_puntos dan 189 triángulos y, con longitud máxima 50, 178 (11 eliminados).</summary>
         static void TestSurfaceBuildPuntos()
         {
             var src = SupFile.Read(Pruebas25("prueba_puntos.SUP"));
@@ -86,8 +86,8 @@ namespace CoreTests
             var r = SurfaceBuilder.Build(pts, new SurfaceBuildOptions { MaxEdgeLength = 50 });
             Check(r.RemovedMaxEdge == 11 && r.Mesh.TriangleCount == 178, "longitud máxima 50: 11 eliminados y 178 triángulos (" + r.RemovedMaxEdge + ", " + r.Mesh.TriangleCount + ")");
             Check(r.Mesh.VertexCount == 101 && r.Mesh.Validate().Count == 0, "los 101 vértices siguen usados y la malla es válida");
-            // Los mismos triángulos que los del fichero de el programa de referencia (como conjuntos de vértices por coordenadas)
-            Check(SurfSameTriangles(r.Mesh.ToTin(), src), "los triángulos coinciden con los del .SUP de el programa de referencia");
+            // Los mismos triángulos que los del fichero de referencia (como conjuntos de vértices por coordenadas)
+            Check(SurfSameTriangles(r.Mesh.ToTin(), src), "los triángulos coinciden con los del .SUP de referencia");
         }
 
         /// <summary>Compara dos TIN como conjuntos de triángulos (por las coordenadas de sus vértices, sin importar el orden).</summary>

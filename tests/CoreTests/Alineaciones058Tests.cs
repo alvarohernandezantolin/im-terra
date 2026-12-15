@@ -8,7 +8,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 058 (Alineaciones ▸ Librería y editor tabular) con los oráculos de el programa de referencia (§74 de Funciones_probadas.md;
+        // Pruebas de la spec 058 (Alineaciones ▸ Librería y editor tabular) con los oráculos de referencia (§74 de Funciones_probadas.md;
         // ficheros de _pruebas\alineaciones_058\ copiados aquí como texto) y el Eje1.EJE de Ejemplo13 (§15).
 
         const string S = "-9876543210.123457";
@@ -41,7 +41,7 @@ namespace CoreTests
             "43\t" + S + "\t0.000000\t0.000000\t0.000000\t0.000000\t00",
             "50\t200.000000\t55.000000\t66.000000\t77.000000" }) + "\r\n";
 
-        // libAlin.ini de el programa de referencia tras crear «Vertice» y «Ovoide» en la categoría «Prueba» (§74.2)
+        // libAlin.ini de referencia tras crear «Vertice» y «Ovoide» en la categoría «Prueba» (§74.2)
         const string LibAlinRef = "[Prueba]\r\n* Ovoide\r\n\t1, -100.000000, 132.583351\r\n\t2, 100.000000, 50.000000, 70.137479\r\n\t1, -50.000000, 53.893534\r\n"
             + "* Vertice\r\n\t0, 62.328728\r\n\t2, 0.000000, -60.000000, 40.000000\r\n\t1, 60.000000, 175.162226\r\n\r\n";
 
@@ -64,7 +64,7 @@ namespace CoreTests
             Check(v[6].Kind == AlignmentKind.CoupledP1 && v[6].Radius == 100 && v[6].A1 == 11 && v[6].A2 == 22 && v[6].Length == 33 && v[6].CoupledLength == 44 && v[6].Flag == "00", "acoplada: R A1 A2 L LA 00");
             Check(v[10].Kind == AlignmentKind.Link && v[10].Radius == 200 && v[10].A1 == 55 && v[10].A2 == 66 && v[10].Length == 77, "enlace: R A1 A2 L");
             Check(AlnFile.ToText(v) == Aln058Values, "ida y vuelta del .ALN con valores");
-            Check(AlignmentCodes.Code(AlignmentKind.Link) == 50 && AlignmentCodes.Name(AlignmentKind.RetroCoupledP2) == "Retroacoplada a P2" && AlignmentCodes.Name(AlignmentKind.Fixed) == "Fija 2P1R (dos puntos un radio)", "códigos y nombres de el programa de referencia");
+            Check(AlignmentCodes.Code(AlignmentKind.Link) == 50 && AlignmentCodes.Name(AlignmentKind.RetroCoupledP2) == "Retroacoplada a P2" && AlignmentCodes.Name(AlignmentKind.Fixed) == "Fija 2P1R (dos puntos un radio)", "códigos y nombres de referencia");
             // en el bloque del .EJE (como texto en el fichero) se conservan con sus campos
             var lines = AlignmentLines.ToLines(v);
             var back = AlignmentLines.Parse(lines);
@@ -86,7 +86,7 @@ namespace CoreTests
             bad[5].Radius = 1; // móvil imposible
             var sb = AlignmentSolver.TrySolve(bad, 0);
             Check(sb.FailedIndex == 5 && sb.Axis == null && sb.Message.Length > 0, "fila que falla: " + sb.FailedIndex + " " + sb.Message);
-            // tipo no soportado (desde la 059 se calculan los 11 de el programa de referencia; queda el desconocido)
+            // tipo no soportado (desde la 059 se calculan los 11 de referencia; queda el desconocido)
             var uns = eje.Alignments.Select(a => a.Clone()).ToList();
             uns[5] = new AxisAlignment { Kind = AlignmentKind.Unknown, Radius = 400 };
             var su = AlignmentSolver.TrySolve(uns, 0);
@@ -103,10 +103,10 @@ namespace CoreTests
             string msg;
             Check(ed.Fix(2, out msg), "fijar: " + msg);
             var r = ed.Rows[2];
-            // A2: el solucionador del 006d da 48,317; el programa de referencia, 48,324 al recalcular y 48,320 en el propio Eje1.EJE (§15): tolerancia del cálculo iterativo
+            // A2: el solucionador del 006d da 48,317; la referencia, 48,324 al recalcular y 48,320 en el propio Eje1.EJE (§15): tolerancia del cálculo iterativo
             Check(r.Kind == AlignmentKind.Fixed && Math.Abs(r.Radius - 45) < 1e-9 && Math.Abs(r.A2 - 48.3236) < 1e-2, "fija R 45, A2 48,324 (" + r.Radius + ", " + r.A2 + ")");
             Pt056(r.X1, r.Y1, 418609.456, 4167267.556, "P1 de la fijada", 5e-3);
-            // P2 depende de la giratoria (iterativa): el programa de referencia da 418632,880 al recalcular y 418632,885 en el propio Eje1.EJE; IM-Terra, 418632,888
+            // P2 depende de la giratoria (iterativa): la referencia da 418632,880 al recalcular y 418632,885 en el propio Eje1.EJE; IM-Terra, 418632,888
             Pt056(r.X2, r.Y2, 418632.880, 4167277.484, "P2 de la fijada", 1e-2);
             Check(ed.Evaluate().FailedIndex < 0, "sigue calculándose tras fijar");
             Check(!ed.Fix(0, out msg), "fijar una fija no hace nada: " + msg);
@@ -131,7 +131,7 @@ namespace CoreTests
             var e2 = new AlignmentEditor(eje.Alignments, eje.StartPk);
             var els = e2.DrawElements();
             Check(els.Count == 13 && els.All(e => e.Pk == 0), "dibujar: 13 elementos sueltos");
-            // a la tolerancia del recálculo de el programa de referencia (§15: ≤ 3 mm)
+            // a la tolerancia del recálculo de referencia (§15: ≤ 3 mm)
             double cx0, cy0; els[0].Center(out cx0, out cy0);
             Pt056(cx0, cy0, 418406.7673, 4167226.3565, "dibujar: centro de la primera curva", 5e-3);
             var line = els.First(e => e.Kind == TraceKind.Line);
@@ -195,9 +195,9 @@ namespace CoreTests
             lib.AddCategory("Prueba");
             lib.AddItem("Prueba", "Vertice", vert);
             lib.AddItem("Prueba", "Ovoide", ov);
-            Check(lib.ToText() == LibAlinRef, "el mismo libAlin.ini que el programa de referencia:\n" + lib.ToText());
+            Check(lib.ToText() == LibAlinRef, "el mismo libAlin.ini que el de referencia:\n" + lib.ToText());
             var one = new TraceLibrary(); one.AddCategory("Prueba");
-            Check(one.ToText() == "[Prueba]\r\n\r\n", "categoría vacía: 12 bytes como el programa de referencia");
+            Check(one.ToText() == "[Prueba]\r\n\r\n", "categoría vacía: 12 bytes como la referencia");
             // leerlo y dibujar «Vertice» en 420000 / 4168500, Az 100, PK 50 (§74.2)
             var read = TraceLibrary.Parse(LibAlinRef);
             Check(read.Categories.Count == 1 && read.Categories[0].Items.Count == 2 && read.Categories[0].Items[1].Name == "Vertice", "leído");

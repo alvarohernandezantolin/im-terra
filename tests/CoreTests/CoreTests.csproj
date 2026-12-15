@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Pruebas del núcleo (sin AutoCAD) con los ficheros de ejemplo de el programa de referencia -->
+  <!-- Pruebas del núcleo (sin AutoCAD) con los ficheros de ejemplo de referencia -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>

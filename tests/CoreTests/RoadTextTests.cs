@@ -51,7 +51,7 @@ namespace CoreTests
                 Check(RoadText.TryParseNumber("-0.000", out v) && v == 0 && BitConverter.DoubleToInt64Bits(v) < 0, "el cero negativo conserva el signo");
                 Check(RoadText.TryParseNumber("+7", out v) && v == 7, "+7");
                 Check(RoadText.TryParseNumber("1e3", out v) && v == 1000, "1e3");
-                Check(RoadText.TryParseNumber("-9876543210.12346", out v) && v == -9876543210.12346, "valor centinela de el programa de referencia");
+                Check(RoadText.TryParseNumber("-9876543210.12346", out v) && v == -9876543210.12346, "valor centinela de referencia");
                 foreach (string bad in new[] { "", " ", "1,5", "1.5.2", "abc", "NaN", "Infinity", "-Infinity", "1.5x", "--1", "0x10", "1 000" })
                     Check(!RoadText.TryParseNumber(bad, out v), "no debería aceptar '" + bad + "'");
             }

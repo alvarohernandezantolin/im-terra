@@ -85,14 +85,14 @@ namespace CoreTests
 
         static void TestVolumeZonesExample()
         {
-            // el programa de referencia, mallas de Ejemplo03 (§19.9): por defecto 2 zonas; separando 3; separando e ignorando < 2000 m², 1
+            // la referencia, mallas de Ejemplo03 (§19.9): por defecto 2 zonas; separando 3; separando e ignorando < 2000 m², 1
             var a = VolExampleMde("topograficoInicial.MDE");
             var b = VolExampleMde("topograficoFinal.MDE");
             var r = VolumeEngine.Compute(a, b, new VolumeOptions { IdentifyZones = true });
             Check(r.Zones.Count == 2, "2 zonas: " + r.Zones.Count);
             VolNear(r.Zones[0].Cut, 1162.234, 0.01, "Vol1 desmonte"); VolNear(r.Zones[0].Fill, 11657.001, 0.01, "Vol1 terraplén"); VolNear(r.Zones[0].Area, 4150.0, 1e-6, "Vol1 área");
             VolNear(r.Zones[1].Cut, 0, 1e-9, "Vol2 desmonte"); VolNear(r.Zones[1].Fill, 4217.729, 0.01, "Vol2 terraplén"); VolNear(r.Zones[1].Area, 1611.0, 1e-6, "Vol2 área");
-            VolNear(r.Zones[0].Net, 1162.234 - 11657.001, 0.02, "Vol1 neto (el programa de referencia −10 494.767)");
+            VolNear(r.Zones[0].Net, 1162.234 - 11657.001, 0.02, "Vol1 neto (la referencia −10 494.767)");
 
             var s = VolumeEngine.Compute(a, b, new VolumeOptions { IdentifyZones = true, ZoneSeparate = true });
             Check(s.Zones.Count == 3, "3 zonas separando: " + s.Zones.Count);

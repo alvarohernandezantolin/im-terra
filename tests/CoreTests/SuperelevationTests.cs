@@ -6,7 +6,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Peraltes y sobreanchos (spec 028): ficheros, tablas y generación frente a los oráculos de el programa de referencia (Funciones_probadas §35).</summary>
+    /// <summary>Peraltes y sobreanchos (spec 028): ficheros, tablas y generación frente a los oráculos de referencia (Funciones_probadas §35).</summary>
     static partial class Program
     {
         static string Per028(string rel) { return Pruebas25(@"per028\" + rel); }
@@ -16,7 +16,7 @@ namespace CoreTests
         /// <summary>RF-1: leer y reescribir los .PER y .SOB de los ejemplos y de los oráculos da el mismo fichero byte a byte.</summary>
         static void TestPerSobRoundTrip()
         {
-            if (Skip25 || !Directory.Exists(Examples25Dir)) { Console.WriteLine("       (omitida: faltan los ejemplos de el programa de referencia)"); return; }
+            if (Skip25 || !Directory.Exists(Examples25Dir)) { Console.WriteLine("       (omitida: faltan los ejemplos de referencia)"); return; }
             var files = new List<string>();
             foreach (string f in Directory.GetFiles(Examples25Dir, "*.*", SearchOption.AllDirectories))
             {
@@ -44,12 +44,12 @@ namespace CoreTests
             {
                 var a = mine.Split('\n'); var b = expected.Split('\n');
                 int k = 0; while (k < a.Length && k < b.Length && a[k] == b[k]) k++;
-                Check(false, name + ": distinto desde la fila " + (k + 1) + " (propia «" + (k < a.Length ? a[k].TrimEnd('\r') : "—") + "», el programa de referencia «" + (k < b.Length ? b[k].TrimEnd('\r') : "—") + "»)");
+                Check(false, name + ": distinto desde la fila " + (k + 1) + " (propia «" + (k < a.Length ? a[k].TrimEnd('\r') : "—") + "», la referencia «" + (k < b.Length ? b[k].TrimEnd('\r') : "—") + "»)");
             }
             else Check(true, name + ": " + doc.Rows.Count + " filas idénticas");
         }
 
-        /// <summary>RF-5: el peralte generado es idéntico al de el programa de referencia en Solera y en los seis ejes sintéticos (798 filas).</summary>
+        /// <summary>RF-5: el peralte generado es idéntico al de referencia en Solera y en los seis ejes sintéticos (798 filas).</summary>
         static void TestPeralGenerateOracles()
         {
             if (!Per028Available()) { Console.WriteLine("       (omitida: faltan los ejemplos o los oráculos de la 028)"); return; }

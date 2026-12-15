@@ -6,7 +6,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Disposición de la guitarra (spec 035, RF-5) frente al volcado de la guitarra <c>REF</c> de el programa de referencia.</summary>
+    /// <summary>Disposición de la guitarra (spec 035, RF-5) frente al volcado de la guitarra de referencia.</summary>
     static partial class Program
     {
         /// <summary>Tramos de pendiente del volcado (centro del texto, ordenados) como datos de la rasante.</summary>
@@ -24,16 +24,16 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>T3.1 (RF-5): rayas, marcas, textos y títulos de la guitarra REF iguales a los de el programa de referencia.</summary>
+        /// <summary>T3.1 (RF-5): rayas, marcas, textos y títulos de la guitarra de referencia iguales a los de referencia.</summary>
         static void TestGuitarLayout()
         {
             var txt = LoadGuitarOracle();
-            if (txt == null) { Console.WriteLine("  (sin el volcado de la guitarra REF: se omite)"); return; }
+            if (txt == null) { Console.WriteLine("  (sin el volcado de la guitarra de referencia: se omite)"); return; }
             var inv = CultureInfo.InvariantCulture;
             List<OracleText> origin, terrain, grade;
             var data = OracleData(txt, out origin, out terrain, out grade);
             data.GradeSlopes = OracleSlopeSpans(txt);
-            var res = GuitarLayout.Build(GuitarDefinition.Template("REF"), data, 557.652, 136.584, new GuitarLayoutOptions());
+            var res = GuitarLayout.Build(GuitarDefinition.Template(RefProgram.CodeLower), data, 557.652, 136.584, new GuitarLayoutOptions());
             var plan = res.Plan;
             Check(Math.Abs(res.BottomY - 34.584) < 1e-9 && Math.Abs(res.Height - 102) < 1e-9, "altura de la guitarra: 6 + 6·16 = " + res.Height);
 
@@ -48,7 +48,7 @@ namespace CoreTests
             Check(ticks.Count(t => Math.Abs((t.Points[0].Y + t.Points[1].Y) / 2 - 130.584) < 1e-6) == 8 && ticks.Count(t => Math.Abs((t.Points[0].Y + t.Points[1].Y) / 2 - 34.584) < 1e-6) == 63, "8 marcas en las pendientes y 63 en la fila inferior");
             Check(ticks.Where(t => Math.Abs((t.Points[0].Y + t.Points[1].Y) / 2 - 98.584) < 1e-6).Select(t => Math.Round(t.Points[0].X, 3)).Distinct().Count() == 48, "48 abscisas distintas por fila");
 
-            // Textos de las filas con marcas: mismos textos (≤ 1,1 mm) y misma alineación (≤ 2 mm) que el programa de referencia
+            // Textos de las filas con marcas: mismos textos (≤ 1,1 mm) y misma alineación (≤ 2 mm) que la referencia
             var mine = plan.OfKind(DrawKind.Text).ToList();
             var oracle = txt.Where(t => t.Layer.StartsWith("PERLONG-GUIT") && !t.Text.StartsWith("i = ")).ToList();
             Check(mine.Count(t => t.Layer == "PERLONG-GUIT-LINEASEP") == 305 && oracle.Count(t => t.Layer == "PERLONG-GUIT-LINEASEP") == 305, "305 textos en la capa LINEASEP (299 de filas + 6 títulos): " + mine.Count(t => t.Layer == "PERLONG-GUIT-LINEASEP"));
@@ -96,7 +96,7 @@ namespace CoreTests
             Check(r.Plan.OfKind(DrawKind.Text).Count(p => p.Text == "Cotas de Terreno") == 1 && r.Plan.OfKind(DrawKind.Text).Count(p => p.Text == "Distancias Parciales") == 1, "títulos de las tres filas");
             g.Elements[1].Enabled = false;
             Check(GuitarLayout.Build(g, d, 100, 50, null).Height == 32, "un elemento desactivado no ocupa fila");
-            var refData = GuitarLayout.Build(GuitarDefinition.Template("REF"), d, 0, 0, null);
+            var refData = GuitarLayout.Build(GuitarDefinition.Template(RefProgram.CodeLower), d, 0, 0, null);
             Check(refData.Warnings.Count >= 3 && refData.Plan.OfKind(DrawKind.Text).Any(p => p.Text == "Cotas de Rasante"), "sin rasante: avisos y filas con su título");
             var o = new GuitarLayoutOptions { OverlapControl = 5 };
             var dd = new GuitarData { Marks = { 0, 1, 2, 10 }, Terrain = new GuitarLine().Add(0, 5).Add(10, 6) };

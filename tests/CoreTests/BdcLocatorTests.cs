@@ -24,7 +24,7 @@ namespace CoreTests
             return f;
         }
 
-        /// <summary>Spec 010, RF-2: dónde se busca la BDC (ruta configurada, el programa de referencia, ejemplo propio).</summary>
+        /// <summary>Spec 010, RF-2: dónde se busca la BDC (ruta configurada, instalación de referencia, ejemplo propio).</summary>
         static void TestBdcLocator()
         {
             string[] langs = { "es", "en" };
@@ -33,32 +33,32 @@ namespace CoreTests
             string root = LocTemp("raiz"), app = LocTemp("app");
             string propia = Path.Combine(LocTemp("propia"), "Mia.bdc");
             File.WriteAllText(propia, "X\t1\tL\tC\t1\tContinuous\r\n");
-            LocBdc(root, "es", "REF.BDC", "ref");
+            LocBdc(root, "es", RefProgram.BdcFile, RefProgram.ShortUpper);
             var r = BdcLocator.Resolve(propia, new[] { root }, langs, app);
             Check(r.Source == BdcSource.Configured && r.Path == propia && !r.Created && r.Warnings.Count == 0 && r.Error == null, "ruta configurada: " + r.Source + " " + r.Path);
             Check(!File.Exists(Path.Combine(app, BdcLocator.SampleFileName)), "no se crea el ejemplo si hay otra BDC");
 
-            // 2. Ruta configurada que no existe: se avisa y se busca la de el programa de referencia
+            // 2. Ruta configurada que no existe: se avisa y se busca la de referencia
             string noExiste = Path.Combine(root, "no_existe.bdc");
             r = BdcLocator.Resolve(noExiste, new[] { root }, langs, app);
-            Check(r.Source == BdcSource.RefInstall && r.Path == Path.Combine(root, "es", "Puntos", "REF.BDC"), "el programa de referencia tras ruta inexistente: " + r.Source + " " + r.Path);
+            Check(r.Source == BdcSource.RefInstall && r.Path == Path.Combine(root, "es", "Puntos", RefProgram.BdcFile), "instalación de referencia tras ruta inexistente: " + r.Source + " " + r.Path);
             Check(r.Warnings.Count == 1 && r.Warnings[0].Contains(noExiste), "aviso de la ruta que no existe: " + string.Join(" | ", r.Warnings));
 
             // 3. Sin ruta configurada (vacía o nula): primera raíz que la tenga, y el idioma por orden
             string raiz1 = LocTemp("r1"), raiz2 = LocTemp("r2");
-            LocBdc(raiz2, "en", "REF.BDC", "EN");
-            LocBdc(raiz2, "es", "REF.BDC", "ES");
+            LocBdc(raiz2, "en", RefProgram.BdcFile, "EN");
+            LocBdc(raiz2, "es", RefProgram.BdcFile, "ES");
             r = BdcLocator.Resolve("", new[] { raiz1, raiz2 }, langs, app);
             Check(r.Source == BdcSource.RefInstall && r.Path.StartsWith(raiz2) && r.Path.Contains(Path.DirectorySeparatorChar + "es" + Path.DirectorySeparatorChar), "primera raíz con BDC e idioma es: " + r.Path);
             r = BdcLocator.Resolve(null, new[] { raiz2 }, new[] { "en", "es" }, app);
             Check(r.Path.Contains(Path.DirectorySeparatorChar + "en" + Path.DirectorySeparatorChar), "el orden de idiomas manda: " + r.Path);
             Check(r.Warnings.Count == 0, "sin ruta configurada no hay aviso");
 
-            // 4. El nombre del fichero no distingue mayúsculas (REF.bdc en pt y br)
+            // 4. El nombre del fichero no distingue mayúsculas (en pt y br)
             string raiz3 = LocTemp("r3");
-            string pt = LocBdc(raiz3, "pt", "REF.bdc", "PT");
+            string pt = LocBdc(raiz3, "pt", RefProgram.CodeTitle + ".bdc", "PT");
             r = BdcLocator.Resolve("", new[] { raiz3 }, new[] { "pt" }, app);
-            Check(r.Source == BdcSource.RefInstall && string.Equals(r.Path, pt, StringComparison.OrdinalIgnoreCase), "REF.bdc se encuentra como REF.BDC: " + r.Path);
+            Check(r.Source == BdcSource.RefInstall && string.Equals(r.Path, pt, StringComparison.OrdinalIgnoreCase), "el fichero con el nombre en otra capitalización se encuentra: " + r.Path);
 
             // 5. Sin nada: se crea la BDC de ejemplo propia, que se lee sin avisos
             string vacia = LocTemp("vacia"), app2 = Path.Combine(LocTemp("appdata"), "IMTerra");

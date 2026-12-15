@@ -10,7 +10,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 063 (Rasantes ▸ lo que falta del menú) con los oráculos de el programa de referencia de ITCP_PRUEBAS25\rasantes_063\ (§82 de
+        // Pruebas de la spec 063 (Rasantes ▸ lo que falta del menú) con los oráculos de referencia de ITCP_PRUEBAS25\rasantes_063\ (§82 de
         // Funciones_probadas.md): o01 Analizar Puntos, o02 Comparar Rasantes, o04/o05 Copiar Rasante a Terreno, o06 Adaptar a Longitudinal,
         // a01-a03 Rasante Automática; perfiles de prueba A1-A4.LON.
 
@@ -25,7 +25,7 @@ namespace CoreTests
             pk = d.Points.Select(p => p.Pk).ToList(); z = d.Points.Select(p => p.Elevation).ToList();
         }
 
-        /// <summary>Filas numéricas de un listado de el programa de referencia exportado a .txt (columnas separadas por espacios; las celdas vacías se pierden).</summary>
+        /// <summary>Filas numéricas de un listado de referencia exportado a .txt (columnas separadas por espacios; las celdas vacías se pierden).</summary>
         static List<string[]> Txt063(string name)
         {
             return File.ReadAllLines(Pr063(name), Encoding.UTF8).Select(l => l.Trim()).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || (l[0] == '-' && l.Length > 1 && char.IsDigit(l[1]))))
@@ -38,7 +38,7 @@ namespace CoreTests
             var g = Ras063("Solera.RAS");
             List<double> tp, tz; Lon063("Solera.LON", out tp, out tz);
             var ground = GradeAnalysis.Ground(tp, tz);
-            // Lista de PK del cuadro de el programa de referencia: intervalo 20 y cinco PK sueltos (dos con más de 3 decimales, que se redondean)
+            // Lista de PK del cuadro de referencia: intervalo 20 y cinco PK sueltos (dos con más de 3 decimales, que se redondean)
             var pks = GradeAnalysis.PkList(new[] { 50.5, 21.027291, 116.824331, 130, 357 }, g.StartPk, g.EndPk, 20, null);
             var warn = new List<string>();
             var rows = GradeAnalysis.Rows(g, ground, pks, warn);
@@ -49,8 +49,8 @@ namespace CoreTests
             {
                 var r = o[i]; var c = cells[i]; string at = "PK " + r[0] + ": ";
                 Check(c[0] == r[0] && c[1] == r[1], at + "PK y terreno «" + c[0] + "», «" + c[1] + "»");
-                // En el PK 0 el programa de referencia tomó la rasante dibujada desde Solera.SEG (1234,053) y no la del .RAS (1234,047): se declara (plan P-1)
-                // La roja de el programa de referencia sale de esa rasante del segmento, que se aparta décimas de milímetro del .RAS: ±0,001 (en el PK 140, −0,144482 da −0,145)
+                // En el PK 0 la referencia tomó la rasante dibujada desde Solera.SEG (1234,053) y no la del .RAS (1234,047): se declara (plan P-1)
+                // La roja de referencia sale de esa rasante del segmento, que se aparta décimas de milímetro del .RAS: ±0,001 (en el PK 140, −0,144482 da −0,145)
                 if (i > 0) Check(c[2] == r[2] && Math.Abs(double.Parse(c[3], Inv063) - double.Parse(r[3], Inv063)) < 0.0011, at + "rasante y roja «" + c[2] + "», «" + c[3] + "» en lugar de «" + r[2] + "», «" + r[3] + "»");
                 Check(Math.Abs(rows[i].Slope - double.Parse(r[4], Inv063)) < 1e-6, at + "pendiente " + c[4] + " en lugar de " + r[4]);
             }
@@ -115,7 +115,7 @@ namespace CoreTests
             var want = Ras063("o06_adaptar_Solera.RAS");
             var warn = new List<string>();
             var got = GradeAdapt.Adapt(g, tp, tz, want.Vertices[2].Pk, want.Vertices[7].Pk, warn);
-            // el programa de referencia deja un vértice duplicado (111,064062 y 111,064): IM-Terra no (D-6)
+            // la referencia deja un vértice duplicado (111,064062 y 111,064): IM-Terra no (D-6)
             var expect = want.Vertices.Where((v, i) => i != 4).ToList();
             Check(got.Vertices.Count == expect.Count, got.Vertices.Count + " vértices en lugar de " + expect.Count + ": " + string.Join(", ", got.Vertices.Select(v => v.Pk.ToString("0.###", Inv063))));
             for (int i = 0; i < Math.Min(expect.Count, got.Vertices.Count); i++)
@@ -146,7 +146,7 @@ namespace CoreTests
             }
             Check(Near(rep.MaxDifference, 2, 1e-6) && Near(rep.MinTangent, 200, 1e-6) && Near(rep.MaxSlopePercent, 4, 1e-6), "A1 informe: " + rep.Summary());
             Check(rep.Summary().Contains("Diferencia máxima: 2.000 (1.000)") && rep.Summary().Contains("Tangente mínima: 200.000 (25.000)") && rep.Summary().Contains("Pendiente máxima: 4.0 (5.0)"), "texto del informe: " + rep.Summary());
-            Check(rep.Failures.Count == 1, "A1: incumple solo la diferencia, como el programa de referencia: " + string.Join("; ", rep.Failures));
+            Check(rep.Failures.Count == 1, "A1: incumple solo la diferencia, como la referencia: " + string.Join("; ", rep.Failures));
 
             foreach (var name in new[] { "A2.LON", "A3.LON", "A4.LON" })
                 foreach (double p in new[] { 5.0, 10 })
@@ -165,7 +165,7 @@ namespace CoreTests
             bool threw = false;
             try { GradeAuto.Run(tp, tz, new GradeAutoRequest { PkStart = 0, PkEnd = 100, ElevationStart = 100, ElevationEnd = 110, MaxDifference = 1, MaxSlopePercent = 5, MinTangent = 25 }); }
             catch (ArgumentException ex) { threw = ex.Message.Contains("pendiente total"); }
-            Check(threw, "pendiente máxima menor que la total: error con el mensaje de el programa de referencia");
+            Check(threw, "pendiente máxima menor que la total: error con el mensaje de referencia");
         }
 
         static void TestGradeEdge063()

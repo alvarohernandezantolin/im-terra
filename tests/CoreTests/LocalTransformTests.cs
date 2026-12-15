@@ -5,7 +5,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas de las transformaciones de coordenadas locales (spec 024): casos construidos con parámetros conocidos (no hay oráculo de el programa de referencia).</summary>
+    /// <summary>Pruebas de las transformaciones de coordenadas locales (spec 024): casos construidos con parámetros conocidos (no hay oráculo de referencia).</summary>
     static partial class Program
     {
 

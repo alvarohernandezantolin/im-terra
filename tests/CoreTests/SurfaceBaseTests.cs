@@ -6,8 +6,8 @@ using IMTerra.Core;
 namespace CoreTests
 {
     /// <summary>
-    /// Pruebas de superficies avanzadas (spec 005): ayudantes comunes (nubes de puntos sintéticas y ejemplos de el programa de referencia).
-    /// Los ejemplos de el editor del programa de referencia NO están en el repositorio: se leen de ITCP_EJEMPLOS25 (por defecto C:\REF25_Ejemplos).
+    /// Pruebas de superficies avanzadas (spec 005): ayudantes comunes (nubes de puntos sintéticas y ejemplos de referencia).
+    /// Los ejemplos de referencia NO están en el repositorio: se leen de ITCP_EJEMPLOS25 (por defecto la carpeta de ejemplos).
     /// </summary>
     static partial class Program
     {
@@ -44,7 +44,7 @@ namespace CoreTests
             for (int i = 0; i < pts.Count; i++) { x[i] = pts[i].X; y[i] = pts[i].Y; z[i] = pts[i].Z; }
         }
 
-        /// <summary>Ruta de un .SUP de los ejemplos de el programa de referencia.</summary>
+        /// <summary>Ruta de un .SUP de los ejemplos de referencia.</summary>
         static string SurfEx25(string rel) => Ex25(rel);
 
         static void TestSurfaceBase()

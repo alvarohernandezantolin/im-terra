@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 027a: bases de replanteo y replanteo por eje, por PK y por puntos. Oráculos de el programa de referencia en _pruebas\replanteo_027 (§57).
+    // Spec 027a: bases de replanteo y replanteo por eje, por PK y por puntos. Oráculos de referencia en _pruebas\replanteo_027 (§57).
     static partial class Program
     {
         static string K027(string file) { return Pruebas25(Path.Combine("replanteo_027", file)); }
@@ -27,7 +27,7 @@ namespace CoreTests
             Check(StakeBase.FindDuplicate(list, new StakeBase { Name = "NUEVA", X = 30.002, Y = 40 }) == null && StakeBase.FindDuplicate(list, new StakeBase { Name = "NUEVA", X = 1, Y = 1 }) == null, "distinta posición y nombre no es duplicado");
             Check(StakeBase.FindDuplicate(list, list[0]) == null,"una base no es duplicado de sí misma");
             // código PK y desplazamiento (observado: printf %.0f, medio entero al par)
-            Check(StakeCode.Format(100, -5) == "PK100,-5" && StakeCode.Format(110.5, 3) == "PK110,3" && StakeCode.Format(250.25, 10) == "PK250,10" && StakeCode.Format(507.067, -2.5) == "PK507,-2", "códigos PK100,-5, PK110,3, PK250,10 y PK507,-2 (los de el programa de referencia)");
+            Check(StakeCode.Format(100, -5) == "PK100,-5" && StakeCode.Format(110.5, 3) == "PK110,3" && StakeCode.Format(250.25, 10) == "PK250,10" && StakeCode.Format(507.067, -2.5) == "PK507,-2", "códigos PK100,-5, PK110,3, PK250,10 y PK507,-2 (los de referencia)");
             Check(StakeCode.Format(495.2, -5) == "PK495,-5" && StakeCode.Format(8, -5) == "PK8,-5" && StakeCode.Format(0, 0) == "PK0,0" && StakeCode.Format(111.5, 0.2) == "PK112,0" && StakeCode.Format(1, -0.2) == "PK1,0", "otros redondeos y el −0 se escribe 0");
             Check(StakeCode.Format(123456.4, -123456.4).Length <= 14 && StakeCode.Format(12345678901, 5).Length == 14, "el código nunca pasa de 14 caracteres");
         }
@@ -50,7 +50,7 @@ namespace CoreTests
                 if (a < 0 || a >= 400) { Check(false, "azimut fuera de [0, 400): " + a); return; }
             }
             Check(maxErr < 1e-7, "A→B y B→A difieren en 200 gon (error máximo " + maxErr.ToString("0.0e+0", CultureInfo.InvariantCulture) + ")");
-            // oráculo de el programa de referencia (rep_eje_pol.txt, estación BR1); los puntos vienen redondeados al milímetro: tolerancia de 0,006 gon a 10 m
+            // oráculo de referencia (rep_eje_pol.txt, estación BR1); los puntos vienen redondeados al milímetro: tolerancia de 0,006 gon a 10 m
             double bx = 335139.421, by = 4084662.823;
             var rows = new[] { new[] { 335140.388, 4084652.870, 193.8343, 10.000 }, new[] { 335151.485, 4084661.241, 108.3020, 12.168 }, new[] { 335147.984, 4084651.874, 157.7478, 13.900 }, new[] { 335161.549, 4084654.691, 122.4197, 23.575 }, new[] { 335154.534, 4084647.564, 150.3052, 21.476 } };
             double maxA = 0, maxD = 0;
@@ -59,15 +59,15 @@ namespace CoreTests
                 maxA = Math.Max(maxA, Math.Abs(Staking.Azimuth(bx, by, q[0], q[1]) - q[2]));
                 maxD = Math.Max(maxD, Math.Abs(Staking.Distance(bx, by, q[0], q[1]) - q[3]));
             }
-            Check(maxA < 0.006 && maxD < 0.0011, "5 filas de el programa de referencia desde BR1: azimut " + maxA.ToString("0.0000", CultureInfo.InvariantCulture) + " gon, distancia " + maxD.ToString("0.0000", CultureInfo.InvariantCulture) + " m");
-            Check(Math.Abs(Staking.Azimuth(335139.421, 4084662.823, 335094.144, 4084598.822) - 239.1969) < 0.0005 && Math.Abs(Staking.Distance(335139.421, 4084662.823, 335094.144, 4084598.822) - 78.397) < 0.0006, "BR1→BR2: 239,1969 gon y 78,397 m (cabecera de el programa de referencia)");
+            Check(maxA < 0.006 && maxD < 0.0011, "5 filas de referencia desde BR1: azimut " + maxA.ToString("0.0000", CultureInfo.InvariantCulture) + " gon, distancia " + maxD.ToString("0.0000", CultureInfo.InvariantCulture) + " m");
+            Check(Math.Abs(Staking.Azimuth(335139.421, 4084662.823, 335094.144, 4084598.822) - 239.1969) < 0.0005 && Math.Abs(Staking.Distance(335139.421, 4084662.823, 335094.144, 4084598.822) - 78.397) < 0.0006, "BR1→BR2: 239,1969 gon y 78,397 m (cabecera de referencia)");
             // unidades
             Check(Math.Abs(Staking.Convert(100, AngleUnit.Degrees) - 90) < 1e-12 && Staking.Convert(123.4567, AngleUnit.Gon) == 123.4567 && Math.Abs(Staking.Convert(400 - 1e-13, AngleUnit.Degrees) - 360) < 1e-9, "conversión a grados y gon");
             Check(Math.Abs(Staking.FromUnit(90, AngleUnit.Degrees) - 100) < 1e-12 && Staking.UnitSymbol(AngleUnit.Gon) == "g" && Staking.UnitSymbol(AngleUnit.Degrees) == "°", "conversión inversa y símbolos");
             Check(Math.Abs(Staking.Normalize(-50) - 350) < 1e-12 && Math.Abs(Staking.Normalize(450) - 50) < 1e-12 && Staking.Normalize(400) == 0 && Staking.Normalize(0) == 0, "normalizar a [0, 400)");
         }
 
-        /// <summary>T2.2 (RF-4): polar, bisección según coordenadas y bisección por cero recíproco (oráculos de el programa de referencia: estación BR1, referencia BR2).</summary>
+        /// <summary>T2.2 (RF-4): polar, bisección según coordenadas y bisección por cero recíproco (oráculos de referencia: estación BR1, referencia BR2).</summary>
         static void TestStakeFrame()
         {
             var br1 = new StakeBase { Name = "BR1", X = 335139.421, Y = 4084662.823, Z = 50 };
@@ -83,7 +83,7 @@ namespace CoreTests
                 var r = fb.Read(pts[i][0], pts[i][1]);
                 m = Math.Max(m, Math.Max(Math.Max(Math.Abs(r.Az1 - coord[i][0]), Math.Abs(r.Dist1 - coord[i][1])), Math.Max(Math.Abs(r.Az2 - coord[i][2]), Math.Abs(r.Dist2 - coord[i][3]))));
             }
-            Check(m < 0.006, "bisección según coordenadas: 5 filas de el programa de referencia, error máximo " + m.ToString("0.0000", CultureInfo.InvariantCulture));
+            Check(m < 0.006, "bisección según coordenadas: 5 filas de referencia, error máximo " + m.ToString("0.0000", CultureInfo.InvariantCulture));
             // cero recíproco: Az 1 = az(E→P) − az(E→R); Az 2 = az(R→P) − az(R→E) [APP §57]
             var fz = StakeFrame.Create(br1, br2, StakeMethod.ZeroReciprocal);
             Check(Math.Abs(fz.ZeroReading - 160.8031) < 0.0005, "C.H = 400 − az(BR1→BR2) = 160,8031 gon: " + fz.ZeroReading.ToString("0.0000", CultureInfo.InvariantCulture));
@@ -95,7 +95,7 @@ namespace CoreTests
                 m = Math.Max(m, Math.Max(Math.Abs(r.Az1 - zero[i][0]), Math.Abs(r.Az2 - zero[i][1])));
                 Check(Math.Abs(r.Dist1 - coord[i][1]) < 0.0011 && Math.Abs(r.Dist2 - coord[i][3]) < 0.0011, "cero recíproco: las distancias son las mismas (fila " + (i + 1) + ")");
             }
-            Check(m < 0.006, "cero recíproco: 3 filas de el programa de referencia, error máximo " + m.ToString("0.0000", CultureInfo.InvariantCulture));
+            Check(m < 0.006, "cero recíproco: 3 filas de referencia, error máximo " + m.ToString("0.0000", CultureInfo.InvariantCulture));
             // polar: solo la estación; con referencia la cabecera lleva su azimut y distancia
             var fp = StakeFrame.Create(br1, null, StakeMethod.Polar);
             var rp = fp.Read(pts[0][0], pts[0][1]);
@@ -126,10 +126,10 @@ namespace CoreTests
             if (Pruebas25Dir != null && File.Exists(K027("rep_eje_a.txt")) && File.Exists(K027("firme.EJE")))
             {
                 var axis = AxisEje.Read(K027("firme.EJE"));
-                // en la prueba de el programa de referencia el cuadro quedó con PK inicial 0,0001 y final 507,061307 (valores escritos a mano), intervalo 10 y singulares
+                // en la prueba de referencia el cuadro quedó con PK inicial 0,0001 y final 507,061307 (valores escritos a mano), intervalo 10 y singulares
                 var pks = StakeAxis.Pks(axis, 0.0001, 507.061307, 10, true);
                 var lines = File.ReadAllLines(K027("rep_eje_a.txt")).Where(l => l.Trim().Length > 0).ToArray();
-                Check(pks.Count == lines.Length && lines.Length == 67, "67 PK como el listado de el programa de referencia: " + pks.Count + " frente a " + lines.Length);
+                Check(pks.Count == lines.Length && lines.Length == 67, "67 PK como el listado de referencia: " + pks.Count + " frente a " + lines.Length);
                 int bad = 0; string first = "";
                 for (int i = 0; i < Math.Min(pks.Count, lines.Length); i++)
                 {
@@ -137,7 +137,7 @@ namespace CoreTests
                     bool star = f.Length >= 8 && f[7] == "*";
                     if (pks[i].Pk.ToString("0.000", inv) != f[0] || pks[i].Singular != star) { bad++; if (first == "") first = "fila " + (i + 1) + ": " + pks[i].Pk.ToString("0.000", inv) + (pks[i].Singular ? "*" : "") + " frente a " + lines[i].Trim(); }
                 }
-                Check(bad == 0, "PK y marcas de singular idénticos a el programa de referencia (" + bad + " distintos) " + first);
+                Check(bad == 0, "PK y marcas de singular idénticos a la referencia (" + bad + " distintos) " + first);
                 Check(pks.Count(p => p.Singular) == 15 && pks[0].Singular && !pks[1].Singular && Math.Abs(pks[0].Pk - pks[1].Pk) < 0.001, "el PK 0 sale dos veces: primero el singular");
             }
             // casos construidos: eje recto de 0 a 100 con un punto singular a mitad (dos elementos)
@@ -188,7 +188,7 @@ namespace CoreTests
                     mr = Math.Max(mr, Math.Abs(pts[i].Radius - rad));
                     if (pts[i].Code != f[7]) badCode++;
                 }
-                Check(badOrder == 0, "los 5 puntos salen ordenados por PK como en el programa de referencia");
+                Check(badOrder == 0, "los 5 puntos salen ordenados por PK como en la referencia");
                 Check(mx < 0.0011 && ma < 0.0011 && mr < 0.0011, "X, Y, azimut y radio a 0,001: " + mx.ToString("0.0000", inv) + ", " + ma.ToString("0.0000", inv) + ", " + mr.ToString("0.0000", inv));
                 Check(badCode == 0, "códigos PK0,0, PK100,-5, PK110,3, PK250,10 y PK507,-2 idénticos");
             }
@@ -224,7 +224,7 @@ namespace CoreTests
                 var pts = bases.Select(b => new PointRecord { Name = b.Name, X = b.X, Y = b.Y, Z = b.Z, Code = b.Code }).ToList();
                 var w = new List<string>();
                 var res = StakeAxis.ProjectPoints(axis, pts, w);
-                // el programa de referencia: PK 8,000, 59,999, 100,000 y 495,200 con desplazamiento −5,000 (BR2, BR3, BR1 y BR4), ordenados por PK
+                // La referencia: PK 8,000, 59,999, 100,000 y 495,200 con desplazamiento −5,000 (BR2, BR3, BR1 y BR4), ordenados por PK
                 var exp = new[] { new object[] { "BR2", 8.000, 250.5 }, new object[] { "BR3", 59.999, 0.0 }, new object[] { "BR1", 100.000, 50.0 }, new object[] { "BR4", 495.200, 70.0 } };
                 Check(res.Count == 4 && w.Count == 0, "4 puntos proyectados sin avisos");
                 double mp = 0, mo = 0;
@@ -263,7 +263,7 @@ namespace CoreTests
 
         static string[] Tok027(string line) { return line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); }
 
-        /// <summary>T4.1 (RF-9): textos, `.PUN`, CSV y tabla de los listados de replanteo (textos iguales línea a línea que los de el programa de referencia).</summary>
+        /// <summary>T4.1 (RF-9): textos, `.PUN`, CSV y tabla de los listados de replanteo (textos iguales línea a línea que los de referencia).</summary>
         static void TestStakeListing()
         {
             var inv = CultureInfo.InvariantCulture;
@@ -285,7 +285,7 @@ namespace CoreTests
                 int diff = 0; string first = "";
                 for (int i = 0; i < lines.Length; i++) if (got[i] != lines[i]) { diff++; if (first == "") first = "[" + got[i] + "] frente a [" + lines[i] + "]"; }
                 Check(diff == 0 && got.Length == lines.Length + 1 && got[lines.Length] == "", "texto polar idéntico a rep_eje_pol.txt (" + diff + " líneas distintas) " + first);
-                // B) sin bases: coordenadas y marca de singular; el programa de referencia añade dos columnas al origen que no se replican (D-4)
+                // B) sin bases: coordenadas y marca de singular; la referencia añade dos columnas al origen que no se replican (D-4)
                 var la = File.ReadAllLines(K027("rep_eje_a.txt")).Where(l => l.Trim().Length > 0).ToArray();
                 var pts = new List<StakePoint>();
                 foreach (string l in la)
@@ -301,7 +301,7 @@ namespace CoreTests
                     string exp = la[i].Substring(0, 52) + " " + (la[i].TrimEnd().EndsWith("*") ? "*" : "");
                     if (gn[i] != exp) { diff++; if (first == "") first = "[" + gn[i] + "] frente a [" + exp + "]"; }
                 }
-                Check(diff == 0 && la.Length == 67, "texto sin bases: las seis primeras columnas y la marca * de el programa de referencia, sin las del origen (" + diff + " distintas) " + first);
+                Check(diff == 0 && la.Length == 67, "texto sin bases: las seis primeras columnas y la marca * de referencia, sin las del origen (" + diff + " distintas) " + first);
                 // C) listado completo de PK y desplazamiento
                 var lp = File.ReadAllLines(K027("pkd_listado.txt")).Where(l => l.Trim().Length > 0).ToArray();
                 var pp = new List<StakePoint>();
@@ -362,7 +362,7 @@ namespace CoreTests
             Check(StakeListing.Text(new StakeTable { Kind = StakeTableKind.AxisPoints }) == "" && StakeListing.Pun(new StakeTable()) == "", "tabla vacía: texto vacío");
         }
 
-        /// <summary>T4.2 (RF-5 a RF-9, RF-10): orquestación de los replanteos y de las bases frente a los oráculos de el programa de referencia.</summary>
+        /// <summary>T4.2 (RF-5 a RF-9, RF-10): orquestación de los replanteos y de las bases frente a los oráculos de referencia.</summary>
         static void TestStakeOut()
         {
             var inv = CultureInfo.InvariantCulture;
@@ -382,8 +382,8 @@ namespace CoreTests
                     mxy = Math.Max(mxy, Math.Max(Math.Abs(bs[i].X - exp[i].X), Math.Abs(bs[i].Y - exp[i].Y)));
                     if (bs[i].Name != exp[i].Name || bs[i].Code != exp[i].Code || bs[i].Z != exp[i].Z || bs[i].Scale != 1) badMeta++;
                 }
-                Check(mxy < 0.0006 && badMeta == 0, "BR1…BR4 como las de el programa de referencia: X, Y a 0,0006 (" + mxy.ToString("0.00000", inv) + "), nombre, código y cota");
-                Check(BaseFile.Format(bs) == File.ReadAllText(K027("bases1.BSE")), "el .BSE de las bases creadas desde el eje es idéntico al de el programa de referencia");
+                Check(mxy < 0.0006 && badMeta == 0, "BR1…BR4 como las de referencia: X, Y a 0,0006 (" + mxy.ToString("0.00000", inv) + "), nombre, código y cota");
+                Check(BaseFile.Format(bs) == File.ReadAllText(K027("bases1.BSE")), "el .BSE de las bases creadas desde el eje es idéntico al de referencia");
                 // replanteo de puntos del eje con estación BR1 y referencia BR2, polar: filas de rep_eje_pol.txt
                 var frame = StakeFrame.Create(bs[0], bs[1], StakeMethod.Polar);
                 var t = StakeOut.AxisPoints(axis, new StakeAxisOptions { PkStart = 100, PkEnd = 120, Interval = 10, Offset = 5, Side = StakeSide.Both }, frame);
@@ -403,7 +403,7 @@ namespace CoreTests
                 // por defecto: todo el eje cada 10 m, a la derecha y sin singulares: 0, 10 … 500 y 507,067 → 52 PK
                 var td = StakeOut.AxisPoints(axis, null, null);
                 Check(td.Rows.Count == 52 && td.Rows.All(r => r.Offset == 0 && r.Reading == null) && Math.Abs(td.Rows[51].Pk - axis.EndPk) < 1e-9, "valores por defecto: 52 filas, desplazamiento 0, sin bases: " + td.Rows.Count);
-                // singulares: los de el programa de referencia (15 inicios de elemento) más los PK de intervalo
+                // singulares: los de referencia (15 inicios de elemento) más los PK de intervalo
                 var ts = StakeOut.AxisPoints(axis, new StakeAxisOptions { Singular = true }, null);
                 Check(ts.Rows.Count == 52 + 15 && ts.Rows.Count(r => r.Singular) == 15 && ts.Rows.Where(r => r.Singular).All(r => r.Code == "*"), "con singulares: 15 filas más marcadas con *");
                 // rendimiento: 100 000 PK con bases
@@ -433,7 +433,7 @@ namespace CoreTests
                     m2 = Math.Max(m2, Math.Max(Math.Abs(tr.Rows[i].Offset + 5), Math.Abs(tr.Rows[i].Pk - (double)exp2[i][1])));
                     m2 = Math.Max(m2, i == 1 ? 0 : Math.Max(Math.Abs(tr.Rows[i].Reading.Az1 - (double)exp2[i][2]), Math.Abs(tr.Rows[i].Reading.Dist1 - (double)exp2[i][3])));
                 }
-                // el programa de referencia da el PK 59,999 (redondeo de las coordenadas); desde el eje con precisión completa sale 60,000: tolerancia de 1 mm
+                // La referencia da el PK 59,999 (redondeo de las coordenadas); desde el eje con precisión completa sale 60,000: tolerancia de 1 mm
                 Check(tr.Rows.Count == 4 && badName == 0 && m2 < 0.0011, "Replanteo de Puntos con Respecto a Eje: PK y desplazamiento a 1 mm, orden por PK y azimut y distancia (" + m2.ToString("0.00000", inv) + ")");
             }
             // casos construidos
@@ -464,7 +464,7 @@ namespace CoreTests
             Check(mg.Added.Count == 1 && mg.Added[0].Name == "C" && mg.Skipped.Count == 3, "importar: se añaden las que no repiten nombre (sin mayúsculas) ni posición");
         }
 
-        /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de el programa de referencia (`nombre X Y Z anamorfosis código`).</summary>
+        /// <summary>T1.2 (RF-2): fichero de bases `.BSE` de referencia (`nombre X Y Z anamorfosis código`).</summary>
         static void TestBaseFile()
         {
             var inv = CultureInfo.InvariantCulture;

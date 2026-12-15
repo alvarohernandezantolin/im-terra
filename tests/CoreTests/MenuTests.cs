@@ -124,14 +124,14 @@ namespace CoreTests
             Check(((string)g2.Element("MacroGroup").Element("MenuMacro").Element("Macro").Element("HelpString")).Contains("a<b>c \"d\" e"), "escapado de la ayuda");
         }
 
-        /// <summary>Spec 045: el árbol de REF25, las órdenes asignadas y el submenú de órdenes propias.</summary>
+        /// <summary>Spec 045: el árbol del menú de la barra, las órdenes asignadas y el submenú de órdenes propias.</summary>
         static void TestBarMenu()
         {
             var panels = CommandTable.Panels;
             var refData = BarMenu.RefTree();
             var leaves = refData.All().Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).ToList();
-            Check(leaves.Count == 639, "639 entradas como REF25 (" + leaves.Count + ")");
-            Check(refData.Children.Count(n => n.Kind == MenuKind.Submenu) == 25 && refData.Children.Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).Select(n => n.Text).SequenceEqual(new[] { "Perfil Rápido", "Visión...", "Acerca de el programa de referencia..." }),
+            Check(leaves.Count == 639, "639 entradas del menú de referencia (" + leaves.Count + ")");
+            Check(refData.Children.Count(n => n.Kind == MenuKind.Submenu) == 25 && refData.Children.Where(n => n.Kind != MenuKind.Submenu && n.Kind != MenuKind.Separator).Select(n => n.Text).SequenceEqual(new[] { "Perfil Rápido", "Visión...", ("Acerca de " + RefProgram.FullName + "...") }),
                 "25 submenús y las tres entradas sueltas");
             // toda orden asignada existe en la tabla
             var table = new HashSet<string>(panels.SelectMany(p => p.Buttons).Select(b => b.Cmd), StringComparer.OrdinalIgnoreCase);
@@ -146,8 +146,8 @@ namespace CoreTests
             var own = tree.Children.Last();
             Check(own.Text == BarMenu.OwnTitle && own.Children.Count > 0 && own.All().All(n => n.Kind != MenuKind.Pending), "al final, «Propios de IM-Terra»");
             Check(own.Children.Last().Cmd == BarMenu.PendingCommand, "con el resumen de lo que falta al final");
-            Check(own.All().Where(n => n.Kind == MenuKind.Command).All(n => refData.All().All(m => !string.Equals(m.Cmd, n.Cmd, StringComparison.OrdinalIgnoreCase))), "en «Propios» solo las que REF no tiene asignadas");
-            Check(tree.All().Any(n => n.Text == "Acerca de IM-Terra...") && tree.All().All(n => n.Text != "Acerca de el programa de referencia..."), "«Acerca de» de IM-Terra");
+            Check(own.All().Where(n => n.Kind == MenuKind.Command).All(n => refData.All().All(m => !string.Equals(m.Cmd, n.Cmd, StringComparison.OrdinalIgnoreCase))), "en «Propios» solo las que el menú de referencia no tiene asignadas");
+            Check(tree.All().Any(n => n.Text == "Acerca de IM-Terra...") && tree.All().All(n => n.Text != ("Acerca de " + RefProgram.FullName + "...")), "«Acerca de» de IM-Terra");
             // identificadores de las pendientes y su explicación
             var ids = tree.All().Where(n => n.Id.Length > 0).Select(n => n.Id).ToList();
             Check(ids.Count == ids.Distinct().Count() && ids.Count > 100, "identificadores únicos (" + ids.Count + ")");
@@ -233,12 +233,12 @@ namespace CoreTests
             Console.WriteLine("       " + BarMenu.Report(refData, false).Replace("\n", "\n       "));
             Check(ThrowsFormat(() => BarMenu.Parse(">A\n    B")), "sangrado incorrecto");
 
-            // oráculo: el .cui de el programa de referencia, si está instalado
-            string oracle = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Support\es\REFV250-BC.cui";
-            if (!System.IO.File.Exists(oracle)) { Console.WriteLine("       (omitida la comparación: el programa de referencia no está instalado)"); return; }
+            // oráculo: el .cui de referencia, si está instalado
+            string oracle = (@"C:\Program Files (x86)\" + RefProgram.Vendor + @"\" + RefProgram.Product25 + @"\Support\es\" + RefProgram.CodeLower + @"V250-BC.cui");
+            if (!System.IO.File.Exists(oracle)) { Console.WriteLine("       (omitida la comparación: la instalación de referencia no está disponible)"); return; }
             var doc = XDocument.Load(oracle);
             var pops = doc.Descendants().Where(e => e.Name.LocalName == "PopMenu" && e.Attribute("UID") != null).ToDictionary(e => (string)e.Attribute("UID"));
-            var rootPop = pops.Values.First(e => (string)e.Element("Name") == "REF25");
+            var rootPop = pops.Values.First(e => (string)e.Element("Name") == RefProgram.Product25);
             var theirs = new List<string>();
             Action<XElement, int> read = null;
             read = (pop, level) =>
@@ -265,8 +265,8 @@ namespace CoreTests
             list(refData, 0);
             int diff = 0;
             while (diff < Math.Min(mine.Count, theirs.Count) && mine[diff] == theirs[diff]) diff++;
-            Console.WriteLine("       comparado con el .cui de el programa de referencia: {0} líneas suyas y {1} nuestras", theirs.Count, mine.Count);
-            Check(diff == theirs.Count && diff == mine.Count, "mismo árbol que REF25; primera diferencia en la línea " + diff + ": «" + (diff < theirs.Count ? theirs[diff] : "(fin)") + "» frente a «" + (diff < mine.Count ? mine[diff] : "(fin)") + "»");
+            Console.WriteLine("       comparado con el .cui de referencia: {0} líneas suyas y {1} nuestras", theirs.Count, mine.Count);
+            Check(diff == theirs.Count && diff == mine.Count, "mismo árbol que el de referencia; primera diferencia en la línea " + diff + ": «" + (diff < theirs.Count ? theirs[diff] : "(fin)") + "» frente a «" + (diff < mine.Count ? mine[diff] : "(fin)") + "»");
         }
     }
 }

@@ -8,7 +8,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 057 (Alineaciones ▸ Edición y agrupación) con los oráculos de el programa de referencia (§73 de Funciones_probadas.md;
+        // Pruebas de la spec 057 (Alineaciones ▸ Edición y agrupación) con los oráculos de referencia (§73 de Funciones_probadas.md;
         // geometría de entrada de _pruebas\alineaciones_057\volcado.txt).
 
         static readonly double Tan8 = Math.Tan(Math.PI / 8); // deflexión de 50 gon: T = R·tan(θ/2)
@@ -314,7 +314,7 @@ namespace CoreTests
             var oax = TraceAxis.ToAxis(ovoid.Elements, "Ovoide", 0, 80, "", out joints);
             Check(oax.Elements[1].Radius2 == 100 && oax.Elements[1].Radius == 50 && oax.Elements[1].Entering, "eje con ovoide");
             Check(AxisEdit.Reverse(oax).Elements[0].Radius2 == -100, "invertir el eje conserva R2");
-            // .EJE con clotoide entre dos curvas: oráculo de el programa de referencia (§73, ovoide_ref.EJE del grupo 1D7C-1D7D-1DE5): el nodo lleva A y el radio
+            // .EJE con clotoide entre dos curvas: oráculo de referencia (§73, .EJE del ovoide del grupo 1D7C-1D7D-1DE5): el nodo lleva A y el radio
             // del final de la clotoide; su radio inicial es el de la curva anterior
             var c1 = TraceElement.NewArc(420100, 4172800, 100, 100, 132.58335069);
             double ox1, oy1; c1.EndPoint(out ox1, out oy1);
@@ -333,7 +333,7 @@ namespace CoreTests
             {
                 Near056(tn[i].Pk, texp[i][0], 1e-3, "ovoide, nodo " + i + ": PK");
                 Pt056(tn[i].X, tn[i].Y, texp[i][1], texp[i][2], "ovoide, nodo " + i);
-                // a la tolerancia de el programa de referencia (0,0001 gon): su .EJE no es coherente a más precisión (la longitud redondeada de la curva da 184,40518 y escribe 184,40509)
+                // a la tolerancia de referencia (0,0001 gon): su .EJE no es coherente a más precisión (la longitud redondeada de la curva da 184,40518 y escribe 184,40509)
                 Check(Math.Abs(AxisMath.DiffGon(tn[i].Azimuth, texp[i][3])) <= TraceFit.AngTol, "ovoide, nodo " + i + ": azimut " + tn[i].Azimuth + " y se esperaba " + texp[i][3]);
                 Near056(tn[i].ClothoidParameter, texp[i][4], 1e-6, "ovoide, nodo " + i + ": A");
                 Near056(tn[i].Radius, texp[i][5], 1e-6, "ovoide, nodo " + i + ": radio");

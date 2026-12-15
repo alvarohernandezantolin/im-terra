@@ -13,7 +13,7 @@ namespace CoreTests
         static List<TraPoint> ViewPts()
         {
             return new[] { new[] { -6.0, 100 }, new[] { -2.0, 101 }, new[] { 0.0, 100.5 }, new[] { 3.0, 102 }, new[] { 6.0, 101.5 } }
-                .Select(q => new TraPoint { Offset = q[0], Elevation = q[1], Layer = "REF" }).ToList();
+                .Select(q => new TraPoint { Offset = q[0], Elevation = q[1], Layer = RefProgram.Code }).ToList();
         }
 
         /// <summary>T10.1 (RF-13): conversión mundo↔pantalla, factor vertical, zoom y desplazamiento.</summary>

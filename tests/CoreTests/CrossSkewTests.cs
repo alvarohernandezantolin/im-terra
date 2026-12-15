@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas de los transversales esviados (spec 037a). Oráculos de el programa de referencia en <c>_pruebas\transversales_037</c> (§48).</summary>
+    /// <summary>Pruebas de los transversales esviados (spec 037a). Oráculos de referencia en <c>_pruebas\transversales_037</c> (§48).</summary>
     static partial class Program
     {
         static string T037(string file) { return Pruebas25(Path.Combine("transversales_037", file)); }
@@ -46,7 +46,7 @@ namespace CoreTests
             return cuts;
         }
 
-        /// <summary>T0.1 (RF-3): los dos oráculos de el programa de referencia tienen los cortes, esviajes y vértices anotados en §48.1.</summary>
+        /// <summary>T0.1 (RF-3): los dos oráculos de referencia tienen los cortes, esviajes y vértices anotados en §48.1.</summary>
         static void TestSkewOracleFiles()
         {
             RunRoadData(() =>
@@ -87,7 +87,7 @@ namespace CoreTests
             foreach (var p in line.Sample(sup, 0, true))
             {
                 if (double.IsNaN(p.Z) || double.IsInfinity(p.Z)) continue;
-                list.Add(new TraPoint { Offset = p.Dist - left, Elevation = p.Z, Layer = "REF" });
+                list.Add(new TraPoint { Offset = p.Dist - left, Elevation = p.Z, Layer = RefProgram.Code });
             }
             for (int i = 1; i < list.Count; ) { if (list[i].Offset - list[i - 1].Offset < 0.0006) list.RemoveAt(i); else i++; }
             return list;
@@ -97,7 +97,7 @@ namespace CoreTests
         static double SkewMismatch(List<TraPoint> got, OracleCut want)
         {
             var w = want.Points;
-            // el programa de referencia garantiza un vértice en el eje; el candidato no lo añade: se ignoran los vértices a menos de 1 mm del eje en ambos lados
+            // la referencia garantiza un vértice en el eje; el candidato no lo añade: se ignoran los vértices a menos de 1 mm del eje en ambos lados
             Func<TraPoint, bool> notAxis = p => Math.Abs(p.Offset) >= 0.001;
             var g2 = got.Where(notAxis).ToList(); var w2 = w.Where(notAxis).ToList();
             if (g2.Count != w2.Count) return 1e9;
@@ -107,21 +107,21 @@ namespace CoreTests
             return m;
         }
 
-        /// <summary>T1.1 (RF-1): leer y escribir un .TRE de el programa de referencia lo deja idéntico byte a byte; incoherencias y errores de formato.</summary>
+        /// <summary>T1.1 (RF-1): leer y escribir un .TRE de referencia lo deja idéntico byte a byte; incoherencias y errores de formato.</summary>
         static void TestTreRoundTrip()
         {
             // Casos sin oráculo: siempre se ejecutan
-            const string ok = "2,20.000\r\n  10.000   -1.000  100.000 REF\r\n  10.000    0.000  100.500 REF\r\n1,-30.000\r\n  10.000   -0.000  101.000\r\n";
+            const string ok = "2,20.000\r\n  10.000   -1.000  100.000 " + RefProgram.Code + "\r\n  10.000    0.000  100.500 " + RefProgram.Code + "\r\n1,-30.000\r\n  10.000   -0.000  101.000\r\n";
             var d = TreFile.Parse(ok, null);
             Check(d.Profiles.Count == 2, "dos cortes con el mismo PK y distinto esviaje: " + d.Profiles.Count);
             Check(d.Profiles[0].Skew == 20 && d.Profiles[1].Skew == -30 && d.Profiles[0].Pk == 10 && d.Profiles[1].Pk == 10, "PK y esviaje");
             Check(d.Profiles[1].Points[0].Layer == null, "vértice sin código");
             Check(d.Issues.Count == 0, "sin incidencias");
             Check(TreFile.ToText(d) == ok, "idéntico: " + TreFile.ToText(d));
-            var bad = TreFile.Parse("3,20.000\r\n  10.000   -1.000  100.000 REF\r\n  10.000    0.000  100.500 REF\r\n", "x.TRE");
+            var bad = TreFile.Parse("3,20.000\r\n  10.000   -1.000  100.000 " + RefProgram.Code + "\r\n  10.000    0.000  100.500 " + RefProgram.Code + "\r\n", "x.TRE");
             Check(bad.Issues.Count == 1 && bad.Profiles[0].Points.Count == 2, "n incoherente: una incidencia y los vértices reales");
             Check(TreFile.ToText(bad).StartsWith("2,20.000"), "al escribir n es el número real de vértices");
-            Check(ThrowsFormat(() => TreFile.Parse("  10.000   -1.000  100.000 REF\r\n", "x.TRE")), "vértice antes de la cabecera");
+            Check(ThrowsFormat(() => TreFile.Parse("  10.000   -1.000  100.000 " + RefProgram.Code + "\r\n", "x.TRE")), "vértice antes de la cabecera");
             Check(ThrowsFormat(() => TreFile.Parse("a,b\r\n  10.000   -1.000  100.000\r\n", "x.TRE")), "cabecera no numérica");
             Check(ThrowsFormat(() => TreFile.Parse("1,20.000\r\n", "x.TRE")), "fichero sin vértices");
             Check(ThrowsFormat(() => TreFile.Parse("1,20.000\r\n  10.000   -1.000\r\n", "x.TRE")), "vértice incompleto");
@@ -156,9 +156,9 @@ namespace CoreTests
             for (int i = 0; i < 3; i++)
             {
                 var p = new TraProfile { Pk = 10 * (i + 1), Skew = skews[i] };
-                p.Points.Add(new TraPoint { Offset = -2, Elevation = 100, Layer = "REF" });
-                p.Points.Add(new TraPoint { Offset = 0, Elevation = 101, Layer = "REF" });
-                p.Points.Add(new TraPoint { Offset = 2, Elevation = 100, Layer = "REF" });
+                p.Points.Add(new TraPoint { Offset = -2, Elevation = 100, Layer = RefProgram.Code });
+                p.Points.Add(new TraPoint { Offset = 0, Elevation = 101, Layer = RefProgram.Code });
+                p.Points.Add(new TraPoint { Offset = 2, Elevation = 100, Layer = RefProgram.Code });
                 doc.Profiles.Add(p);
             }
             Func<TraDocument, double[]> sk = d => d.Profiles.Select(p => p.Skew).ToArray();
@@ -210,8 +210,8 @@ namespace CoreTests
             try
             {
                 string tre = Path.Combine(dir, "x.TRE"), tra = Path.Combine(dir, "x.TRA");
-                File.WriteAllText(tre, "2,20.000\r\n  10.000   -1.000  100.000 REF\r\n  10.000    1.000  100.500 REF\r\n", RoadText.Latin1);
-                File.WriteAllText(tra, "  10.000   -1.000  100.000 REF\r\n  10.000    1.000  100.500 REF\r\n", RoadText.Latin1);
+                File.WriteAllText(tre, "2,20.000\r\n  10.000   -1.000  100.000 " + RefProgram.Code + "\r\n  10.000    1.000  100.500 " + RefProgram.Code + "\r\n", RoadText.Latin1);
+                File.WriteAllText(tra, "  10.000   -1.000  100.000 " + RefProgram.Code + "\r\n  10.000    1.000  100.500 " + RefProgram.Code + "\r\n", RoadText.Latin1);
                 var a = CrossFiles.Read(tre); var b = CrossFiles.Read(tra);
                 Check(a.Profiles.Count == 1 && a.Profiles[0].Skew == 20 && a.Profiles[0].Points.Count == 2, ".TRE con TreFile");
                 Check(b.Profiles.Count == 1 && b.Profiles[0].Skew == 0 && b.Profiles[0].Points.Count == 2, ".TRA con TraFile");
@@ -232,7 +232,7 @@ namespace CoreTests
             Check(ThrowsFormat(() => SkewGroups.ParseText("1,2,3,x")), "campo no numérico");
         }
 
-        /// <summary>T2.1 (RF-5): validación de los grupos con los mensajes de el programa de referencia (§48.1).</summary>
+        /// <summary>T2.1 (RF-5): validación de los grupos con los mensajes de referencia (§48.1).</summary>
         static void TestSkewValidation()
         {
             Func<SkewGroup[], string> v = l => SkewGroups.Validate(l);
@@ -265,7 +265,7 @@ namespace CoreTests
             return DiffTra(g, w, 0.0015);
         }
 
-        /// <summary>T3.1 (RF-3): oráculo A (Cortar; esviajes +20 y −30) de el programa de referencia, vértice a vértice (±1,5 mm).</summary>
+        /// <summary>T3.1 (RF-3): oráculo A (Cortar; esviajes +20 y −30) de referencia, vértice a vértice (±1,5 mm).</summary>
         static void TestSkewOracleA()
         {
             RunRoadData(() =>
@@ -353,7 +353,7 @@ namespace CoreTests
             return tmp;
         }
 
-        /// <summary>T5.1 (RF-7): el dibujo de un .TRE coincide con los volcados de el programa de referencia (sin y con «Esviaje»), a 1 cm.</summary>
+        /// <summary>T5.1 (RF-7): el dibujo de un .TRE coincide con los volcados de referencia (sin y con «Esviaje»), a 1 cm.</summary>
         static void TestSkewDrawMatch()
         {
             RunRoadData(() =>
@@ -370,7 +370,7 @@ namespace CoreTests
                 string second = SkewDrawOnlySecond();
                 try
                 {
-                    // El segundo dibujo de el programa de referencia salió con la guitarra alterada por el cuadro de Elementos re-guardado (§48.2): se comparan los textos, el eje, el terreno y «Zt=»
+                    // El segundo dibujo de referencia salió con la guitarra alterada por el cuadro de Elementos re-guardado (§48.2): se comparan los textos, el eje, el terreno y «Zt=»
                     rep = CompareToOracle(planB, second, p => p.Layer == "PERTRAN-TEXTO" || p.Layer == "PERTRAN-EJE" || p.Layer == "PERTRAN-TERRENO" || (p.Layer == "PERTRAN-GUITARRA_N" && p.Kind == DrawKind.Text), 0.01);
                     Check(rep == null, "dibujo del .TRE con «Esviaje» (dib_esv_b, solo el segundo): " + rep);
                 }
@@ -403,7 +403,7 @@ namespace CoreTests
                 if (Pruebas25Dir == null || !File.Exists(T037("esv_a_cortar.TRE"))) return;
                 var s = CrossListing.Skews(TreFile.Read(T037("esv_a_cortar.TRE")));
                 Check(s.Rows.Count == 6, "oráculo A: seis filas");
-                Check(Enumerable.Range(0, 6).All(i => Convert.ToDouble(s.Rows[i][0]) == new[] { 10.0, 20, 30, 40, 45, 50 }[i] && Convert.ToDouble(s.Rows[i][1]) == new[] { 20.0, 20, 20, -30, -30, -30 }[i]), "oráculo A: PK y esviajes de la ventana de el programa de referencia");
+                Check(Enumerable.Range(0, 6).All(i => Convert.ToDouble(s.Rows[i][0]) == new[] { 10.0, 20, 30, 40, 45, 50 }[i] && Convert.ToDouble(s.Rows[i][1]) == new[] { 20.0, 20, 20, -30, -30, -30 }[i]), "oráculo A: PK y esviajes de la ventana de referencia");
             });
         }
 

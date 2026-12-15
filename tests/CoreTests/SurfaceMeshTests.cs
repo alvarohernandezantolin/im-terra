@@ -170,7 +170,7 @@ namespace CoreTests
         }
 
         /// <summary>
-        /// Los .SUP de el programa de referencia que son mallas planas válidas se convierten en <see cref=TriMesh/> sin problemas. Seis ficheros reales
+        /// Los .SUP de referencia que son mallas planas válidas se convierten en <see cref=TriMesh/> sin problemas. Seis ficheros reales
         /// (soleras, redes, un eje) contienen triángulos «invertidos» de área casi nula entre vértices separados por 1 mm: al reorientar el
         /// TIN por geometría quedan dos triángulos con la misma arista y sentido. Se leerán con su orientación original en T3.1
         /// (<c>SupFile.ReadMesh</c>); aquí se comprueba que son exactamente esos y que ningún otro falla.

@@ -20,7 +20,7 @@ namespace CoreTests
 
         static string A038(string file) { return Pruebas25(Path.Combine("areas_038", file)); }
 
-        /// <summary>Perfil del volcado de el programa de referencia (spec 038, §53): PK, subrasante (RASDEF), rasante (FIRMESALVA), terreno y eje, en coordenadas del dibujo.</summary>
+        /// <summary>Perfil del volcado de referencia (spec 038, §53): PK, subrasante (RASDEF), rasante (FIRMESALVA), terreno y eje, en coordenadas del dibujo.</summary>
         sealed class AreasDumpProfile
         {
             public double Pk, Eje;
@@ -61,7 +61,7 @@ namespace CoreTests
             return ProjectProfile.FromPolylines(d.Pk, Rel(d.Grade, d.Eje), Rel(d.Subgrade, d.Eje), Rel(d.Terrain, d.Eje), 2, 0);
         }
 
-        /// <summary>T2.1 (RF-1): perfil de proyecto desde los 115 perfiles del volcado de el programa de referencia y desde el solver.</summary>
+        /// <summary>T2.1 (RF-1): perfil de proyecto desde los 115 perfiles del volcado de referencia y desde el solver.</summary>
         static void TestAreasProfile()
         {
             string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
@@ -96,7 +96,7 @@ namespace CoreTests
             Check(ThrowsArg(() => ProjectProfile.FromPolylines(0, new List<double[]> { new[] { 0.0, 1 }, new[] { 1.0, 1 } }, new List<double[]> { new[] { 0.0, 1 }, new[] { 1.0, 1 } }, null, 0, 0)), "sin plataforma");
         }
 
-        /// <summary>Filas del Listado de Áreas de el programa de referencia (PK, T.Vegetal, Terraplén, Des.Tierra, Des.Tránsito, Des.Roca, Ocupación, Asiento).</summary>
+        /// <summary>Filas del Listado de Áreas de referencia (PK, T.Vegetal, Terraplén, Des.Tierra, Des.Tránsito, Des.Roca, Ocupación, Asiento).</summary>
         static List<double[]> LoadAreasOracle(string file)
         {
             var rows = new List<double[]>();
@@ -231,7 +231,7 @@ namespace CoreTests
             Check(w2.Select(x => x.Name).Distinct().Count() == 4 && w2[1].Name == "Carril izq. 1" && w2[0].Name == "Carril izq. 2" && w2[2].Name == "Carril der. 1", "nombres distintos: " + string.Join(", ", w2.Select(x => x.Name)));
         }
 
-        /// <summary>Filas de tramo (con PK) de un listado de el programa de referencia de dos filas por PK: PK → valores; y la última fila de acumulado.</summary>
+        /// <summary>Filas de tramo (con PK) de un listado de referencia de dos filas por PK: PK → valores; y la última fila de acumulado.</summary>
         static Dictionary<double, double[]> LoadTramoRows(string file, int cols, out double[] lastCum)
         {
             var res = new Dictionary<double, double[]>();
@@ -336,7 +336,7 @@ namespace CoreTests
             Check(plat.Rows.Count == 115 && plat.Columns.Length == 2 && Math.Abs(plat.Totals.Sum() - 10634.136) < 0.05, "plataforma: 115 tramos y 10 634,136 en total: " + plat.Totals.Sum().ToString("0.000", inv));
             var one = AreasTables.Platform(pks, profiles, false, n => n == "Carril der. 1");
             Check(one.Columns.Length == 1 && Math.Abs(one.Totals[0] - 8.9492 * 507.067) < 0.05, "un solo vector elegido: " + one.Totals[0].ToString("0.000", inv));
-            // Transversales y Taludes: totales del pie de el programa de referencia (planta) con la tolerancia de los PK redondeados
+            // Transversales y Taludes: totales del pie de referencia (planta) con la tolerancia de los PK redondeados
             var tr = AreasTables.Transversals(pks, profiles, AreaCalc.Plan, true);
             double[] want = { 4879.805, 9669.648, 550.911, 1756.750, 0, 0, 888.482, 0 };
             for (int c = 0; c < 8; c++) Check(Math.Abs(tr.Totals[c] - want[c]) < (c < 2 ? 1.0 : 0.4), "transversales, total " + tr.Columns[c] + ": " + tr.Totals[c].ToString("0.000", inv));

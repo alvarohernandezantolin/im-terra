@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 043: movimientos de tierras. Oráculos de el programa de referencia (Ejemplo12) en _pruebas\movtierras_043 (§59).
+    // Spec 043: movimientos de tierras. Oráculos de referencia (Ejemplo12) en _pruebas\movtierras_043 (§59).
     static partial class Program
     {
         static string K043(string file) { return Pruebas25(Path.Combine("movtierras_043", file)); }
@@ -91,7 +91,7 @@ namespace CoreTests
                     Check(roof.TryGetZ(x, y, out z) && Math.Abs(z - RoofFormula(e1, cut, x, y)) < 1e-6, "Explanada1: techo = fórmula");
                 }
             }
-            // Los 79 contactos de Terreno2.SUP (generado por el programa de referencia): sobre el techo (en distancia horizontal; el programa de referencia cae a < 1 mm)
+            // Los 79 contactos de Terreno2.SUP (de referencia): sobre el techo (en distancia horizontal; la referencia cae a < 1 mm)
             var orig = (Tin)SurfaceIO.Load(K043("Terreno.SUP")); var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP"));
             var key = new HashSet<string>();
             for (int v = 0; v < orig.VertexCount; v++) key.Add(orig.X[v].ToString("0.000", CultureInfo.InvariantCulture) + "," + orig.Y[v].ToString("0.000", CultureInfo.InvariantCulture));
@@ -106,10 +106,10 @@ namespace CoreTests
                 Check((isCut ? cutRoof : fillRoof).TryGetZ(t2.X[v], t2.Y[v], out zr), "el contacto cae sobre el techo");
                 double err = Math.Abs(zr - t2.Z[v]) * (isCut ? 0.667 : 1.5);       // error en distancia horizontal
                 worst = Math.Max(worst, err);
-                Check(err <= 0.001, "contacto de el programa de referencia fuera del techo: " + err.ToString("0.000", CultureInfo.InvariantCulture));
+                Check(err <= 0.001, "contacto de referencia fuera del techo: " + err.ToString("0.000", CultureInfo.InvariantCulture));
                 contacts++;
             }
-            Check(contacts == 79, "los 79 contactos de el programa de referencia (hay " + contacts + ")");
+            Check(contacts == 79, "los 79 contactos de referencia (hay " + contacts + ")");
             Console.WriteLine("       contactos de Terreno2.SUP sobre el techo: {0}, error máximo {1:0.0000} m", contacts, worst);
             // Taludes distintos por lado: envolvente de planos (lado 0 = sur con desmonte 0,5)
             var per = new List<SlopePair> { new SlopePair(0.5, 1.0), null, null, null };
@@ -285,7 +285,7 @@ namespace CoreTests
             try { EarthContact.ByExplanada(flat, EarthPolygon.Create(new List<XYZ> { new XYZ(5000, 5000, 0), new XYZ(5100, 5000, 0), new XYZ(5100, 5100, 0) }, 100, SlopePair.Default, null), true, true); }
             catch (SurfaceException e) { msg = e.Message; }
             Check(msg != null && msg.Contains("La explanada debe intersectar con la cota"), "explanada fuera de la superficie: error");
-            // Oráculo de el programa de referencia (Ejemplo12): Terreno.SUP + Explanada1 a 579,428 → los 79 contactos de Terreno2.SUP
+            // Oráculo de referencia (Ejemplo12): Terreno.SUP + Explanada1 a 579,428 → los 79 contactos de Terreno2.SUP
             var orig = (Tin)SurfaceIO.Load(K043("Terreno.SUP")); var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP"));
             var e1 = EarthPolygon.Create(Explanada1(), 579.428, SlopePair.Default, null);
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -303,7 +303,7 @@ namespace CoreTests
             }
             Check(c1.Rings.Count == 1 && c1.OpenLines.Count == 0, "Ejemplo12: un solo anillo cerrado (" + c1.Rings.Count + " anillos, " + c1.OpenLines.Count + " abiertos)");
             var mine = c1.Rings[0].Where(p => Math.Abs(p.Z - 579.428) > 0.0006).ToList();
-            Check(Math.Abs(mine.Count - tc.Count) <= 3, "vértices de contacto: " + mine.Count + " frente a los " + tc.Count + " de el programa de referencia (± 3)");
+            Check(Math.Abs(mine.Count - tc.Count) <= 3, "vértices de contacto: " + mine.Count + " frente a los " + tc.Count + " de referencia (± 3)");
             double worst = 0; int unmatched = 0;
             foreach (var q in tc)
             {
@@ -311,8 +311,8 @@ namespace CoreTests
                 worst = Math.Max(worst, dmin);
                 if (dmin > 0.01) unmatched++;
             }
-            Console.WriteLine("       contacto Ejemplo12: {0} vértices propios, {1} de el programa de referencia, {2} sin pareja a 1 cm, distancia máxima {3:0.0000} m, {4} ms", mine.Count, tc.Count, unmatched, worst, ms);
-            Check(unmatched <= 3, "los vértices de contacto de el programa de referencia coinciden con los propios a 1 cm (" + unmatched + " sin pareja)");
+            Console.WriteLine("       contacto Ejemplo12: {0} vértices propios, {1} de referencia, {2} sin pareja a 1 cm, distancia máxima {3:0.0000} m, {4} ms", mine.Count, tc.Count, unmatched, worst, ms);
+            Check(unmatched <= 3, "los vértices de contacto de referencia coinciden con los propios a 1 cm (" + unmatched + " sin pareja)");
         }
 
         /// <summary>T2.2 (RF-3): contacto por cota de terreno (los taludes bajan o suben hacia dentro hasta la cota).</summary>
@@ -357,7 +357,7 @@ namespace CoreTests
             Check(curved.Rings[0].Count > 8 && curved.Rings[0].All(p => bump.TryGetZ(p.X, p.Y, out zz) && Math.Abs(p.Z - zz) < 1e-9), "terreno curvo: cruces con aristas del TIN a la cota del terreno (" + curved.Rings[0].Count + " vértices)");
             Check(curved.Explanada.All(p => Math.Abs(p.Z - 90) < 1e-12) && curved.ExplanadaRings.Count == 1, "la explanada de la ladera está a su cota");
 
-            // Oráculo de el programa de referencia (Ejemplo12): Terreno2.SUP (explanada a 579,428) + Explanada2 a 575 → Terreno3.SUP
+            // Oráculo de referencia (Ejemplo12): Terreno2.SUP (explanada a 579,428) + Explanada2 a 575 → Terreno3.SUP
             var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP")); var t3 = (Tin)SurfaceIO.Load(K043("Terreno3.SUP"));
             var ex2 = Explanada2();
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -388,9 +388,9 @@ namespace CoreTests
                 worst = Math.Max(worst, dmin);
                 if (dmin > 0.01) unmatched++;
             }
-            Console.WriteLine("       explanada Ejemplo12: {0} vértices propios, {1} de el programa de referencia a 575, {2} fuera de mi polilínea a 1 cm, distancia máxima {3:0.0000} m; contacto: {4} vértices propios, {5} otros nuevos en el programa de referencia; {6} ms",
+            Console.WriteLine("       explanada Ejemplo12: {0} vértices propios, {1} de referencia a 575, {2} fuera de mi polilínea a 1 cm, distancia máxima {3:0.0000} m; contacto: {4} vértices propios, {5} otros nuevos en la referencia; {6} ms",
                 ct.Explanada.Count, tcExp.Count, unmatched, worst, ct.Rings[0].Count, tcOther.Count, ms);
-            Check(unmatched == 0, "los vértices de la explanada de el programa de referencia caen sobre la explanada propia a 1 cm (" + unmatched + " fuera, máxima " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + " m)");
+            Check(unmatched == 0, "los vértices de la explanada de referencia caen sobre la explanada propia a 1 cm (" + unmatched + " fuera, máxima " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + " m)");
         }
 
         /// <summary>T2.3 (RF-4): variantes solo desmonte y solo terraplén.</summary>
@@ -557,10 +557,10 @@ namespace CoreTests
             return VolumeEngine.Compute(a, b, new VolumeOptions { Method = VolumeMethod.Grid, CellSize = 1.0 });
         }
 
-        /// <summary>T3.2 (RF-2, RF-3, RF-5): superficies nuevas frente a las generadas por el programa de referencia en Ejemplo12.</summary>
+        /// <summary>T3.2 (RF-2, RF-3, RF-5): superficies nuevas frente a las de referencia en Ejemplo12.</summary>
         static void TestEarthOracles()
         {
-            // Oráculo 1: Terreno.SUP + Explanada1 a 579,428 (por cota de explanada) frente a Terreno2.SUP de el programa de referencia
+            // Oráculo 1: Terreno.SUP + Explanada1 a 579,428 (por cota de explanada) frente a Terreno2.SUP de referencia
             var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
             var orig = sm.Mesh.ToTin();
             var t2 = (Tin)SurfaceIO.Load(K043("Terreno2.SUP"));
@@ -576,13 +576,13 @@ namespace CoreTests
             int n = CompareSurfaces(mine1, t2, box, 20000, out worst, out mean);
             var va = Cube1m(orig, mine1); var vb = Cube1m(orig, t2);
             double dv = Math.Max(Math.Abs(va.Cut - vb.Cut) / vb.Cut, Math.Abs(va.Fill - vb.Fill) / vb.Fill);
-            Console.WriteLine("       Terreno2: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / el programa de referencia), dif. {7:0.000} %; {8} vértices propios, {9} de el programa de referencia; {10} ms",
+            Console.WriteLine("       Terreno2: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / referencia), dif. {7:0.000} %; {8} vértices propios, {9} de referencia; {10} ms",
                 n, worst, mean, va.Cut, vb.Cut, va.Fill, vb.Fill, dv * 100, mine1.VertexCount, t2.VertexCount, ms);
-            Check(n > 10000 && worst <= 0.05, "Terreno2: |ΔZ| ≤ 0,05 m frente a el programa de referencia en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
-            Check(dv <= 0.002, "Terreno2: volúmenes de desmonte y terraplén dentro del 0,2 % de los de el programa de referencia (" + (dv * 100).ToString("0.000", CultureInfo.InvariantCulture) + " %)");
-            Check(Math.Abs(mine1.VertexCount - t2.VertexCount) <= 5, "Terreno2: número de vértices " + mine1.VertexCount + " frente a " + t2.VertexCount + " de el programa de referencia (± 5)");
+            Check(n > 10000 && worst <= 0.05, "Terreno2: |ΔZ| ≤ 0,05 m frente al resultado de referencia en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
+            Check(dv <= 0.002, "Terreno2: volúmenes de desmonte y terraplén dentro del 0,2 % de los de referencia (" + (dv * 100).ToString("0.000", CultureInfo.InvariantCulture) + " %)");
+            Check(Math.Abs(mine1.VertexCount - t2.VertexCount) <= 5, "Terreno2: número de vértices " + mine1.VertexCount + " frente a " + t2.VertexCount + " de referencia (± 5)");
 
-            // Oráculo 2: Terreno2.SUP + Explanada2 a 575 (por cota de terreno) frente a Terreno3.SUP de el programa de referencia
+            // Oráculo 2: Terreno2.SUP + Explanada2 a 575 (por cota de terreno) frente a Terreno3.SUP de referencia
             var sm2 = SupFile.ReadMesh(K043("Terreno2.SUP"));
             var t3 = (Tin)SurfaceIO.Load(K043("Terreno3.SUP"));
             var ct2 = EarthContact.ByTerreno(t2, Explanada2(), 575, SlopePair.Default, null);
@@ -593,11 +593,11 @@ namespace CoreTests
             n = CompareSurfaces(mine2, t3, box2, 20000, out worst, out mean);
             va = Cube1m(t2, mine2); vb = Cube1m(t2, t3);
             dv = Math.Max(Math.Abs(va.Cut - vb.Cut) / Math.Max(1, vb.Cut), Math.Abs(va.Fill - vb.Fill) / Math.Max(1, vb.Fill));
-            Console.WriteLine("       Terreno3: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / el programa de referencia); {7} vértices propios, {8} de el programa de referencia",
+            Console.WriteLine("       Terreno3: {0} puntos, |dZ| máx {1:0.0000} m (media {2:0.00000}); desmonte {3:0.0} / {4:0.0}, terraplén {5:0.0} / {6:0.0} m³ (propios / referencia); {7} vértices propios, {8} de referencia",
                 n, worst, mean, va.Cut, vb.Cut, va.Fill, vb.Fill, mine2.VertexCount, t3.VertexCount);
-            Check(n > 10000 && worst <= 0.05, "Terreno3: |ΔZ| ≤ 0,05 m frente a el programa de referencia en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
+            Check(n > 10000 && worst <= 0.05, "Terreno3: |ΔZ| ≤ 0,05 m frente al resultado de referencia en " + n + " puntos al azar (máximo " + worst.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
             Check(Math.Abs(vb.Cut - va.Cut) <= 0.002 * vb.Cut && Math.Abs(vb.Fill - va.Fill) <= 0.002 * Math.Max(1, vb.Fill), "Terreno3: volúmenes dentro del 0,2 %");
-            Check(Math.Abs(mine2.VertexCount - t3.VertexCount) <= 40, "Terreno3: número de vértices " + mine2.VertexCount + " frente a " + t3.VertexCount + " de el programa de referencia (± 40: el programa de referencia añade más vértices en cruces con aristas del TIN)");
+            Check(Math.Abs(mine2.VertexCount - t3.VertexCount) <= 40, "Terreno3: número de vértices " + mine2.VertexCount + " frente a " + t3.VertexCount + " de referencia (± 40: la referencia añade más vértices en cruces con aristas del TIN)");
         }
 
         /// <summary>T3.2 (RF-1, RF-2, RF-5): Terreno4.SUP de la guía (Ejemplo12): explanada a 557 con taludes distintos por lado.</summary>
@@ -632,11 +632,11 @@ namespace CoreTests
             var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
             var orig = sm.Mesh.ToTin();
             Func<double, EarthContact> contactFor = c => EarthContact.ByExplanada(orig, EarthPolygon.Create(Explanada1(), c, SlopePair.Default, null), EarthMode.Both);
-            // Resumen de volúmenes a 579,428: los de el programa de referencia (mallas de 1 m)
+            // Resumen de volúmenes a 579,428: los de referencia (mallas de 1 m)
             var ct = contactFor(579.428);
             var sf = EarthSurface.Build(sm.Mesh, ct, null);
             var vol = EarthVolume.Summary(orig, sf.Mesh.ToTin(), sf.Contact, new EarthVolumeOptions());
-            Check(Math.Abs(vol.Cut - 88947.6) < 1 && Math.Abs(vol.Fill - 88453.7) < 1, "resumen: desmonte " + vol.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " y terraplén " + vol.Fill.ToString("0.0", CultureInfo.InvariantCulture) + " m³ como el programa de referencia (88 947,6 y 88 453,7)");
+            Check(Math.Abs(vol.Cut - 88947.6) < 1 && Math.Abs(vol.Fill - 88453.7) < 1, "resumen: desmonte " + vol.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " y terraplén " + vol.Fill.ToString("0.0", CultureInfo.InvariantCulture) + " m³ como la referencia (88 947,6 y 88 453,7)");
             Check(vol.CutArea > 0 && vol.FillArea > 0 && Math.Abs(vol.Net - (vol.Cut - vol.Fill)) < 1e-9 && vol.ToText().Contains("Desmonte"), "resumen: áreas y texto");
             // Propiedad: con las superficies intercambiadas se intercambian desmonte y terraplén
             var rev = EarthVolume.Summary(sf.Mesh.ToTin(), orig, sf.Contact, new EarthVolumeOptions());
@@ -648,7 +648,7 @@ namespace CoreTests
             var ve = EarthVolume.Summary(orig, sf.Mesh.ToTin(), null, new EarthVolumeOptions { Method = VolumeMethod.ExactTin });
             Check(Math.Abs(ve.Cut - vol.Cut) / vol.Cut < 0.01 && Math.Abs(ve.Fill - vol.Fill) / vol.Fill < 0.01, "TIN exacto y mallas coinciden al 1 % (" + ve.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + ve.Fill.ToString("0.0", CultureInfo.InvariantCulture) + ")");
 
-            // Volumen objetivo: 580 → 575 → 579,428 (el programa de referencia, búsqueda rápida con el 10 % de tolerancia)
+            // Volumen objetivo: 580 → 575 → 579,428 (referencia, búsqueda rápida con el 10 % de tolerancia)
             var t = TargetVolume.Find(sm.Mesh, contactFor, new TargetVolumeOptions { Cota0 = 580, Cota1 = 575 });
             Console.WriteLine("       volumen objetivo: " + t.Steps.Count + " intentos, cota " + t.Cota.ToString("0.000", CultureInfo.InvariantCulture) + "\n" + t.ToText().TrimEnd());
             Check(t.Converged && Math.Abs(t.Cota - 579.428) <= 0.005, "volumen objetivo: la cota sale 579,428 ± 0,005 (" + t.Cota.ToString("0.0000", CultureInfo.InvariantCulture) + ")");
@@ -854,7 +854,7 @@ namespace CoreTests
             var vf = EarthVolume.Summary(hill, sf.Mesh.ToTin(), null, new EarthVolumeOptions { Method = VolumeMethod.ExactTin });
             Check(vc.Fill < 1e-6 * vb.Cut && vf.Cut < 1e-6 * vb.Fill && Math.Abs(vc.Cut - vb.Cut) < 2e-3 * vb.Cut && Math.Abs(vf.Fill - vb.Fill) < 2e-3 * vb.Fill,
                 "ladera: el desmonte de «solo desmonte» y el terraplén de «solo terraplén» suman el movimiento completo (" + vc.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " + " + vf.Fill.ToString("0.0", CultureInfo.InvariantCulture) + " frente a " + vb.Cut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + vb.Fill.ToString("0.0", CultureInfo.InvariantCulture) + ")");
-            // Ejemplo12 (explanada que corta el terreno): las variantes dan los volúmenes de el programa de referencia de cada tipo
+            // Ejemplo12 (explanada que corta el terreno): las variantes dan los volúmenes de referencia de cada tipo
             var sm = SupFile.ReadMesh(K043("Terreno.SUP"));
             var orig = sm.Mesh.ToTin();
             var e1 = EarthPolygon.Create(Explanada1(), 579.428, SlopePair.Default, null);
@@ -864,7 +864,7 @@ namespace CoreTests
             var v2 = EarthVolume.Summary(orig, s2.Mesh.ToTin(), null, new EarthVolumeOptions());
             Console.WriteLine("       Ejemplo12 solo desmonte: desmonte {0:0.0}, terraplén {1:0.0}; solo terraplén: desmonte {2:0.0}, terraplén {3:0.0} m³", v1.Cut, v1.Fill, v2.Cut, v2.Fill);
             Check(s1.Mesh.Validate(false).Count == 0 && s2.Mesh.Validate(false).Count == 0, "Ejemplo12: las dos variantes dan una superficie válida");
-            Check(Math.Abs(v1.Cut - 88947.6) < 0.003 * 88947.6 && v1.Fill < 1 && Math.Abs(v2.Fill - 88453.7) < 0.003 * 88453.7 && v2.Cut < 1, "Ejemplo12: solo desmonte = 88 947,6 m³ de desmonte y solo terraplén = 88 453,7 m³ de terraplén (el programa de referencia) y nada del otro tipo");
+            Check(Math.Abs(v1.Cut - 88947.6) < 0.003 * 88947.6 && v1.Fill < 1 && Math.Abs(v2.Fill - 88453.7) < 0.003 * 88453.7 && v2.Cut < 1, "Ejemplo12: solo desmonte = 88 947,6 m³ de desmonte y solo terraplén = 88 453,7 m³ de terraplén (referencia) y nada del otro tipo");
         }
 
         static double DistSeg(EarthPolygon p, int i, double x, double y)

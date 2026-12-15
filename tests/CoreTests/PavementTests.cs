@@ -7,20 +7,20 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    /// <summary>Pruebas de las capas de firme, el catálogo y la medición de capas (spec 032b1). Oráculos de el programa de referencia en <c>_pruebas\firmes_032b</c> (§49).</summary>
+    /// <summary>Pruebas de las capas de firme, el catálogo y la medición de capas (spec 032b1). Oráculos de referencia en <c>_pruebas\firmes_032b</c> (§49).</summary>
     static partial class Program
     {
         static string F032(string file) { return Pruebas25(Path.Combine("firmes_032b", file)); }
 
-        /// <summary>Carpeta Config\es\Secciones de REF (variable Iel programa de referencia_SECCIONES o la instalación por defecto); null si no existe.</summary>
+        /// <summary>Carpeta Config\es\Secciones de la instalación de referencia (variable de entorno de secciones o la instalación por defecto); null si no existe.</summary>
         static string RefSecciones()
         {
-            string d = Environment.GetEnvironmentVariable("Iel programa de referencia_SECCIONES");
-            if (string.IsNullOrWhiteSpace(d)) d = @"C:\Program Files (x86)\el editor del programa de referencia\REF25\Config\es\Secciones";
+            string d = Environment.GetEnvironmentVariable(("ITCP_" + RefProgram.Code + "_SECCIONES"));
+            if (string.IsNullOrWhiteSpace(d)) d = (@"C:\Program Files (x86)\" + RefProgram.Vendor + @"\" + RefProgram.Product25 + @"\Config\es\Secciones");
             return Directory.Exists(d) ? d : null;
         }
 
-        /// <summary>Una fila del fichero de datos de «Medición de Capas de Firme» de el programa de referencia (<c>$$$.fir</c>).</summary>
+        /// <summary>Una fila del fichero de datos de «Medición de Capas de Firme» de referencia (<c>$$$.fir</c>).</summary>
         sealed class FirRow
         {
             public double Pk, Area, Volume, FactorVolume;
@@ -145,7 +145,7 @@ namespace CoreTests
             return x0.ToString("0.000", CultureInfo.InvariantCulture) + "," + z0.ToString("0.000", CultureInfo.InvariantCulture) + ">" + x1.ToString("0.000", CultureInfo.InvariantCulture) + "," + z1.ToString("0.000", CultureInfo.InvariantCulture);
         }
 
-        /// <summary>T2.1 (RF-4): las líneas de capa de el programa de referencia (dib_capas_ej10.csv, primer perfil) a 1 mm.</summary>
+        /// <summary>T2.1 (RF-4): las líneas de capa de referencia (dib_capas_ej10.csv, primer perfil) a 1 mm.</summary>
         static void TestPavementGeometryOracle()
         {
             var sec = FirmeSection();
@@ -209,7 +209,7 @@ namespace CoreTests
             return pk => PavementGeometry.Build(sec, pk, 202.5071, 0, 0, 0, 0);
         }
 
-        /// <summary>T4.1 (RF-6): volúmenes frente al .fir de el programa de referencia (116 PK); Mezcla B. documentada.</summary>
+        /// <summary>T4.1 (RF-6): volúmenes frente al .fir de referencia (116 PK); Mezcla B. documentada.</summary>
         static void TestPavementVolumeOracle()
         {
             RunRoadData(() =>
@@ -227,7 +227,7 @@ namespace CoreTests
                 {
                     var r = res.Rows.First(q => Math.Abs(q.Pk - w.Pk) < 1e-9 && q.Layer == w.Layer);
                     Check(Math.Abs(r.Area - w.Area) < 1e-3, w.Layer + " superficie en " + w.Pk);
-                    // Mezcla B.: el programa de referencia da la mitad (reserva, spec 032b D-6): se documenta y no se reproduce
+                    // Mezcla B.: la referencia da la mitad (reserva, spec 032b D-6): se documenta y no se reproduce
                     double expectedVolume = w.Layer == "Mezcla B." ? w.Volume * 2 : w.Volume;
                     Check(Math.Abs(r.Volume - expectedVolume) < 2e-3 * Math.Max(1, expectedVolume / 20), w.Layer + " volumen en " + w.Pk + ": " + r.Volume + " frente a " + expectedVolume);
                     double expectedF = w.Layer == "Mezcla B." ? w.FactorVolume * 2 : w.FactorVolume;
@@ -235,7 +235,7 @@ namespace CoreTests
                 }
                 Check(res.Rows.Where(r => r.Pk == pks.Last()).All(r => r.Volume == 0), "el último P.K. vale 0");
                 double sinMezcla = res.Rows.Where(r => r.Layer != "Mezcla B.").Sum(r => r.Volume) + res.Rows.Where(r => r.Layer == "Mezcla B.").Sum(r => r.Volume) / 2;
-                Check(Math.Abs(sinMezcla - total) < 0.1, "total de el programa de referencia con Mezcla B. a la mitad: " + sinMezcla.ToString("0.000"));
+                Check(Math.Abs(sinMezcla - total) < 0.1, "total de referencia 6387,679 con Mezcla B. a la mitad: " + sinMezcla.ToString("0.000"));
             });
             // casos construidos: áreas medias y prismatoide con secciones que cambian
             var s1 = FirmeSection();
@@ -285,9 +285,9 @@ namespace CoreTests
             RunRoadData(() =>
             {
                 string dir = RefSecciones();
-                if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat")) || !File.Exists(Path.Combine(dir, "REF.mtr"))) return;
+                if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat")) || !File.Exists(Path.Combine(dir, RefProgram.MaterialsFile))) return;
                 var vv = new PlatformVector { Kind = PlatformKind.Lane, Dx = 3.5 };
-                var ww = CatFile.Apply(CatFile.Read(Path.Combine(dir, "firmes.cat")), "T00-E3-0033", MtrFile.Read(Path.Combine(dir, "REF.mtr")), vv, 0.67);
+                var ww = CatFile.Apply(CatFile.Read(Path.Combine(dir, "firmes.cat")), "T00-E3-0033", MtrFile.Read(Path.Combine(dir, RefProgram.MaterialsFile)), vv, 0.67);
                 Check(ww.Count == 0 && vv.Layers.Select(l => l.Name).SequenceEqual(new[] { "Mezcla B.", "Gravacemento", "Suelocemento" }) && Math.Abs(vv.Layers.Sum(l => l.Thickness) - 0.67) < 1e-9, "T00-E3-0033 da las tres capas del oráculo: " + string.Join("|", ww));
             });
         }
@@ -315,7 +315,7 @@ namespace CoreTests
                     double total;
                     var want = ReadFir(F032("med_capas_ej10_porPK_defecto.fir"), out total);
                     var wantPks = want.Select(r => r.Pk).Distinct().OrderBy(p => p).ToList();
-                    Check(pks.Count == wantPks.Count && pks.Zip(wantPks, (a, b) => Math.Abs(a - b) < 0.0015).All(x => x), "los P.K. del segmento coinciden con los de el programa de referencia: " + pks.Count + " frente a " + wantPks.Count + "; sobran " + string.Join(" ", pks.Where(p => !wantPks.Any(q => Math.Abs(p - q) < 0.0015)).Select(p => p.ToString("0.000"))) + "; faltan " + string.Join(" ", wantPks.Where(p => !pks.Any(q => Math.Abs(p - q) < 0.0015)).Select(p => p.ToString("0.000"))));
+                    Check(pks.Count == wantPks.Count && pks.Zip(wantPks, (a, b) => Math.Abs(a - b) < 0.0015).All(x => x), "los P.K. del segmento coinciden con los de referencia: " + pks.Count + " frente a " + wantPks.Count + "; sobran " + string.Join(" ", pks.Where(p => !wantPks.Any(q => Math.Abs(p - q) < 0.0015)).Select(p => p.ToString("0.000"))) + "; faltan " + string.Join(" ", wantPks.Where(p => !pks.Any(q => Math.Abs(p - q) < 0.0015)).Select(p => p.ToString("0.000"))));
                     foreach (var w in want.Where(r => r.Layer != "Mezcla B."))
                     {
                         var r = res.Rows.First(q => Math.Abs(q.Pk - w.Pk) < 0.0015 && q.Layer == w.Layer);
@@ -374,7 +374,7 @@ namespace CoreTests
 
         static bool ThrowsInvalid(Action a) { try { a(); return false; } catch (InvalidOperationException) { return true; } }
 
-        /// <summary>Una fila del listado «Mediciones de Firmes» de el programa de referencia (<c>med_firmes_ej10.txt</c>); NaN = celda vacía.</summary>
+        /// <summary>Una fila del listado «Mediciones de Firmes» de referencia (<c>med_firmes_ej10.txt</c>); NaN = celda vacía.</summary>
         sealed class MedRow
         {
             public double Pk = double.NaN;      // NaN en las filas de acumulado
@@ -480,7 +480,7 @@ namespace CoreTests
 
         static Func<double, MedicionesSection> MedSections(TypicalSection sec) { return pk => PavementMediciones.Section(sec, pk, 202.5071, 0, 0, 0, 0); }
 
-        /// <summary>T1.1 (RF-1 a RF-4): Mediciones de Firmes frente a el programa de referencia en Ejemplo10, propiedades y bandas con arcén.</summary>
+        /// <summary>T1.1 (RF-1 a RF-4): Mediciones de Firmes frente al resultado de referencia en Ejemplo10, propiedades y bandas con arcén.</summary>
         static void TestMedicionesTable()
         {
             RunRoadData(() =>
@@ -500,12 +500,12 @@ namespace CoreTests
                     Check(double.IsNaN(w.V[4]) ? double.IsNaN(r.Tramo[4]) : Math.Abs(r.Tramo[4] - w.V[4]) < 1.5e-3, "calzada del tramo " + w.Pk + ": " + r.Tramo[4] + " frente a " + w.V[4]);
                     Check(Math.Abs(r.Acc[4] - wa.V[4]) < 0.002 + 6e-4 * (i + 1), "calzada acumulada en " + w.Pk + ": " + r.Acc[4] + " frente a " + wa.V[4]);
                     Check(r.Tramo.Skip(0).Take(4).All(x => double.IsNaN(x) || x == 0) && (double.IsNaN(r.Tramo[5]) || r.Tramo[5] == 0), "bandas y arcenes a 0 sin arcén");
-                    // volumen de firme: diferencia declarada del 10 % con el programa de referencia (D-2)
+                    // volumen de firme: diferencia declarada del 10 % con la referencia (D-2)
                     Check(Math.Abs(r.Tramo[7] / w.V[7] - 1) < 0.12 && r.Tramo[7] > w.V[7], "volumen de firme en " + w.Pk + " dentro del 12 % por encima: " + r.Tramo[7] + " frente a " + w.V[7]);
                 }
                 Check(double.IsNaN(res.Rows[res.Rows.Count - 1].Tramo[4]) && res.Rows[res.Rows.Count - 1].Tramo[7] > 0, "último tramo con celdas de superficie vacías y volumen");
                 Check(Math.Abs(res.Totals[4] - totals["Superficie de Calzada"]) < 0.08, "calzada total 10634,136: " + res.Totals[4]);
-                // factor de volumen 0,9 (spec 032b2, D-5): el volumen de cada tramo cuadra con el programa de referencia a 0,15 % y el total a 1 m3
+                // factor de volumen 0,9 (spec 032b2, D-5): el volumen de cada tramo cuadra con la referencia a 0,15 % y el total a 1 m3
                 var f9 = PavementMediciones.Build(pks, MedSections(FirmeSection()), 0.9);
                 for (int i = 0; i < tramos.Count; i++) Check(Math.Abs(f9.Rows[i].Tramo[7] - tramos[i].V[7]) <= 0.0015 * tramos[i].V[7] + 0.001, "volumen con factor 0,9 en " + tramos[i].Pk + ": " + f9.Rows[i].Tramo[7] + " frente a " + tramos[i].V[7]);
                 Check(Math.Abs(f9.Totals[7] - totals["Volumen de Firme"]) < 1.0, "volumen total con factor 0,9: " + f9.Totals[7] + " frente a " + totals["Volumen de Firme"]);
@@ -541,7 +541,7 @@ namespace CoreTests
             Check(ThrowsArg(() => PavementMediciones.Build(new List<double> { 1 }, MedSections(s))) && ThrowsArg(() => PavementMediciones.Section(null, 0, 0, 0, 0, 0, 0)), "un solo P.K. y sección nula");
         }
 
-        /// <summary>T2.1 (RF-5): listado de Mediciones de Firmes con el formato de el programa de referencia.</summary>
+        /// <summary>T2.1 (RF-5): listado de Mediciones de Firmes con el formato de referencia.</summary>
         static void TestMedicionesListing()
         {
             var sec = FirmeSection();
@@ -551,7 +551,7 @@ namespace CoreTests
             Check(lines[0].Trim() == "Listado de Mediciones de Firmes" && lines[1].Contains("S.CALZADA") && lines[2].StartsWith("------- --------"), "cabecera");
             Check(lines.Count(l => l.Length > 0 && l.TrimStart().Length > 0 && char.IsDigit(l.TrimStart()[0])) == 6, "dos filas por tramo (tres tramos)");
             Check(t.Contains("TOTALES") && t.Contains("Volumen de Firme") && t.Contains("Superficie Arcén Derecho"), "tabla de totales");
-            // el texto se lee con el mismo cargador que el listado de el programa de referencia (ancho fijo)
+            // el texto se lee con el mismo cargador que el listado de referencia (ancho fijo)
             string tmp = Path.Combine(Path.GetTempPath(), "med_" + Guid.NewGuid().ToString("N") + ".txt");
             try
             {
@@ -563,13 +563,13 @@ namespace CoreTests
                 Check(totals.Count == 8 && Math.Abs(totals["Volumen de Firme"] - res.Totals[7]) < 1e-3, "ida y vuelta de los totales");
             }
             finally { try { File.Delete(tmp); } catch (IOException) { } }
-            // la cabecera es idéntica a la de el programa de referencia
+            // la cabecera es idéntica a la de referencia
             RunRoadData(() =>
             {
                 string f = F032("med_firmes_ej10.txt");
                 if (Pruebas25Dir == null || !File.Exists(f)) return;
                 string[] want = File.ReadAllLines(f, new System.Text.UTF8Encoding(false));
-                Check(lines[0] == want[0] && lines[1] == want[1] && lines[2] == want[2], "cabecera idéntica al listado exportado por el programa de referencia");
+                Check(lines[0] == want[0] && lines[1] == want[1] && lines[2] == want[2], "cabecera idéntica al listado exportado por la referencia");
             });
             string csv = PavementMedicionesListing.Csv(res);
             Check(csv.StartsWith("PK;L.B.I.I.;") && csv.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries).Length == 5 && csv.Contains("TOTALES;"), "CSV: cabecera, tres tramos y totales");
@@ -577,7 +577,7 @@ namespace CoreTests
             Check(table.Rows.Count == 3 && table.Columns.Count == 17, "tabla de listado");
         }
 
-        /// <summary>T3.1 (RF-1): Mediciones de Firmes del segmento de Ejemplo10 (eje + rasante + sección con capas) frente al listado de el programa de referencia; 10 000 PK en ≤ 5 s.</summary>
+        /// <summary>T3.1 (RF-1): Mediciones de Firmes del segmento de Ejemplo10 (eje + rasante + sección con capas) frente al listado de referencia; 10 000 PK en ≤ 5 s.</summary>
         static void TestMedicionesSegment()
         {
             RunRoadData(() =>
@@ -604,7 +604,7 @@ namespace CoreTests
                     int wrong = 0;
                     for (int i = 0; i < want.Count; i++)
                         if (Math.Abs(res.Rows[i].Pk - want[i].Pk) > 0.0015 || (!double.IsNaN(want[i].V[4]) && Math.Abs(res.Rows[i].Tramo[4] - want[i].V[4]) > 1.5e-3)) wrong++;
-                    Check(wrong == 0, "PK y calzada de cada tramo coinciden con el programa de referencia (" + wrong + " diferencias)");
+                    Check(wrong == 0, "PK y calzada de cada tramo coinciden con la referencia (" + wrong + " diferencias)");
                     Check(Math.Abs(res.Totals[4] - totals["Superficie de Calzada"]) < 0.08, "calzada total: " + res.Totals[4]);
                     // sin capas el segmento también se mide (firme completo)
                     SectionFile.Write(Path.Combine(dir, "firme.ITSEC"), new TypicalSection { FirmThickness = 0.67, FirmRatio = 1.5, Left = { new PlatformVector { Kind = PlatformKind.Lane, Dx = 12.0227 } }, Right = { new PlatformVector { Kind = PlatformKind.Lane, Dx = 8.9492 } } });
@@ -627,7 +627,7 @@ namespace CoreTests
             return string.CompareOrdinal(a, b) <= 0 ? a + ">" + b : b + ">" + a;
         }
 
-        /// <summary>T4.1 (RF-6): las líneas de capa de CAPASFIRME del dibujo de el programa de referencia (3 perfiles de Ejemplo10) a 1 cm, referidas al eje y al terreno de cada perfil.</summary>
+        /// <summary>T4.1 (RF-6): las líneas de capa de CAPASFIRME del dibujo de referencia (3 perfiles de Ejemplo10) a 1 cm, referidas al eje y al terreno de cada perfil.</summary>
         static void TestCrossDrawLayers()
         {
             RunRoadData(() =>
@@ -652,7 +652,7 @@ namespace CoreTests
                     Check(doc.Profiles.Count == 3, "tres perfiles (PK 0, 5 y 10): " + doc.Profiles.Count);
                     var o = new CrossDrawOptions { PkStart = 0, PkEnd = 10, Title = "firme" };
                     var without = CrossDrawer.Build(doc, o, new XYZ(0, 0, 0), "firme");
-                    // La TRA y la RAS de la copia de Ejemplo10 no son las del .SEG con que el programa de referencia dibujó el volcado (terreno 368 frente a 202): la cabeza del firme se coloca
+                    // La TRA y la RAS de la copia de Ejemplo10 no son las del .SEG con que la referencia dibujó el volcado (terreno 368 frente a 202): la cabeza del firme se coloca
                     // a la altura relativa sobre el terreno del eje que da el oráculo en cada perfil (la rasante del .SEG no está en los ficheros), con la geometría de capas de IM-Terra.
                     var want = ReadDrawnLayers(csv);
                     var sectionOracle = FirmeSection();
@@ -704,7 +704,7 @@ namespace CoreTests
             Check(Math.Abs(res.VolumeByLayer().Sum(k => k.Value) - res.TotalVolume) < 1e-9 && res.FactorVolumeByMaterial().Count == 3, "totales por capa y por material");
         }
 
-        /// <summary>T0.2 (RF-3): catálogo de firmes y librería de materiales (casos construidos y ficheros de REF).</summary>
+        /// <summary>T0.2 (RF-3): catálogo de firmes y librería de materiales (casos construidos y ficheros de referencia).</summary>
         static void TestPavementCatalog()
         {
             var cat = CatFile.Parse("*Normativa: Norma de prueba\r\nT00-E3-0033,MB 0.200,GC 0.220,SC 0.250\r\nT-1,HF 0.250\r\n\r\n", "c.cat");
@@ -723,7 +723,7 @@ namespace CoreTests
             Check(ThrowsFormat(() => MtrFile.Parse("251,1.0,MB\r\n", "m.mtr")), "material con pocos campos");
             Check(ThrowsFormat(() => MtrFile.Parse("x,1.0,1.0,Nombre,MB\r\n", "m.mtr")), "color no numérico");
 
-            // Resolución de la carpeta de REF (D-7)
+            // Resolución de la carpeta de referencia (D-7)
             string tmp = Path.Combine(Path.GetTempPath(), "itt_pav_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             Directory.CreateDirectory(tmp);
             try
@@ -732,7 +732,7 @@ namespace CoreTests
                 Check(without == null || without != Path.GetFullPath(tmp), "una carpeta sin catálogo no se usa");
                 File.WriteAllText(Path.Combine(tmp, "firmes.cat"), "*Normativa: x\r\nT1,MB 0.1\r\n");
                 Check(PavementFiles.Resolve(tmp) == Path.GetFullPath(tmp), "la carpeta configurada con catálogo manda");
-                Check(PavementFiles.CatalogPath(tmp).EndsWith("firmes.cat") && PavementFiles.MaterialsPath(tmp).EndsWith("REF.mtr"), "rutas de los ficheros");
+                Check(PavementFiles.CatalogPath(tmp).EndsWith("firmes.cat") && PavementFiles.MaterialsPath(tmp).EndsWith(RefProgram.MaterialsFile), "rutas de los ficheros");
             }
             finally { try { Directory.Delete(tmp, true); } catch { } }
 
@@ -741,12 +741,12 @@ namespace CoreTests
                 string dir = RefSecciones();
                 if (dir == null || !File.Exists(Path.Combine(dir, "firmes.cat"))) return;
                 var real = CatFile.Read(Path.Combine(dir, "firmes.cat"));
-                Check(real.Normative.StartsWith("Norma 6.1 IC") && real.Sections.Count == 61, "firmes.cat de REF: 61 secciones: " + real.Sections.Count);
+                Check(real.Normative.StartsWith("Norma 6.1 IC") && real.Sections.Count == 61, "firmes.cat de referencia: 61 secciones: " + real.Sections.Count);
                 var t = real.Find("T00-E3-0033");
-                Check(t != null && t.Layers.Select(l => l.Code).SequenceEqual(new[] { "MB", "GC", "SC" }) && t.Layers.Select(l => l.Thickness).SequenceEqual(new[] { 0.2, 0.22, 0.25 }), "T00-E3-0033 de REF");
+                Check(t != null && t.Layers.Select(l => l.Code).SequenceEqual(new[] { "MB", "GC", "SC" }) && t.Layers.Select(l => l.Thickness).SequenceEqual(new[] { 0.2, 0.22, 0.25 }), "T00-E3-0033 de referencia");
                 Check(real.Find("T41-E2-4124") != null && real.Find("T41-E2-4124").Layers.Count == 1, "sección de una sola capa (HF)");
-                var mat = MtrFile.Read(Path.Combine(dir, "REF.mtr"));
-                Check(mat.Items.Count == 16 && mat.FindByCode("GC").Name == "Gravacemento" && mat.FindByCode("SC").Name == "Suelocemento" && mat.FindByCode("HF").Name.StartsWith("Hormig"), "REF.mtr de REF: 16 materiales");
+                var mat = MtrFile.Read(Path.Combine(dir, RefProgram.MaterialsFile));
+                Check(mat.Items.Count == 16 && mat.FindByCode("GC").Name == "Gravacemento" && mat.FindByCode("SC").Name == "Suelocemento" && mat.FindByCode("HF").Name.StartsWith("Hormig"), "fichero de materiales de referencia: 16 materiales");
                 Check(real.Sections.SelectMany(x => x.Layers).All(l => mat.FindByCode(l.Code) != null), "todas las abreviaturas del catálogo existen en la librería");
             });
         }

@@ -9,7 +9,7 @@ namespace CoreTests
 {
     partial class Program
     {
-        // Pruebas de la spec 056 (Alineaciones ▸ Dibujo de elementos) con los oráculos de el programa de referencia (§72 de Funciones_probadas.md;
+        // Pruebas de la spec 056 (Alineaciones ▸ Dibujo de elementos) con los oráculos de referencia (§72 de Funciones_probadas.md;
         // geometría de entrada de _pruebas\alineaciones_056\volcado.txt).
 
         static void Near056(double got, double exp, double tol, string what)
@@ -326,25 +326,25 @@ namespace CoreTests
             Continuous056(ch, "C-R-C");
             Near056(ch[2].Pk, 56.0511003039132, 1e-3, "C-R-C: PK de la recta");
 
-            // [§72 clcl2c] R 30 (420050) y R 40 (420160): tangencia y curvatura 0 en la unión (D-4: lo de el programa de referencia no se exige)
+            // [§72 clcl2c] R 30 (420050) y R 40 (420160): tangencia y curvatura 0 en la unión (D-4: lo de referencia no se exige)
             y = 4171000;
             var cc = TraceClothoids.ClothoidClothoidCurves(Upper056(420050, y, 30), Upper056(420160, y, 40));
             Check(cc.New.Count == 2, "C-C entre curvas: 2 clotoides");
             Continuous056(cc.ChainElements(), "C-C entre curvas");
             Near056(cc.New[0].Rs, 0, 0, "C-C entre curvas: curvatura 0 en la unión");
             Near056(cc.New[0].A / cc.New[1].A, 0.75, 1e-9, "C-C entre curvas: A1/A2 = R1/R2");
-            Console.WriteLine("       C-C entre curvas: A1 {0:0.###}, A2 {1:0.###} (el programa de referencia: 55,516 y 74,021)", cc.New[0].A, cc.New[1].A);
+            Console.WriteLine("       C-C entre curvas: A1 {0:0.###}, A2 {1:0.###} (referencia: 55,516 y 74,021)", cc.New[0].A, cc.New[1].A);
 
             // [§72 cl2c (2)] R 100 (420100) y R 50 (420149), holgura 1 → A 70,137 desde 420197,0146 / 4172724,2520
             y = 4172700;
             var big = TraceRef.Arc(420100, y, 100, -Math.PI / 2, Math.PI / 2, 420100 + 100 * Math.Cos(0.5), y + 100 * Math.Sin(0.5));
             var small = TraceRef.Arc(420149, y, 50, -Math.PI / 2, Math.PI / 2, 420149 + 50 * Math.Cos(-0.8), y + 50 * Math.Sin(-0.8));
             var e = TraceClothoids.ClothoidBetweenCurves(big, small);
-            Near056(e.New[0].A, 70.1374789747376, 1e-3, "clotoide entre dos curvas: A (tolerancia de el programa de referencia)");
+            Near056(e.New[0].A, 70.1374789747376, 1e-3, "clotoide entre dos curvas: A (tolerancia de referencia)");
             Check(e.New[0].Re == 100 && e.New[0].Rs == 50, "clotoide entre dos curvas: 100 → 50");
             Pt056(e.New[0].X, e.New[0].Y, 420197.014636374, 4172724.25202601, "clotoide entre dos curvas: inicio");
             End056(e.New[0], 420193.047609879, 4172676.33973661, "clotoide entre dos curvas: final");
-            // centros de curvatura de los extremos en los de las curvas (exacto); frente a el programa de referencia, a su tolerancia (0,001 en A y en gon)
+            // centros de curvatura de los extremos en los de las curvas (exacto); frente al resultado de referencia, a su tolerancia (0,001 en A y en gon)
             {
                 double ax, ay, bx, by; e.New[0].CenterAt(0, out ax, out ay); e.New[0].CenterAt(e.New[0].Length, out bx, out by);
                 Pt056(ax, ay, 420100, y, "clotoide entre dos curvas: centro inicial", 1e-6); Pt056(bx, by, 420149, y, "clotoide entre dos curvas: centro final", 1e-6);
@@ -361,15 +361,15 @@ namespace CoreTests
             double y = 4172300;
             var curve = TraceRef.Arc(420150, y + 51, 50, Math.PI, 2 * Math.PI, 420150, y + 1);
             var s = TraceClothoids.ClothoidLineCurve(TraceRef.Line(420000, y, 420200, y, 420090, y), curve);
-            // el programa de referencia itera hasta su tolerancia (con su A el retranqueo es 0,99984, no 1): A y el recorte a 0,002; la nuestra es exacta
+            // la referencia itera hasta su tolerancia (con su A el retranqueo es 0,99984, no 1): A y el recorte a 0,002; la nuestra es exacta
             {
                 double L, t, m, pp; TraceClothoids_Shift056(s.New[0].A, 50, out L, out t, out m, out pp);
                 Near056(pp, 1, 1e-9, "tangente a recta y curva: retranqueo exacto");
             }
-            Near056(s.New[0].A, 41.6609848540385, 2e-3, "tangente a recta y curva: A (tolerancia de el programa de referencia)");
+            Near056(s.New[0].A, 41.6609848540385, 2e-3, "tangente a recta y curva: A (tolerancia de referencia)");
             Check(s.New[0].Re == 0 && s.New[0].Rs == -50, "tangente a recta y curva: 0 → −50");
-            { double x, yy; s.Ref1.EndPoint(out x, out yy); Pt056(x, yy, 420132.713103888, y, "tangente a recta y curva: recta recortada (tolerancia de el programa de referencia)", 2e-3); }
-            { double x, yy; s.New[0].EndPoint(out x, out yy); Pt056(x, yy, 420167.009903929, 4172303.9822279, "tangente a recta y curva: final de la clotoide (tolerancia de el programa de referencia)", 2e-3); }
+            { double x, yy; s.Ref1.EndPoint(out x, out yy); Pt056(x, yy, 420132.713103888, y, "tangente a recta y curva: recta recortada (tolerancia de referencia)", 2e-3); }
+            { double x, yy; s.New[0].EndPoint(out x, out yy); Pt056(x, yy, 420167.009903929, 4172303.9822279, "tangente a recta y curva: final de la clotoide (tolerancia de referencia)", 2e-3); }
             Continuous056(s.ChainElements(), "tangente a recta y curva");
             // [§72 tancur] retranqueo 30 con la curva en el otro lado: sin solución
             y = 4171800;

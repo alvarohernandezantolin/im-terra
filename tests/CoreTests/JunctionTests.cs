@@ -9,11 +9,11 @@ namespace CoreTests
 {
     static partial class Program
     {
-        /// <summary>Carpeta de las bocinas de Ejemplo14 (variable ITCP_EJEMPLOS o C:\REF25_Ejemplos); null si no existe.</summary>
+        /// <summary>Carpeta de las bocinas de Ejemplo14 (variable ITCP_EJEMPLOS o la carpeta de ejemplos); null si no existe.</summary>
         static string Ejemplo14Resultado()
         {
             string d = Environment.GetEnvironmentVariable("ITCP_EJEMPLOS");
-            d = Path.Combine(string.IsNullOrWhiteSpace(d) ? @"C:\REF25_Ejemplos" : d, "Ejemplo14", "resultado");
+            d = Path.Combine(string.IsNullOrWhiteSpace(d) ? @"C:\" + RefProgram.Product25 + "_Ejemplos" : d, "Ejemplo14", "resultado");
             return Directory.Exists(d) ? d : null;
         }
 
@@ -56,7 +56,7 @@ namespace CoreTests
             {
                 string f = Path.Combine(dir, c.Name, c.Name);
                 var axis = AxisEje.Read(f + ".EJE");
-                Check(axis.Elements.Count == 3 && axis.Elements[0].Kind == AxisKind.Line && axis.Elements[1].Kind == AxisKind.Arc && axis.Elements[2].Kind == AxisKind.Line, c.Name + ": la bocina de el programa de referencia es recta – curva – recta");
+                Check(axis.Elements.Count == 3 && axis.Elements[0].Kind == AxisKind.Line && axis.Elements[1].Kind == AxisKind.Arc && axis.Elements[2].Kind == AxisKind.Line, c.Name + ": la bocina de referencia es recta – curva – recta");
                 Check(Math.Abs(axis.Elements[1].Radius - c.Sign * 10) < 1e-6 && Math.Abs(axis.Elements[1].Length - c.Arc) < 2e-3, c.Name + ": circular de radio 10 (" + (c.Sign < 0 ? "a izquierdas" : "a derechas") + ") y " + c.Arc + " m de arco: " + axis.Elements[1].Radius + " / " + axis.Elements[1].Length);
                 // Observado: en la bocina izquierda la recta final va en sentido contrario a la tangente del arco (cambio de 200 gon en el azimut); solo se exige continuidad hasta el arco
                 for (int i = 0; i + 1 < axis.Elements.Count; i++)
@@ -166,7 +166,7 @@ namespace CoreTests
             var p0 = dc.Profiles[0];
             Check(Math.Abs(p0.Points.First().Offset - (-8)) < 1e-6 && Math.Abs(p0.Points.Last().Offset - 5) < 1e-6, "primer perfil recortado a −8 m (x = −3) y +5 m (x = 10): " + p0.Points.First().Offset + " / " + p0.Points.Last().Offset);
             double zEnd; terrain.TryGetZ(10, 0 + 250 * 0 + AxisQuery.PointAt(j.Axis, 0).Y, out zEnd);
-            Check(Math.Abs(p0.Points.Last().Elevation - zEnd) < 1e-6 && p0.Points.Last().Layer == "REF", "vértice de corte con la cota del terreno interpolada");
+            Check(Math.Abs(p0.Points.Last().Elevation - zEnd) < 1e-6 && p0.Points.Last().Layer == RefProgram.Code, "vértice de corte con la cota del terreno interpolada");
             Check(dc.Profiles.All(p => p.Points.Count >= 2 && p.Points.First().Offset >= -15 - 1e-9 && p.Points.Last().Offset <= 15 + 1e-9), "todos los perfiles dentro de ±15");
             // solo frontera a la derecha: la izquierda queda completa
             var dr = JunctionTransversals.Generate(j.Axis, terrain, o, new List<IList<double[]>> { bR });

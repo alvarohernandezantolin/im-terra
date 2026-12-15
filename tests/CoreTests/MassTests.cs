@@ -8,7 +8,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 044: diagrama de masas. Oráculos de el programa de referencia en _pruebas\masas_044 (§60, Ejemplo03).
+    // Spec 044: diagrama de masas. Oráculos de referencia en _pruebas\masas_044 (§60, Ejemplo03).
     static partial class Program
     {
         static string K044(string file) { return Pruebas25(Path.Combine("masas_044", file)); }
@@ -19,7 +19,7 @@ namespace CoreTests
             return MassCalc.FromCross(CrossVolumeCalc.Run(ini, fin, new CrossVolumeOptions()), o);
         }
 
-        /// <summary>Registros de 40 B (PK, volumen neto con signo, 3 columnas) de un .DMS de el programa de referencia: se localizan por la secuencia de PK 5, 10 y 15 a 40 B.</summary>
+        /// <summary>Registros de 40 B (PK, volumen neto con signo, 3 columnas) de un .DMS de referencia: se localizan por la secuencia de PK 5, 10 y 15 a 40 B.</summary>
         static List<double[]> RefDmsRows(string path)
         {
             var d = File.ReadAllBytes(path);
@@ -52,18 +52,18 @@ namespace CoreTests
             var cross = CrossVolumeCalc.Run(ini, fin, new CrossVolumeOptions());
             Check(plain.Count == 97 && plain[0].PkStart == 0 && Math.Abs(plain.Last().Pk - 421.096) < 1e-9, "97 tramos de PK 0 a 421,096 (" + plain.Count + ")");
             Check(Math.Abs(plain.Sum(s => s.Cut) - cross.TotalCut) < 1e-6 && Math.Abs(plain.Sum(s => s.Fill) - cross.TotalFill) < 1e-6, "la suma de los tramos es el total de ITTRAVOLUMEN (" + cross.TotalCut.ToString("0.0", CultureInfo.InvariantCulture) + " / " + cross.TotalFill.ToString("0.0", CultureInfo.InvariantCulture) + ")");
-            // 1,1/0,9: los de el programa de referencia, comparados con los registros del .DMS que generó (≤ 0,01 m³)
+            // 1,1/0,9: los de referencia, comparados con los registros del .DMS que generó (≤ 0,01 m³)
             var refData = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
             var rows = RefDmsRows(K044("A0.DMS"));
-            Check(rows.Count == 98 && Math.Abs(rows[rows.Count - 1][0] - 421.096) < 1e-9, "el .DMS de el programa de referencia tiene 98 registros de perfil (" + rows.Count + ")");
+            Check(rows.Count == 98 && Math.Abs(rows[rows.Count - 1][0] - 421.096) < 1e-9, "el .DMS de referencia tiene 98 registros de perfil (" + rows.Count + ")");
             double worst = 0;
             for (int k = 0; k < refData.Count; k++)
             {
                 Check(Math.Abs(rows[k + 1][0] - refData[k].Pk) < 1e-3, "el PK del tramo " + k + " coincide con el del .DMS");
                 worst = Math.Max(worst, Math.Abs(rows[k + 1][1] - refData[k].Net));
             }
-            Console.WriteLine("       tramos frente al .DMS de el programa de referencia: 97 tramos, diferencia máxima {0:0.000000} m³", worst);
-            Check(worst <= 0.01, "los volúmenes de los tramos (× 1,1 y × 0,9) coinciden con los del .DMS de el programa de referencia a ≤ 0,01 m³ (" + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
+            Console.WriteLine("       tramos frente al .DMS de referencia: 97 tramos, diferencia máxima {0:0.000000} m³", worst);
+            Check(worst <= 0.01, "los volúmenes de los tramos (× 1,1 y × 0,9) coinciden con los del .DMS de referencia a ≤ 0,01 m³ (" + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
             // el signo: terraplén negativo y desmonte positivo
             Check(refData.Where(s => s.Net > 0).All(s => s.Cut > 0) && refData.Any(s => s.Net < 0), "desmonte positivo y terraplén negativo");
         }
@@ -101,7 +101,7 @@ namespace CoreTests
             throw new Exception("No está la polilínea " + layer + " en " + file);
         }
 
-        /// <summary>T1.3 (RF-3): curva por tramos frente al dibujo de el programa de referencia.</summary>
+        /// <summary>T1.3 (RF-3): curva por tramos frente al dibujo de referencia.</summary>
         static void TestMassCurve()
         {
             var st = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
@@ -114,8 +114,8 @@ namespace CoreTests
                 worst = Math.Max(worst, Math.Max(Math.Abs(c.Cut[i][0] - dDes[i][0]), Math.Abs(c.Cut[i][1] - dDes[i][1])));
                 worst = Math.Max(worst, Math.Max(Math.Abs(c.Fill[i][0] - dTer[i][0]), Math.Abs(c.Fill[i][1] - dTer[i][1])));
             }
-            Console.WriteLine("       curva por tramos frente a el programa de referencia: 2 × 99 vértices, diferencia máxima {0:0.000000}", worst);
-            Check(worst <= 0.0011, "los vértices coinciden con los de el programa de referencia a ≤ 0,001 (" + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
+            Console.WriteLine("       curva por tramos frente a la referencia: 2 × 99 vértices, diferencia máxima {0:0.000000}", worst);
+            Check(worst <= 0.0011, "los vértices coinciden con los de referencia a ≤ 0,001 (" + worst.ToString("0.000000", CultureInfo.InvariantCulture) + ")");
             Check(Math.Abs(c.MaxCut - 295.521) < 0.001 && Math.Abs(c.MinFill - (-897.834)) < 0.001 && Math.Abs(c.Shift - 5) < 1e-9, "extremos 295,521 y −897,834 y desfase de 5 m");
         }
 
@@ -158,27 +158,27 @@ namespace CoreTests
             Check(m.Stocks.Count == 1 && a1.Available == 2000, "un acopio con su disponibilidad");
         }
 
-        /// <summary>T2.2 (RF-6): movimientos de tierras con las reglas de el programa de referencia.</summary>
+        /// <summary>T2.2 (RF-6): movimientos de tierras con las reglas de referencia.</summary>
         static void TestMassMoves()
         {
             var m = Model03();
             m.AddSite(true, "V1", 100, 30, 5000); m.AddSite(true, "V2", 420, 1000, 5000);
             var b = m.Blocks;
             double d1 = b[1].Volume;
-            // D1 → V1 (el programa de referencia: 1174,656 m³, 182,5 m, 154,35 €; en el vertedero quedan 3825,344)
+            // D1 → V1 (la referencia: 1174,656 m³, 182,5 m, 154,35 €; en el vertedero quedan 3825,344)
             var mv = m.ToDump("D1", "V1");
             Check(Math.Abs(mv.Volume - 1174.656) < 0.01 && Math.Abs(mv.Distance - 182.5) < 1e-9 && Math.Abs(mv.Cost - 154.35) < 0.01, "D1 → V1: " + mv.Volume.ToString("0.000", CultureInfo.InvariantCulture) + " m³, " + mv.Distance + " m, " + mv.Cost.ToString("0.00", CultureInfo.InvariantCulture) + " €");
             Check(Math.Abs(m.Dumps[0].Available - 3825.344) < 0.01 && b[1].Remaining < 1e-9, "quedan 3 825,344 en el vertedero y nada en el desmonte");
-            Check(mv.Summary.Contains("Movimiento desde D1 a V1") && mv.Summary.Contains("Distancia transporte: 182.500 m") && mv.Summary.Contains("Coste Transporte: 154.35 euros"), "resumen del movimiento como el de el programa de referencia");
+            Check(mv.Summary.Contains("Movimiento desde D1 a V1") && mv.Summary.Contains("Distancia transporte: 182.500 m") && mv.Summary.Contains("Coste Transporte: 154.35 euros"), "resumen del movimiento como el de referencia");
             string e = null;
             try { m.ToDump("D1", "V1"); } catch (MassException ex) { e = ex.Message; }
-            Check(e != null && e.Contains("No existen terrenos de tipo Tierra para mover"), "sin material en el bloque: aviso de el programa de referencia");
+            Check(e != null && e.Contains("No existen terrenos de tipo Tierra para mover"), "sin material en el bloque: aviso de referencia");
             double vol, cost, mean;
             m.Totals(out vol, out cost, out mean);
             Check(Math.Abs(vol - 1174.656) < 0.01 && Math.Abs(mean - 182.5) < 1e-9, "totales del listado");
             // borrar devuelve los volúmenes
             Check(m.Remove(mv.Id) && Math.Abs(b[1].Remaining - d1) < 1e-9 && Math.Abs(m.Dumps[0].Available - 5000) < 1e-9 && m.Moves.Count == 0 && !m.Remove(99), "borrar el movimiento devuelve el desmonte y la capacidad");
-            // D1 → V2 (el programa de referencia: 1 167,5 m y 987,42 €)
+            // D1 → V2 (la referencia: 1 167,5 m y 987,42 €)
             var mv2 = m.ToDump("D1", "V2");
             Check(Math.Abs(mv2.Distance - 1167.5) < 1e-9 && Math.Abs(mv2.Cost - 987.42) < 0.01, "D1 → V2: " + mv2.Distance + " m y " + mv2.Cost.ToString("0.00", CultureInfo.InvariantCulture) + " €");
             m.Clear();
@@ -205,7 +205,7 @@ namespace CoreTests
             Check(b.All(x => Math.Abs(x.Remaining - x.Volume) < 1e-9), "tras borrar todo, los bloques tienen su volumen entero");
         }
 
-        /// <summary>T3.1 (RF-7): fichero .DMS propio de texto y lectura de mejor esfuerzo del de el programa de referencia.</summary>
+        /// <summary>T3.1 (RF-7): fichero .DMS propio de texto y lectura de mejor esfuerzo del de referencia.</summary>
         static void TestMassDms()
         {
             var st = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });
@@ -240,19 +240,19 @@ namespace CoreTests
             string junk = Path.Combine(Path.GetTempPath(), "masas044_junk_" + Guid.NewGuid().ToString("N") + ".DMS");
             try { File.WriteAllBytes(junk, new byte[200]); string e = null; try { DmsFile.Read(junk); } catch (IOException ex) { e = ex.Message; } Check(e != null && e.Contains("No es un fichero"), "un fichero cualquiera da un error claro"); }
             finally { try { File.Delete(junk); } catch { } }
-            // el programa de referencia: registros de perfil y vertederos
+            // La referencia: registros de perfil y vertederos
             var t = DmsFile.Read(K044("A0.DMS"));
-            Check(t.Stretches.Count == 97 && Math.Abs(t.PkMax - 421.096) < 1e-9 && t.Model.Blocks.Count == 3, "A0.DMS de el programa de referencia: 97 tramos y 3 bloques (" + t.Stretches.Count + ", " + t.Model.Blocks.Count + ")");
-            Check(Math.Abs(t.Model.Blocks[0].Volume - 4950.8) < 0.1 && Math.Abs(t.Model.Blocks[1].Volume - 1174.7) < 0.1 && Math.Abs(t.Model.Blocks[2].Volume - 11640.5) < 0.1 && t.Model.Dumps.Count == 0, "los bloques leídos de el programa de referencia son los de su dibujo y no hay vertederos");
+            Check(t.Stretches.Count == 97 && Math.Abs(t.PkMax - 421.096) < 1e-9 && t.Model.Blocks.Count == 3, "A0.DMS de referencia: 97 tramos y 3 bloques (" + t.Stretches.Count + ", " + t.Model.Blocks.Count + ")");
+            Check(Math.Abs(t.Model.Blocks[0].Volume - 4950.8) < 0.1 && Math.Abs(t.Model.Blocks[1].Volume - 1174.7) < 0.1 && Math.Abs(t.Model.Blocks[2].Volume - 11640.5) < 0.1 && t.Model.Dumps.Count == 0, "los bloques leídos de referencia son los de su dibujo y no hay vertederos");
             var tv = DmsFile.Read(K044("Ejemplo03.DMS"));
             Check(tv.Model.Dumps.Count == 2 && tv.Model.Dumps[0].Name == "V1" && Math.Abs(tv.Model.Dumps[0].Pk - 100) < 1e-9 && Math.Abs(tv.Model.Dumps[0].Offset - 30) < 1e-9 && Math.Abs(tv.Model.Dumps[0].Capacity - 5000) < 1e-9
-                && tv.Model.Dumps[1].Name == "V2" && Math.Abs(tv.Model.Dumps[1].Pk - 420) < 1e-9 && Math.Abs(tv.Model.Dumps[1].Offset - 1000) < 1e-9, "los vertederos V1 y V2 de el programa de referencia se leen con su PK, desplazamiento y capacidad");
-            // el modelo leído de el programa de referencia reproduce el movimiento observado
+                && tv.Model.Dumps[1].Name == "V2" && Math.Abs(tv.Model.Dumps[1].Pk - 420) < 1e-9 && Math.Abs(tv.Model.Dumps[1].Offset - 1000) < 1e-9, "los vertederos V1 y V2 de referencia se leen con su PK, desplazamiento y capacidad");
+            // el modelo leído de referencia reproduce el movimiento observado
             var mv = tv.Model.ToDump("D1", "V1");
-            Check(Math.Abs(mv.Volume - 1174.656) < 0.01 && Math.Abs(mv.Distance - 182.5) < 1e-9 && Math.Abs(mv.Cost - 154.35) < 0.01, "con lo leído de el programa de referencia, D1 → V1 da 182,5 m y 154,35 €");
+            Check(Math.Abs(mv.Volume - 1174.656) < 0.01 && Math.Abs(mv.Distance - 182.5) < 1e-9 && Math.Abs(mv.Cost - 154.35) < 0.01, "con lo leído de referencia, D1 → V1 da 182,5 m y 154,35 €");
             // el corto (B.DMS) tiene otros PK y un solo bloque
             var tb = DmsFile.Read(K044("B.DMS"));
-            Check(tb.Stretches.Count == 34 && Math.Abs(tb.PkMax - 150) < 1e-9, "B.DMS de el programa de referencia: 34 tramos hasta el PK 150 (" + tb.Stretches.Count + ")");
+            Check(tb.Stretches.Count == 34 && Math.Abs(tb.PkMax - 150) < 1e-9, "B.DMS de referencia: 34 tramos hasta el PK 150 (" + tb.Stretches.Count + ")");
         }
 
         sealed class DumpEnt
@@ -318,11 +318,11 @@ namespace CoreTests
             return true;
         }
 
-        /// <summary>Compara el plan con un volcado de el programa de referencia sin duplicados: cada entidad distinta del volcado está en el plan y al revés.</summary>
+        /// <summary>Compara el plan con un volcado de referencia sin duplicados: cada entidad distinta del volcado está en el plan y al revés.</summary>
         static void CompareWithDump(DrawPlan plan, string file, string what)
         {
             var dump = ReadDump(file);
-            // sin duplicados (las polilíneas y los ejes que el programa de referencia dibuja dos veces)
+            // sin duplicados (las polilíneas y los ejes que la referencia dibuja dos veces)
             var uniq = new List<DumpEnt>();
             foreach (var d in dump)
             {
@@ -340,11 +340,11 @@ namespace CoreTests
                 else used.Add(hit);
             }
             var extra = plan.Items.Where(p => !used.Contains(p)).Select(p => PlanType(p) + " " + p.Layer + " " + p.Text).ToList();
-            Console.WriteLine("       {0}: {1} entidades distintas de el programa de referencia ({2} con duplicados), {3} del plan; faltan {4}, sobran {5}", what, uniq.Count, dump.Count, plan.Count, missing.Count, extra.Count);
-            Check(missing.Count == 0 && extra.Count == 0, what + ": mismas entidades que el programa de referencia sin duplicados (faltan: " + string.Join("; ", missing.Take(5)) + " | sobran: " + string.Join("; ", extra.Take(5)) + ")");
+            Console.WriteLine("       {0}: {1} entidades distintas de referencia ({2} con duplicados), {3} del plan; faltan {4}, sobran {5}", what, uniq.Count, dump.Count, plan.Count, missing.Count, extra.Count);
+            Check(missing.Count == 0 && extra.Count == 0, what + ": mismas entidades que la referencia sin duplicados (faltan: " + string.Join("; ", missing.Take(5)) + " | sobran: " + string.Join("; ", extra.Take(5)) + ")");
         }
 
-        /// <summary>T4.1 (RF-3, RF-8): dibujo de la curva por tramos y de los bloques frente a los volcados de el programa de referencia.</summary>
+        /// <summary>T4.1 (RF-3, RF-8): dibujo de la curva por tramos y de los bloques frente a los volcados de referencia.</summary>
         static void TestMassDraw()
         {
             var st = Stretches03(new MassOptions { CutFactor = 1.1, FillFactor = 0.9 });

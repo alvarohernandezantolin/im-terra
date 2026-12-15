@@ -23,7 +23,7 @@ namespace CoreTests
             return f;
         }
 
-        /// <summary>Spec 010, RF-11: dónde se busca el <c>.dwg</c> de un bloque (carpeta del usuario y bloques de el programa de referencia).</summary>
+        /// <summary>Spec 010, RF-11: dónde se busca el <c>.dwg</c> de un bloque (carpeta del usuario y bloques de referencia).</summary>
         static void TestBlockLocator()
         {
             // Subcarpetas, mayúsculas y nombres con espacios
@@ -51,15 +51,15 @@ namespace CoreTests
             string a = BlkFile(rep, @"B\Poste.dwg"), b = BlkFile(rep, @"A\Poste.dwg");
             Check(BlockLocator.FindDwg("Poste", new[] { rep }) == b, "coincidencias repetidas: la primera por orden alfabético");
 
-            // Carpetas candidatas: la del usuario y las de el programa de referencia (Bloques\<idioma>\Planta antes que Bloques\<idioma> y Bloques)
+            // Carpetas candidatas: la del usuario y las de referencia (Bloques\<idioma>\Planta antes que Bloques\<idioma> y Bloques)
             string inst = BlkTemp("inst");
-            string cfg = Path.Combine(inst, "REF25", "Config");
+            string cfg = Path.Combine(inst, RefProgram.Product25, "Config");
             Directory.CreateDirectory(cfg);
-            string pEs = Path.Combine(inst, "REF25", "Bloques", "es", "Planta");
-            string pEn = Path.Combine(inst, "REF25", "Bloques", "en");
+            string pEs = Path.Combine(inst, RefProgram.Product25, "Bloques", "es", "Planta");
+            string pEn = Path.Combine(inst, RefProgram.Product25, "Bloques", "en");
             Directory.CreateDirectory(pEs); Directory.CreateDirectory(pEn);
             var f = BlockLocator.Folders(user, new[] { cfg }, new[] { "es", "en", "pt" });
-            Check(f.Count == 4 && f[0] == user && f[1] == pEs && f[2] == pEn && f[3] == Path.Combine(inst, "REF25", "Bloques"), "carpetas candidatas: " + string.Join(" | ", f.Select(x => x.Replace(inst, "<inst>").Replace(user, "<user>"))));
+            Check(f.Count == 4 && f[0] == user && f[1] == pEs && f[2] == pEn && f[3] == Path.Combine(inst, RefProgram.Product25, "Bloques"), "carpetas candidatas: " + string.Join(" | ", f.Select(x => x.Replace(inst, "<inst>").Replace(user, "<user>"))));
             f = BlockLocator.Folders("", new[] { cfg, cfg }, new[] { "es" });
             Check(f.Count == 2 && f[0] == pEs, "sin carpeta de usuario y sin repetidos: " + f.Count);
             Check(BlockLocator.Folders(null, null, null).Count == 0 && BlockLocator.Folders(Path.Combine(user, "no_hay"), new string[0], new string[0]).Count == 0, "sin carpetas");

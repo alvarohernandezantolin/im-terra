@@ -9,15 +9,15 @@ using IMTerra.Core;
 namespace CoreTests
 {
     /// <summary>
-    /// Pruebas de los ficheros del vial de el programa de referencia (lectura y escritura): ayudantes comunes y comprobación de datos.
-    /// Los ficheros de el programa de referencia NO están en el repositorio (principio 7): se leen de carpetas externas.
-    ///   ITCP_EJEMPLOS25   ejemplos de el editor del programa de referencia (por defecto C:\REF25_Ejemplos).
+    /// Pruebas de los ficheros del vial de referencia (lectura y escritura): ayudantes comunes y comprobación de datos.
+    /// Los ficheros de referencia NO están en el repositorio (principio 7): se leen de carpetas externas.
+    ///   ITCP_EJEMPLOS25   ejemplos de referencia (por defecto, la carpeta de ejemplos).
     ///   ITCP_PRUEBAS25    ficheros generados con el programa de referencia para las pruebas (sin valor por defecto: depende del equipo).
     ///   ITCP_SIN_EJEMPLOS25  si existe, se omiten las pruebas que necesitan esos datos.
     /// </summary>
     static partial class Program
     {
-        const string DefaultExamples25 = @"C:\REF25_Ejemplos";
+        const string DefaultExamples25 = (@"C:\" + RefProgram.Product25 + @"_Ejemplos");
 
         static bool Skip25 => Environment.GetEnvironmentVariable("ITCP_SIN_EJEMPLOS25") != null;
 
@@ -26,7 +26,7 @@ namespace CoreTests
         /// <summary>Carpeta de los ficheros generados con el programa de referencia; null si no se ha definido ITCP_PRUEBAS25.</summary>
         static string Pruebas25Dir => Environment.GetEnvironmentVariable("ITCP_PRUEBAS25");
 
-        /// <summary>Ruta de un fichero de los ejemplos de el programa de referencia.</summary>
+        /// <summary>Ruta de un fichero de los ejemplos de referencia.</summary>
         static string Ex25(string rel) => Path.Combine(Examples25Dir, rel);
 
         /// <summary>Ruta de un fichero generado con el programa de referencia (exige que ITCP_PRUEBAS25 esté definida).</summary>
@@ -37,7 +37,7 @@ namespace CoreTests
             return Path.Combine(dir, rel);
         }
 
-        /// <summary>Como <c>Run</c>, pero omite la prueba (con aviso explícito) si no se pueden usar los datos de el programa de referencia.</summary>
+        /// <summary>Como <c>Run</c>, pero omite la prueba (con aviso explícito) si no se pueden usar los datos de referencia.</summary>
         static void RunRoad(string name, Action a, bool needsPruebas = false)
         {
             if (Skipped(name)) return;
@@ -55,7 +55,7 @@ namespace CoreTests
                     if (!Directory.Exists(Ex25(sub))) missing.Add(Ex25(sub));
             string pr = Pruebas25Dir;
             if (pr != null && !Directory.Exists(pr)) missing.Add(pr);
-            Check(missing.Count == 0, "faltan datos de el programa de referencia: " + string.Join("; ", missing)
+            Check(missing.Count == 0, "faltan datos de referencia: " + string.Join("; ", missing)
                 + ". Defina ITCP_EJEMPLOS25 / ITCP_PRUEBAS25 o ITCP_SIN_EJEMPLOS25=1 para omitir estas pruebas.");
         }
 

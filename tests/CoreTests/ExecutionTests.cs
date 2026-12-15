@@ -7,7 +7,7 @@ using IMTerra.Core;
 
 namespace CoreTests
 {
-    // Spec 040: obra ejecutada. Oráculos de el programa de referencia en _pruebas\obra_040 (§55): terreno original (firme.TRA), proyecto (mod_tierra.TRA) y estados del 25 y 50 %.
+    // Spec 040: obra ejecutada. Oráculos de referencia en _pruebas\obra_040 (§55): terreno original (firme.TRA), proyecto (mod_tierra.TRA) y estados del 25 y 50 %.
     static partial class Program
     {
         static bool ThrowsInv(Action a) { try { a(); return false; } catch (InvalidOperationException) { return true; } }
@@ -67,7 +67,7 @@ namespace CoreTests
             return l[l.Count - 1][1];
         }
 
-        /// <summary>T1.1 (RF-2): regla de la superficie ejecutada frente a los listados de el programa de referencia de los cuatro estados.</summary>
+        /// <summary>T1.1 (RF-2): regla de la superficie ejecutada frente a los listados de referencia de los cuatro estados.</summary>
         static void TestExecutionRule()
         {
             if (Pruebas25Dir == null || !File.Exists(O040("obra_sup_e50.txt")) || !File.Exists(O040("mod_tierra.TRA"))) { Console.WriteLine("       (omitida: faltan los oráculos de obra_040)"); return; }
@@ -97,8 +97,8 @@ namespace CoreTests
                     if (!double.IsNaN(oFillD)) { sumFillDone += m.FillDone; sumFillT += m.FillTotal; }
                 }
                 Console.WriteLine("       {0}: totales fuera de 0,003: {1}; ejecutada fuera de 0,005: {2} ({3}); porcentaje fuera de 0,5 puntos: {4} (peor {5:0.00})", st.Item1, badTotal, badDone, string.Join(" ", badPks.ToArray()), badPct, worstPct);
-                Check(badTotal == 0, st.Item1 + ": el total por PK sale igual al de el programa de referencia");
-                // residuo medido y declarado (spec 040, T1.1): la ejecutada sale igual en todos los PK salvo en los de la zona final y el primero, donde el programa de referencia usa otra regla que no se ha deducido
+                Check(badTotal == 0, st.Item1 + ": el total por PK sale igual al de referencia");
+                // residuo medido y declarado (spec 040, T1.1): la ejecutada sale igual en todos los PK salvo en los de la zona final y el primero, donde la referencia usa otra regla que no se ha deducido
                 var allowed = new HashSet<string> { "0", "475", "480", "500", "507.067" };
                 Check(badPks.All(allowed.Contains), st.Item1 + ": ejecutada distinta solo en los PK declarados (0, 475, 480, 500, 507,067): " + string.Join(" ", badPks.ToArray()));
                 Check(st.Item1 != "e100" && st.Item1 != "e0" || badDone <= 3, st.Item1 + ": extremos casi idénticos");
@@ -107,7 +107,7 @@ namespace CoreTests
                 Check(Math.Abs(sumFillDone / sumFillT * 100 - tt["fillPct"]) < 0.05, st.Item1 + ": porcentaje de terraplén: " + (sumFillDone / sumFillT * 100).ToString("0.00", CultureInfo.InvariantCulture) + " y " + tt["fillPct"].ToString("0.00", CultureInfo.InvariantCulture));
                 // totales: la suma de las filas
                 Check(Math.Abs(sumCutT - 5020.783) < 0.01 && Math.Abs(sumFillT - 954.677) < 0.01, st.Item1 + ": totales 5020,783 y 954,677: " + sumCutT.ToString("0.000", CultureInfo.InvariantCulture) + " y " + sumFillT.ToString("0.000", CultureInfo.InvariantCulture));
-                if (diag) Console.WriteLine("DIAG {0} suma ejecutado desmonte mía {1:0.000} el programa de referencia {2:0.000}; terraplén mía {3:0.000} el programa de referencia {4:0.000}", st.Item1, sumCutDone, tt["cutDone"], sumFillDone, tt["fillDone"]);
+                if (diag) Console.WriteLine("DIAG {0} suma ejecutado desmonte mía {1:0.000} la referencia {2:0.000}; terraplén mía {3:0.000} la referencia {4:0.000}", st.Item1, sumCutDone, tt["cutDone"], sumFillDone, tt["fillDone"]);
             }
         }
 
@@ -131,7 +131,7 @@ namespace CoreTests
             return new List<TraPoint> { new TraPoint { Offset = -10, Elevation = z }, new TraPoint { Offset = 10, Elevation = z } };
         }
 
-        /// <summary>T1.2 (RF-1, RF-3): ExecutedWork con los perfiles del volcado y los cuatro estados de el programa de referencia, y casos analíticos.</summary>
+        /// <summary>T1.2 (RF-1, RF-3): ExecutedWork con los perfiles del volcado y los cuatro estados de referencia, y casos analíticos.</summary>
         static void TestExecutedWork()
         {
             string dump = Pruebas25Dir == null ? null : A038("perfiles_dump.txt");
@@ -189,9 +189,9 @@ namespace CoreTests
             var fp = new[] { FlatCutProfile(0, 100, 102) };
             var fill = ExecutedWork.Build(new[] { 0.0 }, fp, pk => FlatActual(101), null);
             Check(Math.Abs(fill.FillTotal - 40) < 1e-9 && Math.Abs(fill.FillDone - 20) < 1e-9 && fill.CutTotal == 0 && Math.Abs(fill.FillPercent - 50) < 1e-9, "terraplén a medias");
-            // como el programa de referencia, lo ejecutado cuenta toda la anchura común del terreno y del estado actual, también fuera del proyecto (el total solo dentro)
+            // como la referencia, lo ejecutado cuenta toda la anchura común del terreno y del estado actual, también fuera del proyecto (el total solo dentro)
             var wide = ExecutedWork.Build(new[] { 0.0 }, new[] { pf[0] }, pk => new List<TraPoint> { new TraPoint { Offset = -20, Elevation = 99 }, new TraPoint { Offset = 20, Elevation = 99 } }, null);
-            Check(Math.Abs(wide.CutTotal - 40) < 1e-9 && Math.Abs(wide.CutDone - 40) < 1e-9, "estado más ancho que el proyecto: se cuenta fuera de él (replica de el programa de referencia); total " + wide.CutTotal + " hecho " + wide.CutDone);
+            Check(Math.Abs(wide.CutTotal - 40) < 1e-9 && Math.Abs(wide.CutDone - 40) < 1e-9, "estado más ancho que el proyecto: se cuenta fuera de él (replica de referencia); total " + wide.CutTotal + " hecho " + wide.CutDone);
             var fac = ExecutedWork.Build(pk2, pf, pk => FlatActual(99), new ExecutedOptions { Area = new AreaOptions(1.1, 0.9) });
             Check(Math.Abs(fac.CutTotal - 88) < 1e-9 && Math.Abs(fac.CutDone - 44) < 1e-9, "factor de desmonte 1,1");
             var thin = ExecutedWork.Build(new[] { 0.0 }, new[] { FlatCutProfile(0, 100, 99.99) }, pk => FlatActual(99.995), null);
@@ -209,7 +209,7 @@ namespace CoreTests
             Check(ThrowsArgNull(() => ExecutedWork.Build(null, pf, pk => FlatActual(99), null)), "sin PK");
         }
 
-        /// <summary>Resultado de obra ejecutada reconstruido con las filas de un listado de el programa de referencia (para probar las tablas con independencia de la regla de la superficie).</summary>
+        /// <summary>Resultado de obra ejecutada reconstruido con las filas de un listado de referencia (para probar las tablas con independencia de la regla de la superficie).</summary>
         static ExecutedResult ResultFromRows(List<ObraRow> rows)
         {
             var res = new ExecutedResult();
@@ -225,7 +225,7 @@ namespace CoreTests
             return res;
         }
 
-        /// <summary>T1.3 (RF-3, RF-4): totales del pie y Listado de Volúmenes por áreas medias, con las filas de los listados de el programa de referencia como entrada.</summary>
+        /// <summary>T1.3 (RF-3, RF-4): totales del pie y Listado de Volúmenes por áreas medias, con las filas de los listados de referencia como entrada.</summary>
         static void TestExecutedTables()
         {
             if (Pruebas25Dir == null || !File.Exists(O040("obra_sup_e50.txt")) || !File.Exists(O040("obra_vol_e50.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de obra_040)"); return; }
@@ -259,7 +259,7 @@ namespace CoreTests
                 var o = vol[i]; var m = vt.Rows[i];
                 Check(Math.Abs(o.Pk - m.Pk) < 1e-6, "PK de la fila " + i);
                 bool hasCut = !o.Single || !o.SingleFill, hasFill = !o.Single || o.SingleFill;
-                if (m.HasCut != hasCut || m.HasFill != hasFill) { vflags = false; Console.WriteLine("       tipos de la fila {0}: mío {1}/{2}, el programa de referencia {3}/{4}", o.Pk, m.HasCut, m.HasFill, hasCut, hasFill); }
+                if (m.HasCut != hasCut || m.HasFill != hasFill) { vflags = false; Console.WriteLine("       tipos de la fila {0}: mío {1}/{2}, la referencia {3}/{4}", o.Pk, m.HasCut, m.HasFill, hasCut, hasFill); }
                 if (hasCut) { dCut = Math.Max(dCut, Math.Max(Math.Abs(m.CutDone - o.CutDone), Math.Abs(m.CutMissing - o.CutMissing))); }
                 if (hasFill)
                 {
@@ -267,9 +267,9 @@ namespace CoreTests
                     dFill = Math.Max(dFill, Math.Max(Math.Abs(m.FillDone - fd), Math.Abs(m.FillMissing - fm)));
                 }
                 dPct = Math.Max(dPct, Math.Abs(m.Percent - o.Percent));
-                Check(m.CutTotal == 0 && m.FillTotal == 0, "la columna Total de los volúmenes sale a 0 (el programa de referencia)");
+                Check(m.CutTotal == 0 && m.FillTotal == 0, "la columna Total de los volúmenes sale a 0 (la referencia)");
             }
-            Console.WriteLine("       volúmenes del 50 %: diferencia máxima desmonte {0:0.0000}, terraplén {1:0.0000}, porcentaje {2:0.0000}; totales {3:0.000}/{4:0.000} (el programa de referencia {5:0.000}/{6:0.000})", dCut, dFill, dPct, vt.CutDone, vt.FillDone, tv["cutDone"], tv["fillDone"]);
+            Console.WriteLine("       volúmenes del 50 %: diferencia máxima desmonte {0:0.0000}, terraplén {1:0.0000}, porcentaje {2:0.0000}; totales {3:0.000}/{4:0.000} (la referencia {5:0.000}/{6:0.000})", dCut, dFill, dPct, vt.CutDone, vt.FillDone, tv["cutDone"], tv["fillDone"]);
             Check(vflags, "volúmenes: tipos ausentes de cada fila como en el listado");
             Check(dCut < 0.01 && dFill < 0.01 && dPct < 0.05, "volúmenes por fila a 0,01 y porcentaje a 0,05 (entradas redondeadas a 0,001)");
             Check(Math.Abs(vt.Rows[0].CutDone - 62.939) < 0.003 && Math.Abs(vt.Rows[0].CutMissing - 19.634) < 0.003, "PK 0: 62,939 y 19,634 de desmonte: " + vt.Rows[0].CutDone.ToString("0.000", CultureInfo.InvariantCulture) + " y " + vt.Rows[0].CutMissing.ToString("0.000", CultureInfo.InvariantCulture));
@@ -288,7 +288,7 @@ namespace CoreTests
             Check(ThrowsArgNull(() => ExecutedTables.Surfaces(null)) && ThrowsArgNull(() => ExecutedTables.Volumes(null)), "entrada nula");
         }
 
-        /// <summary>Tabla de obra ejecutada con los valores de las filas y del pie de un listado de el programa de referencia, tal cual (para comparar el texto).</summary>
+        /// <summary>Tabla de obra ejecutada con los valores de las filas y del pie de un listado de referencia, tal cual (para comparar el texto).</summary>
         static ExecutedTable TableFromOracle(List<ObraRow> rows, Dictionary<string, double> tt, bool volumes)
         {
             var t = new ExecutedTable { Volumes = volumes };
@@ -306,7 +306,7 @@ namespace CoreTests
             return t;
         }
 
-        /// <summary>Líneas del pie que solo difieren en la última cifra del valor (el programa de referencia suma sin redondear; aquí se parte de los valores redondeados a 0,001).</summary>
+        /// <summary>Líneas del pie que solo difieren en la última cifra del valor (la referencia suma sin redondear; aquí se parte de los valores redondeados a 0,001).</summary>
         static bool SameFooter(string x, string y, double tol = 0.0015)
         {
             if (!x.StartsWith("            ") || !y.StartsWith("            ")) return false;
@@ -316,7 +316,7 @@ namespace CoreTests
             return Math.Abs(vx - vy) <= tol && x.Substring(0, x.Length - 12).Trim().Length > 0 && x.Length == y.Length;
         }
 
-        /// <summary>T1.4 (RF-6): texto, CSV y tabla de los listados de superficies y de volúmenes; el texto coincide línea a línea con el exportado por el programa de referencia.</summary>
+        /// <summary>T1.4 (RF-6): texto, CSV y tabla de los listados de superficies y de volúmenes; el texto coincide línea a línea con el exportado por la referencia.</summary>
         static void TestExecutedListing()
         {
             if (Pruebas25Dir == null || !File.Exists(O040("obra_sup_e50.txt")) || !File.Exists(O040("obra_vol_e50.txt"))) { Console.WriteLine("       (omitida: faltan los oráculos de obra_040)"); return; }

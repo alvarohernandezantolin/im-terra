@@ -22,13 +22,13 @@ namespace CoreTests
             return false;
         }
 
-        /// <summary>T3.1: lectura con topología de los .SUP de el programa de referencia.</summary>
+        /// <summary>T3.1: lectura con topología de los .SUP de referencia.</summary>
         static void TestSurfaceReadMesh()
         {
             // prueba_puntos: 101 vértices, 178 triángulos, sin roturas
             var pp = SupFile.ReadMesh(Pruebas25("prueba_puntos.SUP"));
             Check(pp.Mesh.VertexCount == 101 && pp.Mesh.TriangleCount == 178, "prueba_puntos: 101 vértices y 178 triángulos");
-            Check(pp.Mesh.Validate().Count == 0 && pp.Is25Variant, "malla válida y variante de el programa de referencia");
+            Check(pp.Mesh.Validate().Count == 0 && pp.Is25Variant, "malla válida y variante de referencia");
             Check(pp.Mesh.FlaggedEdgeCount == 0 && pp.Mesh.Layers.Count == 0, "sin roturas ni capas");
             Check(pp.Name == "SUP-PRUEBA_PUNTOS", "nombre de la cabecera: " + pp.Name);
             Check(pp.Mesh.EdgeCount() == 278, "278 aristas = 101 + 178 - 1");

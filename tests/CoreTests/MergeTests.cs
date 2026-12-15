@@ -21,13 +21,13 @@ namespace CoreTests
             }).ToList();
             Check(existing.Count == 106 && incoming.Count == 4, "106 existentes y 4 en el fichero");
             var r = MergeOps.Apply(existing, incoming);
-            Check(r.Read == 4 && r.Defined == 107 && r.Info[0] == "4 puntos leídos, 107 puntos definidos.", "resumen como el programa de referencia («4 puntos leídos, 107 puntos definidos»): " + r.Info[0]);
+            Check(r.Read == 4 && r.Defined == 107 && r.Info[0] == "4 puntos leídos, 107 puntos definidos.", "resumen como la referencia («4 puntos leídos, 107 puntos definidos»): " + r.Info[0]);
             Check(Names(r.Added) == "7000" && r.Added[0].X == 3 && r.Added[0].Code == "MZ", "solo se añade el 7000");
             Check(r.Skipped.Count == 3 && Names(r.Skipped.Select(s => s.Point)) == "5,15,7001", "descartados: " + Names(r.Skipped.Select(s => s.Point)));
             var s7001 = r.Skipped.First(s => s.Point.Name == "7001");
-            Check(s7001.CoordinateExists && !s7001.NameExists && s7001.Reason == "Coordenada existente en el dibujo", "7001: coordenada existente (el texto de el programa de referencia)");
+            Check(s7001.CoordinateExists && !s7001.NameExists && s7001.Reason == "Coordenada existente en el dibujo", "7001: coordenada existente (el texto de referencia)");
             var s5 = r.Skipped.First(s => s.Point.Name == "5");
-            Check(s5.NameExists && !s5.CoordinateExists && s5.Reason == "Nombre existente en el dibujo", "5: nombre existente (el programa de referencia lo descarta sin avisar; aquí se informa)");
+            Check(s5.NameExists && !s5.CoordinateExists && s5.Reason == "Nombre existente en el dibujo", "5: nombre existente (la referencia lo descarta sin avisar; aquí se informa)");
             Check(r.Warnings.Count == 3 && r.Warnings.Any(w => w.Contains("7001") && w.Contains("Coordenada existente")), "avisos por punto");
             // El resultado final es el volcado p13 (106 puntos de antes + el 7000), sin tocar los existentes
             var after = existing.Concat(r.Added).ToList();

@@ -10,12 +10,12 @@ namespace CoreTests
     {
         static List<TraPoint> SecFlat(double z, double half)
         {
-            return new List<TraPoint> { new TraPoint { Offset = -half, Elevation = z, Layer = "REF" }, new TraPoint { Offset = half, Elevation = z, Layer = "REF" } };
+            return new List<TraPoint> { new TraPoint { Offset = -half, Elevation = z, Layer = RefProgram.Code }, new TraPoint { Offset = half, Elevation = z, Layer = RefProgram.Code } };
         }
 
         static List<TraPoint> SecSlope(double z0, double slope, double half)
         {
-            return new List<TraPoint> { new TraPoint { Offset = -half, Elevation = z0 - slope * half, Layer = "REF" }, new TraPoint { Offset = half, Elevation = z0 + slope * half, Layer = "REF" } };
+            return new List<TraPoint> { new TraPoint { Offset = -half, Elevation = z0 - slope * half, Layer = RefProgram.Code }, new TraPoint { Offset = half, Elevation = z0 + slope * half, Layer = RefProgram.Code } };
         }
 
         static void TestSectionParameters()
