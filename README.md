@@ -1,6 +1,6 @@
 ﻿# IM-Terra
 
-Complemento de CAD para AutoCAD (2018 a 2024 hoy; el objetivo son todas las versiones con API .NET, ZWCAD y BricsCAD: [docs/plataformas.md](docs/plataformas.md)) que resuelve las tareas habituales de topografía y obra lineal
+Complemento de CAD para AutoCAD (2018 a 2024 probado; 2025, 2026 y 2027 compilado y sin probar todavía; el objetivo son todas las versiones con API .NET, ZWCAD y BricsCAD: [docs/plataformas.md](docs/plataformas.md)) que resuelve las tareas habituales de topografía y obra lineal
 sin depender de ninguna llave. Lee directamente los ficheros `.SUP`, `.MDE` y `.PUN` para
 poder seguir trabajando con los proyectos existentes.
 
@@ -35,7 +35,9 @@ la configuración de aquellos se sigue leyendo). Trabajo en equipo con Git y Git
 
 Requisitos para compilar: .NET SDK 6 o superior y AutoCAD 2018 instalado (se usan sus DLL de referencia).
 Para compilar contra otra versión: `dotnet build src/IMTerra -c Release -p:AcadDir="C:\Program Files\Autodesk\AutoCAD 2024"`.
-AutoCAD 2025 y posteriores usan .NET 8 y necesitarían un proyecto aparte.
+AutoCAD 2025-2026 (.NET 8) y 2027 (.NET 10) se compilan con `src/IMTerra.AutoCad`, de las mismas fuentes:
+`dotnet build src/IMTerra.AutoCad -c Release -p:Serie=2025` (o `-p:Serie=2027`, que necesita el SDK de .NET 10). No hace falta tener
+esos AutoCAD instalados: las referencias salen de los paquetes NuGet de Autodesk. `deploy/empaquetar.ps1` compila las tres y las mete en el paquete.
 
 ## Comandos
 
