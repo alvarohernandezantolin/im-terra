@@ -63,6 +63,7 @@ namespace CoreTests
             Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);
             Run("Rutas del paquete con la DLL en Contents o en una subcarpeta (spec 013, RF-4)", TestPackagePaths);
             Run("PackageContents.xml: AutoCAD 2018-2027 sin huecos (spec 013, RF-5)", TestPackageContents);
+            Run("Actualizador: paquete con Contents\\2025 y Contents\\2027 (spec 013, RF-6)", TestUpdaterSubfolders);
             Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
             Run("Superficies 046: triangulación de una malla", TestGridTriangulation);
             RunRoad("Superficies 046: mallas frente al resultado de referencia", TestGridTriangulationOracle, true);
