@@ -39,7 +39,7 @@ foreach ($f in $files) {
 Get-ChildItem $dstBundle -Recurse -Filter '*.old*' -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-Item $_.FullName -Force } catch { } }
 Get-ChildItem $dstBundle -Recurse -Filter '*.new' -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-Item $_.FullName -Force } catch { } }
 
-# Paquetes con nombres anteriores (INGEMISUR Terra / INGEMISUR ref): se retiran para que no se carguen dos versiones
+# Paquetes con nombres anteriores (IngemisurTerra / IngemisurTcp): se retiran para que no se carguen dos versiones
 foreach ($old in 'IngemisurTerra.bundle', 'IngemisurTcp.bundle') {
     $ob = Join-Path $plugins $old
     if (-not (Test-Path $ob)) { continue }

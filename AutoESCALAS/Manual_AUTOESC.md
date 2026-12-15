@@ -22,7 +22,7 @@ Rutina AutoLISP que actualiza simultáneamente la **escala numérica** (p. ej. `
 | **v8** | **Capa forzada**: los atributos se colocan en la capa **`CAJETIN`** al actualizar (configurable en `esc:capa`), creándola si no existe (color 7, línea continua). Corrige el caso de bloques cuyos atributos nacían en la capa activa de su creación (p. ej. `ACCESOS`). |
 | **v9** | **Capa forzada también en la inserción**: la propia entidad `INSERT` del bloque se mueve a `CAJETIN` si está en otra capa. Corrige inserciones realizadas con otra capa activa (comportamiento estándar de AutoCAD: los bloques se insertan en la capa actual). |
 | **v10** | **Ámbito limitado a la presentación actual** (filtro DXF 410 = `CTAB`): solo se actualizan las inserciones del layout activo. Cada presentación conserva su propia escala, lo que permite el flujo de oficina de **copiar y pegar el bloque entre presentaciones** de un mismo plano sin que una ejecución sobrescriba el cajetín de las demás. |
-| **v11** | **Bloque renombrado a `AE_ESCALAS`** (antes `ESCALAS`). El nombre anterior entraba en conflicto con el bloque `ESCALAS` que usa **REF** para la escala de trazado de perfiles: al coincidir los nombres, un dibujo solo puede contener una de las dos definiciones. |
+| **v11** | **Bloque renombrado a `AE_ESCALAS`** (antes `ESCALAS`). El nombre anterior entraba en conflicto con el bloque `ESCALAS` que usan **otros programas de perfiles** para la escala de trazado de perfiles: al coincidir los nombres, un dibujo solo puede contener una de las dos definiciones. |
 
 ---
 
@@ -209,7 +209,7 @@ Las tres variables de configuración están al inicio del archivo:
 |---|---|---|
 | `Requiere un nº entero entre -32768 y 32767` | Se está ejecutando una versión anterior a v3 | Cargar el archivo actual y comprobar el mensaje de versión al cargar |
 | `** No se encontro ninguna insercion del bloque "AE_ESCALAS"` | Bloque con otro nombre, en **otra presentación** (desde v10 solo se actualiza la activa), o dentro de un xref/bloque anidado | Verificar que el bloque está en el layout activo; verificar el nombre real (`LIST` sobre el bloque) y ajustar `esc:nomblq`. El bloque debe estar insertado directamente en la presentación, no anidado en otro bloque ni en un xref |
-| `** No se encontro…` en un plano anterior a v11 | El cajetín del plano aún usa el nombre antiguo `ESCALAS` | En ese plano: `RENAME` → Bloques → `ESCALAS` → `AE_ESCALAS` (solo si ese `ESCALAS` es el del cajetín, **no** el de REF) |
+| `** No se encontro…` en un plano anterior a v11 | El cajetín del plano aún usa el nombre antiguo `ESCALAS` | En ese plano: `RENAME` → Bloques → `ESCALAS` → `AE_ESCALAS` (solo si ese `ESCALAS` es el del cajetín, **no** el de otro programa de perfiles) |
 | Al ejecutar en una presentación cambian los cajetines de todas | Versión anterior a v10 (`ssget "_X"` sin filtro de layout) | Cargar la v10: el ámbito queda limitado a la presentación activa |
 | `** …existe pero NO tiene atributos` | Los textos del bloque son TEXT normales, o los atributos se añadieron sin redefinir | En `BEDIT`, sustituir los textos por `ATTDEF` con los tags correctos; guardar y ejecutar `ATTSYNC` → `AE_ESCALAS` |
 | El clic no encuentra el viewport | Presentación distinta de la activa, o viewport dentro de un bloque | Ejecutar el comando con la presentación correcta activa; los viewports deben estar directamente en el layout |

@@ -1,5 +1,5 @@
 ﻿IM-Terra - Ingeniería Minera-Terra (INGEMISUR SL / IMGA SLP)
-Complemento de AutoCAD 2018-2024 para topografía y REF.
+Complemento de AutoCAD 2018-2024 para topografía y modelos digitales del terreno.
 
 INSTALAR
   1. Cierre AutoCAD (si lo deja abierto también funciona, pero se carga al reiniciarlo).

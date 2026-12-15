@@ -16,7 +16,6 @@ dist/
 
 # Material con derechos de terceros o datos reales: no se sube
 manuales/
-pruebas_ref.dwg
 *.pdf
 !RETICULA/Manual_RETICULA.pdf
 
@@ -30,5 +29,5 @@ crash_report.txt
 .env
 *token*
 
-# Capturas de planos reales (cliente): no se suben
-docs/capturas/cliente_*
+# Specs: locales de cada desarrollador, no se suben (docs/sdd.md)
+specs/

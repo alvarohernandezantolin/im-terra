@@ -5,7 +5,7 @@
 > Hay que reproducir en Terra **exactamente la misma función** que la rutina AutoLISP `AUTOESC.lsp` (v11),
 > que hoy se usa en INGEMISUR para rellenar la escala del cajetín de los planos.
 >
-> La rutina original está en `C:\Users\usuario\Downloads\Scripts y Código\AutoESCALAS\AUTOESC.lsp`
+> La rutina original está en `AutoESCALAS\AUTOESC.lsp`
 > (copia íntegra en el **Anexo A**). Su manual de usuario es `Manual_AUTOESC.md` en la misma carpeta.
 > Si este documento y el código LISP no coinciden en algo, **manda el código** y conviene avisar al usuario.
 
@@ -45,10 +45,10 @@ aunque otros comandos de Terra sí lo hagan).
 (E = denominador de la escala 1:E.)
 
 - Los 7 son `ATTDEF` **Predefinidos** (Preset), para que la inserción no pida valores.
-- **El nombre NO puede ser `ESCALAS`.** Hasta la v10 se llamaba así, pero **el programa de referencia usa un bloque
+- **El nombre NO puede ser `ESCALAS`.** Hasta la v10 se llamaba así, pero **otros programas de perfiles usan un bloque
   `ESCALAS`** para la escala de trazado de perfiles, y dos bloques con el mismo nombre no pueden convivir en
-  un dibujo. Por eso se renombró a `AE_ESCALAS` en la v11. Como Terra reproduce las funciones de el programa de referencia
-  (incluidos los perfiles), esto es doblemente importante: **no creéis ni uséis en Terra ningún bloque llamado
+  un dibujo. Por eso se renombró a `AE_ESCALAS` en la v11. Como Terra incluye
+  los perfiles, esto es doblemente importante: **no creéis ni uséis en Terra ningún bloque llamado
   `ESCALAS`** para esta función.
 - El bloque maestro es `ESCALAS.dwg` en la carpeta de AutoESCALAS, pendiente de guardarse como
   `AE_ESCALAS.dwg`. Al insertar un `.dwg` como bloque, AutoCAD le pone el nombre del archivo.
@@ -265,7 +265,7 @@ usuario** antes de aplicarlos, porque cambian el comportamiento en casos límite
 | v8 | Atributos forzados a la capa `CAJETIN`. | Los atributos nacían en la capa activa. |
 | v9 | La inserción también se fuerza a `CAJETIN`. | AutoCAD inserta en la capa actual. |
 | v10 | Ámbito limitado a la presentación actual (410 = `CTAB`). | Copiar el bloque entre presentaciones hacía que una ejecución cambiara todas. |
-| v11 | Bloque renombrado `ESCALAS` → `AE_ESCALAS`. | Conflicto con el bloque `ESCALAS` de el programa de referencia (perfiles). |
+| v11 | Bloque renombrado `ESCALAS` → `AE_ESCALAS`. | Conflicto con el bloque `ESCALAS` de otros programas de perfiles. |
 
 ---
 
@@ -329,7 +329,7 @@ complica la entrada arbitraria del número), un botón de opciones aparte en la 
 6. Intro vacío: cancela sin tocar nada. Esc: cancela y `OSMODE` queda como estaba.
 7. Bloque `AE_ESCALAS` dinámico, inserción insertada en otra capa y atributos en otra capa: todo acaba en
    `CAJETIN` con los valores correctos.
-8. Dibujo que contiene **también** el bloque `ESCALAS` de el programa de referencia: no se toca.
+8. Dibujo que contiene **también** el bloque `ESCALAS` de otros programas de perfiles: no se toca.
 9. Valores de la tabla de §4.4 exactos, con `DIMZIN` = 0 y con `DIMZIN` = 8.
 10. Un solo `H` deshace toda la actualización.
 
@@ -360,7 +360,7 @@ viewport) que comparte la localización por contención y la fórmula de la esca
 ;;; Rutina LISP desarrollada por INGEMISUR, S.L.
 ;;; v11: bloque renombrado de ESCALAS a AE_ESCALAS. El nombre
 ;;;      ESCALAS entraba en conflicto con el bloque homonimo que
-;;;      usa REF para la escala de trazado de perfiles.
+;;;      usan otros programas de perfiles para la escala de trazado.
 ;;; v10: actua SOLO sobre la presentacion actual (filtro DXF 410
 ;;;      = CTAB). Cada layout conserva su propia escala: copiar el
 ;;;      bloque de una presentacion a otra ya no provoca que una
@@ -400,7 +400,7 @@ viewport) que comparte la localización por contención y la fórmula de la esca
 (setq esc:factor 1000.0)
 
 ;; Nombre del bloque de escala. NO usar "ESCALAS": es el nombre del
-;; bloque de escala de perfiles de REF y entraria en conflicto.
+;; bloque de escala de perfiles de otros programas y entraria en conflicto.
 (setq esc:nomblq "AE_ESCALAS")
 
 ;; Capa en la que deben quedar los atributos (numeros) del bloque.

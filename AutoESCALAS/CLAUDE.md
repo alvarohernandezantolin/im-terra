@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Dos rutinas AutoLISP para AutoCAD de INGEMISUR, S.L. (ingeniería de minas y geomática), cada una en un único archivo .lsp autocontenido, sin compilar:
 
-- **`AUTOESC.lsp` (v11)** — comandos `AUTOESC` / `AE`. Actualiza el cajetín de planos: la escala numérica (`1:10.000`) y los 6 rótulos de la escala gráfica (regleta), en **todas** las inserciones del bloque `AE_ESCALAS` de la **presentación actual**. Nunca llamarlo `ESCALAS`: ese nombre lo usa REF para la escala de perfiles (renombrado en v11).
+- **`AUTOESC.lsp` (v11)** — comandos `AUTOESC` / `AE`. Actualiza el cajetín de planos: la escala numérica (`1:10.000`) y los 6 rótulos de la escala gráfica (regleta), en **todas** las inserciones del bloque `AE_ESCALAS` de la **presentación actual**. Nunca llamarlo `ESCALAS`: ese nombre lo usan otros programas de perfiles para la escala de perfiles (renombrado en v11).
 - **`RETICULA.lsp` (v6)** — comandos `RETICULA` / `BORRARETICULA`. Dibuja una retícula de coordenadas (ticks, cruces y etiquetas ETRS89) sobre un viewport en espacio papel, en la capa bloqueada `MARCO COORDENADAS`. Soporta viewports girados (twist deducido de esquinas reales vía `TRANS`, no de DXF 51).
 
 Archivos acompañantes: `ESCALAS.dwg` (bloque maestro del cajetín; pendiente de guardar como `AE_ESCALAS.dwg`, ya que al insertar un archivo el nombre del bloque es el nombre del archivo) y `Manual_AUTOESC.md` (manual de usuario con historial completo; hay un `Manual_RETICULA.md` equivalente fuera de esta carpeta que sirve de espejo de estilo).

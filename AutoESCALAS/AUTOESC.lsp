@@ -3,7 +3,7 @@
 ;;; Rutina LISP desarrollada por INGEMISUR, S.L.
 ;;; v11: bloque renombrado de ESCALAS a AE_ESCALAS. El nombre
 ;;;      ESCALAS entraba en conflicto con el bloque homonimo que
-;;;      usa REF para la escala de trazado de perfiles.
+;;;      usan otros programas de perfiles para la escala de trazado.
 ;;; v10: actua SOLO sobre la presentacion actual (filtro DXF 410
 ;;;      = CTAB). Cada layout conserva su propia escala: copiar el
 ;;;      bloque de una presentacion a otra ya no provoca que una
@@ -43,7 +43,7 @@
 (setq esc:factor 1000.0)
 
 ;; Nombre del bloque de escala. NO usar "ESCALAS": es el nombre del
-;; bloque de escala de perfiles de REF y entraria en conflicto.
+;; bloque de escala de perfiles de otros programas y entraria en conflicto.
 (setq esc:nomblq "AE_ESCALAS")
 
 ;; Capa en la que deben quedar los atributos (numeros) del bloque.

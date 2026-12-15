@@ -29,7 +29,7 @@ namespace Lab
 
         /// <summary>
         /// Modo "seguir": Lab.exe seguir mds.tif orto.png orto.pgw salida.png x1 y1 x2 y2 [x3 y3 ...]
-        /// Sigue la pista por los puntos dados, calcula los bordes (REF + color) y dibuja el resultado.
+        /// Sigue la pista por los puntos dados, calcula los bordes (modelo del terreno + color) y dibuja el resultado.
         /// </summary>
         static int Follow(string[] a)
         {
@@ -76,7 +76,7 @@ namespace Lab
             Console.WriteLine("Seguir pista: {0:F0} m, ancho medio {1:F1} m, bordes detectados en {2:P0} de los perfiles ({3} ms)",
                 RasterOps.Length(e.Axis), e.MeanWidth, e.Detected, sw.ElapsedMilliseconds);
             var eNoImg = new TrackAnalyzer(dem, new TrackOptions()).Edges(axis, true);
-            Console.WriteLine("  sólo con el REF: ancho medio {0:F1} m, detectados {1:P0}", eNoImg.MeanWidth, eNoImg.Detected);
+            Console.WriteLine("  sólo con el modelo del terreno: ancho medio {0:F1} m, detectados {1:P0}", eNoImg.MeanWidth, eNoImg.Detected);
 
             using (var bmp = new Bitmap(W, H, PixelFormat.Format32bppArgb))
             {

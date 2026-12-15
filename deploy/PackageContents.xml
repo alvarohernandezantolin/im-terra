@@ -4,7 +4,7 @@
                     AutodeskProduct="AutoCAD"
                     ProductType="Application"
                     Name="IM-Terra"
-                    Description="IM-Terra (Ingeniería Minera-Terra): topografía y REF para AutoCAD"
+                    Description="IM-Terra (Ingeniería Minera-Terra): topografía y modelos del terreno para AutoCAD"
                     AppVersion="0.2.0"
                     Author="INGEMISUR SL / IMGA SLP"
                     ProductCode="{C38E9D4D-37DF-4044-8619-988679B133E5}"
