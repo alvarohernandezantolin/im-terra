@@ -65,6 +65,20 @@ namespace IMTerra.Cad
                     Check(sb, ref bad, "Ninguna macro del fichero lanza una orden desconocida", names.Count == 0, macros.Count + " macros" + (names.Count > 0 ? ": " + string.Join(", ", names) : ""));
                 }
 
+                // Spec 065, T6.1 (RF-3): con interfaz, el menú «IM-Terra» que hay en AutoCAD coincide con el árbol entrada a entrada.
+                // Solo AutoCAD lo crea por COM (MenuHost.Differences); se busca por reflexión para no exigirlo a BricsCAD.
+                var differences = typeof(UI.MenuHost).GetMethod("Differences", BindingFlags.NonPublic | BindingFlags.Static);
+                if (Plugin.IsCoreConsole || differences == null) sb.AppendLine("OMITIDO El menú de la barra por COM solo se comprueba en AutoCAD con interfaz.");
+                else if (!UI.AppSettings.Current.Menu.ShowMenuBar) sb.AppendLine("OMITIDO El menú de la barra está desactivado en ITMENU.");
+                else
+                {
+                    var d = (List<string>)differences.Invoke(null, null);
+                    Check(sb, ref bad, "El menú «IM-Terra» de AutoCAD coincide con el árbol", d != null && d.Count == 0,
+                          d == null ? "el menú no está creado" : d.Count == 0 ? tree.All().Count() + " entradas" : string.Join("; ", d));
+                    var onBar = typeof(UI.MenuHost).GetMethod("OnMenuBar", BindingFlags.NonPublic | BindingFlags.Static);
+                    Check(sb, ref bad, "El menú está en la barra", onBar != null && (bool)onBar.Invoke(null, null), "");
+                }
+
                 var pending = tree.All().Where(n => n.Kind == MenuKind.Pending || n.Kind == MenuKind.NotApplicable).ToList();
                 Check(sb, ref bad, "Cada entrada sin función tiene su aviso", pending.All(n => MenuCommands.Explain(n.Id).Contains("«" + n.Text + "»")), pending.Count + " avisos");
                 var sample = pending.FirstOrDefault(n => n.Kind == MenuKind.Pending);
@@ -176,9 +190,15 @@ namespace IMTerra.Cad
                     Check(sb, ref bad, "El cuadro lleva lo elegido", !cur.ShowRibbon && cur.ShowMenuBar && cur.HiddenTabs.Contains("ITCP_TAB_HOJAS") && cur.HiddenPanels.Contains("Mallas"),
                           MenuEdit.Describe(cur, tabs).Replace("\r\n", " / "));
                     Check(sb, ref bad, "RF-5: con MENUBAR = 0 ofrece mostrar la barra, sin marcar", !f.ShowMenuBarVariable, "");
+                    // Con el cuadro sin mostrar (como después de cerrarlo): marcada, se pide MENUBAR = 1
+                    f.SetMenuBarVariable(true);
+                    Check(sb, ref bad, "RF-5: marcada, se pide MENUBAR = 1 (también con el cuadro cerrado)", f.ShowMenuBarVariable, "");
                 }
                 using (var f = new UI.MenuForm(new MenuOptions(), tabs, 1))
+                {
+                    f.SetMenuBarVariable(true);
                     Check(sb, ref bad, "Con MENUBAR = 1 no se ofrece", !f.ShowMenuBarVariable, "");
+                }
 
                 // RF-6: aplicar en la sesión no falla (en accoreconsole no hace nada)
                 MenuCommands.ApplyNow();

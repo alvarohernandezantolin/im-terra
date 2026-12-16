@@ -18,19 +18,23 @@ namespace IMTerra.UI
     {
         readonly MenuOptions _o;
         readonly IReadOnlyList<CommandTab> _tabs;
-        readonly CheckBox _ribbon = new CheckBox { Text = "Mostrar IM-Terra en la cinta" };
-        readonly CheckBox _bar = new CheckBox { Text = "Mostrar el menú «IM-Terra» en la barra de menús" };
-        readonly CheckBox _menubar = new CheckBox { Text = "Mostrar la barra de menús del CAD (MENUBAR = 1)", AutoSize = true };
+        readonly CheckBox _ribbon = new CheckBox { Text = "Mostrar en la cinta" };
+        readonly CheckBox _bar = new CheckBox { Text = "Mostrar en la barra de menús" };
+        readonly CheckBox _menubar = new CheckBox { Text = "Mostrar la barra de menús (MENUBAR = 1)" };
         readonly TreeView _tree = new TreeView { CheckBoxes = true, HideSelection = false };
         readonly Panel _preview = new Panel { BackColor = Previews.Background };
         readonly Label _err = new Label { ForeColor = Color.Firebrick };
+        readonly bool _offerMenubar;
         bool _refreshing;
 
         /// <summary>Opciones elegidas (tras Aceptar).</summary>
         public MenuOptions Result { get; private set; }
 
         /// <summary>El usuario pidió mostrar la barra de menús del CAD (RF-5).</summary>
-        public bool ShowMenuBarVariable => _menubar.Visible && _menubar.Checked;
+        public bool ShowMenuBarVariable => _offerMenubar && _menubar.Checked;   // no Visible: con el cuadro cerrado vale false
+
+        /// <summary>Para la sonda: marca o desmarca «Mostrar la barra de menús».</summary>
+        public void SetMenuBarVariable(bool show) { _menubar.Checked = show; }
 
         /// <param name="options">Se trabaja sobre una copia: lo de fuera no cambia hasta Aceptar.</param>
         /// <param name="menubar">Valor de <c>MENUBAR</c> en el CAD (0: la barra de menús está oculta).</param>
@@ -38,12 +42,17 @@ namespace IMTerra.UI
         {
             _o = AppSettings.Clone(options ?? new MenuOptions());
             _tabs = tabs;
+            _offerMenubar = menubar == 0;
+            SuspendLayout();
             TraceUi.Setup(this, "Cinta y menú de IM-Terra", 820, 530);
+            // Medidas pensadas a 96 ppp: con la pantalla a otra escala (125 %…) el cuadro crece con el texto
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
 
             _ribbon.SetBounds(10, 8, 330, 22);
             _bar.SetBounds(10, 32, 330, 22);
-            _menubar.Location = new Point(28, 58);
-            _menubar.Visible = menubar == 0;
+            _menubar.SetBounds(28, 56, 312, 22);
+            _menubar.Visible = _offerMenubar;
             Controls.Add(_ribbon); Controls.Add(_bar); Controls.Add(_menubar);
 
             _tree.SetBounds(10, 84, 330, 362);
@@ -73,6 +82,7 @@ namespace IMTerra.UI
                 if (e.Node.Tag is CommandTab tab) SetTab(tab.Id, e.Node.Checked);
                 else if (e.Node.Tag is CommandPanel panel) SetPanel(panel.Title, e.Node.Checked);
             };
+            ResumeLayout(false);
             Refresh2();
             _tree.ExpandAll();
             if (_tree.Nodes.Count > 0) _tree.Nodes[0].EnsureVisible();
@@ -141,65 +151,106 @@ namespace IMTerra.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             var visible = MenuLayout.VisibleTabs(_o, _tabs);
-            using (var f = new Font("Segoe UI", 7.5f))
-            using (var fb = new Font("Segoe UI", 7.5f, FontStyle.Bold))
+            // Se prueba con letra cada vez menor hasta que todo cabe (sin solapes); con la menor, lo que no quepa se corta abajo
+            foreach (float size in new[] { 7.5f, 7f, 6.5f, 6f })
+            {
+                using (var f = new Font("Segoe UI", size))
+                using (var fb = new Font("Segoe UI", size, FontStyle.Bold))
+                {
+                    if (!Draw(g, r, visible, f, fb, size > 6f)) return;
+                }
+            }
+        }
+
+        /// <summary>Dibuja la vista previa con esa letra. Si <paramref name="measureOnly"/> y no cabe, no dibuja nada y devuelve true (probar con letra menor).</summary>
+        bool Draw(Graphics g, Rectangle r, IReadOnlyList<CommandTab> visible, Font f, Font fb, bool measureOnly)
+        {
+            float lh = (float)Math.Ceiling(f.GetHeight(g)) + 2, pad = 6, gap = 3;
+            float left = r.Left + pad, right = r.Right - pad;
+
+            // Alto de cada franja: título de la pestaña y sus paneles en filas que caben a lo ancho
+            var layout = new List<List<RectangleF>>();
+            float need = 0;
+            foreach (var t in visible)
+            {
+                var boxes = new List<RectangleF>();
+                float x = left, y = lh + 2;
+                foreach (var p in t.Panels)
+                {
+                    float w = g.MeasureString(p.Title, f).Width + 6;
+                    if (x > left && x + w > right) { x = left; y += lh + 2; }
+                    boxes.Add(new RectangleF(x, y, Math.Min(w, right - left), lh));
+                    x += w + gap;
+                }
+                layout.Add(boxes);
+                need += (boxes.Count > 0 ? boxes[boxes.Count - 1].Bottom : lh) + 6;
+            }
+            float barH = lh + 4, top0 = r.Top + pad + barH + lh + 6, bottom = r.Bottom - (2 * lh + 6);
+            if (measureOnly && need > bottom - top0) return true;
+
             using (var text = new SolidBrush(Color.Gainsboro))
             using (var faint = new SolidBrush(Color.FromArgb(120, 134, 148)))
             using (var accent = new SolidBrush(Color.Gold))
             using (var line = new Pen(Color.FromArgb(90, 104, 118)))
             {
-                // Barra de menús
-                var barRect = new Rectangle(r.Left + 6, r.Top + 6, r.Width - 12, 20);
+                // Barra de menús: «IM-Terra» al final y siempre entero; los menús del CAD, los que quepan delante
+                var barRect = new RectangleF(left, r.Top + pad, right - left, barH);
                 using (var b = new SolidBrush(Color.FromArgb(52, 61, 72))) g.FillRectangle(b, barRect);
-                float x = barRect.Left + 6;
-                foreach (var m in new[] { "Archivo", "Edición", "Ver", "Insertar", "Formato", "Herramientas", "Dibujo", "…" })
+                float own = _o.ShowMenuBar ? g.MeasureString(BarMenu.RootTitle, fb).Width + 8 : 0;
+                float x = barRect.Left + 4;
+                foreach (var m in new[] { "Archivo", "Edición", "Ver", "Insertar", "Formato", "Herramientas", "Dibujo" })
                 {
-                    g.DrawString(m, f, faint, x, barRect.Top + 3);
-                    x += g.MeasureString(m, f).Width + 6;
+                    float w = g.MeasureString(m, f).Width + 4;
+                    if (x + w + own + 12 > barRect.Right) { g.DrawString("…", f, faint, x, barRect.Top + 2); x += 12; break; }
+                    g.DrawString(m, f, faint, x, barRect.Top + 2);
+                    x += w;
                 }
                 if (_o.ShowMenuBar)
                 {
-                    var w = g.MeasureString("IM-Terra", fb).Width + 8;
-                    var mr = new RectangleF(x, barRect.Top + 2, w, barRect.Height - 4);
-                    using (var b = new SolidBrush(Color.FromArgb(90, 74, 20))) g.FillRectangle(b, mr);
-                    g.DrawString("IM-Terra", fb, accent, x + 4, barRect.Top + 3);
+                    float ox = Math.Min(x + 4, barRect.Right - own);
+                    using (var b = new SolidBrush(Color.FromArgb(90, 74, 20))) g.FillRectangle(b, ox, barRect.Top + 1, own, barH - 2);
+                    g.DrawString(BarMenu.RootTitle, fb, accent, ox + 4, barRect.Top + 2);
                 }
-                g.DrawString(_o.ShowMenuBar ? "Barra de menús: con «IM-Terra»" : "Barra de menús: sin «IM-Terra»", f, text, r.Left + 6, barRect.Bottom + 2);
+                g.DrawString(_o.ShowMenuBar ? "Barra de menús: con «IM-Terra»" : "Barra de menús: sin «IM-Terra»", f, text, left, barRect.Bottom + 2);
 
-                // Cinta
-                float top = barRect.Bottom + 20, bottom = r.Bottom - 34;
+                // Cinta: una franja por pestaña visible
+                float top = top0;
                 if (!_o.ShowRibbon || visible.Count == 0)
-                    g.DrawString(_o.ShowRibbon ? "Cinta: ninguna pestaña de IM-Terra a la vista" : "Cinta: IM-Terra no se muestra", f, text, r.Left + 6, top);
+                    g.DrawString(_o.ShowRibbon ? "Cinta: ninguna pestaña de IM-Terra a la vista" : "Cinta: IM-Terra no se muestra", f, text, left, top);
                 else
                 {
-                    float band = Math.Min(56, (bottom - top) / visible.Count);
-                    foreach (var t in visible)
+                    var clip = g.Clip;
+                    g.SetClip(new RectangleF(r.Left, top, r.Width, bottom - top));
+                    for (int i = 0; i < visible.Count; i++)
                     {
-                        var tabW = g.MeasureString(t.Title, fb).Width + 10;
-                        using (var b = new SolidBrush(Color.FromArgb(60, 70, 82))) g.FillRectangle(b, r.Left + 6, top, tabW, 15);
-                        g.DrawString(t.Title, fb, accent, r.Left + 10, top + 1);
-                        float px = r.Left + 6, py = top + 17, h = 15;
-                        foreach (var p in t.Panels)
+                        var t = visible[i];
+                        float tw = g.MeasureString(t.Title, fb).Width + 8;
+                        using (var b = new SolidBrush(Color.FromArgb(60, 70, 82))) g.FillRectangle(b, left, top, tw, lh);
+                        g.DrawString(t.Title, fb, accent, left + 4, top + 1);
+                        float h = lh;
+                        for (int k = 0; k < t.Panels.Count; k++)
                         {
-                            float pw = g.MeasureString(p.Title, f).Width + 8;
-                            if (px + pw > r.Right - 6) { px = r.Left + 6; py += h + 2; }
-                            if (py + h > top + band - 2) break;
-                            g.DrawRectangle(line, px, py, pw, h);
-                            g.DrawString(p.Title, f, text, px + 4, py + 1);
-                            px += pw + 4;
+                            var box = layout[i][k];
+                            var rb = new RectangleF(box.X, top + box.Y, box.Width, box.Height);
+                            g.DrawRectangle(line, rb.X, rb.Y, rb.Width, rb.Height);
+                            g.DrawString(t.Panels[k].Title, f, text, new RectangleF(rb.X + 3, rb.Y + 1, rb.Width - 4, rb.Height));
+                            h = Math.Max(h, box.Bottom);
                         }
-                        top += band;
+                        top += h + 6;
                     }
+                    g.Clip = clip;
                 }
 
                 // Pie
                 int panels = visible.Sum(t => t.Panels.Count), all = _tabs.Sum(t => t.Panels.Count);
                 var hidden = _tabs.Where(t => visible.All(v => v.Id != t.Id)).Select(t => t.Title).ToList();
-                g.DrawLine(line, r.Left + 6, r.Bottom - 32, r.Right - 6, r.Bottom - 32);
-                g.DrawString(visible.Count + " de " + _tabs.Count + " pestañas y " + panels + " de " + all + " paneles a la vista", f, text, r.Left + 6, r.Bottom - 29);
+                float foot = r.Bottom - (2 * lh + 4);
+                g.DrawLine(line, left, foot, right, foot);
+                g.DrawString(visible.Count + " de " + _tabs.Count + " pestañas y " + panels + " de " + all + " paneles a la vista", f, text, left, foot + 2);
                 if (hidden.Count > 0)
-                    g.DrawString("Ocultas: " + string.Join(", ", hidden), f, faint, new RectangleF(r.Left + 6, r.Bottom - 16, r.Width - 12, 14));
+                    g.DrawString("Ocultas: " + string.Join(", ", hidden), f, faint, new RectangleF(left, foot + 2 + lh, right - left, lh));
             }
+            return false;
         }
     }
 }

@@ -92,6 +92,24 @@ namespace IMTerra.Core
             return root;
         }
 
+        /// <summary>
+        /// Nombre con el que se crea por COM la vez <paramref name="k"/> (0, 1, 2…) que aparece un submenú con ese texto en el menú
+        /// (spec 065). AutoCAD no admite dos submenús con el mismo nombre en un menú («La opción de menú con la etiqueta … se encuentra
+        /// en el menú desplegable»), aunque estén en sitios distintos: la primera vez va tal cual y las siguientes con la tecla de acceso
+        /// («&amp;») delante de otra letra, que se ve igual (solo cambia la letra subrayada con Alt). Null si no quedan letras.
+        /// </summary>
+        public static string SubmenuName(string text, int k)
+        {
+            if (k == 0) return text;
+            int seen = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (!char.IsLetter(text[i])) continue;
+                if (++seen == k + 1) return text.Insert(i, "&");
+            }
+            return null;
+        }
+
         /// <summary>La entrada pendiente o que no aplica con ese identificador, o null.</summary>
         public static MenuNode Find(MenuNode root, string id)
         {

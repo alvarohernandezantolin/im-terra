@@ -151,6 +151,35 @@ namespace CoreTests
             Check(CommandTable.Panels.SelectMany(p => p.Buttons).Count(b => b.Cmd == "ITMENU") == 1, "un solo botón de ITMENU");
         }
 
+        /// <summary>
+        /// AutoCAD no admite por COM dos entradas con la misma etiqueta en un mismo submenú («La opción de menú con la etiqueta … se
+        /// encuentra en el menú desplegable»): en el árbol de la barra, ningún submenú repite etiqueta (como la escribe <c>MenuHost</c>).
+        /// </summary>
+        static void TestMenuLabelsUnique()
+        {
+            var root = BarMenu.Tree(CommandTable.Panels);
+            var dups = new System.Collections.Generic.List<string>();
+            foreach (var n in new[] { root }.Concat(root.All()).Where(x => x.Kind == MenuKind.Submenu))
+                foreach (var g in n.Children.Where(c => c.Kind != MenuKind.Separator).GroupBy(c => c.Label.Replace("&", "y"), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+                    dups.Add((n.Path.Length > 0 ? n.Path + " > " : "") + n.Text + ": «" + g.Key + "» ×" + g.Count());
+            Check(dups.Count == 0, "etiquetas repetidas en un submenú: " + string.Join("; ", dups));
+        }
+
+        /// <summary>
+        /// Nombres de submenú para AutoCAD por COM (spec 065): la primera vez, el texto tal cual; las siguientes, la tecla de acceso
+        /// («&amp;») en otra letra, que se ve igual. Todas las variantes de un nombre son distintas y, sin «&amp;», dan el texto.
+        /// </summary>
+        static void TestSubmenuNames()
+        {
+            Check(BarMenu.SubmenuName("Utilidades", 0) == "Utilidades", "la primera vez, tal cual");
+            Check(BarMenu.SubmenuName("Utilidades", 1) == "U&tilidades", "la segunda: " + BarMenu.SubmenuName("Utilidades", 1));
+            var all = Enumerable.Range(0, 9).Select(k => BarMenu.SubmenuName("Utilidades", k)).ToList();
+            Check(all.Distinct().Count() == all.Count, "todas distintas: " + string.Join(" ", all));
+            Check(all.All(n => n.Replace("&", "") == "Utilidades"), "sin «&» se lee igual");
+            Check(BarMenu.SubmenuName("Ver mapa", 3) == "Ver &mapa", "salta los espacios: " + BarMenu.SubmenuName("Ver mapa", 3));
+            Check(BarMenu.SubmenuName("Ab", 5) == null, "sin letras suficientes: null");
+        }
+
         /// <summary>Respuestas a las preguntas con palabras clave, en orden; "" es Intro (el valor por defecto) y null, cancelar.</summary>
         static Func<string, string[], string, string> Script(params string[] answers)
         {
