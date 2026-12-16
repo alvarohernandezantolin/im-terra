@@ -415,6 +415,7 @@ namespace IMTerra
             new[] { "ITBORRARETICULA", "Borrar la retícula de una ventana o toda la capa (también BORRARETICULA)" },
             new[] { "ITAUTOESCALA", "Escala del cajetín AE_ESCALAS con un clic en la ventana o tecleándola (también AE, AUTOESCALA)" },
             new[] { "IM-TERRA", "" },
+            new[] { "ITMENU", "Elegir qué se ve de IM-Terra: cinta, menú «IM-Terra» de la barra, pestañas y paneles, con vista previa (por línea de órdenes, -ITMENU)" },
             new[] { "ITMENUPENDIENTE", "Qué funciones del menú de la barra faltan en IM-Terra: resumen por submenú y lista en un fichero de texto" },
             new[] { "ITACTUALIZAR", "Buscar e instalar una nueva versión de IM-Terra (también se comprueba al iniciar AutoCAD)" },
             new[] { "ITDIAG", "Informe de diagnóstico de la plataforma (CAD, versión, .NET y pruebas de la API); no modifica el dibujo" },

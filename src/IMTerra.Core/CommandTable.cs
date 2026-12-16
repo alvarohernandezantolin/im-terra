@@ -451,6 +451,7 @@ namespace IMTerra.Core
 
             P("Ayuda", 1,
                 B("Comandos", "ITAYUDA", 0xEAB5, "Lista de comandos"),
+                B("Cinta y menú", "ITMENU", 0xEA94, "Elegir qué se ve de IM-Terra: cinta, menú de la barra, pestañas y paneles (sin cuadro: -ITMENU)"),
                 B("Actualizar", "ITACTUALIZAR", 0xEA97, "Buscar e instalar una nueva versión de IM-Terra")),
         };
 

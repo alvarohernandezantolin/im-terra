@@ -63,6 +63,7 @@ namespace CoreTests
             Run("Menús: opciones de ITMENU, visibilidad y regla de no ocultarlo todo (spec 065, RF-4, RF-7, RF-8)", TestMenuOptions);
             Run("Menús: cambios de -ITMENU sobre las opciones (spec 065, T5.1, RF-4, RF-6, RF-7, RF-8)", TestMenuEdit);
             Run("Menús: casillas del cuadro de ITMENU (spec 065, T5.2, RF-4, RF-11)", TestMenuChecks);
+            Run("Menús: botón de ITMENU en la cinta (spec 065, T5.3)", TestMenuButton);
             Run("Menús: aviso si la barra de menús está oculta (spec 065, RF-5)", TestMenuBarWarning);
             Run("Menú: el de la barra (spec 045)", TestBarMenu);
             Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);

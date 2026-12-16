@@ -136,6 +136,21 @@ namespace CoreTests
             Check(o.HiddenTabs.Count == tabs.Count && !MenuLayout.CanAccept(o, tabs), "todo desmarcado: no se puede aceptar");
         }
 
+        /// <summary>Spec 065, T5.3: botón de <c>ITMENU</c> en el panel «Ayuda» de la pestaña «IM-Terra», detrás de <c>ITAYUDA</c>.</summary>
+        static void TestMenuButton()
+        {
+            var ayuda = CommandTable.Tabs.First(t => t.Id == "ITCP_TAB").Panels.First(p => p.Title == "Ayuda");
+            var cmds = ayuda.Buttons.Select(b => b.Cmd).ToList();
+            int i = cmds.IndexOf("ITMENU");
+            Check(i > cmds.IndexOf("ITAYUDA") && cmds.IndexOf("ITAYUDA") >= 0, "ITMENU en «Ayuda», detrás de ITAYUDA: " + string.Join(", ", cmds));
+            if (i >= 0)
+            {
+                var b = ayuda.Buttons[i];
+                Check(b.Glyph == 0xEA94 && b.Text == "Cinta y menú" && b.Tip.Contains("-ITMENU"), "texto, icono (map-options) y ayuda: " + b.Text + " " + b.Glyph.ToString("X") + " " + b.Tip);
+            }
+            Check(CommandTable.Panels.SelectMany(p => p.Buttons).Count(b => b.Cmd == "ITMENU") == 1, "un solo botón de ITMENU");
+        }
+
         /// <summary>Respuestas a las preguntas con palabras clave, en orden; "" es Intro (el valor por defecto) y null, cancelar.</summary>
         static Func<string, string[], string, string> Script(params string[] answers)
         {

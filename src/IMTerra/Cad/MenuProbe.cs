@@ -152,6 +152,10 @@ namespace IMTerra.Cad
 
                 // T5.2: el cuadro de ITMENU. La vista previa cambia con cada clase de casilla; Aceptar no deja ocultarlo todo
                 Check(sb, ref bad, "La orden ITMENU existe", registered.Contains("ITMENU"), "");
+                // T5.3: ITAYUDA la lista y su botón de la cinta tiene icono en Font-GIS
+                Check(sb, ref bad, "ITAYUDA lista ITMENU", GeneralCommands.Commands.Any(c => c[0] == "ITMENU" && c[1].Contains("-ITMENU")), "");
+                var glyphs = UI.RibbonBuilder.MissingGlyphs();
+                Check(sb, ref bad, "El botón de ITMENU tiene icono en Font-GIS", glyphs != null && !glyphs.Contains("ITMENU"), glyphs == null ? "sin fuente" : glyphs.Count + " sin icono");
                 using (var f = new UI.MenuForm(new MenuOptions(), tabs, 0))
                 {
                     string last = Hash(f);

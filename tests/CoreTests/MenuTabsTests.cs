@@ -67,9 +67,9 @@ namespace CoreTests
                     Check(idx[k] > idx[k - 1], "en «" + t.Title + "» los paneles no siguen el orden de la tabla");
             }
 
-            // La tabla no cambia (RF-10): sigue habiendo 35 paneles y 347 botones
+            // La tabla no cambia (RF-10): sigue habiendo 35 paneles y 348 botones (347 + ITMENU, T5.3)
             Check(panels.Count == 35, "paneles de la tabla: " + panels.Count + " (esperados 35)");
-            Check(panels.Sum(p => p.Buttons.Count) == 347, "botones de la tabla: " + panels.Sum(p => p.Buttons.Count) + " (esperados 347)");
+            Check(panels.Sum(p => p.Buttons.Count) == 348, "botones de la tabla: " + panels.Sum(p => p.Buttons.Count) + " (esperados 348)");
         }
 
         static int IndexOf(IReadOnlyList<CommandPanel> list, CommandPanel p)
