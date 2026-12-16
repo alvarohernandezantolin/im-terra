@@ -64,6 +64,9 @@ namespace CoreTests
             Run("Menús: aviso si la barra de menús está oculta (spec 065, RF-5)", TestMenuBarWarning);
             Run("Menú: el de la barra (spec 045)", TestBarMenu);
             Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);
+            Run("Rutas del paquete con la DLL en Contents o en una subcarpeta (spec 013, RF-4)", TestPackagePaths);
+            Run("PackageContents.xml: AutoCAD 2018-2027 sin huecos (spec 013, RF-5)", TestPackageContents);
+            Run("Actualizador: paquete con Contents\\2025 y Contents\\2027 (spec 013, RF-6)", TestUpdaterSubfolders);
             Run("Superficies 046: malla con zonas unidas por un vértice", TestPinchedMesh);
             Run("Superficies 046: triangulación de una malla", TestGridTriangulation);
             RunRoad("Superficies 046: mallas frente al resultado de referencia", TestGridTriangulationOracle, true);
@@ -706,6 +709,8 @@ namespace CoreTests
             Run("Crear transversales: Entrada manual (spec 034c, RF-7)", TestConvManual);
             Run("Crear transversales: Planta, casos (spec 034c, RF-5)", TestConvPlanCases);
             Run("Formato PK", () => { Check(GeomUtil.FormatPk(1234.5) == "1+234.50", "1+234.50"); Check(GeomUtil.FormatPk(20) == "0+020.00", "0+020.00"); Check(GeomUtil.FormatPk(999.999) == "1+000.00", GeomUtil.FormatPk(999.999)); });
+            // La última: registra el proveedor de páginas de códigos y taparía, en .NET 8/10, un GetEncoding(1252) suelto en otra prueba
+            Run("Página de códigos 1252 en todos los entornos (spec 013, RF-8)", TestTextEncodings);
 
             Console.WriteLine(_fail == 0 ? "\nTODAS LAS PRUEBAS OK" : "\nFALLOS: " + _fail);
             return _fail == 0 ? 0 : 1;

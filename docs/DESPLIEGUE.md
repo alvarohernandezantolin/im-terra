@@ -12,6 +12,10 @@
 
 No hace falta ser administrador: se instala en `%APPDATA%\Autodesk\ApplicationPlugins\IMTerra.bundle` del usuario.
 
+El paquete sirve para AutoCAD 2018 a 2027: lleva una compilación por generación y cada AutoCAD carga la suya
+(`Contents` para 2018-2024, `Contents\2025` para 2025-2026 y `Contents\2027` para 2027). 2025-2027 todavía no se han probado:
+[pruebas-autocad-2025.md](pruebas-autocad-2025.md).
+
 ## Elegir el origen (una sola vez)
 
 **Origen en uso:** `github:alvarohernandezantolin/im-terra`, las releases de este mismo repositorio, que es público
@@ -34,7 +38,8 @@ o bien `{ "source": "github:ORG/im-terra" }`. Cada usuario puede cambiarlo en `I
 
 1. Subir `<Version>` en `src/Directory.Build.props` (por ejemplo `0.3.0`). Es la que compara cada AutoCAD: si no sube, nadie recibe aviso.
 2. Pasar las pruebas (`CoreTests`, `ITPRUEBA...`).
-3. Generar el paquete y, si es a la carpeta de red, publicarlo:
+3. Generar el paquete y, si es a la carpeta de red, publicarlo. Hace falta el **SDK de .NET 10** (`winget install Microsoft.DotNet.SDK.10`), además del
+   de siempre: `empaquetar.ps1` compila también AutoCAD 2025-2026 y 2027 y se para si falta.
 
    ```bash
    powershell -ExecutionPolicy Bypass -File deploy/empaquetar.ps1 -Publicar "\\servidor\IM-Terra" -Notas "Qué trae esta versión (se ve en el aviso)"
@@ -52,6 +57,8 @@ o bien `{ "source": "github:ORG/im-terra" }`. Cada usuario puede cambiarlo en `I
 
    GitHub calcula la huella SHA-256 del zip y el actualizador la comprueba antes de instalar. El repositorio y sus releases son
    públicos: las notas, como el código, no nombran a otros programas, fabricantes ni clientes.
+
+   Mientras AutoCAD 2025-2027 no se haya probado, las notas lo dicen: «AutoCAD 2025, 2026 y 2027: incluido, todavía sin probar».
 
    (Sin GitHub CLI: en la web, *Releases > Draft a new release*, etiqueta `v0.3.0`, adjuntar el `.zip` y publicar.) El nombre del fichero debe
    ser `IMTerra-x.y.z.zip`.

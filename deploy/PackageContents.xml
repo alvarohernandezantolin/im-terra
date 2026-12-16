@@ -10,11 +10,28 @@
                     ProductCode="{C38E9D4D-37DF-4044-8619-988679B133E5}"
                     UpgradeCode="{DB305A62-58F2-4BFF-96D1-61667DCD4E8D}">
   <CompanyDetails Name="INGEMISUR SL / IMGA SLP" />
-  <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R22.0" SeriesMax="R24.3" />
-  <Components Description="Complemento .NET">
+  <!-- Una compilación por generación de AutoCAD (spec 013): cada versión carga solo la suya -->
+  <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R22.0" SeriesMax="R26.0" />
+  <Components Description="AutoCAD 2018-2024 (.NET Framework)">
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R22.0" SeriesMax="R24.3" />
     <ComponentEntry AppName="IMTerra"
                     ModuleName="./Contents/IMTerra.dll"
+                    AppDescription="IM-Terra"
+                    LoadOnAutoCADStartup="True"
+                    LoadOnCommandInvocation="False" />
+  </Components>
+  <Components Description="AutoCAD 2025-2026 (.NET 8)">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" SeriesMax="R25.1" />
+    <ComponentEntry AppName="IMTerra"
+                    ModuleName="./Contents/2025/IMTerra.dll"
+                    AppDescription="IM-Terra"
+                    LoadOnAutoCADStartup="True"
+                    LoadOnCommandInvocation="False" />
+  </Components>
+  <Components Description="AutoCAD 2027 (.NET 10)">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R26.0" SeriesMax="R26.0" />
+    <ComponentEntry AppName="IMTerra"
+                    ModuleName="./Contents/2027/IMTerra.dll"
                     AppDescription="IM-Terra"
                     LoadOnAutoCADStartup="True"
                     LoadOnCommandInvocation="False" />

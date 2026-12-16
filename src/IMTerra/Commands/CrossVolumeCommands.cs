@@ -87,7 +87,7 @@ namespace IMTerra.Commands
                 string totals = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "_totales.csv");
                 ListingCsv.Write(totals, CrossVolumeReport.Totals(r, o.Decimals), FieldSeparator.PuntoYComa, true, true);
             }
-            else File.WriteAllText(path, CrossVolumeReport.Text(r, true, perInterval), System.Text.Encoding.GetEncoding(1252));
+            else File.WriteAllText(path, CrossVolumeReport.Text(r, true, perInterval), TextEncodings.Ansi);
         }
 
         [CommandMethod("ITCP", "ITTRAVOLUMEN", CommandFlags.Modal)]

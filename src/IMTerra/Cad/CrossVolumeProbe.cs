@@ -133,7 +133,7 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "CSV del listado y de los totales", csv.StartsWith("P.K.;Sup.Des.") && csv.Split('\n').Length >= 99 && File.Exists(Path.Combine(tmp, "cubicacion_totales.csv")), "líneas " + csv.Split('\n').Length);
                 oo.OutputFile = Path.Combine(tmp, "cubicacion.txt");
                 CrossVolumeCommands.WriteOutput(ro, oo);
-                Check(sb, ref bad, "Listado de texto con totales", File.ReadAllText(oo.OutputFile, Encoding.GetEncoding(1252)).Contains("Volumen Neto"), "");
+                Check(sb, ref bad, "Listado de texto con totales", File.ReadAllText(oo.OutputFile, TextEncodings.Ansi).Contains("Volumen Neto"), "");
 
                 // Dibujo
                 int before = CountLayer(db, "PRBCUB");

@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    IM-Terra para AutoCAD 2025 en adelante (spec 013). NO tiene fuentes propias: compila tal cual las de src\IMTerra
+    (la versión para AutoCAD 2018-2024 sigue en src\IMTerra\IMTerra.csproj, sin cambios).
+
+    Parámetro -p:Serie=…
+      2025 (por defecto)  AutoCAD 2025 y 2026 (R25.0-R25.1), .NET 8   -> bin\Release\2025\
+      2027                AutoCAD 2027 (R26.0), .NET 10                -> bin\Release\2027\  (necesita el SDK de .NET 10)
+
+    Las DLL de AutoCAD salen de los paquetes NuGet de Autodesk (AutoCAD.NET) solo para compilar: no se copian a la salida
+    ni van en el paquete de instalación (spec 013, D-4); AutoCAD las pone al cargar.
+  -->
+  <PropertyGroup>
+    <Serie Condition="'$(Serie)' == ''">2025</Serie>
+    <AssemblyName>IMTerra</AssemblyName>
+    <RootNamespace>IMTerra</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Las dependencias de NuGet (LibTiff) van junto a la DLL, como en 2018-2024; las de AutoCAD no (ExcludeAssets=runtime) -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <OutputPath>bin\$(Configuration)\$(Serie)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(Serie)\</IntermediateOutputPath>
+    <!-- CS0618: miembros obsoletos de la API; CA1416: sólo Windows; WFO1000: serialización del diseñador de WinForms (no se usa) -->
+    <NoWarn>$(NoWarn);CS0618;CS8632;NU1701;CA1416;WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Serie)' == '2025'">
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AcadNuGet>25.0.1</AcadNuGet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Serie)' == '2027'">
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AcadNuGet>26.0.0</AcadNuGet>
+  </PropertyGroup>
+
+  <Target Name="SerieValida" BeforeTargets="Restore;Build">
+    <Error Condition="'$(Serie)' != '2025' And '$(Serie)' != '2027'" Text="Serie desconocida: $(Serie). Use -p:Serie=2025 (AutoCAD 2025-2026) o -p:Serie=2027 (AutoCAD 2027)." />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="..\IMTerra\**\*.cs" Exclude="..\IMTerra\obj\**;..\IMTerra\bin\**" />
+    <!-- Fuente de iconos de la cinta (la misma que en 2018-2024; licencias en src\IMTerra\Resources) -->
+    <EmbeddedResource Include="..\IMTerra\Resources\font-gis.ttf" LogicalName="IMTerra.font-gis.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IMTerra.Core\IMTerra.Core.csproj" />
+    <PackageReference Include="AutoCAD.NET" Version="$(AcadNuGet)" ExcludeAssets="runtime" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.649" />
+  </ItemGroup>
+
+</Project>

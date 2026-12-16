@@ -79,7 +79,7 @@ namespace IMTerra.Cad
 
                 // Unir, concatenar, comparar, cotas de longitudinal
                 string a = Path.Combine(tmp, "u1.TRA"), b = Path.Combine(tmp, "u2.TRA");
-                File.Copy(tra, a); File.WriteAllText(b, File.ReadAllText(tra), Encoding.GetEncoding(1252));
+                File.Copy(tra, a); File.WriteAllText(b, File.ReadAllText(tra), TextEncodings.Ansi);
                 string mu = CrossCommands.RunJoin(new CrossJoinOptions { FirstFile = a, SecondFile = b, VerticalSlopes = true });
                 Check(sb, ref bad, "Unir: el primero queda completado", TraFile.Read(a).Profiles.Count == doc.Profiles.Count, mu);
                 string cc = Path.Combine(tmp, "concat.TRA");

@@ -93,7 +93,7 @@ namespace IMTerra.Commands
                 bool csv = path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
                 string text = csv ? PavementListing.Csv(result, o.Listing == ListadoFirme.PorMaterial)
                     : o.Listing == ListadoFirme.PorMaterial ? PavementListing.ByMaterial(result) : PavementListing.ByPk(result);
-                File.WriteAllText(path, text, csv ? new UTF8Encoding(false) : Encoding.GetEncoding(1252));
+                File.WriteAllText(path, text, csv ? new UTF8Encoding(false) : TextEncodings.Ansi);
                 saved = " Escrito en " + path + ".";
             }
             var sb = new StringBuilder();
