@@ -195,7 +195,7 @@ namespace IMTerra.UI
             Info(g, r, false,
                 "Texto " + M(o.TextHeight) + " · " + o.Decimals + " dec. · " + o.TextStyle,
                 "Capa " + o.Layer + " · marcador " + o.Marker + (o.Marker == Marcador.Cruz || o.Marker == Marcador.Circulo ? " " + M(o.MarkerSize) + " m" : ""),
-                o.Mask ? "Máscara · aire " + M(o.MaskGap) + " × h" : "Sin máscara",
+                "Texto de una línea, sin máscara",
                 o.AvoidExact ? "Evita cotas exactas (928.00 → 928.37)" : "Admite cotas exactas",
                 o.AvoidOverlap ? "No pisa textos" : "",
                 o.GridJitter > 0 ? "Rejilla con variación ±" + M(o.GridJitter) + " m" : "",

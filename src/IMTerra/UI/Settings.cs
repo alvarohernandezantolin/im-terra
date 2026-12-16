@@ -522,13 +522,8 @@ namespace IMTerra.UI
         [Limits(-360, 360)]
         public double Angle { get; set; } = 0;
 
-        [Category("1. Cota"), DisplayName("Máscara de fondo"), Description("Tapa con el color de fondo lo que queda debajo del texto, sin partir otras entidades.")]
-        [TypeConverter(typeof(SiNoConverter))]
-        public bool Mask { get; set; } = false;
-
-        [Category("1. Cota"), DisplayName("Aire de la máscara (x altura)"), Description("Margen libre entre el texto de la cota y el borde del fondo, en múltiplos de la altura de texto (0 = justo al texto).")]
-        [EnabledIf(nameof(Mask), true), Limits(0, 2)]
-        public double MaskGap { get; set; } = 0.15;
+        // Sin máscara (spec 067): la cota es un texto de una línea para que SELECTSIMILAR la
+        // separe de las etiquetas de curvas. Las configuraciones con <Mask> y <MaskGap> se leen y esos valores se ignoran.
 
         [Category("1. Cota"), DisplayName("Separador decimal coma"), Description("Escribe 125,50 en lugar de 125.50.")]
         [TypeConverter(typeof(SiNoConverter))]

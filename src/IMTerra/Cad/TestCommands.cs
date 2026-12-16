@@ -1169,8 +1169,7 @@ namespace IMTerra.Cad
             {
                 Layer = Environment.GetEnvironmentVariable("ITCP_CAPA") ?? "CV-COTAS-AUTO",
                 AutoMaxSlope = double.Parse(Environment.GetEnvironmentVariable("ITCP_PENDIENTE") ?? "5", ci),
-                AutoSpacing = double.Parse(Environment.GetEnvironmentVariable("ITCP_SEPARACION") ?? "30", ci),
-                Mask = true
+                AutoSpacing = double.Parse(Environment.GetEnvironmentVariable("ITCP_SEPARACION") ?? "30", ci)
             };
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var s = SurfaceIO.Load(path);

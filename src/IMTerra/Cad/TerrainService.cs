@@ -819,7 +819,8 @@ namespace IMTerra.Cad
                 }
                 if (!(isLabel ? labels : spots)) continue;
                 if (isSpot)
-                    res.Spots.Add(t.Ent is MText m ? SpotService.RefOf(m) : new SpotService.SpotRef { At = new Point3d(t.X, t.Y, 0), Tolerance = t.Height, Layer = t.Ent.Layer });
+                    // Cota propia (MText de versiones anteriores o texto de una línea): su punto acotado; texto ajeno: su posición
+                    res.Spots.Add(kind == SpotService.Kind ? SpotService.RefOf(t.Ent) : new SpotService.SpotRef { At = new Point3d(t.X, t.Y, 0), Tolerance = t.Height, Layer = t.Ent.Layer });
                 res.Entities.Add(t.Ent);
             }
             return res;
@@ -939,15 +940,18 @@ namespace IMTerra.Cad
         /// Punto acotado de un texto de cota: el guardado en sus datos extendidos o, en cotas de versiones
         /// anteriores, la posición del texto menos el desplazamiento de las opciones actuales.
         /// </summary>
-        public static SpotRef RefOf(MText mt)
+        public static SpotRef RefOf(Entity text)
         {
-            var x = CadUtil.GetXData(mt);
+            var x = CadUtil.GetXData(text);
             if (x != null && x.Length >= 4 && x[3].Value is Point3d pt)
-                return new SpotRef { At = pt, Tolerance = 1e-3, Layer = mt.Layer };
+                return new SpotRef { At = pt, Tolerance = 1e-3, Layer = text.Layer };
             var o = AppSettings.Current.Spots;
-            double h = mt.TextHeight, a = mt.Rotation, ox = o.OffsetX * h, oy = o.OffsetY * h;
-            var at = new Point3d(mt.Location.X - (ox * Math.Cos(a) - oy * Math.Sin(a)), mt.Location.Y - (ox * Math.Sin(a) + oy * Math.Cos(a)), mt.Location.Z);
-            return new SpotRef { At = at, Tolerance = Math.Max(h, o.MarkerSize), Layer = mt.Layer };
+            Point3d p; double h, a;
+            if (text is MText mt) { p = mt.Location; h = mt.TextHeight; a = mt.Rotation; }
+            else { var t = (DBText)text; p = t.Position; h = t.Height; a = t.Rotation; }
+            double ox = o.OffsetX * h, oy = o.OffsetY * h;
+            var at = new Point3d(p.X - (ox * Math.Cos(a) - oy * Math.Sin(a)), p.Y - (ox * Math.Sin(a) + oy * Math.Cos(a)), p.Z);
+            return new SpotRef { At = at, Tolerance = Math.Max(h, o.MarkerSize), Layer = text.Layer };
         }
 
         /// <summary>
@@ -1040,19 +1044,19 @@ namespace IMTerra.Cad
             double ang = o.Angle * Math.PI / 180;
             double ox = o.OffsetX * o.TextHeight, oy = o.OffsetY * o.TextHeight;
             var tp = new Point3d(at.X + ox * Math.Cos(ang) - oy * Math.Sin(ang), at.Y + ox * Math.Sin(ang) + oy * Math.Cos(ang), z);
-            var mt = new MText
+            // Texto de una línea: SELECTSIMILAR lo separa de las etiquetas de curvas (MText)
+            // aunque compartan capa y estilo (spec 067). Alineado a la izquierda en la línea base, sin máscara.
+            var t = new DBText
             {
-                Location = tp,
-                Contents = CadUtil.F(z, o.Decimals, o.DecimalComma),
-                TextHeight = o.TextHeight,
+                Position = tp,
+                TextString = CadUtil.F(z, o.Decimals, o.DecimalComma),
+                Height = o.TextHeight,
                 Rotation = ang,
-                Attachment = AttachmentPoint.BottomLeft,
                 Layer = layer,
                 TextStyleId = style
             };
-            CadUtil.Add(tr, ms, mt);
-            if (o.Mask) { mt.BackgroundFill = true; mt.UseBackgroundColor = true; mt.BackgroundScaleFactor = ContourLabeler.MaskFactor(o.MaskGap); }
-            CadUtil.SetXData(mt, Kind, new TypedValue((int)DxfCode.ExtendedDataReal, z),
+            CadUtil.Add(tr, ms, t);
+            CadUtil.SetXData(t, Kind, new TypedValue((int)DxfCode.ExtendedDataReal, z),
                 new TypedValue((int)DxfCode.ExtendedDataXCoordinate, at));
         }
 
@@ -1123,7 +1127,7 @@ namespace IMTerra.Cad
                 MarkerSize = o.Marker == Marcador.Ninguno ? 0 : o.MarkerSize, Decimals = o.Decimals,
                 AvoidExact = o.AvoidExact, AvoidOverlap = o.AvoidOverlap, SearchRadius = Math.Max(0, o.AdjustRadius),
                 CharWidth = CadUtil.CharWidthFactor(tr, db, CadUtil.EnsureTextStyle(tr, db, o.TextStyle)),
-                MaskGap = o.Mask ? o.MaskGap : 0
+                MaskGap = 0 // las cotas no llevan máscara (spec 067): queda el margen mínimo de 0,15 × altura
             };
             if (o.AvoidOverlap) lay.Obstacles = TextObstacles(tr, db, minX - m, minY - m, maxX + m, maxY + m, Math.Max(5, 8 * o.TextHeight));
             return lay;
@@ -1143,16 +1147,19 @@ namespace IMTerra.Cad
         {
             var res = new List<XYZ>();
             var ms = CadUtil.ModelSpace(tr, db, OpenMode.ForRead);
-            var rx = Autodesk.AutoCAD.Runtime.RXObject.GetClass(typeof(MText));
+            // Cotas en texto de una línea y en MText (versiones anteriores a la spec 067)
+            var rxM = Autodesk.AutoCAD.Runtime.RXObject.GetClass(typeof(MText));
+            var rxT = Autodesk.AutoCAD.Runtime.RXObject.GetClass(typeof(DBText));
             foreach (ObjectId id in ms)
             {
-                if (!id.ObjectClass.IsDerivedFrom(rx)) continue;
-                var mt = (MText)tr.GetObject(id, OpenMode.ForRead);
-                if (!mt.Layer.Equals(layer, StringComparison.OrdinalIgnoreCase)) continue;
-                var x = CadUtil.GetXData(mt);
+                bool isM = id.ObjectClass.IsDerivedFrom(rxM);
+                if (!isM && !id.ObjectClass.IsDerivedFrom(rxT)) continue;
+                var e = (Entity)tr.GetObject(id, OpenMode.ForRead);
+                if (!e.Layer.Equals(layer, StringComparison.OrdinalIgnoreCase)) continue;
+                var x = CadUtil.GetXData(e);
                 if (x == null || x.Length < 2 || (x[1].Value as string) != Kind) continue;
                 // Versiones anteriores no guardaban el punto: se usa la posición del texto
-                var p = x.Length >= 4 && x[3].Value is Point3d pt ? pt : mt.Location;
+                var p = x.Length >= 4 && x[3].Value is Point3d pt ? pt : isM ? ((MText)e).Location : ((DBText)e).Position;
                 res.Add(new XYZ(p.X, p.Y, p.Z));
             }
             return res;

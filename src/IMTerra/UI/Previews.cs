@@ -302,7 +302,7 @@ namespace IMTerra.UI
         static void Spots(Graphics g, Rectangle r, SpotOptions o)
         {
             Prepare(g, r);
-            // Curvas tenues de fondo para que se vea el efecto de la máscara
+            // Curvas tenues de fondo, como en un plano
             using (var pen = new Pen(Faint, 1))
                 for (int i = 0; i < 6; i++)
                 {
@@ -318,7 +318,6 @@ namespace IMTerra.UI
             using (var font = new Font("Arial", px, GraphicsUnit.Pixel))
             using (var pen = new Pen(color, 1.3f))
             using (var brush = new SolidBrush(color))
-            using (var bg = new SolidBrush(Background))
             {
                 for (int i = 0; i < spots.Length; i++)
                 {
@@ -335,10 +334,8 @@ namespace IMTerra.UI
                     var st = g.Save();
                     g.TranslateTransform(p.X, p.Y);
                     g.RotateTransform(-(float)o.Angle);
-                    // Punto de inserción abajo a la izquierda, desplazado (x altura)
+                    // Texto de una línea sin máscara: inserción a la izquierda en la línea base, desplazada (x altura)
                     float tx = (float)(o.OffsetX * px), ty = -(float)(o.OffsetY * px) - size.Height * 0.85f;
-                    float air = (float)(o.MaskGap * px);
-                    if (o.Mask) g.FillRectangle(bg, tx - air, ty + 2 - air, size.Width + 2 * air, size.Height - 3 + 2 * air);
                     g.DrawString(text, font, brush, tx, ty);
                     g.Restore(st);
                 }
