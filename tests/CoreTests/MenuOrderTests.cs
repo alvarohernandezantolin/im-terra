@@ -124,5 +124,57 @@ namespace CoreTests
             var ax = MenuLayout.Arrange(xml, tabs);
             Check(ax.First(t => t.Id == "ITCP_TAB_SEC").Panels[0].Title == "Viales", "XML escrito a mano: Viales primero en Secciones (" + Titles(ax.First(t => t.Id == "ITCP_TAB_SEC")) + ")");
         }
+
+        static string Top(MenuNode root) { return string.Join(",", root.Children.Where(c => c.Kind == MenuKind.Submenu).Select(c => c.Text)); }
+
+        /// <summary>Forma del primer nivel: «S» por cada submenú, «~» por separador y el texto de las entradas sueltas.</summary>
+        static string Shape(MenuNode root)
+        {
+            return string.Join("|", root.Children.Select(c => c.Kind == MenuKind.Submenu ? "S" : c.Kind == MenuKind.Separator ? "~" : c.Text));
+        }
+
+        /// <summary>
+        /// Spec 065, T7.2 (RF-15, RF-17, D-8 a): orden propio de los submenús de primer nivel del menú «IM-Terra» de la barra
+        /// (<see cref="BarMenu.Arrange"/>). Los submenús cambian de puesto con las entradas sueltas que llevan pegadas detrás
+        /// («Perfil Rápido»); los separadores y las entradas sueltas tras un separador no se mueven; dentro, nada cambia.
+        /// </summary>
+        static void TestBarOrder()
+        {
+            var tree = BarMenu.Tree(CommandTable.Panels);
+            var subs = tree.Children.Where(c => c.Kind == MenuKind.Submenu).Select(c => c.Text).ToList();
+
+            // Sin orden: el mismo menú
+            var a0 = BarMenu.Arrange(tree, new List<string>());
+            Check(Shape(a0) == Shape(tree) && Top(a0) == Top(tree), "sin orden: el mismo primer nivel");
+            Check(BarMenu.Arrange(tree, null).Children.SequenceEqual(tree.Children), "sin orden (null): las mismas entradas");
+
+            // Un orden completo al revés
+            var rev = subs.AsEnumerable().Reverse().ToList();
+            var a1 = BarMenu.Arrange(tree, rev);
+            Check(Top(a1) == string.Join(",", rev), "al revés: " + Top(a1));
+            Check(a1.Children.First(c => c.Kind == MenuKind.Submenu).Text == BarMenu.OwnTitle, "al revés: «Propios de IM-Terra» el primero");
+            // Los separadores y las entradas sueltas tras un separador siguen en su sitio; «Perfil Rápido» va con su submenú
+            Check(Shape(a1).Replace("|Perfil Rápido", "") == Shape(tree).Replace("|Perfil Rápido", ""), "separadores en su sitio:\n" + Shape(a1) + "\n" + Shape(tree));
+            int iC = a1.Children.FindIndex(c => c.Text == "Curvado/Cartografía");
+            Check(iC >= 0 && a1.Children[iC + 1].Text == "Perfil Rápido", "«Perfil Rápido» detrás de «Curvado/Cartografía»");
+            Check(a1.Children.Any(c => c.Text.StartsWith("Visión")) && a1.Children.Any(c => c.Text == "Acerca de IM-Terra..."), "«Visión» y «Acerca de» siguen en el menú");
+            Check(a1.Children.FindIndex(c => c.Text.StartsWith("Visión")) == tree.Children.FindIndex(c => c.Text.StartsWith("Visión")), "«Visión» en su puesto");
+
+            // Nada se pierde ni se repite; dentro de cada submenú, lo mismo (los mismos nodos)
+            Check(a1.All().Count() == tree.All().Count(), "mismo número de entradas: " + a1.All().Count() + " / " + tree.All().Count());
+            Check(a1.All().Where(n => n.Cmd.Length > 0).Select(n => n.Cmd).OrderBy(x => x).SequenceEqual(tree.All().Where(n => n.Cmd.Length > 0).Select(n => n.Cmd).OrderBy(x => x)), "mismas órdenes");
+            foreach (var s in tree.Children.Where(c => c.Kind == MenuKind.Submenu))
+                Check(a1.Children.Contains(s), "el submenú «" + s.Text + "» es el mismo nodo");
+            Check(Top(tree) == string.Join(",", subs), "el árbol original no cambia");
+
+            // Orden a medias, desconocidos y repetidos (RF-17): lo nombrado primero, lo demás detrás de su anterior por defecto
+            var part = new List<string> { "Superficies", "submenú que ya no existe", "proyecto", "Superficies" };
+            var a2 = BarMenu.Arrange(tree, part);
+            var exp = MenuLayout.Merge(part, subs);
+            Check(Top(a2) == string.Join(",", exp), "a medias: " + Top(a2) + " (esperado " + string.Join(",", exp) + ")");
+            // Lo no nombrado sigue a su anterior por defecto: «Mallas» detrás de «Superficies», «Topografía» detrás de «Proyecto»
+            Check(exp[0] == "Superficies" && exp.IndexOf("Topografía") == exp.IndexOf("Proyecto") + 1 && exp.Count == subs.Count,
+                  "a medias: " + string.Join(",", exp));
+        }
     }
 }

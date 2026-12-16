@@ -110,6 +110,47 @@ namespace IMTerra.Core
             return null;
         }
 
+        /// <summary>
+        /// El menú con los submenús de primer nivel en el orden del usuario (spec 065, RF-15, RF-17, D-8 a), sin tocar
+        /// <paramref name="root"/>. Los submenús intercambian sus puestos, cada uno con las entradas sueltas que lleva pegadas detrás
+        /// (como «Perfil Rápido» tras «Curvado/Cartografía»); los separadores y las entradas sueltas que van tras un separador
+        /// («Visión», «Acerca de») se quedan donde están. Lo que no nombra el orden va detrás de su anterior por defecto
+        /// (<see cref="MenuLayout.Merge"/>); lo desconocido se ignora. Dentro de cada submenú no cambia nada (son los mismos nodos).
+        /// </summary>
+        public static MenuNode Arrange(MenuNode root, IList<string> order)
+        {
+            if (root == null) throw new ArgumentNullException("root");
+            if (order == null || order.Count == 0) return root;
+            // Puestos: cada submenú con sus entradas sueltas pegadas; el resto, fijo
+            var slots = new List<int>();
+            var blocks = new Dictionary<string, List<MenuNode>>(StringComparer.OrdinalIgnoreCase);
+            var titles = new List<string>();
+            List<MenuNode> current = null;
+            for (int i = 0; i < root.Children.Count; i++)
+            {
+                var c = root.Children[i];
+                if (c.Kind == MenuKind.Submenu && !blocks.ContainsKey(c.Text))
+                {
+                    current = new List<MenuNode> { c };
+                    blocks[c.Text] = current;
+                    titles.Add(c.Text);
+                    slots.Add(i);
+                }
+                else if (c.Kind == MenuKind.Separator || c.Kind == MenuKind.Submenu) current = null;
+                else if (current != null) current.Add(c);
+            }
+            var wanted = MenuLayout.Merge(order, titles);
+            var res = new MenuNode { Kind = root.Kind, Text = root.Text, Cmd = root.Cmd, Reason = root.Reason, Id = root.Id, Path = root.Path };
+            int next = 0;
+            var moved = new HashSet<MenuNode>(blocks.Values.SelectMany(b => b));
+            for (int i = 0; i < root.Children.Count; i++)
+            {
+                if (slots.Contains(i)) res.Children.AddRange(blocks[wanted[next++]]);
+                else if (!moved.Contains(root.Children[i])) res.Children.Add(root.Children[i]);
+            }
+            return res;
+        }
+
         /// <summary>La entrada pendiente o que no aplica con ese identificador, o null.</summary>
         public static MenuNode Find(MenuNode root, string id)
         {
