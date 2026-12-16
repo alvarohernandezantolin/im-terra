@@ -55,18 +55,21 @@ namespace IMTerra.UI
             _offerMenubar = menubar == 0;
             SuspendLayout();
             TraceUi.Setup(this, "Cinta y menú de IM-Terra", 820, 530);
-            // Medidas pensadas a 96 ppp: con la pantalla a otra escala (125 %…) el cuadro crece con el texto
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
+            // Medidas pensadas a 96 ppp y escaladas a mano con los ppp de la pantalla (125 %…): el escalado automático de Windows
+            // agrandaba dos veces el bloque de pestañas, que tapaba la vista previa y «Restablecer»
+            AutoScaleMode = AutoScaleMode.None;
+            if (TestScale > 0) { _k = TestScale; Font = new Font(Font.FontFamily, Font.Size * TestScale); }
+            else using (var g = CreateGraphics()) _k = g.DpiX / 96f;
+            ClientSize = new Size(S(820), S(530));
 
-            _ribbon.SetBounds(10, 8, 330, 22);
-            _bar.SetBounds(10, 32, 330, 22);
-            _menubar.SetBounds(28, 56, 312, 22);
+            _ribbon.SetBounds(S(10), S(8), S(330), S(22));
+            _bar.SetBounds(S(10), S(32), S(330), S(22));
+            _menubar.SetBounds(S(28), S(56), S(312), S(22));
             _menubar.Visible = _offerMenubar;
             Controls.Add(_ribbon); Controls.Add(_bar); Controls.Add(_menubar);
 
             _barTitles = BarMenu.TopTitles(BarMenu.Tree(CommandTable.Panels));
-            _pages.SetBounds(10, 82, 330, 366);
+            _pages.SetBounds(S(10), S(82), S(330), S(366));
             _ribbonPage.Controls.Add(_tree);
             _ribbonPage.Controls.Add(ButtonRow(_up, _down, _moveTo));
             _barPage.Controls.Add(_barList);
@@ -84,14 +87,15 @@ namespace IMTerra.UI
             FillTree(null);
             FillBar(null);
 
-            _preview.SetBounds(350, 8, 460, 438);
+            _preview.SetBounds(S(350), S(8), S(460), S(438));
             _preview.Paint += (s, e) => PaintPreview(e.Graphics, _preview.ClientRectangle);
             Controls.Add(_preview);
 
-            _err.SetBounds(10, 452, 800, 36); Controls.Add(_err);
-            TraceUi.Btn(this, "Restablecer", 10, 494, 110, ResetAll);
-            var ok = TraceUi.Btn(this, "Aceptar", 620, 494, 90, Accept);
-            var cancel = TraceUi.Btn(this, "Anular", 720, 494, 90, () => { DialogResult = DialogResult.Cancel; Close(); });
+            _err.SetBounds(S(10), S(452), S(800), S(36)); Controls.Add(_err);
+            var reset = TraceUi.Btn(this, "Restablecer", S(10), S(494), S(110), ResetAll);
+            var ok = TraceUi.Btn(this, "Aceptar", S(620), S(494), S(90), Accept);
+            var cancel = TraceUi.Btn(this, "Anular", S(720), S(494), S(90), () => { DialogResult = DialogResult.Cancel; Close(); });
+            reset.Height = ok.Height = cancel.Height = S(28);
             AcceptButton = ok; CancelButton = cancel;
 
             _ribbon.CheckedChanged += (s, e) => { if (!_refreshing) SetRibbon(_ribbon.Checked); };
@@ -108,6 +112,30 @@ namespace IMTerra.UI
             HandleCreated += (s, e) => { if (_tree.SelectedNode == null && _tree.Nodes.Count > 0) _tree.TopNode = _tree.Nodes[0]; };
             Load += (s, e) => { if (_tree.SelectedNode == null && _tree.Nodes.Count > 0) _tree.TopNode = _tree.Nodes[0]; };
         }
+
+        /// <summary>Para las capturas de la sonda: simula otra escala de pantalla (1,25 = 125 %); 0, la de la pantalla.</summary>
+        public static float TestScale;
+        float _k = 1;
+        int S(int v) => (int)Math.Round(v * _k);
+
+        /// <summary>
+        /// Para la sonda: controles del cuadro que se montan uno sobre otro o se salen de la ventana (vacía si el cuadro está bien).
+        /// </summary>
+        public List<string> LayoutProblems()
+        {
+            var res = new List<string>();
+            var cs = Controls.Cast<Control>().Where(c => c.Visible || c == _menubar).ToList();
+            var client = new Rectangle(Point.Empty, ClientSize);
+            for (int i = 0; i < cs.Count; i++)
+            {
+                if (!client.Contains(cs[i].Bounds)) res.Add(Name(cs[i]) + " se sale de la ventana " + cs[i].Bounds + " / " + client);
+                for (int j = i + 1; j < cs.Count; j++)
+                    if (cs[i].Bounds.IntersectsWith(cs[j].Bounds)) res.Add(Name(cs[i]) + " " + cs[i].Bounds + " tapa " + Name(cs[j]) + " " + cs[j].Bounds);
+            }
+            return res;
+        }
+
+        static string Name(Control c) => c.Text.Length > 0 ? "«" + c.Text + "»" : c.GetType().Name;
 
         static FlowLayoutPanel ButtonRow(params Button[] buttons)
         {

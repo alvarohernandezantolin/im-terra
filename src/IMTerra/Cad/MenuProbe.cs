@@ -214,6 +214,21 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "ITAYUDA lista ITMENU", GeneralCommands.Commands.Any(c => c[0] == "ITMENU" && c[1].Contains("-ITMENU")), "");
                 var glyphs = UI.RibbonBuilder.MissingGlyphs();
                 Check(sb, ref bad, "El botón de ITMENU tiene icono en Font-GIS", glyphs != null && !glyphs.Contains("ITMENU"), glyphs == null ? "sin fuente" : glyphs.Count + " sin icono");
+                // Escala de pantalla: a 100 % y al 125 % (simulado) ningún control tapa a otro ni se sale de la ventana
+                foreach (float k in new[] { 1f, 1.25f, 1.5f })
+                {
+                    UI.MenuForm.TestScale = k;
+                    try
+                    {
+                        using (var f = new UI.MenuForm(new MenuOptions(), tabs, 0))
+                        {
+                            var probs = f.LayoutProblems();
+                            Check(sb, ref bad, "Cuadro de ITMENU al " + (int)(k * 100) + " %: nada se monta ni se sale", probs.Count == 0, string.Join("; ", probs));
+                        }
+                    }
+                    finally { UI.MenuForm.TestScale = 0; }
+                }
+
                 // T7.5 (RF-13 a RF-16): orden en el cuadro. Cada movimiento cambia la vista previa y Aceptar devuelve el orden
                 using (var f = new UI.MenuForm(new MenuOptions(), tabs, 1))
                 {

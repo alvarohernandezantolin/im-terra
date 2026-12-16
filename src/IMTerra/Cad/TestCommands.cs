@@ -1019,6 +1019,13 @@ namespace IMTerra.Cad
                     o.HiddenPanels.Add("Mallas");
                     return new MenuForm(o, IMTerra.Core.CommandTable.Tabs, 0);
                 }),
+                new KeyValuePair<string, Func<System.Windows.Forms.Form>>("menu_125", () =>
+                {
+                    // Spec 065: el cuadro con la pantalla al 125 % (simulado: medidas y letra por 1,25)
+                    MenuForm.TestScale = 1.25f;
+                    try { return new MenuForm(new IMTerra.Core.MenuOptions(), IMTerra.Core.CommandTable.Tabs, 0); }
+                    finally { MenuForm.TestScale = 0; }
+                }),
                 new KeyValuePair<string, Func<System.Windows.Forms.Form>>("menu_barra", () =>
                 {
                     // Spec 065 (T7.5): página «Barra de menús», con un orden propio y un submenú elegido; Mallas llevada a IM-Terra
