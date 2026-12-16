@@ -110,6 +110,10 @@ namespace IMTerra.Core
             return null;
         }
 
+        /// <summary>Títulos de los submenús de primer nivel, en su orden (para ordenar la barra, RF-15).</summary>
+        public static List<string> TopTitles(MenuNode root)
+            => root == null ? new List<string>() : root.Children.Where(c => c.Kind == MenuKind.Submenu).Select(c => c.Text).Distinct().ToList();
+
         /// <summary>
         /// El menú con los submenús de primer nivel en el orden del usuario (spec 065, RF-15, RF-17, D-8 a), sin tocar
         /// <paramref name="root"/>. Los submenús intercambian sus puestos, cada uno con las entradas sueltas que lleva pegadas detrás

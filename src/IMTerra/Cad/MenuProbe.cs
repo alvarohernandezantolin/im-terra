@@ -164,6 +164,28 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "RF-7: la elección se guarda y se lee igual",
                       MenuEdit.Describe(back.Menu, tabs) == MenuEdit.Describe(copy.Menu, tabs), MenuEdit.Describe(back.Menu, tabs).Replace("\r\n", " / "));
 
+                // T7.3 (RF-18): -ITMENU, opción Orden, sobre la misma copia: Hojas la primera, Mallas a IM-Terra, Superficies la primera de la barra
+                var barTitles = BarMenu.TopTitles(BarMenu.Tree(CommandTable.Panels));
+                var oAnswers = new Queue<string>(new[] { "Orden", "Pestana", "Orden", "Panel", "Orden", "Barra", "Salir" });
+                var oTexts = new Queue<string>(new[] { "Hojas", "1", "Mallas", "IM-Terra", "", "Superficies", "1" });
+                said.Clear();
+                bool oChanged = MenuEdit.CommandLine(copy.Menu, tabs,
+                    (msg, keys, def) => oAnswers.Count > 0 ? oAnswers.Dequeue() : null,
+                    msg => oTexts.Count > 0 ? oTexts.Dequeue() : null, said.Add, barTitles);
+                var arranged = MenuLayout.Arrange(copy.Menu, tabs);
+                Check(sb, ref bad, "RF-18: -ITMENU Orden pone Hojas la primera, Mallas al final de IM-Terra y Superficies la primera de la barra",
+                      oChanged && arranged[0].Id == "ITCP_TAB_HOJAS" && arranged.First(t => t.Id == "ITCP_TAB").Panels.Last().Title == "Mallas"
+                      && copy.Menu.BarOrder.Count == barTitles.Count && copy.Menu.BarOrder[0] == "Superficies",
+                      string.Join(",", arranged.Select(t => t.Id)));
+                var plan2 = MenuLayout.VisibleTabs(copy.Menu, tabs);
+                Check(sb, ref bad, "Con el orden, sigue oculto lo que se ocultó (Hojas y Mallas)",
+                      plan2.All(t => t.Id != "ITCP_TAB_HOJAS") && plan2.SelectMany(t => t.Panels).All(p => p.Title != "Mallas"), "");
+                Check(sb, ref bad, "El menú de la barra sigue el orden", BarMenu.TopTitles(BarMenu.Arrange(BarMenu.Tree(CommandTable.Panels), copy.Menu.BarOrder))[0] == "Superficies", "");
+                var back2 = UI.AppSettings.Clone(copy);
+                Check(sb, ref bad, "RF-17: el orden se guarda y se lee igual",
+                      MenuEdit.Describe(back2.Menu, tabs) == MenuEdit.Describe(copy.Menu, tabs) && back2.Menu.BarOrder.SequenceEqual(copy.Menu.BarOrder),
+                      MenuEdit.Describe(back2.Menu, tabs).Replace("\r\n", " / "));
+
                 // T5.2: el cuadro de ITMENU. La vista previa cambia con cada clase de casilla; Aceptar no deja ocultarlo todo
                 Check(sb, ref bad, "La orden ITMENU existe", registered.Contains("ITMENU"), "");
                 // T5.3: ITAYUDA la lista y su botón de la cinta tiene icono en Font-GIS

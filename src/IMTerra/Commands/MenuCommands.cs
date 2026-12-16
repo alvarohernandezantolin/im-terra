@@ -78,7 +78,7 @@ namespace IMTerra.Commands
         }
 
         /// <summary>
-        /// <c>-ITMENU</c> (spec 065, T5.1): cinta, barra de menús, pestañas y paneles por línea de órdenes, para guiones y pruebas.
+        /// <c>-ITMENU</c> (spec 065, T5.1, T7.3): cinta, barra de menús, pestañas, paneles y su orden por línea de órdenes, para guiones y pruebas.
         /// El diálogo está en el núcleo (<see cref="MenuEdit.CommandLine"/>); si hubo cambios se guardan (RF-7) y se aplican
         /// en la sesión abierta (RF-6). Nunca deja IM-Terra sin cinta y sin barra (RF-8).
         /// </summary>
@@ -91,7 +91,8 @@ namespace IMTerra.Commands
                 bool changed = MenuEdit.CommandLine(settings.Menu, CommandTable.Tabs,
                     Ask,
                     msg => Prompts.String(msg, ""),
-                    CadUtil.Msg);
+                    CadUtil.Msg,
+                    BarMenu.TopTitles(BarMenu.Tree(CommandTable.Panels)));
                 if (!changed) return;
                 UI.AppSettings.Save();
                 ApplyNow();

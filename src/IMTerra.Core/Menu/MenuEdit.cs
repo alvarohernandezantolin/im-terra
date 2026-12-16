@@ -53,20 +53,106 @@ namespace IMTerra.Core
         public static string SetTab(MenuOptions o, string name, bool show, IReadOnlyList<CommandTab> tabs)
         {
             var t = FindTab(tabs, name);
-            if (t == null)
-                return "No hay ninguna pestaña «" + name + "». Pestañas: "
-                     + string.Join(", ", (tabs ?? new List<CommandTab>()).Select(x => x.Id + " (" + x.Title + ")")) + ".";
+            if (t == null) return NoTab(name, tabs);
             return Change(o, tabs, c => Toggle(c.HiddenTabs, t.Id, show));
         }
 
         public static string SetPanel(MenuOptions o, string name, bool show, IReadOnlyList<CommandTab> tabs)
         {
             var p = FindPanel(tabs, name);
-            if (p == null)
-                return "No hay ningún panel «" + name + "». Paneles: "
-                     + string.Join(", ", (tabs ?? new List<CommandTab>()).SelectMany(x => x.Panels).Select(x => x.Title)) + ".";
+            if (p == null) return NoPanel(name, tabs);
             return Change(o, tabs, c => Toggle(c.HiddenPanels, p.Title, show));
         }
+
+        static string NoTab(string name, IReadOnlyList<CommandTab> tabs)
+            => "No hay ninguna pestaña «" + name + "». Pestañas: "
+             + string.Join(", ", (tabs ?? new List<CommandTab>()).Select(x => x.Id + " (" + x.Title + ")")) + ".";
+
+        static string NoPanel(string name, IReadOnlyList<CommandTab> tabs)
+            => "No hay ningún panel «" + name + "». Paneles: "
+             + string.Join(", ", (tabs ?? new List<CommandTab>()).SelectMany(x => x.Panels).Select(x => x.Title)) + ".";
+
+        // Orden a gusto del usuario (T7.3, RF-13 a RF-16, RF-18). Siempre se guarda el orden completo (Materialize): en una lista a
+        // medias, lo omitido se trataría como nuevo (MenuLayout.Arrange).
+
+        /// <summary>Posición (desde 0) de la pestaña en el orden actual, o -1.</summary>
+        public static int TabIndex(MenuOptions o, IReadOnlyList<CommandTab> tabs, string name)
+        {
+            var t = FindTab(tabs, name);
+            return t == null ? -1 : MenuLayout.Arrange(o, tabs).ToList().FindIndex(x => x.Id == t.Id);
+        }
+
+        /// <summary>Pestaña (<c>Id</c>) y posición (desde 0) del panel en el orden actual, o null.</summary>
+        public static Tuple<string, int> PanelPlace(MenuOptions o, IReadOnlyList<CommandTab> tabs, string name)
+        {
+            var p = FindPanel(tabs, name);
+            if (p == null) return null;
+            foreach (var t in MenuLayout.Arrange(o, tabs))
+            {
+                int i = t.Panels.ToList().IndexOf(p);
+                if (i >= 0) return Tuple.Create(t.Id, i);
+            }
+            return null;
+        }
+
+        /// <summary>Lleva la pestaña a la posición <paramref name="index"/> (desde 0; fuera de rango, al principio o al final).</summary>
+        public static string MoveTab(MenuOptions o, IReadOnlyList<CommandTab> tabs, string name, int index)
+        {
+            var t = FindTab(tabs, name);
+            if (t == null) return NoTab(name, tabs);
+            return Change(o, tabs, c =>
+            {
+                Materialize(c, tabs);
+                var l = c.Order.First(x => x.Id == t.Id);
+                c.Order.Remove(l);
+                c.Order.Insert(Clamp(index, c.Order.Count), l);
+            });
+        }
+
+        /// <summary>
+        /// Lleva el panel a la pestaña <paramref name="tab"/> (null o vacío: la suya) en la posición <paramref name="index"/> (desde
+        /// 0; fuera de rango, al principio o al final). Rechaza, sin cambiar nada, si con ello IM-Terra no se vería (RF-8).
+        /// </summary>
+        public static string MovePanel(MenuOptions o, IReadOnlyList<CommandTab> tabs, string name, string tab, int index)
+        {
+            var p = FindPanel(tabs, name);
+            if (p == null) return NoPanel(name, tabs);
+            CommandTab dest = null;
+            if (!string.IsNullOrWhiteSpace(tab) && (dest = FindTab(tabs, tab)) == null) return NoTab(tab, tabs);
+            return Change(o, tabs, c =>
+            {
+                Materialize(c, tabs);
+                var from = c.Order.First(x => x.Panels.Contains(p.Title));
+                var to = dest == null ? from : c.Order.First(x => x.Id == dest.Id);
+                from.Panels.Remove(p.Title);
+                to.Panels.Insert(Clamp(index, to.Panels.Count), p.Title);
+            });
+        }
+
+        /// <summary>Submenús de primer nivel de la barra en el orden actual (<paramref name="titles"/>: los del menú, en su orden).</summary>
+        public static List<string> BarTitles(MenuOptions o, IList<string> titles)
+            => MenuLayout.Merge(o == null ? null : o.BarOrder, titles);
+
+        /// <summary>Lleva el submenú de la barra a la posición <paramref name="index"/> (desde 0; fuera de rango se ajusta).</summary>
+        public static string MoveBar(MenuOptions o, IList<string> titles, string name, int index)
+        {
+            if (o == null) throw new ArgumentNullException(nameof(o));
+            string t = (titles ?? new List<string>()).FirstOrDefault(x => Same(x, (name ?? "").Trim()));
+            if (t == null) return "No hay ningún submenú «" + name + "» en el menú «IM-Terra». Submenús: " + string.Join(", ", titles ?? new List<string>()) + ".";
+            var l = BarTitles(o, titles);
+            l.Remove(t);
+            l.Insert(Clamp(index, l.Count), t);
+            o.BarOrder = l;
+            return null;
+        }
+
+        /// <summary>Escribe en las opciones el orden completo actual de la cinta.</summary>
+        static void Materialize(MenuOptions o, IReadOnlyList<CommandTab> tabs)
+        {
+            o.Order = MenuLayout.Arrange(o, tabs).Select(t => new TabLayout { Id = t.Id, Panels = t.Panels.Select(p => p.Title).ToList() }).ToList();
+        }
+
+        static int Clamp(int i, int count) => Math.Max(0, Math.Min(i, count));
 
         /// <summary>Vuelve a los valores por defecto: cinta y barra a la vista, sin nada oculto (D-2).</summary>
         public static void Reset(MenuOptions o)
@@ -82,13 +168,18 @@ namespace IMTerra.Core
             var sb = new StringBuilder();
             sb.AppendLine("Cinta: " + (o.ShowRibbon ? "sí" : "no") + ". Barra de menús: " + (o.ShowMenuBar ? "sí" : "no") + ".");
             var visible = MenuLayout.VisibleTabs(o, tabs);
-            foreach (var t in tabs ?? new List<CommandTab>())
+            var all = tabs ?? new List<CommandTab>();
+            foreach (var t in MenuLayout.Arrange(o, all))
             {
                 var v = visible.FirstOrDefault(x => x.Id == t.Id);
                 var hidden = t.Panels.Where(p => v == null || !v.Panels.Contains(p)).Select(p => p.Title).ToList();
-                string state = v == null ? "oculta" : hidden.Count == 0 ? "a la vista" : "a la vista, sin " + string.Join(", ", hidden);
+                string state = t.Panels.Count == 0 ? "sin paneles" : v == null ? "oculta" : hidden.Count == 0 ? "a la vista" : "a la vista, sin " + string.Join(", ", hidden);
+                var def = all.First(x => x.Id == t.Id).Panels;
+                if (!t.Panels.SequenceEqual(def)) state += "; paneles: " + string.Join(", ", t.Panels.Select(p => p.Title));
                 sb.AppendLine("  " + t.Title + " (" + t.Id + "): " + state);
             }
+            if (o.BarOrder != null && o.BarOrder.Count > 0)
+                sb.AppendLine("  Barra de menús, orden propio: " + string.Join(", ", o.BarOrder.Take(6)) + (o.BarOrder.Count > 6 ? "…" : ""));
             return sb.ToString();
         }
 
@@ -121,7 +212,7 @@ namespace IMTerra.Core
         }
 
         /// <summary>Palabras clave de <c>-ITMENU</c> (sin tildes ni eñes, como el resto de órdenes).</summary>
-        public static readonly string[] Options = { "Cinta", "Barra", "Pestana", "Panel", "Restablecer", "Salir" };
+        public static readonly string[] Options = { "Cinta", "Barra", "Pestana", "Panel", "Orden", "Restablecer", "Salir" };
 
         /// <summary>
         /// Diálogo de <c>-ITMENU</c> por línea de órdenes (T5.1), sin CAD: <paramref name="keyword"/> pregunta con palabras clave
@@ -130,13 +221,13 @@ namespace IMTerra.Core
         /// guarde y aplique (RF-6, RF-7). Un nombre «?» lista las pestañas o los paneles.
         /// </summary>
         public static bool CommandLine(MenuOptions o, IReadOnlyList<CommandTab> tabs,
-            Func<string, string[], string, string> keyword, Func<string, string> text, Action<string> say)
+            Func<string, string[], string, string> keyword, Func<string, string> text, Action<string> say, IList<string> barTitles = null)
         {
             bool changed = false;
             say(Describe(o, tabs));
             while (true)
             {
-                string k = keyword("Opción [Cinta/Barra/Pestana/Panel/Restablecer/Salir] <Salir>: ", Options, "Salir");
+                string k = keyword("Opción [Cinta/Barra/Pestana/Panel/Orden/Restablecer/Salir] <Salir>: ", Options, "Salir");
                 if (k == null || k == "Salir") return changed;
                 string error = null;
                 switch (k)
@@ -170,6 +261,53 @@ namespace IMTerra.Core
                         bool? show = YesNo(keyword, "¿Mostrar " + (tab ? "la pestaña «" + FindTab(tabs, name).Title : "el panel «" + FindPanel(tabs, name).Title) + "»?", !hiddenNow);
                         if (show == null) continue;
                         error = tab ? SetTab(o, name, show.Value, tabs) : SetPanel(o, name, show.Value, tabs);
+                        break;
+                    }
+                    case "Orden":
+                    {
+                        string what = keyword("¿Qué ordenar? [Pestana/Panel/Barra] <Pestana>: ", new[] { "Pestana", "Panel", "Barra" }, "Pestana");
+                        if (what == null) continue;
+                        if (what == "Barra" && (barTitles == null || barTitles.Count == 0)) { say("El menú de la barra no está disponible en este CAD."); continue; }
+                        string name = text(what == "Pestana" ? "Pestaña que mover (Id o título; ? para la lista)"
+                                         : what == "Panel" ? "Panel que mover (título; ? para la lista)" : "Submenú de la barra que mover (? para la lista)");
+                        if (string.IsNullOrWhiteSpace(name)) continue;
+                        if (name.Trim() == "?")
+                        {
+                            say(what == "Pestana" ? string.Join("\n", MenuLayout.Arrange(o, tabs).Select((t, i) => "  " + (i + 1) + ". " + t.Id + " (" + t.Title + ")"))
+                              : what == "Panel" ? string.Join("\n", MenuLayout.Arrange(o, tabs).Select(t => "  " + t.Title + ": " + string.Join(", ", t.Panels.Select(p => p.Title))))
+                              : string.Join("\n", BarTitles(o, barTitles).Select((t, i) => "  " + (i + 1) + ". " + t)));
+                            continue;
+                        }
+                        string dest = null, list;
+                        int count;
+                        if (what == "Pestana")
+                        {
+                            if (FindTab(tabs, name) == null) { error = NoTab(name, tabs); break; }
+                            count = tabs.Count; list = "la cinta";
+                        }
+                        else if (what == "Panel")
+                        {
+                            var place = PanelPlace(o, tabs, name);
+                            if (place == null) { error = NoPanel(name, tabs); break; }
+                            dest = text("Pestaña de destino (Id o título; Intro: la suya)");
+                            if (string.IsNullOrWhiteSpace(dest)) dest = place.Item1;
+                            var dt = FindTab(tabs, dest);
+                            if (dt == null) { error = NoTab(dest, tabs); break; }
+                            count = MenuLayout.Arrange(o, tabs).First(t => t.Id == dt.Id).Panels.Count + (dt.Id == place.Item1 ? 0 : 1);
+                            list = "«" + dt.Title + "»";
+                        }
+                        else
+                        {
+                            if (!barTitles.Any(x => Same(x, name.Trim()))) { error = MoveBar(o, barTitles, name, 0); break; }
+                            count = barTitles.Count; list = "la barra";
+                        }
+                        string pos = text("Posición en " + list + " (1 a " + count + "; Intro: la última)");
+                        int n;
+                        if (string.IsNullOrWhiteSpace(pos)) n = count;
+                        else if (!int.TryParse(pos.Trim(), out n) || n < 1 || n > count) { say("La posición debe ser un número de 1 a " + count + "."); continue; }
+                        error = what == "Pestana" ? MoveTab(o, tabs, name, n - 1)
+                              : what == "Panel" ? MovePanel(o, tabs, name, dest, n - 1)
+                              : MoveBar(o, barTitles, name, n - 1);
                         break;
                     }
                     case "Restablecer":
@@ -212,6 +350,9 @@ namespace IMTerra.Core
             ShowMenuBar = o.ShowMenuBar,
             HiddenTabs = new List<string>(o.HiddenTabs ?? new List<string>()),
             HiddenPanels = new List<string>(o.HiddenPanels ?? new List<string>()),
+            Order = (o.Order ?? new List<TabLayout>()).Where(l => l != null)
+                     .Select(l => new TabLayout { Id = l.Id, Panels = new List<string>(l.Panels ?? new List<string>()) }).ToList(),
+            BarOrder = new List<string>(o.BarOrder ?? new List<string>()),
         };
 
         static void CopyInto(MenuOptions from, MenuOptions to)
@@ -220,6 +361,8 @@ namespace IMTerra.Core
             to.ShowMenuBar = from.ShowMenuBar;
             to.HiddenTabs = new List<string>(from.HiddenTabs);
             to.HiddenPanels = new List<string>(from.HiddenPanels);
+            to.Order = Copy(from).Order;
+            to.BarOrder = new List<string>(from.BarOrder ?? new List<string>());
         }
 
         static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

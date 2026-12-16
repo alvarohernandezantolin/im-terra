@@ -68,6 +68,7 @@ namespace CoreTests
             Run("Menú de la barra: nombres de submenú distintos para AutoCAD (spec 065)", TestSubmenuNames);
             Run("Menús: orden de pestañas y paneles a gusto del usuario (spec 065, T7.1)", TestMenuOrder);
             Run("Menú de la barra: orden de los submenús a gusto del usuario (spec 065, T7.2)", TestBarOrder);
+            Run("Menús: mover pestañas, paneles y submenús; -ITMENU Orden (spec 065, T7.3)", TestMenuOrderEdit);
             Run("Menús: aviso si la barra de menús está oculta (spec 065, RF-5)", TestMenuBarWarning);
             Run("Menú: el de la barra (spec 045)", TestBarMenu);
             Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);
