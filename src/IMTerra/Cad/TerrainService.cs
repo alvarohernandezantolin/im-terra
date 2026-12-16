@@ -1105,7 +1105,7 @@ namespace IMTerra.Cad
         }
 
         /// <summary>Rectángulo de un texto: sus extensiones giradas al ángulo del texto.</summary>
-        static OBox Box(DBText t)
+        public static OBox Box(DBText t)
         {
             var ext = t.GeometricExtents;
             double cx = (ext.MinPoint.X + ext.MaxPoint.X) / 2, cy = (ext.MinPoint.Y + ext.MaxPoint.Y) / 2;

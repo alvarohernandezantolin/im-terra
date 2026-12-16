@@ -164,11 +164,51 @@ namespace IMTerra.Cad
                     double cx = (tin.X[tin.T[3 * t0]] + tin.X[tin.T[3 * t0 + 1]] + tin.X[tin.T[3 * t0 + 2]]) / 3;
                     double cy = (tin.Y[tin.T[3 * t0]] + tin.Y[tin.T[3 * t0 + 1]] + tin.Y[tin.T[3 * t0 + 2]]) / 3;
                     Check(sup.TryGetZ(cx, cy, out double z), "cota en un triángulo");
-                    SpotService.Place(tr, db, new Point3d(cx, cy, 0), z, new SpotOptions { Layer = "PRUEBA-COTAS", Mask = true });
+                    SpotService.Place(tr, db, new Point3d(cx, cy, 0), z, new SpotOptions { Layer = "PRUEBA-COTAS" });
                     int n = SpotService.PlaceGrid(tr, db, sup, new Point3d(b.MinX, b.MinY, 0), new Point3d(b.MaxX, b.MaxY, 0),
                         new SpotOptions { Layer = "PRUEBA-COTAS", GridSpacing = 50, Marker = Marcador.Circulo });
                     tr.Commit();
                     return "1 + " + n + " cotas";
+                }
+            });
+
+            Step("Cotas como texto de una línea, separables de las etiquetas (spec 067)", () =>
+            {
+                using (var tr = db.TransactionManager.StartTransaction())
+                {
+                    var ms = CadUtil.ModelSpace(tr, db);
+                    const string L = "PRUEBA-COTAS-TXT";
+                    var o = new SpotOptions { Layer = L, TextHeight = 1.5, Decimals = 2, OffsetX = 0.6, OffsetY = 0.3, Angle = 30, Marker = Marcador.Punto, TextStyle = "ARIAL" };
+                    var at = new Point3d(5000, 5000, 0);
+                    double z = 123.456;
+                    SpotService.Place(tr, db, at, z, o);
+                    var texts = new List<Entity>();
+                    var marks = new List<Entity>();
+                    int labels = 0, labelsNotM = 0;
+                    foreach (ObjectId id in ms)
+                    {
+                        if (!(tr.GetObject(id, OpenMode.ForRead) is Entity e)) continue;
+                        string k = CadUtil.XKind(e);
+                        if (e.Layer == L && k == SpotService.Kind) texts.Add(e);
+                        if (e.Layer == L && k == SpotService.KindMarker) marks.Add(e);
+                        if (k == ContourLabeler.Kind) { labels++; if (!(e is MText)) labelsNotM++; }
+                    }
+                    Check(texts.Count == 1, texts.Count + " textos de cota");
+                    Check(texts[0] is DBText, "la cota es " + texts[0].GetType().Name + ", no un texto de una línea (RF-1)");
+                    var t = (DBText)texts[0];
+                    double a = 30 * Math.PI / 180, ox = 0.6 * 1.5, oy = 0.3 * 1.5;
+                    var exp = new Point3d(at.X + ox * Math.Cos(a) - oy * Math.Sin(a), at.Y + ox * Math.Sin(a) + oy * Math.Cos(a), z);
+                    Check(t.Position.DistanceTo(exp) < 1e-6, "posición " + t.Position + " frente a " + exp + " (RF-2)");
+                    Check(t.HorizontalMode == TextHorizontalMode.TextLeft && t.VerticalMode == TextVerticalMode.TextBase, "alineada a la izquierda en la línea base (RF-2)");
+                    Check(Math.Abs(t.Height - 1.5) < 1e-9 && Math.Abs(t.Rotation - a) < 1e-9 && t.TextString == "123.46", "altura, giro y valor: " + t.Height + ", " + t.Rotation + ", " + t.TextString);
+                    var style = (TextStyleTableRecord)tr.GetObject(t.TextStyleId, OpenMode.ForRead);
+                    Check(style.Name.Equals("ARIAL", StringComparison.OrdinalIgnoreCase), "estilo " + style.Name);
+                    var x = CadUtil.GetXData(t);
+                    Check(x != null && x.Length >= 4 && x[3].Value is Point3d p && p.DistanceTo(new Point3d(at.X, at.Y, z)) < 1e-9, "punto acotado en sus datos (RF-5)");
+                    Check(marks.Count == 1 && marks[0] is DBPoint, marks.Count + " marcadores");
+                    Check(labels > 0 && labelsNotM == 0, labels + " etiquetas, " + labelsNotM + " no son MText (RF-3)");
+                    tr.Abort(); // sólo comprobar
+                    return "cota en texto de una línea en su sitio; las " + labels + " etiquetas siguen en MText";
                 }
             });
 
@@ -182,8 +222,8 @@ namespace IMTerra.Cad
                     {
                         var l = new List<OBox>();
                         foreach (ObjectId id in ms)
-                            if (tr.GetObject(id, OpenMode.ForRead) is MText m && CadUtil.XKind(m) == kind && (layer == null || m.Layer == layer))
-                                l.Add(SpotService.Box(m));
+                            if (tr.GetObject(id, OpenMode.ForRead) is Entity e && IsKindText(e, kind) && (layer == null || e.Layer == layer))
+                                l.Add(TextBox(e));
                         return l;
                     }
                     var labels = Boxes(ContourLabeler.Kind, null);
@@ -192,15 +232,15 @@ namespace IMTerra.Cad
                     string adjust = SpotService.LastAdjust;
                     int exact = 0, hits = 0;
                     foreach (ObjectId id in ms)
-                        if (tr.GetObject(id, OpenMode.ForRead) is MText m && m.Layer == "PRUEBA-COTAS-REJ")
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity m && IsKindText(m, SpotService.Kind) && m.Layer == "PRUEBA-COTAS-REJ")
                         {
-                            if (m.Contents.EndsWith(".00")) exact++;
-                            var box = SpotService.Box(m);
+                            if (TextOf(m).EndsWith(".00")) exact++;
+                            var box = TextBox(m);
                             foreach (var l in labels.Where(l => l.Intersects(box)))
                             {
                                 hits++;
-                                CadUtil.Msg(string.Format("SOLAPE cota '{0}' caja ({1:F2},{2:F2}) {3:F2}x{4:F2} a={5:F2} / etiqueta ({6:F2},{7:F2}) {8:F2}x{9:F2} a={10:F2}; ActualWidth {11:F2} ActualHeight {12:F2}",
-                                    m.Contents, box.Cx, box.Cy, box.Hw, box.Hh, box.Angle, l.Cx, l.Cy, l.Hw, l.Hh, l.Angle, m.ActualWidth, m.ActualHeight));
+                                CadUtil.Msg(string.Format("SOLAPE cota '{0}' caja ({1:F2},{2:F2}) {3:F2}x{4:F2} a={5:F2} / etiqueta ({6:F2},{7:F2}) {8:F2}x{9:F2} a={10:F2}",
+                                    TextOf(m), box.Cx, box.Cy, box.Hw, box.Hh, box.Angle, l.Cx, l.Cy, l.Hw, l.Hh, l.Angle));
                             }
                         }
                     // Etiquetas nuevas con "no pisar": ninguna sobre las cotas de la rejilla
@@ -299,10 +339,10 @@ namespace IMTerra.Cad
                     int labels = ContourLabeler.DeleteLabels(tr, db, "", ids, true, false, true, out int spots1, out int foreign1);
                     int leftSpots = 0, leftLabels = 0;
                     foreach (ObjectId id in ms)
-                        if (tr.GetObject(id, OpenMode.ForRead) is MText m && m.Layer == "PRUEBA-MIXTA")
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity m && m.Layer == "PRUEBA-MIXTA")
                         {
-                            if (CadUtil.XKind(m) == SpotService.Kind) leftSpots++;
-                            if (CadUtil.XKind(m) == ContourLabeler.Kind) leftLabels++;
+                            if (IsKindText(m, SpotService.Kind)) leftSpots++;
+                            if (IsKindText(m, ContourLabeler.Kind)) leftLabels++;
                         }
                     bool f1Gone = f1.IsErased, f2Kept = !f2.IsErased;
                     tr.Abort(); // sólo comprobar
@@ -339,6 +379,59 @@ namespace IMTerra.Cad
                     Check(spots == n && left == 1 && !foreignErased, string.Format("textos {0}, cotas {1}, quedan {2} objetos, línea ajena borrada: {3}", n, spots, left, foreignErased));
                     return spots + " cotas borradas con sus marcadores (deshecho)";
                 }
+            });
+
+            Step("Cotas antiguas (MText) y nuevas en la misma capa: respetar, esquivar y borrar (spec 067)", () =>
+            {
+                using (var tr = db.TransactionManager.StartTransaction())
+                {
+                    var ms = CadUtil.ModelSpace(tr, db);
+                    const string L = "PRUEBA-COTAS-MEZCLA";
+                    CadUtil.EnsureLayer(tr, db, L, 7);
+                    CadUtil.EnsureRegApp(tr, db);
+                    // Cota de la versión anterior: MText con su marca y su punto, y círculo marcado
+                    var oldAt = new Point3d(6000, 6000, 50);
+                    var old = new MText { Location = new Point3d(oldAt.X + 0.72, oldAt.Y + 0.36, 50), Contents = "50.00", TextHeight = 1.2, Attachment = AttachmentPoint.BottomLeft, Layer = L };
+                    CadUtil.Add(tr, ms, old);
+                    CadUtil.SetXData(old, SpotService.Kind, new TypedValue((int)DxfCode.ExtendedDataReal, 50.0), new TypedValue((int)DxfCode.ExtendedDataXCoordinate, oldAt));
+                    var oc = new Circle(oldAt, Vector3d.ZAxis, 0.3) { Layer = L };
+                    CadUtil.Add(tr, ms, oc);
+                    CadUtil.SetXData(oc, SpotService.KindMarker, new TypedValue((int)DxfCode.ExtendedDataXCoordinate, oldAt));
+                    // Dos cotas nuevas con cruz
+                    var o = new SpotOptions { Layer = L, Marker = Marcador.Cruz };
+                    SpotService.Place(tr, db, new Point3d(6010, 6000, 0), 51.23, o);
+                    SpotService.Place(tr, db, new Point3d(6020, 6000, 0), 52.34, o);
+                    var newBoxes = new List<OBox>();
+                    foreach (ObjectId id in ms)
+                        if (tr.GetObject(id, OpenMode.ForRead) is DBText t && t.Layer == L && CadUtil.XKind(t) == SpotService.Kind) newBoxes.Add(SpotService.Box(t));
+                    int existing = SpotService.Existing(tr, db, L).Count;
+                    var obst = SpotService.TextObstacles(tr, db, 5990, 5990, 6040, 6010, 5);
+                    int seen = newBoxes.Count(nb => obst.Hits(nb));
+                    bool oldKept = old.Contents == "50.00" && !old.IsErased;
+                    int n = ContourLabeler.DeleteLabels(tr, db, L, false, false, true, out int spots);
+                    int left = 0;
+                    foreach (ObjectId id in ms)
+                        if (tr.GetObject(id, OpenMode.ForRead) is Entity e && e.Layer == L) left++;
+                    tr.Abort(); // sólo comprobar
+                    Check(newBoxes.Count == 2, newBoxes.Count + " cotas nuevas en texto de una línea (RF-1)");
+                    Check(oldKept, "la cota antigua sigue en MText (RF-9)");
+                    Check(existing == 3, existing + " cotas existentes de 3 (RF-6)");
+                    Check(seen == 2 && obst.Count >= 3, seen + " cotas nuevas entre " + obst.Count + " obstáculos (RF-8)");
+                    Check(spots == 3 && left == 0, spots + " cotas borradas, quedan " + left + " objetos en la capa (RF-7)");
+                    return "3 cotas (1 antigua) respetadas, esquivadas y borradas con sus marcadores (deshecho)";
+                }
+            });
+
+            Step("Configuración antigua de ITCOTAS con máscara: se lee sin perder lo demás (spec 067)", () =>
+            {
+                const string xml = "<?xml version=\"1.0\"?><AppSettings xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
+                    + "<Spots><TextHeight>2.5</TextHeight><Decimals>3</Decimals><Layer>COTAS-X</Layer><Mask>true</Mask><MaskGap>0.4</MaskGap><GridSpacing>40</GridSpacing></Spots></AppSettings>";
+                AppSettings a;
+                using (var r = new StringReader(xml))
+                    a = (AppSettings)new System.Xml.Serialization.XmlSerializer(typeof(AppSettings)).Deserialize(r);
+                Check(a.Spots.TextHeight == 2.5 && a.Spots.Decimals == 3 && a.Spots.Layer == "COTAS-X" && a.Spots.GridSpacing == 40, "valores leídos (RNF-3)");
+                Check(typeof(SpotOptions).GetProperty("Mask") == null && typeof(SpotOptions).GetProperty("MaskGap") == null, "ITCOTAS todavía tiene opciones de máscara (RF-4)");
+                return "leída; la máscara se ignora";
             });
 
             Step("Cotas automáticas en zonas llanas (zona y toda la superficie)", () =>
@@ -1163,5 +1256,12 @@ namespace IMTerra.Cad
         {
             if (!c) throw new System.Exception("Comprobación fallida: " + msg);
         }
+
+        /// <summary>Texto (MText o de una línea) marcado con el tipo dado: etiquetas y cotas de cualquier versión (spec 067).</summary>
+        static bool IsKindText(Entity e, string kind) => (e is MText || e is DBText) && CadUtil.XKind(e) == kind;
+
+        static OBox TextBox(Entity e) => e is MText m ? SpotService.Box(m) : SpotService.Box((DBText)e);
+
+        static string TextOf(Entity e) => e is MText m ? m.Contents : ((DBText)e).TextString;
     }
 }
