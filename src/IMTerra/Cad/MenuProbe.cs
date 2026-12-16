@@ -86,6 +86,17 @@ namespace IMTerra.Cad
             }
         }
 
+        /// <summary>Huella de la vista previa del cuadro de ITMENU (sus píxeles).</summary>
+        static string Hash(UI.MenuForm f)
+        {
+            using (var bmp = f.RenderPreview())
+            using (var ms = new MemoryStream())
+            {
+                bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                using (var sha = System.Security.Cryptography.SHA256.Create()) return Convert.ToBase64String(sha.ComputeHash(ms.ToArray()));
+            }
+        }
+
         /// <summary>
         /// Sonda de <c>-ITMENU</c> (spec 065, T5.1; RF-4, RF-6, RF-7, RF-8), sin interfaz: la orden existe; el mismo diálogo de
         /// <c>-ITMENU</c>, con respuestas escritas, cambia una <b>copia</b> de la configuración (no se toca el <c>config.xml</c> del
@@ -138,6 +149,32 @@ namespace IMTerra.Cad
                 var back = UI.AppSettings.Clone(copy);
                 Check(sb, ref bad, "RF-7: la elección se guarda y se lee igual",
                       MenuEdit.Describe(back.Menu, tabs) == MenuEdit.Describe(copy.Menu, tabs), MenuEdit.Describe(back.Menu, tabs).Replace("\r\n", " / "));
+
+                // T5.2: el cuadro de ITMENU. La vista previa cambia con cada clase de casilla; Aceptar no deja ocultarlo todo
+                Check(sb, ref bad, "La orden ITMENU existe", registered.Contains("ITMENU"), "");
+                using (var f = new UI.MenuForm(new MenuOptions(), tabs, 0))
+                {
+                    string last = Hash(f);
+                    Action<string, Action> step = (name, act) =>
+                    {
+                        act();
+                        string h = Hash(f);
+                        Check(sb, ref bad, "La vista previa cambia: " + name, h != last, "");
+                        last = h;
+                    };
+                    step("pestaña «IM-Terra Hojas» desmarcada", () => f.SetTab("ITCP_TAB_HOJAS", false));
+                    step("panel «Mallas» desmarcado", () => f.SetPanel("Mallas", false));
+                    step("menú de la barra desmarcado", () => f.SetMenuBar(false));
+                    step("cinta desmarcada", () => f.SetRibbon(false));
+                    Check(sb, ref bad, "RF-8: con cinta y barra desmarcadas no se puede aceptar", !MenuLayout.CanAccept(f.Current, tabs), "");
+                    step("menú de la barra marcado otra vez", () => f.SetMenuBar(true));
+                    var cur = f.Current;
+                    Check(sb, ref bad, "El cuadro lleva lo elegido", !cur.ShowRibbon && cur.ShowMenuBar && cur.HiddenTabs.Contains("ITCP_TAB_HOJAS") && cur.HiddenPanels.Contains("Mallas"),
+                          MenuEdit.Describe(cur, tabs).Replace("\r\n", " / "));
+                    Check(sb, ref bad, "RF-5: con MENUBAR = 0 ofrece mostrar la barra, sin marcar", !f.ShowMenuBarVariable, "");
+                }
+                using (var f = new UI.MenuForm(new MenuOptions(), tabs, 1))
+                    Check(sb, ref bad, "Con MENUBAR = 1 no se ofrece", !f.ShowMenuBarVariable, "");
 
                 // RF-6: aplicar en la sesión no falla (en accoreconsole no hace nada)
                 MenuCommands.ApplyNow();

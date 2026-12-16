@@ -1011,6 +1011,14 @@ namespace IMTerra.Cad
                 new KeyValuePair<string, Func<System.Windows.Forms.Form>>("reticula", () => new OptionsForm("Retícula de coordenadas", new GridOptions(), "Medidas en unidades de papel (mm).")),
                 new KeyValuePair<string, Func<System.Windows.Forms.Form>>("cajetin", () => new OptionsForm("Escala del cajetín", new ScaleBarOptions(), "Bloque AE_ESCALAS con los atributos ESC_NUM y M1...M6.")),
                 new KeyValuePair<string, Func<System.Windows.Forms.Form>>("importar", () => new ImportPointsForm(new ImportFormatOptions(), new PointDrawOptions())),
+                new KeyValuePair<string, Func<System.Windows.Forms.Form>>("menu", () =>
+                {
+                    // Spec 065 (T5.2): con una pestaña y un panel ocultos y la barra de menús del CAD oculta (MENUBAR = 0)
+                    var o = new IMTerra.Core.MenuOptions();
+                    o.HiddenTabs.Add("ITCP_TAB_HOJAS");
+                    o.HiddenPanels.Add("Mallas");
+                    return new MenuForm(o, IMTerra.Core.CommandTable.Tabs, 0);
+                }),
             };
             foreach (var kv in forms)
             {

@@ -96,6 +96,46 @@ namespace CoreTests
             Check(changed && o.ShowMenuBar && o.HiddenPanels.Count == 0, "restablecer desde el diálogo");
         }
 
+        /// <summary>
+        /// Spec 065, T5.2 (RF-4, RF-11): las casillas del cuadro de <c>ITMENU</c>. Desmarcar una pestaña la oculta y sus paneles salen
+        /// desmarcados sin perder cuáles estaban ocultos; marcarla los vuelve a mostrar (todos, si estaban todos ocultos); marcar un
+        /// panel de una pestaña oculta la muestra. Las casillas no rechazan nada: RF-8 se comprueba al aceptar.
+        /// </summary>
+        static void TestMenuChecks()
+        {
+            var tabs = CommandTable.Tabs;
+            var sup = tabs.First(t => t.Id == "ITCP_TAB_SUP");
+            var mallas = sup.Panels.First(p => p.Title == "Mallas");
+            var curvas = sup.Panels.First(p => p.Title == "Curvas");
+            var o = new MenuOptions();
+            Check(MenuEdit.TabChecked(o, sup) && MenuEdit.PanelChecked(o, sup, mallas), "por defecto todo marcado");
+
+            MenuEdit.CheckPanel(o, sup, mallas, false);
+            Check(MenuEdit.TabChecked(o, sup) && !MenuEdit.PanelChecked(o, sup, mallas) && MenuEdit.PanelChecked(o, sup, curvas), "panel desmarcado");
+            MenuEdit.CheckTab(o, sup, false);
+            Check(!MenuEdit.TabChecked(o, sup) && sup.Panels.All(p => !MenuEdit.PanelChecked(o, sup, p)), "pestaña desmarcada: sus paneles salen desmarcados");
+            Check(o.HiddenPanels.SequenceEqual(new[] { "Mallas" }), "y no se pierde cuál estaba oculto: " + string.Join(",", o.HiddenPanels));
+            MenuEdit.CheckTab(o, sup, true);
+            Check(MenuEdit.TabChecked(o, sup) && !MenuEdit.PanelChecked(o, sup, mallas) && MenuEdit.PanelChecked(o, sup, curvas), "al volver a marcarla, todo como antes");
+
+            // Marcar un panel de una pestaña oculta muestra la pestaña
+            MenuEdit.CheckTab(o, sup, false);
+            MenuEdit.CheckPanel(o, sup, mallas, true);
+            Check(MenuEdit.TabChecked(o, sup) && MenuEdit.PanelChecked(o, sup, mallas), "marcar un panel muestra su pestaña");
+            Check(MenuLayout.VisibleTabs(o, tabs).Any(t => t.Id == sup.Id), "y se construye");
+
+            // Pestaña con todos sus paneles ocultos: al marcarla salen todos
+            foreach (var p in sup.Panels) MenuEdit.CheckPanel(o, sup, p, false);
+            MenuEdit.CheckTab(o, sup, false);
+            MenuEdit.CheckTab(o, sup, true);
+            Check(sup.Panels.All(p => MenuEdit.PanelChecked(o, sup, p)), "pestaña sin paneles: al marcarla salen todos");
+
+            // Las casillas no rechazan: se puede dejar todo desmarcado, y es CanAccept quien lo impide al aceptar (RF-8)
+            o.ShowMenuBar = false;
+            foreach (var t in tabs) MenuEdit.CheckTab(o, t, false);
+            Check(o.HiddenTabs.Count == tabs.Count && !MenuLayout.CanAccept(o, tabs), "todo desmarcado: no se puede aceptar");
+        }
+
         /// <summary>Respuestas a las preguntas con palabras clave, en orden; "" es Intro (el valor por defecto) y null, cancelar.</summary>
         static Func<string, string[], string, string> Script(params string[] answers)
         {

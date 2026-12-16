@@ -92,6 +92,34 @@ namespace IMTerra.Core
             return sb.ToString();
         }
 
+        // Casillas del cuadro de ITMENU (T5.2). No rechazan nada: RF-8 se comprueba al aceptar (MenuLayout.CanAccept).
+
+        /// <summary>Casilla de la pestaña: marcada si no está oculta.</summary>
+        public static bool TabChecked(MenuOptions o, CommandTab tab)
+            => !(o.HiddenTabs ?? new List<string>()).Any(x => Same(x, tab.Id));
+
+        /// <summary>Casilla del panel: marcada si su pestaña y él están a la vista.</summary>
+        public static bool PanelChecked(MenuOptions o, CommandTab tab, CommandPanel panel)
+            => TabChecked(o, tab) && !(o.HiddenPanels ?? new List<string>()).Any(x => Same(x, panel.Title));
+
+        /// <summary>
+        /// Marca o desmarca la pestaña. Desmarcada, sus paneles se ven desmarcados pero se recuerda cuáles estaban ocultos; al
+        /// marcarla vuelven como estaban, o todos si estaban todos ocultos (para que la pestaña se vea).
+        /// </summary>
+        public static void CheckTab(MenuOptions o, CommandTab tab, bool check)
+        {
+            Toggle(o.HiddenTabs, tab.Id, check);
+            if (check && tab.Panels.All(p => o.HiddenPanels.Any(x => Same(x, p.Title))))
+                foreach (var p in tab.Panels) Toggle(o.HiddenPanels, p.Title, true);
+        }
+
+        /// <summary>Marca o desmarca el panel; marcar un panel de una pestaña oculta la muestra, solo con los paneles que no estaban ocultos.</summary>
+        public static void CheckPanel(MenuOptions o, CommandTab tab, CommandPanel panel, bool check)
+        {
+            Toggle(o.HiddenPanels, panel.Title, check);
+            if (check) Toggle(o.HiddenTabs, tab.Id, true);
+        }
+
         /// <summary>Palabras clave de <c>-ITMENU</c> (sin tildes ni eñes, como el resto de órdenes).</summary>
         public static readonly string[] Options = { "Cinta", "Barra", "Pestana", "Panel", "Restablecer", "Salir" };
 

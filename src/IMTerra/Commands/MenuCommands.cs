@@ -6,6 +6,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using IMTerra.Cad;
 using IMTerra.Core;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(IMTerra.Commands.MenuCommands))]
 
@@ -46,6 +47,33 @@ namespace IMTerra.Commands
         public void PendingCmd()
         {
             try { CadUtil.Msg(Pending(Path.GetTempPath())); }
+            catch (System.Exception ex) { Prompts.Exception(ex); }
+        }
+
+        /// <summary>
+        /// <c>ITMENU</c> (spec 065, T5.2): cuadro con la cinta, el menú de la barra, las pestañas y los paneles, con vista previa.
+        /// Aceptar guarda (RF-7), pone <c>MENUBAR</c> = 1 solo si el usuario lo marcó (RF-5) y aplica en la sesión (RF-6).
+        /// </summary>
+        [CommandMethod("ITCP", "ITMENU", CommandFlags.Modal)]
+        public void MenuDialog()
+        {
+            try
+            {
+                var settings = UI.AppSettings.Current;
+                int menubar = 1;
+                try { menubar = Convert.ToInt32(AcApp.GetSystemVariable("MENUBAR")); } catch { }
+                using (var f = new UI.MenuForm(settings.Menu, CommandTable.Tabs, menubar))
+                {
+                    if (AcApp.ShowModalDialog(null, f, false) != System.Windows.Forms.DialogResult.OK) return;
+                    settings.Menu = f.Result;
+                    UI.AppSettings.Save();
+                    if (f.ShowMenuBarVariable)
+                        try { AcApp.SetSystemVariable("MENUBAR", 1); }
+                        catch (System.Exception ex) { CadUtil.Msg("IM-Terra: no se pudo mostrar la barra de menús: " + ex.Message); }
+                    ApplyNow();
+                    CadUtil.Msg(MenuEdit.Describe(settings.Menu, CommandTable.Tabs));
+                }
+            }
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
 
