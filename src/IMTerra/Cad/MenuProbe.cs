@@ -85,5 +85,79 @@ namespace IMTerra.Cad
                 CadUtil.Msg(sb.ToString().Replace("\r\n", "\n"));
             }
         }
+
+        /// <summary>
+        /// Sonda de <c>-ITMENU</c> (spec 065, T5.1; RF-4, RF-6, RF-7, RF-8), sin interfaz: la orden existe; el mismo diálogo de
+        /// <c>-ITMENU</c>, con respuestas escritas, cambia una <b>copia</b> de la configuración (no se toca el <c>config.xml</c> del
+        /// usuario, y se comprueba al final); lo que se pediría construir; ida y vuelta por XML con <c>AppSettings</c> entero; y que
+        /// aplicar en la sesión no falla. La cinta y la barra no existen en <c>accoreconsole</c>: lo visible se valida a mano.
+        /// Informe en <c>ITCP_PRUEBA_SALIDA</c> (<c>menu065_probe.txt</c>).
+        /// </summary>
+        [CommandMethod("ITCP", "ITPRUEBAMENU065", CommandFlags.Modal)]
+        public void RunMenu065()
+        {
+            string outDir = Environment.GetEnvironmentVariable("ITCP_PRUEBA_SALIDA") ?? Path.GetTempPath();
+            var sb = new StringBuilder();
+            int bad = 0;
+            string file = UI.AppSettings.FilePath;
+            byte[] before = File.Exists(file) ? File.ReadAllBytes(file) : null;
+            string mineBefore = MenuEdit.Describe(UI.AppSettings.Current.Menu, CommandTable.Tabs);
+            try
+            {
+                var registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var type in typeof(MenuProbe).Assembly.GetTypes())
+                    foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                        foreach (CommandMethodAttribute a in m.GetCustomAttributes(typeof(CommandMethodAttribute), false))
+                            registered.Add(a.GlobalName);
+                Check(sb, ref bad, "La orden -ITMENU existe", registered.Contains("-ITMENU"), "");
+
+                var tabs = CommandTable.Tabs;
+                Check(sb, ref bad, "Sin configuración: cinta y barra (D-2)", new UI.AppSettings().Menu.ShowRibbon && new UI.AppSettings().Menu.ShowMenuBar, "");
+
+                // El diálogo de -ITMENU sobre una copia: ocultar «IM-Terra Hojas» y «Mallas», la cinta, intentar quitar también la barra
+                var copy = UI.AppSettings.Clone(UI.AppSettings.Current);
+                MenuEdit.Reset(copy.Menu);
+                var said = new List<string>();
+                var answers = new Queue<string>(new[] { "Pestana", "No", "Panel", "No", "Cinta", "No", "Barra", "No", "Cinta", "Si", "Salir" });
+                var names = new Queue<string>(new[] { "Hojas", "Mallas" });
+                bool changed = MenuEdit.CommandLine(copy.Menu, tabs,
+                    (msg, keys, def) => answers.Count > 0 ? answers.Dequeue() : null,
+                    msg => names.Count > 0 ? names.Dequeue() : null,
+                    said.Add);
+                Check(sb, ref bad, "-ITMENU cambia la configuración", changed, "");
+                Check(sb, ref bad, "RF-8: no deja ocultar la cinta y la barra a la vez", said.Contains(MenuEdit.NothingVisible), "");
+                var plan = MenuLayout.VisibleTabs(copy.Menu, tabs);
+                string got = string.Join("|", plan.Select(t => t.Id + ":" + string.Join(",", t.Panels.Select(p => p.Title))));
+                bool tabsOk = plan.Count == tabs.Count - 1 && plan.All(t => t.Id != "ITCP_TAB_HOJAS")
+                              && plan.First(t => t.Id == "ITCP_TAB_SUP").Panels.All(p => p.Title != "Mallas")
+                              && plan.Sum(t => t.Panels.Count) == tabs.Where(t => t.Id != "ITCP_TAB_HOJAS").Sum(t => t.Panels.Count) - 1;
+                Check(sb, ref bad, "RF-4: se pediría construir 6 pestañas, sin «Mallas»", tabsOk, got);
+                Check(sb, ref bad, "Cinta y barra a la vista al terminar", copy.Menu.ShowRibbon && copy.Menu.ShowMenuBar, "");
+
+                // RF-7: ida y vuelta por XML con AppSettings entero
+                var back = UI.AppSettings.Clone(copy);
+                Check(sb, ref bad, "RF-7: la elección se guarda y se lee igual",
+                      MenuEdit.Describe(back.Menu, tabs) == MenuEdit.Describe(copy.Menu, tabs), MenuEdit.Describe(back.Menu, tabs).Replace("\r\n", " / "));
+
+                // RF-6: aplicar en la sesión no falla (en accoreconsole no hace nada)
+                MenuCommands.ApplyNow();
+                Check(sb, ref bad, "RF-6: aplicar en la sesión no falla", true, Plugin.IsCoreConsole ? "accoreconsole: sin cinta ni barra" : "");
+                sb.AppendLine(MenuEdit.Describe(copy.Menu, tabs));
+            }
+            catch (System.Exception ex)
+            {
+                sb.AppendLine("FALLO excepción: " + ex);
+                bad++;
+            }
+            finally
+            {
+                byte[] after = File.Exists(file) ? File.ReadAllBytes(file) : null;
+                bool same = before == null ? after == null : after != null && before.SequenceEqual(after);
+                Check(sb, ref bad, "El config.xml del usuario no cambia", same && MenuEdit.Describe(UI.AppSettings.Current.Menu, CommandTable.Tabs) == mineBefore, "");
+                sb.AppendLine(bad == 0 ? "RESULTADO: todo correcto" : "RESULTADO: " + bad + " fallos");
+                try { File.WriteAllText(Path.Combine(outDir, "menu065_probe.txt"), sb.ToString(), new UTF8Encoding(true)); } catch { }
+                CadUtil.Msg(sb.ToString().Replace("\r\n", "\n"));
+            }
+        }
     }
 }

@@ -48,5 +48,57 @@ namespace IMTerra.Commands
             try { CadUtil.Msg(Pending(Path.GetTempPath())); }
             catch (System.Exception ex) { Prompts.Exception(ex); }
         }
+
+        /// <summary>
+        /// <c>-ITMENU</c> (spec 065, T5.1): cinta, barra de menús, pestañas y paneles por línea de órdenes, para guiones y pruebas.
+        /// El diálogo está en el núcleo (<see cref="MenuEdit.CommandLine"/>); si hubo cambios se guardan (RF-7) y se aplican
+        /// en la sesión abierta (RF-6). Nunca deja IM-Terra sin cinta y sin barra (RF-8).
+        /// </summary>
+        [CommandMethod("ITCP", "-ITMENU", CommandFlags.Modal)]
+        public void MenuCommandLine()
+        {
+            try
+            {
+                var settings = UI.AppSettings.Current;
+                bool changed = MenuEdit.CommandLine(settings.Menu, CommandTable.Tabs,
+                    Ask,
+                    msg => Prompts.String(msg, ""),
+                    CadUtil.Msg);
+                if (!changed) return;
+                UI.AppSettings.Save();
+                ApplyNow();
+            }
+            catch (System.Exception ex) { Prompts.Exception(ex); }
+        }
+
+        /// <summary>
+        /// Pregunta con palabras clave sin que el CAD repita las opciones: el mensaje ya las trae entre corchetes
+        /// (<c>Prompts.Keyword</c> deja que AutoCAD las añada otra vez).
+        /// </summary>
+        static string Ask(string msg, string[] keys, string def)
+        {
+            var o = new PromptKeywordOptions("\n" + msg) { AllowNone = true, AppendKeywordsToMessage = false };
+            foreach (var k in keys) o.Keywords.Add(k);
+            if (def != null) o.Keywords.Default = def;
+            var r = CadUtil.Ed.GetKeywords(o);
+            if (r.Status == PromptStatus.None) return def;
+            return r.Status == PromptStatus.OK ? (string.IsNullOrEmpty(r.StringResult) ? def : r.StringResult) : null;
+        }
+
+        /// <summary>RF-6: pone la cinta y el menú de la barra como dice la configuración, sin reiniciar. En <c>accoreconsole</c> no hay ninguno de los dos.</summary>
+        internal static void ApplyNow()
+        {
+            if (Plugin.IsCoreConsole) return;
+            try { BuildRibbon(); }
+            catch (System.Exception ex) { CadUtil.Msg("IM-Terra: no se pudo rehacer la cinta: " + ex.Message); }
+            try { EnsureMenu(); }
+            catch (System.Exception ex) { CadUtil.Msg("IM-Terra: no se pudo poner el menú de la barra: " + (ex.InnerException?.Message ?? ex.Message)); }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void BuildRibbon() => UI.RibbonBuilder.Build();
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void EnsureMenu() => UI.MenuHost.Ensure();
     }
 }

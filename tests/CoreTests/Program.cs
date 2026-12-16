@@ -61,6 +61,7 @@ namespace CoreTests
             Run("Menú de la barra: .cui parcial generado desde la tabla (spec 033)", TestMenuCui);
             Run("Cinta: los paneles repartidos en siete pestañas por tema (spec 065, RF-1, RF-10, D-5)", TestCommandTabs);
             Run("Menús: opciones de ITMENU, visibilidad y regla de no ocultarlo todo (spec 065, RF-4, RF-7, RF-8)", TestMenuOptions);
+            Run("Menús: cambios de -ITMENU sobre las opciones (spec 065, T5.1, RF-4, RF-6, RF-7, RF-8)", TestMenuEdit);
             Run("Menús: aviso si la barra de menús está oculta (spec 065, RF-5)", TestMenuBarWarning);
             Run("Menú: el de la barra (spec 045)", TestBarMenu);
             Run("Valores compartidos con el programa de referencia (spec 066, D-9)", TestRefProgram);
