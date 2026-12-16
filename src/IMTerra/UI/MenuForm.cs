@@ -13,6 +13,8 @@ namespace IMTerra.UI
     /// panel y, a la derecha, una vista previa esquemática de lo elegido (barra de menús con o sin «IM-Terra» y una franja por pestaña
     /// visible con sus paneles) que se redibuja con cada casilla. Las reglas de las casillas están en el núcleo (<see cref="MenuEdit"/>);
     /// Aceptar no deja ocultarlo todo (RF-8). Si la barra de menús del CAD está oculta (<c>MENUBAR</c> = 0), ofrece mostrarla, sin marcar.
+    /// Orden a gusto del usuario (T7.5; RF-13 a RF-16, D-8 c): página «Cinta» con «Subir», «Bajar» y «Llevar a…» junto al árbol, y página
+    /// «Barra de menús» con los submenús de primer nivel y sus «Subir» y «Bajar»; en esa página la vista previa despliega el menú.
     /// </summary>
     public class MenuForm : Form
     {
@@ -21,7 +23,15 @@ namespace IMTerra.UI
         readonly CheckBox _ribbon = new CheckBox { Text = "Mostrar en la cinta" };
         readonly CheckBox _bar = new CheckBox { Text = "Mostrar en la barra de menús" };
         readonly CheckBox _menubar = new CheckBox { Text = "Mostrar la barra de menús (MENUBAR = 1)" };
-        readonly TreeView _tree = new TreeView { CheckBoxes = true, HideSelection = false };
+        readonly TreeView _tree = new TreeView { CheckBoxes = true, HideSelection = false, Dock = DockStyle.Fill };
+        readonly ListBox _barList = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false };
+        readonly TabControl _pages = new TabControl();
+        readonly TabPage _ribbonPage = new TabPage("Cinta"), _barPage = new TabPage("Barra de menús");
+        readonly Button _up = new Button { Text = "Subir", AutoSize = true }, _down = new Button { Text = "Bajar", AutoSize = true };
+        readonly Button _moveTo = new Button { Text = "Llevar a…", AutoSize = true };
+        readonly Button _barUp = new Button { Text = "Subir", AutoSize = true }, _barDown = new Button { Text = "Bajar", AutoSize = true };
+        readonly ContextMenuStrip _moveMenu = new ContextMenuStrip();
+        readonly List<string> _barTitles;
         readonly Panel _preview = new Panel { BackColor = Previews.Background };
         readonly Label _err = new Label { ForeColor = Color.Firebrick };
         readonly bool _offerMenubar;
@@ -55,21 +65,31 @@ namespace IMTerra.UI
             _menubar.Visible = _offerMenubar;
             Controls.Add(_ribbon); Controls.Add(_bar); Controls.Add(_menubar);
 
-            _tree.SetBounds(10, 84, 330, 362);
-            foreach (var t in _tabs)
-            {
-                var tn = new TreeNode(t.Title) { Tag = t };
-                foreach (var p in t.Panels) tn.Nodes.Add(new TreeNode(p.Title) { Tag = p });
-                _tree.Nodes.Add(tn);
-            }
-            Controls.Add(_tree);
+            _barTitles = BarMenu.TopTitles(BarMenu.Tree(CommandTable.Panels));
+            _pages.SetBounds(10, 82, 330, 366);
+            _ribbonPage.Controls.Add(_tree);
+            _ribbonPage.Controls.Add(ButtonRow(_up, _down, _moveTo));
+            _barPage.Controls.Add(_barList);
+            _barPage.Controls.Add(ButtonRow(_barUp, _barDown));
+            _pages.TabPages.Add(_ribbonPage); _pages.TabPages.Add(_barPage);
+            _pages.SelectedIndexChanged += (s, e) => { UpdateButtons(); _preview.Invalidate(); };
+            Controls.Add(_pages);
+            _up.Click += (s, e) => Up();
+            _down.Click += (s, e) => Down();
+            _barUp.Click += (s, e) => Up();
+            _barDown.Click += (s, e) => Down();
+            _moveTo.Click += (s, e) => ShowMoveMenu();
+            _tree.AfterSelect += (s, e) => UpdateButtons();
+            _barList.SelectedIndexChanged += (s, e) => { UpdateButtons(); _preview.Invalidate(); };
+            FillTree(null);
+            FillBar(null);
 
             _preview.SetBounds(350, 8, 460, 438);
             _preview.Paint += (s, e) => PaintPreview(e.Graphics, _preview.ClientRectangle);
             Controls.Add(_preview);
 
             _err.SetBounds(10, 452, 800, 36); Controls.Add(_err);
-            TraceUi.Btn(this, "Restablecer", 10, 494, 110, () => { MenuEdit.Reset(_o); Refresh2(); });
+            TraceUi.Btn(this, "Restablecer", 10, 494, 110, ResetAll);
             var ok = TraceUi.Btn(this, "Aceptar", 620, 494, 90, Accept);
             var cancel = TraceUi.Btn(this, "Anular", 720, 494, 90, () => { DialogResult = DialogResult.Cancel; Close(); });
             AcceptButton = ok; CancelButton = cancel;
@@ -84,17 +104,159 @@ namespace IMTerra.UI
             };
             ResumeLayout(false);
             Refresh2();
-            _tree.ExpandAll();
-            if (_tree.Nodes.Count > 0) _tree.Nodes[0].EnsureVisible();
+            // El árbol se abre por arriba (al expandirlo, Windows lo deja desplazado al final)
+            HandleCreated += (s, e) => { if (_tree.SelectedNode == null && _tree.Nodes.Count > 0) _tree.TopNode = _tree.Nodes[0]; };
+            Load += (s, e) => { if (_tree.SelectedNode == null && _tree.Nodes.Count > 0) _tree.TopNode = _tree.Nodes[0]; };
+        }
+
+        static FlowLayoutPanel ButtonRow(params Button[] buttons)
+        {
+            var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(0, 2, 0, 0) };
+            row.Controls.AddRange(buttons);
+            return row;
+        }
+
+        /// <summary>Árbol pestaña ▸ panel en el orden actual (<see cref="MenuLayout.Arrange"/>), con la selección en <paramref name="key"/>.</summary>
+        void FillTree(string key)
+        {
+            _refreshing = true;
+            try
+            {
+                _tree.BeginUpdate();
+                _tree.Nodes.Clear();
+                TreeNode select = null;
+                foreach (var t in MenuLayout.Arrange(_o, _tabs))
+                {
+                    var tn = new TreeNode(t.Title) { Tag = t };
+                    if (key == t.Id) select = tn;
+                    foreach (var p in t.Panels)
+                    {
+                        var pn = new TreeNode(p.Title) { Tag = p };
+                        if (key == p.Title) select = pn;
+                        tn.Nodes.Add(pn);
+                    }
+                    _tree.Nodes.Add(tn);
+                }
+                _tree.ExpandAll();
+                if (select != null) { _tree.SelectedNode = select; select.EnsureVisible(); }
+                _tree.EndUpdate();
+            }
+            finally { _refreshing = false; }
+            UpdateButtons();
+        }
+
+        void FillBar(string key)
+        {
+            _barList.BeginUpdate();
+            _barList.Items.Clear();
+            foreach (var t in MenuEdit.BarTitles(_o, _barTitles)) _barList.Items.Add(t);
+            if (key != null) _barList.SelectedItem = key;
+            _barList.EndUpdate();
+            UpdateButtons();
+        }
+
+        /// <summary>Id de la pestaña o título del panel elegido en el árbol.</summary>
+        string SelectedKey()
+        {
+            var n = _tree.SelectedNode;
+            return n == null ? null : n.Tag is CommandTab t ? t.Id : ((CommandPanel)n.Tag).Title;
+        }
+
+        void UpdateButtons()
+        {
+            var n = _tree.SelectedNode;
+            _up.Enabled = _down.Enabled = n != null && _o.ShowRibbon;
+            _moveTo.Enabled = n != null && n.Tag is CommandPanel && _o.ShowRibbon;
+            _barUp.Enabled = _barDown.Enabled = _barList.SelectedIndex >= 0;
+        }
+
+        /// <summary>«Restablecer»: todo a la vista y el orden de siempre (D-2, RF-16).</summary>
+        public void ResetAll()
+        {
+            MenuEdit.Reset(_o);
+            FillTree(SelectedKey());
+            FillBar(_barList.SelectedItem as string);
+            Refresh2();
+        }
+
+        // Orden (T7.5). La sonda los usa igual que los botones.
+
+        /// <summary>La página «Barra de menús» está delante.</summary>
+        public bool BarPage { get => _pages.SelectedTab == _barPage; set => _pages.SelectedTab = value ? _barPage : _ribbonPage; }
+
+        /// <summary>Elige en el árbol una pestaña (por <c>Id</c>) o un panel (por título).</summary>
+        public void Select(string key)
+        {
+            BarPage = false;
+            FillTree(key);
+            Refresh2();
+        }
+
+        /// <summary>Elige un submenú en la lista de la barra.</summary>
+        public void SelectBar(string title)
+        {
+            BarPage = true;
+            _barList.SelectedItem = title;
+        }
+
+        public void Up() { Move(-1); }
+        public void Down() { Move(+1); }
+
+        void Move(int delta)
+        {
+            string error = null;
+            if (BarPage)
+            {
+                var title = _barList.SelectedItem as string;
+                if (title == null) return;
+                error = MenuEdit.MoveBar(_o, _barTitles, title, Math.Max(0, _barList.SelectedIndex + delta));
+                if (error == null) FillBar(title);
+            }
+            else
+            {
+                var n = _tree.SelectedNode;
+                if (n == null) return;
+                string key = SelectedKey();
+                if (n.Tag is CommandTab tab) error = MenuEdit.MoveTab(_o, _tabs, tab.Id, Math.Max(0, n.Index + delta));
+                else error = MenuEdit.MovePanel(_o, _tabs, key, ((CommandTab)n.Parent.Tag).Id, Math.Max(0, n.Index + delta));
+                if (error == null) FillTree(key);
+            }
+            Refresh2();
+            if (error != null) _err.Text = error;
+        }
+
+        /// <summary>Lleva el panel elegido al final de la pestaña <paramref name="tabId"/>.</summary>
+        public void MoveTo(string tabId)
+        {
+            var n = _tree.SelectedNode;
+            if (n == null || !(n.Tag is CommandPanel p)) return;
+            string error = MenuEdit.MovePanel(_o, _tabs, p.Title, tabId, int.MaxValue);
+            if (error == null) FillTree(p.Title);
+            Refresh2();
+            if (error != null) _err.Text = error;
+        }
+
+        void ShowMoveMenu()
+        {
+            var n = _tree.SelectedNode;
+            if (n == null || !(n.Tag is CommandPanel)) return;
+            string current = ((CommandTab)n.Parent.Tag).Id;
+            _moveMenu.Items.Clear();
+            foreach (var t in MenuLayout.Arrange(_o, _tabs).Where(t => t.Id != current))
+            {
+                string id = t.Id;
+                _moveMenu.Items.Add(t.Title, null, (s, e) => MoveTo(id));
+            }
+            _moveMenu.Show(_moveTo, new Point(0, _moveTo.Height));
         }
 
         // Cambios (los usa también la sonda para simular las casillas)
         public void SetRibbon(bool show) { _o.ShowRibbon = show; Refresh2(); }
         public void SetMenuBar(bool show) { _o.ShowMenuBar = show; Refresh2(); }
-        public void SetTab(string id, bool check) { MenuEdit.CheckTab(_o, _tabs.First(t => t.Id == id), check); Refresh2(); }
+        public void SetTab(string id, bool check) { MenuEdit.CheckTab(_o, MenuLayout.Arrange(_o, _tabs).First(t => t.Id == id), check); Refresh2(); }
         public void SetPanel(string title, bool check)
         {
-            var tab = _tabs.First(t => t.Panels.Any(p => p.Title == title));
+            var tab = MenuLayout.Arrange(_o, _tabs).First(t => t.Panels.Any(p => p.Title == title));
             MenuEdit.CheckPanel(_o, tab, tab.Panels.First(p => p.Title == title), check);
             Refresh2();
         }
@@ -112,6 +274,7 @@ namespace IMTerra.UI
                 _bar.Checked = _o.ShowMenuBar;
                 _menubar.Enabled = _o.ShowMenuBar;
                 _tree.Enabled = _o.ShowRibbon;
+                _barList.Enabled = _o.ShowMenuBar;
                 foreach (TreeNode tn in _tree.Nodes)
                 {
                     var tab = (CommandTab)tn.Tag;
@@ -121,10 +284,12 @@ namespace IMTerra.UI
             }
             finally { _refreshing = false; }
             _err.Text = MenuLayout.CanAccept(_o, _tabs) ? "" : MenuEdit.NothingVisible;
+            UpdateButtons();
             _preview.Invalidate();
         }
 
-        void Accept()
+        /// <summary>Aceptar (también para la sonda): no deja ocultarlo todo (RF-8).</summary>
+        public void Accept()
         {
             if (!MenuLayout.CanAccept(_o, _tabs)) { _err.Text = MenuEdit.NothingVisible; return; }
             Result = AppSettings.Clone(_o);
@@ -205,9 +370,10 @@ namespace IMTerra.UI
                     g.DrawString(m, f, faint, x, barRect.Top + 2);
                     x += w;
                 }
+                float ox = 0;
                 if (_o.ShowMenuBar)
                 {
-                    float ox = Math.Min(x + 4, barRect.Right - own);
+                    ox = Math.Min(x + 4, barRect.Right - own);
                     using (var b = new SolidBrush(Color.FromArgb(90, 74, 20))) g.FillRectangle(b, ox, barRect.Top + 1, own, barH - 2);
                     g.DrawString(BarMenu.RootTitle, fb, accent, ox + 4, barRect.Top + 2);
                 }
@@ -249,6 +415,26 @@ namespace IMTerra.UI
                 g.DrawString(visible.Count + " de " + _tabs.Count + " pestañas y " + panels + " de " + all + " paneles a la vista", f, text, left, foot + 2);
                 if (hidden.Count > 0)
                     g.DrawString("Ocultas: " + string.Join(", ", hidden), f, faint, new RectangleF(left, foot + 2 + lh, right - left, lh));
+
+                // Página «Barra de menús»: el menú «IM-Terra» desplegado, con sus submenús en el orden elegido (RF-15, RF-16)
+                if (BarPage && _o.ShowMenuBar)
+                {
+                    var items = MenuEdit.BarTitles(_o, _barTitles);
+                    float w = items.Max(t => g.MeasureString(t, f).Width) + 26;
+                    float dx = Math.Max(left, Math.Min(ox, right - w)), dy = barRect.Bottom;
+                    float row = Math.Min(lh, (foot - 4 - dy) / Math.Max(1, items.Count));
+                    var box = new RectangleF(dx, dy, w, row * items.Count + 4);
+                    using (var b = new SolidBrush(Color.FromArgb(44, 52, 62))) g.FillRectangle(b, box);
+                    g.DrawRectangle(line, box.X, box.Y, box.Width, box.Height);
+                    var sel = _barList.SelectedItem as string;
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        var rr = new RectangleF(dx + 2, dy + 2 + i * row, w - 4, row);
+                        if (items[i] == sel) using (var hb = new SolidBrush(Color.FromArgb(90, 74, 20))) g.FillRectangle(hb, rr);
+                        g.DrawString(items[i], f, items[i] == sel ? accent : text, new RectangleF(rr.X + 4, rr.Y, rr.Width - 16, rr.Height));
+                        g.DrawString("›", f, faint, rr.Right - 10, rr.Y);
+                    }
+                }
             }
             return false;
         }

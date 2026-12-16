@@ -214,6 +214,48 @@ namespace IMTerra.Cad
                 Check(sb, ref bad, "ITAYUDA lista ITMENU", GeneralCommands.Commands.Any(c => c[0] == "ITMENU" && c[1].Contains("-ITMENU")), "");
                 var glyphs = UI.RibbonBuilder.MissingGlyphs();
                 Check(sb, ref bad, "El botón de ITMENU tiene icono en Font-GIS", glyphs != null && !glyphs.Contains("ITMENU"), glyphs == null ? "sin fuente" : glyphs.Count + " sin icono");
+                // T7.5 (RF-13 a RF-16): orden en el cuadro. Cada movimiento cambia la vista previa y Aceptar devuelve el orden
+                using (var f = new UI.MenuForm(new MenuOptions(), tabs, 1))
+                {
+                    string h0 = Hash(f);
+                    f.Select("ITCP_TAB_HOJAS"); f.Up();
+                    string h1 = Hash(f);
+                    Check(sb, ref bad, "T7.5: «Subir» una pestaña cambia el orden y la vista previa",
+                          MenuLayout.Arrange(f.Current, tabs).Select(t => t.Id).ToList().IndexOf("ITCP_TAB_HOJAS") == tabs.Count - 2 && h1 != h0, "");
+                    f.Select("Ayuda"); for (int k = 0; k < 10; k++) f.Up();
+                    string h2 = Hash(f);
+                    Check(sb, ref bad, "T7.5: «Subir» un panel lo lleva al principio de su pestaña, sin salir de ella",
+                          MenuLayout.Arrange(f.Current, tabs).First(t => t.Id == "ITCP_TAB").Panels[0].Title == "Ayuda" && h2 != h1, "");
+                    f.Select("Mallas"); f.MoveTo("ITCP_TAB");
+                    var cur = MenuLayout.Arrange(f.Current, tabs);
+                    Check(sb, ref bad, "T7.5: «Llevar a…» pone Mallas al final de IM-Terra",
+                          cur.First(t => t.Id == "ITCP_TAB").Panels.Last().Title == "Mallas" && cur.First(t => t.Id == "ITCP_TAB_SUP").Panels.All(p => p.Title != "Mallas") && Hash(f) != h2, "");
+                    f.Down();
+                    Check(sb, ref bad, "T7.5: «Bajar» el último panel no lo saca de su pestaña",
+                          MenuLayout.Arrange(f.Current, tabs).First(t => t.Id == "ITCP_TAB").Panels.Last().Title == "Mallas", "");
+                    f.SetPanel("Mallas", false);
+                    Check(sb, ref bad, "T7.5: la casilla de un panel movido lo oculta", f.Current.HiddenPanels.Contains("Mallas"), "");
+                    f.SetPanel("Mallas", true);
+                    string hRibbon = Hash(f);
+                    f.SelectBar("Superficies");
+                    string hBar = Hash(f);
+                    Check(sb, ref bad, "T7.5: la página «Barra de menús» despliega el menú en la vista previa", hBar != hRibbon, "");
+                    for (int k = 0; k < 30; k++) f.Up();
+                    Check(sb, ref bad, "T7.5: «Subir» un submenú de la barra lo pone el primero",
+                          f.Current.BarOrder.Count > 0 && f.Current.BarOrder[0] == "Superficies" && Hash(f) != hBar, string.Join(",", f.Current.BarOrder.Take(3)));
+                    f.Accept();
+                    var res = f.Result;
+                    Check(sb, ref bad, "T7.5: Aceptar devuelve el orden de la cinta y de la barra",
+                          res != null && MenuLayout.Arrange(res, tabs).Select(t => t.Id).SequenceEqual(cur.Select(t => t.Id)) && res.BarOrder[0] == "Superficies", "");
+                }
+                using (var f = new UI.MenuForm(new MenuOptions(), tabs, 1))
+                {
+                    f.Select("ITCP_TAB_HOJAS"); f.Up();
+                    f.SelectBar("BIM"); f.Up();
+                    f.ResetAll();
+                    Check(sb, ref bad, "T7.5: «Restablecer» vuelve al orden de siempre (RF-16)", f.Current.Order.Count == 0 && f.Current.BarOrder.Count == 0, "");
+                }
+
                 using (var f = new UI.MenuForm(new MenuOptions(), tabs, 0))
                 {
                     string last = Hash(f);

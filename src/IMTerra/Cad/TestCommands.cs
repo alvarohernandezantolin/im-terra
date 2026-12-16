@@ -1019,6 +1019,16 @@ namespace IMTerra.Cad
                     o.HiddenPanels.Add("Mallas");
                     return new MenuForm(o, IMTerra.Core.CommandTable.Tabs, 0);
                 }),
+                new KeyValuePair<string, Func<System.Windows.Forms.Form>>("menu_barra", () =>
+                {
+                    // Spec 065 (T7.5): página «Barra de menús», con un orden propio y un submenú elegido; Mallas llevada a IM-Terra
+                    var o = new IMTerra.Core.MenuOptions();
+                    IMTerra.Core.MenuEdit.MovePanel(o, IMTerra.Core.CommandTable.Tabs, "Mallas", "ITCP_TAB", int.MaxValue);
+                    var f = new MenuForm(o, IMTerra.Core.CommandTable.Tabs, 1);
+                    f.SelectBar("Superficies");
+                    f.Up(); f.Up();
+                    return f;
+                }),
             };
             foreach (var kv in forms)
             {
