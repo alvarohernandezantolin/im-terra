@@ -77,6 +77,28 @@ namespace IMTerra.Cad
                           d == null ? "el menú no está creado" : d.Count == 0 ? tree.All().Count() + " entradas" : string.Join("; ", d));
                     var onBar = typeof(UI.MenuHost).GetMethod("OnMenuBar", BindingFlags.NonPublic | BindingFlags.Static);
                     Check(sb, ref bad, "El menú está en la barra", onBar != null && (bool)onBar.Invoke(null, null), "");
+
+                    // T7.4 (RF-6, RF-15): con otro orden de submenús el menú se rehace igual al previsto, y al volver al de antes también.
+                    // Solo en memoria: config.xml no se toca.
+                    var ensure = typeof(UI.MenuHost).GetMethod("Ensure", BindingFlags.NonPublic | BindingFlags.Static);
+                    var opts = UI.AppSettings.Current.Menu;
+                    var saved = new List<string>(opts.BarOrder ?? new List<string>());
+                    try
+                    {
+                        var titles = BarMenu.TopTitles(BarMenu.Tree(CommandTable.Panels));
+                        opts.BarOrder = MenuEdit.BarTitles(opts, titles).AsEnumerable().Reverse().ToList();
+                        ensure.Invoke(null, null);
+                        var d2 = (List<string>)differences.Invoke(null, null);
+                        Check(sb, ref bad, "T7.4: con los submenús al revés, el menú coincide con el previsto", d2 != null && d2.Count == 0,
+                              d2 == null ? "el menú no está" : string.Join("; ", d2));
+                    }
+                    finally
+                    {
+                        opts.BarOrder = saved;
+                        ensure.Invoke(null, null);
+                    }
+                    var d3 = (List<string>)differences.Invoke(null, null);
+                    Check(sb, ref bad, "T7.4: de vuelta al orden guardado, el menú coincide", d3 != null && d3.Count == 0, d3 == null ? "el menú no está" : string.Join("; ", d3));
                 }
 
                 var pending = tree.All().Where(n => n.Kind == MenuKind.Pending || n.Kind == MenuKind.NotApplicable).ToList();

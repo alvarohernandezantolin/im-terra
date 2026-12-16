@@ -54,9 +54,14 @@ namespace IMTerra.UI
 
         static bool _barChecked;
 
+        /// <summary>El menú que se pone: el árbol de la spec 045 con los submenús en el orden del usuario (spec 065, RF-15).</summary>
+        internal static MenuNode Planned()
+            => BarMenu.Arrange(BarMenu.Tree(CommandTable.Panels), AppSettings.Current.Menu.BarOrder);
+
         /// <summary>
         /// Deja el menú en la barra si la configuración lo pide, o lo quita si no (idempotente). Lo llaman la inactividad y
-        /// <c>ITMENU</c> al aceptar.
+        /// <c>ITMENU</c> al aceptar. Si cambió el orden de los submenús (T7.4), vacía el menú y lo vuelve a llenar, sin quitarlo de
+        /// la barra.
         /// </summary>
         internal static void Ensure()
         {
@@ -66,6 +71,21 @@ namespace IMTerra.UI
             object group = MainGroup();
             object menus = Get(group, "Menus");
             object popup = Find(menus, BarMenu.RootTitle);
+            var tree = Planned();
+            string order = string.Join("|", BarMenu.TopTitles(tree));
+            if (popup != null && order != _filled)
+            {
+                _busy = true;
+                try
+                {
+                    // De atrás adelante, para que no cambien los índices de lo que queda
+                    for (int i = Convert.ToInt32(Get(popup, "Count")) - 1; i >= 0; i--) Call(Call(popup, "Item", i), "Delete");
+                    Fill(popup, tree, _names);
+                    _filled = order;
+                }
+                catch { _failed = true; TryRemoveFromBar(popup); throw; }
+                finally { _busy = false; }
+            }
             bool onBar = popup != null && (bool)Get(popup, "OnMenuBar");
             if (want == onBar) return;
             if (!want) { Call(popup, "RemoveFromMenuBar"); return; }
@@ -75,13 +95,19 @@ namespace IMTerra.UI
                 try
                 {
                     popup = Call(menus, "Add", BarMenu.RootTitle);
-                    Fill(popup, BarMenu.Tree(CommandTable.Panels), new System.Collections.Generic.Dictionary<string, int>(StringComparer.OrdinalIgnoreCase));
+                    Fill(popup, tree, _names);
+                    _filled = order;
                 }
                 catch { _failed = true; throw; }
                 finally { _busy = false; }
             }
             object bar = Get(Get(AcApp.AcadApplication, "MenuBar"), "Count");
             Call(popup, "InsertInMenuBar", Convert.ToInt32(bar));
+        }
+
+        static void TryRemoveFromBar(object popup)
+        {
+            try { if ((bool)Get(popup, "OnMenuBar")) Call(popup, "RemoveFromMenuBar"); } catch { }
         }
 
         /// <summary>Quita el menú de la barra (al descargar IM-Terra). No falla.</summary>
@@ -143,6 +169,13 @@ namespace IMTerra.UI
         }
 
         static bool _failed, _busy, _noMnemonic;
+        /// <summary>Orden de los submenús con el que se llenó el menú; null si aún no se llenó.</summary>
+        static string _filled;
+        /// <summary>
+        /// Nombres de submenú usados en toda la sesión: al volver a llenar el menú (otro orden) no se repite ninguno, por si AutoCAD
+        /// sigue dando por usados los de los submenús borrados (H-4 del plan).
+        /// </summary>
+        static readonly System.Collections.Generic.Dictionary<string, int> _names = new System.Collections.Generic.Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         const char Invisible = '\u200B';
 
         /// <summary>
@@ -176,7 +209,8 @@ namespace IMTerra.UI
         }
 
         /// <summary>
-        /// Para la sonda con interfaz (T6.1, RF-3): diferencias entre el menú «IM-Terra» que hay en AutoCAD y <see cref="BarMenu.Tree"/>,
+        /// Para la sonda con interfaz (T6.1, RF-3, T7.4): diferencias entre el menú «IM-Terra» que hay en AutoCAD y el previsto
+        /// (<see cref="Planned"/>: <see cref="BarMenu.Tree"/> en el orden del usuario),
         /// entrada a entrada (tipo, texto sin tecla de acceso y macro). Vacía si coinciden; null si el menú no está.
         /// </summary>
         internal static System.Collections.Generic.List<string> Differences()
@@ -184,7 +218,7 @@ namespace IMTerra.UI
             object popup = Find(Get(MainGroup(), "Menus"), BarMenu.RootTitle);
             if (popup == null) return null;
             var diffs = new System.Collections.Generic.List<string>();
-            Compare(popup, BarMenu.Tree(CommandTable.Panels), BarMenu.RootTitle, diffs);
+            Compare(popup, Planned(), BarMenu.RootTitle, diffs);
             return diffs;
         }
 
