@@ -13,7 +13,7 @@
 No hace falta ser administrador: se instala en `%APPDATA%\Autodesk\ApplicationPlugins\IMTerra.bundle` del usuario.
 
 El paquete sirve para AutoCAD 2018 a 2027: lleva una compilación por generación y cada AutoCAD carga la suya
-(`Contents` para 2018-2024, `Contents\2025` para 2025-2026 y `Contents\2027` para 2027). 2025-2027 todavía no se han probado:
+(`Contents` para 2018-2024, `Contents\2025` para 2025-2026 y `Contents\2027` para 2027). 2027 se ha probado con interfaz; 2025 y 2026 todavía no:
 [pruebas-autocad-2025.md](pruebas-autocad-2025.md).
 
 ## Elegir el origen (una sola vez)
@@ -58,7 +58,7 @@ o bien `{ "source": "github:ORG/im-terra" }`. Cada usuario puede cambiarlo en `I
    GitHub calcula la huella SHA-256 del zip y el actualizador la comprueba antes de instalar. El repositorio y sus releases son
    públicos: las notas, como el código, no nombran a otros programas, fabricantes ni clientes.
 
-   Mientras AutoCAD 2025-2027 no se haya probado, las notas lo dicen: «AutoCAD 2025, 2026 y 2027: incluido, todavía sin probar».
+   Mientras AutoCAD 2025 y 2026 no se hayan probado, las notas lo dicen: «AutoCAD 2025 y 2026: incluido, todavía sin probar».
 
    (Sin GitHub CLI: en la web, *Releases > Draft a new release*, etiqueta `v0.3.0`, adjuntar el `.zip` y publicar.) El nombre del fichero debe
    ser `IMTerra-x.y.z.zip`.

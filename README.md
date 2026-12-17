@@ -1,6 +1,6 @@
 ﻿# IM-Terra
 
-Complemento de CAD para AutoCAD (2018 a 2024 probado; 2025, 2026 y 2027 compilado y sin probar todavía; el objetivo son todas las versiones con API .NET, ZWCAD y BricsCAD: [docs/plataformas.md](docs/plataformas.md)) que resuelve las tareas habituales de topografía y obra lineal
+Complemento de CAD para AutoCAD (2018 a 2024 y 2027 probado; 2025 y 2026 compilado y sin probar todavía; el objetivo son todas las versiones con API .NET, ZWCAD y BricsCAD: [docs/plataformas.md](docs/plataformas.md)) que resuelve las tareas habituales de topografía y obra lineal
 sin depender de ninguna llave. Lee directamente los ficheros `.SUP`, `.MDE` y `.PUN` para
 poder seguir trabajando con los proyectos existentes.
 

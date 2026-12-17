@@ -1,8 +1,8 @@
 # Pruebas en AutoCAD 2025, 2026 y 2027
 
 IM-Terra se compila para AutoCAD 2025-2026 (.NET 8) y AutoCAD 2027 (.NET 10) desde la versión que incluye la spec 013, pero
-**todavía no se ha probado en ninguna de esas versiones**: en el gabinete no hay equipos con ellas. Este guion es para el primer
-equipo que las tenga. Para AutoCAD 2018-2024 no cambia nada.
+**AutoCAD 2027 se probó con interfaz el 17/12/2026** con este guion (sección 1) y una prueba de trabajo; **2025 y 2026 todavía no**,
+porque en el gabinete no hay equipos con ellas. Este guion es para el primer equipo que las tenga. Para AutoCAD 2018-2024 no cambia nada.
 
 ## Qué se instala
 

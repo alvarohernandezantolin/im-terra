@@ -24,7 +24,7 @@ validaciones) está en las specs locales de cada desarrollador (`specs/`, que no
 | AutoCAD: órdenes, cinta y menú de la barra | Álvaro (INGEMISUR) | En curso |
 | Repositorio público y publicación de versiones | Álvaro (INGEMISUR) | En curso |
 | BricsCAD: misma fuente que AutoCAD | Samuel (IMGA) | En curso (falta `ITMENU` en BricsCAD: barra sí/no y orden del menú) |
-| AutoCAD 2025-2027 (.NET 8 y .NET 10) | Álvaro (INGEMISUR) | Desde la 0.2.2; 2027 cargado con interfaz, 2025-2026 sin probar |
+| AutoCAD 2025-2027 (.NET 8 y .NET 10) | Álvaro (INGEMISUR) | Desde la 0.2.2; 2027 probado con interfaz, 2025-2026 sin probar |
 | ZWCAD | — | Aplazada |
 
 Para proponer o empezar una función nueva: abrir una spec en la copia local (ver [sdd.md](sdd.md)), avisar al otro de qué
