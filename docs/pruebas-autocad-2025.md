@@ -23,7 +23,7 @@ El mismo paquete sirve para todas las versiones. `PackageContents.xml` hace que 
 3. `ITDIAG`: comprobar la versión de AutoCAD, el entorno .NET (.NET 8 en 2025-2026, .NET 10 en 2027) y la ruta de la DLL
    cargada (`Contents\2025` o `Contents\2027`), y que no hay fallos.
 4. Comprobar la cinta (pestaña IM-Terra con iconos, no iniciales) y `ITAYUDA`.
-5. Abrir un par de diálogos con vista previa (`ITCP`, `ITPUNIMP`) y cerrarlos.
+5. Abrir un par de diálogos con vista previa (`ITETIQ`, `ITPUNIMP`) y cerrarlos.
 6. `ITACTUALIZAR`: debe consultar el origen sin errores.
 7. Si algo falla, anotar el mensaje exacto y la salida de `ITDIAG`.
 
