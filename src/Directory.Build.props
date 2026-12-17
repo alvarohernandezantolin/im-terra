@@ -2,7 +2,7 @@
 
   <!-- Propiedades comunes de todos los proyectos de src/ (IM-Terra). La versión se sube aquí, sólo al publicar. -->
   <PropertyGroup>
-    <Version>0.2.2</Version>
+    <Version>0.3.0</Version>
     <Company>INGEMISUR SL / IMGA SLP</Company>
     <Product>IM-Terra</Product>
     <Description>Herramientas de topografía y modelos del terreno para CAD</Description>
